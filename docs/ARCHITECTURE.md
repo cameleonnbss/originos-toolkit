@@ -111,6 +111,13 @@ unable to revert is bad, being unable to launch is worse.
 
 Design choices worth knowing about:
 
+- **The interface is rows inside groups, and the rules live in two composables.**
+  `SectionGroup` draws a plate with its title outside it, `GroupRow` draws one row with an
+  optional divider. Nothing else in the app draws a card, so the spacing, the corner radius,
+  the hairline colour and the caption style cannot drift screen by screen — which is how a
+  Compose app starts looking assembled from parts. The one thing the row does *not* own is
+  the last row's missing divider: `GroupRowLast` exists so forgetting it is a compile
+  question rather than a hairline floating under the end of a list.
 - **`org.json` instead of kotlinx.serialization.** The parser has to be runnable in JVM unit
   tests against the real catalog files; `org.json` needs no compiler plugin and no generated
   code, which keeps the build reproducible.

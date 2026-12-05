@@ -10,24 +10,29 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -45,12 +50,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.model.Risk
@@ -77,33 +84,175 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Card(
-        // Rows appear and disappear inside these panels all the time (a device
-        // property that only resolves after a refresh, a details block opening);
-        // without this the card snaps between heights.
-        modifier = modifier
-            .fillMaxWidth()
-            .animateContentSize(tween(220)),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
-    ) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            if (subtitle != null) {
-                Spacer(Modifier.height(4.dp))
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.height(12.dp))
+    SectionGroup(
+        title = title,
+        caption = subtitle,
+        modifier = modifier,
+        content = { Column(Modifier.padding(16.dp)) { content() } },
+    )
+}
+
+/**
+ * A titled card. The one container every screen is built from.
+ *
+ * Two things make it read as a system app rather than as stock Material:
+ *
+ *  * [title] sits **outside** the card, as a quiet uppercase caption. A title
+ *    inside the panel competes with the content for the same weight, and when
+ *    six panels each do it the page becomes a stack of headlines. OriginOS, iOS
+ *    and Material 3's grouped lists all put the label above the plate instead,
+ *    which also lets the card start with its first real row.
+ *  * the plate is one solid surface with a hairline edge and no elevation. A
+ *    translucent fill over the aura makes every panel depend on whatever
+ *    happens to be behind it, and a page of semi-transparent panels reads as
+ *    washed out rather than layered.
+ */
+@Composable
+fun SectionGroup(
+    title: String,
+    caption: String? = null,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Column(modifier.fillMaxWidth()) {
+        Text(
+            title.uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.8.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+        )
+        Card(
+            // Rows appear and disappear inside these panels all the time (a
+            // device property that only resolves after a refresh, a details
+            // block opening), so the height has to be animated or it snaps.
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(tween(220)),
+            shape = MaterialTheme.shapes.large,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+            ),
+            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+        ) {
             content()
         }
+        if (caption != null) {
+            Text(
+                caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 8.dp),
+            )
+        }
+    }
+}
+
+/**
+ * One row of a grouped card.
+ *
+ * Rows are the unit the whole app is made of now: a title, an optional one-line
+ * description, something on the right, and a hairline between neighbours. They
+ * replace the nested-card-with-two-buttons pattern, which put a card inside a
+ * card and then asked the user to tell two near-identical buttons apart.
+ */
+@Composable
+fun GroupRow(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    leading: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
+    divider: Boolean = true,
+    onClick: (() -> Unit)? = null,
+    content: @Composable (() -> Unit)? = null,
+) {
+    val clickable = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    Column(modifier.fillMaxWidth().then(clickable)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(14.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge)
+                if (description != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        description,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (trailing != null) {
+                Spacer(Modifier.width(12.dp))
+                trailing()
+            }
+        }
+        if (content != null) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) { content() }
+        }
+        if (divider) {
+            HorizontalDivider(
+                modifier = Modifier.padding(start = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+            )
+        }
+    }
+}
+
+/**
+ * The last row in a group: same metrics, no divider.
+ *
+ * Kept separate rather than a `last = true` flag because forgetting the flag
+ * leaves a hairline floating under the final row, which is the one visual
+ * detail that most makes a list look unfinished.
+ */
+@Composable
+fun GroupRowLast(
+    title: String,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+    leading: @Composable (() -> Unit)? = null,
+    trailing: @Composable (() -> Unit)? = null,
+    onClick: (() -> Unit)? = null,
+    content: @Composable (() -> Unit)? = null,
+) {
+    GroupRow(
+        title = title,
+        modifier = modifier,
+        description = description,
+        leading = leading,
+        trailing = trailing,
+        divider = false,
+        onClick = onClick,
+        content = content,
+    )
+}
+
+/** A rounded tinted square that gives a row's text something to sit against. */
+@Composable
+fun RowIcon(
+    icon: ImageVector,
+    tint: Color = MaterialTheme.colorScheme.primary,
+    background: Color = tint.copy(alpha = 0.12f),
+) {
+    Box(
+        modifier = Modifier
+            .size(38.dp)
+            .background(background, RoundedCornerShape(12.dp)),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -219,13 +368,39 @@ fun PillRow(
             .horizontalScroll(rememberScrollState()),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedButton(onClick = { onSelect(null) }, enabled = selected != null) {
-            Text(allLabel)
-        }
+        // A selected filter is filled and the others are quiet outlines. They
+        // used to all be outlines with the chosen one simply disabled, which
+        // read as "unavailable" rather than "this is the current filter".
+        PillItem(label = allLabel, selected = selected == null) { onSelect(null) }
         options.forEach { (id, label) ->
-            OutlinedButton(onClick = { onSelect(id) }, enabled = selected != id) {
-                Text(label)
-            }
+            PillItem(label = label, selected = selected == id) { onSelect(id) }
+        }
+    }
+}
+
+/** One choice in a [PillRow]. */
+@Composable
+private fun PillItem(label: String, selected: Boolean, onClick: () -> Unit) {
+    val shape = MaterialTheme.shapes.small
+    if (selected) {
+        Button(
+            onClick = onClick,
+            shape = shape,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(label, style = MaterialTheme.typography.labelLarge)
+        }
+    } else {
+        OutlinedButton(
+            onClick = onClick,
+            shape = shape,
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }

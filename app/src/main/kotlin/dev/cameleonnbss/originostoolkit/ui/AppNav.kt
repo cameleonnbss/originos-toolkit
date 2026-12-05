@@ -13,16 +13,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotificationImportant
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -75,8 +76,26 @@ private val DESTINATIONS = listOf(
     Destination("refresh", "Refresh", Icons.Filled.Speed),
     Destination("debloat", "Debloat", Icons.Filled.DeleteSweep),
     Destination("originisland", "Island", Icons.Filled.NotificationImportant),
-    Destination("settings", "Settings", Icons.Filled.Build),
+    Destination("settings", "Settings", Icons.Filled.Settings),
 )
+
+/**
+ * What the bottom bar shows.
+ *
+ * It used to show seven items — these six plus Discover, which was added
+ * separately and pushed the count past anything a bottom bar can carry. Material
+ * sizes a bar for three to five, and at seven every label shrinks to nothing and
+ * the icons stop being distinguishable at a glance. The five that remain are the
+ * daily-use tabs; Discover and Settings moved to the header, where they read as
+ * "go somewhere else" rather than "this is a place you live".
+ */
+private val TABS = DESTINATIONS.filter {
+    it.route == "dashboard" ||
+        it.route == "tweaks" ||
+        it.route == "refresh" ||
+        it.route == "debloat" ||
+        it.route == "originisland"
+}
 
 /**
  * The navigation surface: five daily-use tabs, plus Discover, which is a
@@ -149,7 +168,37 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                             )
                         }
                     },
-                    actions = { BrandMark(size = 30.dp, modifier = Modifier.padding(end = 16.dp)) },
+                    actions = {
+                        IconButton(
+                            onClick = {
+                                if (currentRoute != "awesome") {
+                                    navController.navigate("awesome") { launchSingleTop = true }
+                                }
+                            },
+                        ) {
+                            Icon(
+                                Icons.Filled.Explore,
+                                contentDescription = "Discover",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                if (currentRoute != "settings") {
+                                    navController.navigate("settings") {
+                                        popUpTo("dashboard") { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                }
+                            },
+                        ) {
+                            Icon(
+                                Icons.Filled.Settings,
+                                contentDescription = "Settings",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    },
                     colors = TopAppBarDefaults.topAppBarColors(
                         containerColor = Color.Transparent,
                         titleContentColor = MaterialTheme.colorScheme.onBackground,
@@ -163,7 +212,7 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             Column {
                 HorizontalDivider(color = hairline)
                 NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
-                    DESTINATIONS.forEach { destination ->
+                    TABS.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute == destination.route,
                             colors = itemColors,
@@ -179,17 +228,6 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                             label = { Text(destination.label, style = MaterialTheme.typography.labelSmall) },
                         )
                     }
-                    NavigationBarItem(
-                        selected = currentRoute == "awesome",
-                        colors = itemColors,
-                        onClick = {
-                            if (currentRoute != "awesome") {
-                                navController.navigate("awesome") { launchSingleTop = true }
-                            }
-                        },
-                        icon = { Icon(Icons.Filled.Explore, contentDescription = "Discover") },
-                        label = { Text("Find", style = MaterialTheme.typography.labelSmall) },
-                    )
                 }
             }
         },

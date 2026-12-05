@@ -1,6 +1,5 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,8 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,19 +20,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
-import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
+import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
-import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 
 /** Rows rendered at once; a phone has several hundred packages. */
 private const val PACKAGE_ROW_LIMIT = 200
@@ -57,7 +53,9 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
 
     val catalogTargets = remember(state.catalog) {
         state.catalog.byCategory("debloat")
-            .flatMap { tweak -> tweak.actions.filter { it.op == "pm_disable" }.mapNotNull { it.packageName } }
+            .flatMap { tweak ->
+                tweak.actions.filter { it.op == "pm_disable" }.mapNotNull { it.packageName }
+            }
             .distinct()
     }
 
@@ -73,40 +71,46 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             state.packageLabels[packageName]?.contains(query, ignoreCase = true) == true
     }
 
+    val shown = packages.take(PACKAGE_ROW_LIMIT)
+
     Column(
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        SectionCard(
-            title = "Package control",
-            subtitle = "Disabled packages stay installed and keep their data. Re-enable any of them at any time.",
+        SectionGroup(
+            title = "Packages",
+            caption = "Disabled packages stay installed and keep their data. Re-enable any of " +
+                "them at any time, and nothing here is ever uninstalled.",
         ) {
-            Text(
-                if (!state.packagesLoaded) {
-                    "Reading the package list…"
-                } else {
-                    "${state.installed.size} installed · ${state.disabled.size} disabled · " +
-                        if (state.packagesViaShell) "read through Shizuku" else "read by this app"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (state.packagesLoaded && !state.canWrite) {
+            Column(Modifier.padding(16.dp)) {
                 Text(
-                    "Reading needs no privileges — tapping does. Start Shizuku to enable or " +
-                        "disable a package.",
-                    style = MaterialTheme.typography.labelSmall,
+                    if (!state.packagesLoaded) {
+                        "Reading the package list…"
+                    } else {
+                        "${state.installed.size} installed · ${state.disabled.size} disabled · " +
+                            if (state.packagesViaShell) "read through Shizuku" else "read by this app"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-            }
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.loadPackages() }) { Text("Refresh lists") }
-                OutlinedButton(onClick = { viewModel.previewIds(listOf("debloat-vivo-store-browser")) }) {
-                    Text("Preview a bundle")
+                if (state.packagesLoaded && !state.canWrite) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        "Reading needs no privileges — tapping does. Start Shizuku to enable " +
+                            "or disable a package.",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Spacer(Modifier.height(12.dp))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { viewModel.loadPackages() }) { Text("Refresh lists") }
+                    OutlinedButton(
+                        onClick = { viewModel.previewIds(listOf("debloat-vivo-store-browser")) },
+                    ) { Text("Preview a bundle") }
                 }
             }
         }
@@ -124,46 +128,91 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
 
         SearchField(query, { query = it }, "Filter packages by name or id")
 
-        // Bundled debloat tweaks, one card each: safer than picking packages by hand.
+        // Bundled debloat tweaks, one row each: safer than picking packages by hand.
         if (mode == "catalog") {
-            state.catalog.byCategory("debloat").forEachIndexed { index, tweak ->
-                AppearIn(index) { CatalogTweakCard(tweak, state, viewModel) }
+            val tweaks = state.catalog.byCategory("debloat")
+            SectionGroup(
+                title = "Bundled bundles",
+                caption = "Each one disables a named set of packages, and can be restored as a set.",
+            ) {
+                tweaks.forEachIndexed { index, tweak ->
+                    val applied = state.isApplied(tweak.id)
+                    GroupRow(
+                        title = tweak.name,
+                        description = tweak.summary,
+                        divider = index != tweaks.lastIndex,
+                        trailing = {
+                            if (applied) {
+                                FilledTonalButton(onClick = { viewModel.revertTweak(tweak.id) }) {
+                                    Text("Restore")
+                                }
+                            } else {
+                                FilledTonalButton(onClick = { viewModel.applyTweak(tweak) }) {
+                                    Text("Disable")
+                                }
+                            }
+                        },
+                    )
+                }
+                if (tweaks.isEmpty()) {
+                    Column(Modifier.padding(16.dp)) {
+                        EmptyHint("No debloat bundles in the catalog.")
+                    }
+                }
             }
         }
 
-        // Said honestly before: the list stops at 200 rows and the header still
-        // claimed to be counting all of them, so the tail looked missing rather
-        // than capped.
-        Text(
-            if (packages.size > PACKAGE_ROW_LIMIT) {
-                "Showing the first $PACKAGE_ROW_LIMIT of ${packages.size} package(s) — " +
-                    "filter to narrow it down."
+        SectionGroup(
+            title = when (mode) {
+                "disabled" -> "Disabled"
+                "installed" -> "Installed"
+                else -> "Catalog targets"
+            },
+            // Said honestly before: the list stops at 200 rows and the header still
+            // claimed to be counting all of them, so the tail looked missing rather
+            // than capped.
+            caption = if (packages.size > PACKAGE_ROW_LIMIT) {
+                "Showing the first $PACKAGE_ROW_LIMIT of ${packages.size} package(s). " +
+                    "Filter to narrow it down."
             } else {
                 "${packages.size} package(s)"
             },
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        if (packages.isEmpty()) {
-            EmptyHint(
-                if (!state.packagesLoaded) {
-                    "No package data yet. Start Shizuku, then refresh."
-                } else {
-                    "Nothing here. Try another filter."
-                },
-            )
-        }
-
-        packages.take(PACKAGE_ROW_LIMIT).forEachIndexed { index, packageName ->
-            AppearIn(index) {
-                PackageRow(
-                    packageName = packageName,
-                    label = state.packageLabels[packageName],
-                    installed = state.installed.isEmpty() || packageName in state.installed,
-                    disabled = packageName in state.disabled,
-                    canWrite = state.canWrite,
-                    onToggle = { enable -> viewModel.setPackageEnabled(packageName, enable) },
+        ) {
+            if (shown.isEmpty()) {
+                Column(Modifier.padding(16.dp)) {
+                    EmptyHint(
+                        if (!state.packagesLoaded) {
+                            "No package data yet. Start Shizuku, then refresh."
+                        } else {
+                            "Nothing here. Try another filter."
+                        },
+                    )
+                }
+            }
+            shown.forEachIndexed { index, packageName ->
+                val label = state.packageLabels[packageName]
+                val installed = state.installed.isEmpty() || packageName in state.installed
+                val disabled = packageName in state.disabled
+                GroupRow(
+                    title = label?.takeIf { it.isNotBlank() && it != packageName } ?: packageName,
+                    // The name first: a list of reverse-DNS ids is a list of nothing.
+                    description = packageName,
+                    divider = index != shown.lastIndex,
+                    trailing = {
+                        Badge(
+                            text = when {
+                                !installed -> "ABSENT"
+                                disabled -> "DISABLED"
+                                else -> "ENABLED"
+                            },
+                            color = if (disabled) ColorDisabled else ColorEnabled,
+                        )
+                    },
+                    onClick = if (state.canWrite && installed) {
+                        { viewModel.setPackageEnabled(packageName, disabled) }
+                    } else {
+                        null
+                    },
                 )
             }
         }
@@ -172,85 +221,5 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
     }
 }
 
-/** One bundled bundle from the catalog: what it does, and the two actions. */
-@Composable
-private fun CatalogTweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
-    Card(
-        Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Column(Modifier.padding(14.dp)) {
-            Text(
-                tweak.name,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Spacer(Modifier.height(6.dp))
-            Text(
-                tweak.summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { viewModel.applyTweak(tweak) }) { Text("Disable") }
-                if (state.isApplied(tweak.id)) {
-                    OutlinedButton(onClick = { viewModel.revertTweak(tweak.id) }) { Text("Restore") }
-                } else {
-                    OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) { Text("Commands") }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun PackageRow(
-    packageName: String,
-    label: String?,
-    installed: Boolean,
-    disabled: Boolean,
-    canWrite: Boolean,
-    onToggle: (Boolean) -> Unit,
-) {
-    Card(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-            .clickable(enabled = canWrite && installed) { onToggle(disabled) },
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                // The name first: a list of reverse-DNS ids is a list of nothing.
-                Text(
-                    label?.takeIf { it.isNotBlank() && it != packageName } ?: packageName,
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                )
-                Text(
-                    packageName + " · " + when {
-                        !installed -> "not on this device"
-                        disabled -> "disabled, tap to restore"
-                        else -> "enabled, tap to disable"
-                    },
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Badge(
-                text = when {
-                    !installed -> "ABSENT"
-                    disabled -> "DISABLED"
-                    else -> "ENABLED"
-                },
-                color = if (disabled) ColorDisabled else ColorEnabled,
-            )
-        }
-    }
-}
-
-private val ColorEnabled = androidx.compose.ui.graphics.Color(0xFF4CAF7D)
-private val ColorDisabled = androidx.compose.ui.graphics.Color(0xFF8A8F98)
+private val ColorEnabled = Color(0xFF2E9E5B)
+private val ColorDisabled = Color(0xFF8A8F98)

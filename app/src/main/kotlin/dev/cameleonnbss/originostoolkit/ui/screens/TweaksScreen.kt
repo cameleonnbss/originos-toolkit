@@ -9,6 +9,8 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,12 +18,16 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -151,50 +157,67 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
     val hint = state.accessHint(tweak)
     val runnable = hint == null
 
+    // The marker is the only feedback that an apply landed, and it used to swap
+    // instantly. Crossfading plus a small scale pop makes the change register
+    // without adding a message for every tap.
+    val markerColor by animateColorAsState(stateColor(applied), tween(320), label = "marker")
+    val markerScale by animateFloatAsState(if (applied) 1.15f else 1f, tween(320), label = "markerScale")
+    val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "chevron")
+
     Card(
         Modifier
             .fillMaxWidth()
-            // A G2 corner here too: the row cards used a stock 12dp circle while
-            // the panels above them are superelliptical, which made the list look
-            // like it came from a different app.
             .animateContentSize(tween(220)),
         shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
     ) {
-        Column(Modifier.padding(14.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                // The marker is the only feedback that an apply landed, and it
-                // used to swap instantly. Crossfading plus a scale pop makes the
-                // change register without adding a toast for every tap.
-                val markerColor by animateColorAsState(stateColor(applied), tween(320), label = "marker")
-                val markerScale by animateFloatAsState(if (applied) 1.15f else 1f, tween(320), label = "markerScale")
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
+            // The header is the whole affordance: tapping anywhere on it opens
+            // the row. Ninety rows each carrying three buttons made the list
+            // look like a control panel rather than a catalogue.
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .clickable { expanded = !expanded },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     if (applied) "●" else "○",
                     color = markerColor,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                     modifier = Modifier.graphicsLayer {
                         scaleX = markerScale
                         scaleY = markerScale
                     },
                 )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    tweak.name,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        tweak.name,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.Medium,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        tweak.summary,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Icon(
+                    Icons.Filled.ExpandMore,
+                    contentDescription = if (expanded) "Hide details" else "Show details",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .graphicsLayer { rotationZ = chevron },
                 )
             }
 
-            Spacer(Modifier.height(6.dp))
-            TweakBadges(tweak)
-
             Spacer(Modifier.height(8.dp))
-            Text(
-                tweak.summary,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            TweakBadges(tweak)
 
             AnimatedVisibility(
                 visible = expanded,
@@ -202,7 +225,7 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                 exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
             ) {
                 Column {
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(10.dp))
                     Text(tweak.details, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(6.dp))
                     Text(
@@ -210,38 +233,38 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-            }
 
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (applied) {
-                    Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
-                        Text("Revert")
+                    // Says what this specific tweak is missing, not "Shizuku is off".
+                    hint?.let {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            it,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
-                    OutlinedButton(onClick = { viewModel.applyTweak(tweak, force = true) }) {
-                        Text("Re-apply")
-                    }
-                } else {
-                    Button(onClick = { viewModel.applyTweak(tweak) }, enabled = runnable) {
-                        Text("Apply")
-                    }
-                    // Previewing stays enabled: the commands are worth seeing
-                    // even when this build cannot run them yet.
-                    OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) { Text("Commands") }
-                }
-                TextButton(onClick = { expanded = !expanded }) {
-                    Text(if (expanded) "Less" else "Details")
-                }
-            }
 
-            // Says what this specific tweak is missing, not "Shizuku is off".
-            hint?.let {
-                Text(
-                    it,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        if (applied) {
+                            Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
+                                Text("Revert")
+                            }
+                            OutlinedButton(onClick = { viewModel.applyTweak(tweak, force = true) }) {
+                                Text("Re-apply")
+                            }
+                        } else {
+                            Button(onClick = { viewModel.applyTweak(tweak) }, enabled = runnable) {
+                                Text("Apply")
+                            }
+                            // Previewing stays enabled: the commands are worth seeing
+                            // even when this build cannot run them yet.
+                            OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) {
+                                Text("Commands")
+                            }
+                        }
+                    }
+                }
             }
         }
     }

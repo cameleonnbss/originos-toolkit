@@ -8,13 +8,15 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
@@ -33,11 +35,13 @@ import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
-import dev.cameleonnbss.originostoolkit.ui.components.KeyValueRow
+import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
+import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
-import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 
 /**
  * The flagship screen: pick a refresh rate per app.
@@ -45,6 +49,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
  * OriginOS decides for you which apps are allowed to run above 60/90 Hz. This
  * lets you decide instead, and keeps the battery honest by restoring the
  * original values the moment you leave the app.
+ *
+ * The page is ordered by what someone actually came here for: what the panel
+ * is doing right now, then the one switch that makes the rest work, then the
+ * apps. Everything else is a footnote underneath.
  */
 @Composable
 fun RefreshScreen(
@@ -59,97 +67,144 @@ fun RefreshScreen(
         if (state.apps.isEmpty()) viewModel.loadApps()
     }
 
+    val services = listOfNotNull(
+        state.currentRefreshRate?.let { "%.0f Hz now".format(it) },
+        state.supportedRates.takeIf { it.isNotEmpty() }
+            ?.joinToString(" · ") { "%.0f".format(it) }
+    ).joinToString("  ·  ")
+
     Column(
         Modifier
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        SectionCard(title = "Panel") {
-            KeyValueRow("Refresh now", state.currentRefreshRate?.let { "%.0f Hz".format(it) } ?: "—")
-            KeyValueRow(
-                "Supported",
-                state.supportedRates.takeIf { it.isNotEmpty() }
-                    ?.joinToString(", ") { "%.0f".format(it) } ?: "—",
-            )
-            KeyValueRow("Peak setting", state.snapshot?.peakRefreshRate ?: "system default")
-            KeyValueRow("Minimum setting", state.snapshot?.minRefreshRate ?: "system default")
-        }
-
-        SectionCard(
-            title = "Watcher",
-            subtitle = "Pins the refresh rate of the app in the foreground, and puts it back when you leave.",
+        // The one number worth reading from across the room.
+        SectionGroup(
+            title = "Panel",
+            caption = services.ifBlank { null },
         ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text("Per-app refresh rate", style = MaterialTheme.typography.bodyLarge)
+            GroupRow(
+                title = "Refresh now",
+                description = "What the screen is doing at this moment.",
+                trailing = {
                     Text(
-                        when {
-                            state.watcherEnabled -> "Running"
-                            !state.canWrite -> "Needs Shizuku"
-                            else -> "Stopped"
-                        },
-                        style = MaterialTheme.typography.bodySmall,
+                        state.currentRefreshRate?.let { "%.0f Hz".format(it) } ?: "—",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                },
+            )
+            GroupRow(
+                title = "Peak setting",
+                description = "The highest rate the system will allow.",
+                trailing = {
+                    Text(
+                        state.snapshot?.peakRefreshRate ?: "system default",
+                        style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                }
-                Switch(
-                    checked = state.watcherEnabled,
-                    onCheckedChange = { if (!viewModel.toggleWatcher()) onRequestUsageAccess() },
-                )
-            }
-
-            Spacer(Modifier.height(12.dp))
-            Text(
-                "Default rate for apps without their own entry",
-                style = MaterialTheme.typography.labelLarge,
+                },
             )
-            Spacer(Modifier.height(8.dp))
-            val options = buildList {
-                add("0" to "System default")
-                state.supportedRates.forEach { add(it.toInt().toString() to "${it.toInt()} Hz") }
-                if (state.supportedRates.none { it >= 144f }) add("144" to "144 Hz")
-            }
-            PillRow(
-                options = options,
-                selected = state.defaultRefreshRate.toString(),
-                onSelect = { value -> viewModel.setDefaultRefreshRate(value?.toIntOrNull() ?: 0) },
-                allLabel = "System default",
+            GroupRowLast(
+                title = "Default for other apps",
+                description = "Used for any app without its own override below.",
+                trailing = {
+                    Text(
+                        state.defaultRefreshRate.takeIf { it > 0 }?.let { "$it Hz" } ?: "system",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                content = {
+                    val options = buildList {
+                        add("0" to "System default")
+                        state.supportedRates.forEach { add(it.toInt().toString() to "${it.toInt()} Hz") }
+                        if (state.supportedRates.none { it >= 144f }) add("144" to "144 Hz")
+                    }
+                    PillRow(
+                        options = options,
+                        selected = state.defaultRefreshRate.toString(),
+                        onSelect = { value ->
+                            viewModel.setDefaultRefreshRate(value?.toIntOrNull() ?: 0)
+                        },
+                        allLabel = "System default",
+                    )
+                },
             )
         }
 
-        SectionCard(
-            title = "Per-app overrides",
-            subtitle = "${state.perAppRates.size} app(s) pinned. Tap an app to change or remove its rate.",
+        SectionGroup(
+            title = "Watcher",
+            caption = "Pins the rate of whatever is in front, and gives it back when you leave.",
         ) {
-            SearchField(query, { query = it }, "Search installed apps")
-            Spacer(Modifier.height(10.dp))
+            GroupRowLast(
+                title = "Follow the foreground app",
+                description = when {
+                    state.watcherEnabled -> "Running."
+                    !state.canWrite -> "Needs Shizuku or the system-settings grant."
+                    else -> "Off. Needs usage access to know which app is in front."
+                },
+                trailing = {
+                    Switch(
+                        checked = state.watcherEnabled,
+                        onCheckedChange = { if (!viewModel.toggleWatcher()) onRequestUsageAccess() },
+                    )
+                },
+            )
+        }
 
+        SectionGroup(
+            title = "Per-app overrides",
+            caption = "${state.perAppRates.size} app(s) pinned.",
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                SearchField(query, { query = it }, "Search installed apps")
+                if (state.perAppRates.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    TextButton(
+                        onClick = { viewModel.clearPerAppRates() },
+                        modifier = Modifier.padding(start = 0.dp),
+                    ) { Text("Clear every override") }
+                }
+            }
             if (state.apps.isEmpty()) {
-                EmptyHint("No app list yet. Tap refresh to read the launcher apps.")
-                Button(onClick = { viewModel.loadApps() }) { Text("Load apps") }
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    EmptyHint("No app list yet. Tap refresh to read the launcher apps.")
+                    Button(onClick = { viewModel.loadApps() }) { Text("Load apps") }
+                }
             } else {
                 val filtered = state.apps.filter {
                     query.isBlank() ||
                         it.label.contains(query, ignoreCase = true) ||
                         it.packageName.contains(query, ignoreCase = true)
                 }
-                if (filtered.isEmpty()) {
-                    EmptyHint("Nothing matches \"$query\".")
+                // Pinned apps sort to the top: the list is long and the ones you
+                // set are the ones you come back to.
+                val ordered = filtered.sortedByDescending { state.perAppRates[it.packageName] != null }
+                if (ordered.isEmpty()) {
+                    Column(Modifier.padding(16.dp)) { EmptyHint("Nothing matches \"$query\".") }
                 }
-                filtered.take(120).forEach { app ->
-                    AppRow(
-                        app = app,
-                        rate = state.perAppRates[app.packageName],
+                ordered.take(120).forEachIndexed { index, app ->
+                    val rate = state.perAppRates[app.packageName]
+                    GroupRow(
+                        title = app.displayLabel(),
+                        description = app.packageName,
+                        divider = index != ordered.take(120).lastIndex,
                         onClick = { editing = app },
+                        trailing = {
+                            if (rate != null) {
+                                Badge("$rate Hz", MaterialTheme.colorScheme.primary)
+                            } else {
+                                Text(
+                                    "default",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        },
                     )
-                }
-                if (state.perAppRates.isNotEmpty()) {
-                    Spacer(Modifier.height(10.dp))
-                    OutlinedButton(onClick = { viewModel.clearPerAppRates() }) {
-                        Text("Clear every override")
-                    }
                 }
             }
         }
@@ -166,39 +221,6 @@ fun RefreshScreen(
             },
             onDismiss = { editing = null },
         )
-    }
-}
-
-@Composable
-private fun AppRow(app: AppEntry, rate: Int?, onClick: () -> Unit) {
-    Card(
-        Modifier
-            .fillMaxWidth()
-            .padding(vertical = 3.dp)
-            .clickable(onClick = onClick),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                Text(app.displayLabel(), style = MaterialTheme.typography.bodyLarge)
-                Text(
-                    app.packageName,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Text(
-                rate?.let { "$it Hz" } ?: "default",
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = if (rate != null) {
-                    MaterialTheme.colorScheme.primary
-                } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
-                },
-            )
-            Spacer(Modifier.width(8.dp))
-        }
     }
 }
 
@@ -223,18 +245,28 @@ private fun RatePickerDialog(
                         Modifier
                             .fillMaxWidth()
                             .clickable { onPick(option.first) }
-                            .padding(vertical = 10.dp),
+                            .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            (if (selected) "● " else "○ ") + option.second,
+                            option.second,
                             style = MaterialTheme.typography.bodyLarge,
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                             color = if (selected) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.onSurface
                             },
+                            modifier = Modifier.weight(1f),
                         )
+                        if (selected) {
+                            Icon(
+                                Icons.Filled.Check,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
                     }
                 }
             }

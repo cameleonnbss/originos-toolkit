@@ -16,7 +16,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cameleonnbss.originostoolkit.core.model.Risk
 
 // ---------------------------------------------------------------------------
@@ -84,9 +86,9 @@ private val DarkColors = darkColorScheme(
     // Translucent card fills, so the aura behind the page bleeds through the
     // panels instead of being covered by them.
     surfaceContainerLowest = Color(0xFF05070A),
-    surfaceContainerLow = Color(0xE60D1116),
-    surfaceContainer = Color(0xE6141922),
-    surfaceContainerHigh = Color(0xE61B2129),
+    surfaceContainerLow = Color(0xFF0D1116),
+    surfaceContainer = Color(0xFF151A22),
+    surfaceContainerHigh = Color(0xFF1B2129),
     surfaceContainerHighest = Color(0xFF232A33),
     surfaceBright = Color(0xFF2B333D),
     surfaceDim = Color(0xFF07090C),
@@ -121,7 +123,7 @@ private val LightColors = lightColorScheme(
 
     // The pale grey OriginOS uses behind white grouped cards, rather than pure
     // white — which is what makes the grouped-card layout read as a system app.
-    background = Color(0xFFF1F3F6),
+    background = Color(0xFFEDF0F4),
     onBackground = Color(0xFF101418),
     surface = Color(0xFFFCFDFE),
     onSurface = Color(0xFF101418),
@@ -129,15 +131,15 @@ private val LightColors = lightColorScheme(
     onSurfaceVariant = Color(0xFF59616E),
 
     surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xF2F7F9FC),
-    surfaceContainer = Color(0xE6FFFFFF),
-    surfaceContainerHigh = Color(0xF2FFFFFF),
+    surfaceContainerLow = Color(0xFFF7F9FC),
+    surfaceContainer = Color(0xFFFFFFFF),
+    surfaceContainerHigh = Color(0xFFF2F5F9),
     surfaceContainerHighest = Color(0xFFE2E8F0),
     surfaceBright = Color(0xFFFFFFFF),
     surfaceDim = Color(0xFFE4E8EE),
 
-    outline = Color(0xFFBFC7D2),
-    outlineVariant = Color(0xFFDCE3EB),
+    outline = Color(0xFFAEB8C4),
+    outlineVariant = Color(0xFFD7DEE7),
     inverseSurface = Color(0xFF2B3138),
     inverseOnSurface = Color(0xFFF1F3F6),
     error = Color(0xFFB3261E),
@@ -166,6 +168,79 @@ private val OriginShapes = Shapes(
     extraLarge = G2CornerShape(38.dp),
 )
 
+/**
+ * The type scale, tightened by hand.
+ *
+ * The default Material scale is legible but slack: `bodyLarge` is 16sp with a
+ * 24sp line box and full default tracking, which is what makes a list of
+ * settings read as a wall of loose text. OriginOS runs its rows tighter and
+ * slightly smaller, with more contrast between a row's title and its caption.
+ * So: body down a touch, line heights pulled in, titles with negative tracking
+ * (large text needs less), and captions with positive tracking to keep them
+ * from blurring together.
+ */
+private val OriginTypography: Typography = Typography().let { base ->
+    base.copy(
+        displaySmall = base.displaySmall.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.5).sp,
+        ),
+        headlineMedium = base.headlineMedium.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.4).sp,
+        ),
+        headlineSmall = base.headlineSmall.copy(
+            fontWeight = FontWeight.Bold,
+            letterSpacing = (-0.3).sp,
+        ),
+        titleLarge = base.titleLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = (-0.2).sp,
+        ),
+        titleMedium = base.titleMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 15.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.sp,
+        ),
+        titleSmall = base.titleSmall.copy(
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            lineHeight = 18.sp,
+        ),
+        bodyLarge = base.bodyLarge.copy(
+            fontSize = 14.5.sp,
+            lineHeight = 20.sp,
+            letterSpacing = 0.sp,
+        ),
+        bodyMedium = base.bodyMedium.copy(
+            fontSize = 13.5.sp,
+            lineHeight = 19.sp,
+            letterSpacing = 0.sp,
+        ),
+        bodySmall = base.bodySmall.copy(
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            letterSpacing = 0.1.sp,
+        ),
+        labelLarge = base.labelLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 13.sp,
+            letterSpacing = 0.sp,
+        ),
+        labelMedium = base.labelMedium.copy(
+            fontWeight = FontWeight.SemiBold,
+            fontSize = 11.sp,
+            letterSpacing = 0.4.sp,
+        ),
+        labelSmall = base.labelSmall.copy(
+            fontWeight = FontWeight.Medium,
+            fontSize = 10.sp,
+            letterSpacing = 0.5.sp,
+        ),
+    )
+}
+
 @Composable
 fun ToolkitTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -173,7 +248,7 @@ fun ToolkitTheme(
 ) {
     MaterialTheme(
         colorScheme = if (darkTheme) DarkColors else LightColors,
-        typography = Typography(),
+        typography = OriginTypography,
         shapes = OriginShapes,
         content = content,
     )

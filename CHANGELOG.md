@@ -8,6 +8,41 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.6.0] — 2026-12-05
+
+The interface rebuild: rows instead of panels, five tabs instead of seven.
+
+### Changed
+
+- **The interface is built from rows, not from a stack of titled cards.** Every screen had
+  become a column of outlined panels with the section name set inside the panel, competing
+  with the content for the same weight. Titles are now quiet uppercase captions above each
+  plate, and the plates hold rows: a name, one line explaining it, a control on the right,
+  a hairline between neighbours. This is how OriginOS, iOS and Material 3's own grouped
+  lists are built, and it is what makes a long settings page scannable instead of a
+  headline per screenful.
+- **The bottom bar has five tabs, not seven.** Discover and Settings pushed the count past
+  anything a bottom bar can carry: at seven every label was truncated and the icons stopped
+  being distinguishable. Both moved to the header, where they read as "go somewhere else".
+- **Cards are opaque.** Half the plate colours were translucent (`0xE6FFFFFF` and friends),
+  so every panel took its final colour from whatever happened to be behind it and the whole
+  app read as washed out. They are solid now, with one background behind them.
+- **The type scale is tightened.** Body copy was 16sp on a 24sp line box with default
+  tracking, which is legible and slack. Rows are slightly smaller with pulled-in line
+  heights, titles carry negative tracking, captions positive tracking — the contrast
+  between a row's title and its caption is what makes one readable at a glance.
+- **A tweak is one row that opens.** Ninety tweaks each rendered three buttons at once, so
+  the list read as a control panel rather than a catalogue. The row now shows the name, the
+  summary and its badges; tapping it opens the details and the actions, and the chevron
+  turns to say so.
+- **The selected filter is filled.** In every pill row the chosen option was simply a
+  disabled outline, which reads as "unavailable"; it is now a filled pill and the rest are
+  quiet.
+- **Per-app refresh overrides sort to the top** of the app list, because the apps you have
+  already set are the ones you come back to.
+- **A rate dialog shows a real check mark** instead of the characters `●` and `○` set as
+  text.
+
 ## [1.5.1] — 2026-12-05
 
 The release where no single command can hang the app, and the interface stops

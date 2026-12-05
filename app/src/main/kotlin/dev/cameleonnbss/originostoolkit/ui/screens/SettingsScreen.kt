@@ -9,6 +9,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -20,7 +25,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -31,11 +35,14 @@ import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
-import dev.cameleonnbss.originostoolkit.ui.components.KeyValueRow
+import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
+import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
-import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
+import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 
 @Composable
 fun SettingsScreen(
@@ -60,150 +67,198 @@ fun SettingsScreen(
             .fillMaxWidth()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        SectionCard(
+        SectionGroup(
             title = "Special access",
-            subtitle = "Two grants, both revocable from the system settings screen.",
+            caption = "Two grants, both revocable from the system settings screen.",
         ) {
             PermissionRow(
                 label = "Display over other apps",
+                description = "Draws the frame-rate overlay on top of other apps.",
                 granted = permissions.overlay,
                 onGrant = onRequestOverlayAccess,
             )
-            Spacer(Modifier.height(10.dp))
             PermissionRow(
-                label = "Usage access (which app is in front)",
+                label = "Usage access",
+                description = "Tells the watcher which app is in front.",
                 granted = permissions.usage,
                 onGrant = onRequestUsageAccess,
+                last = true,
             )
         }
 
-        SectionCard(
+        SectionGroup(
             title = stringResource(R.string.settings_language_title),
-            subtitle = stringResource(R.string.settings_language_summary),
+            caption = stringResource(R.string.settings_language_summary),
         ) {
-            PillRow(
-                options = AppLanguage.CHOICES,
-                selected = language.ifBlank { null },
-                onSelect = { tag ->
-                    val next = tag ?: AppLanguage.SYSTEM
-                    if (next != language) {
-                        language = next
-                        AppLanguage.apply(context, prefs, next)
-                    }
-                },
-                allLabel = stringResource(R.string.settings_language_system),
-            )
-        }
-
-        SectionCard(title = "How the no-root part works") {
-            Text(
-                "This app never requests root. Every privileged action is a command sent " +
-                    "through Shizuku, which runs it as the shell user — the same identity as " +
-                    "`adb shell`. Anything applied can be undone, and uninstalling the app " +
-                    "leaves the system exactly as it found it.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { onOpenUrl("https://shizuku.rikka.app/guide/setup/") }) {
-                    Text("Setup guide")
-                }
-                OutlinedButton(onClick = { viewModel.sampleSurfaceFlinger() }) {
-                    Text("Run a diagnostic")
-                }
+            Column(Modifier.padding(16.dp)) {
+                PillRow(
+                    options = AppLanguage.CHOICES,
+                    selected = language.ifBlank { null },
+                    onSelect = { tag ->
+                        val next = tag ?: AppLanguage.SYSTEM
+                        if (next != language) {
+                            language = next
+                            AppLanguage.apply(context, prefs, next)
+                        }
+                    },
+                    allLabel = stringResource(R.string.settings_language_system),
+                )
             }
         }
 
-        SectionCard(title = "Catalog") {
-            KeyValueRow("Tweaks", state.catalog.tweaks.size.toString())
-            KeyValueRow("Profiles", state.catalog.profiles.size.toString())
-            KeyValueRow("Curated entries", state.catalog.awesome.sumOf { it.entries.size }.toString())
-            KeyValueRow("Catalog version", state.catalog.version.toString())
-            KeyValueRow("Updated", state.catalog.updatedAt.ifBlank { "—" })
-            state.catalogError?.let {
-                KeyValueRow("Error", it)
-            }
-        }
-
-        SectionCard(
+        SectionGroup(
             title = "Experimental tweaks",
-            subtitle = "Real commands whose outcome depends on your OriginOS build.",
+            caption = "Real commands whose outcome depends on your OriginOS build.",
         ) {
-            SwitchRow(
-                label = "Unlock the experimental category",
+            GroupRowLast(
+                title = "Unlock the experimental category",
                 description = "They run the same probe-then-journal dance as everything else, " +
                     "but they are not verified on every build.",
-                checked = state.experimentalEnabled,
-                onChange = { viewModel.setExperimental(it) },
+                trailing = {
+                    Switch(
+                        checked = state.experimentalEnabled,
+                        onCheckedChange = { viewModel.setExperimental(it) },
+                    )
+                },
             )
         }
 
-        SectionCard(
+        SectionGroup(
             title = "Revert journal",
-            subtitle = "The exact inverse of every change made from this app.",
+            caption = "The exact inverse of every change made from this app, captured before " +
+                "each write.",
         ) {
             if (state.journal.isEmpty()) {
-                EmptyHint(
-                    "Empty. Applying a tweak records its previous value here *before* anything " +
-                        "is written, so a revert is always exact.",
-                )
-            } else {
-                state.journal.forEach { entry ->
-                    Row(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 6.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(entry.name, style = MaterialTheme.typography.bodyMedium)
-                            Text(
-                                "${entry.tweakId} · ${entry.appliedAt} · ${entry.inverse.size} inverse op(s)",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        TextButton(onClick = { viewModel.revertTweak(entry.tweakId) }) { Text("Revert") }
-                    }
+                Column(Modifier.padding(16.dp)) {
+                    EmptyHint("Empty. Anything you apply is recorded here first.")
                 }
-                Spacer(Modifier.height(8.dp))
-                OutlinedButton(onClick = { confirmRevertAll = true }) { Text("Revert everything") }
-            }
-        }
-
-        SectionCard(
-            title = "Panic reset",
-            subtitle = "For the one bad case: a density that makes the UI hard to read.",
-        ) {
-            Text(
-                "Restores factory display density and window size, then replays the whole " +
-                    "journal in reverse. Safe to run twice.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(10.dp))
-            Button(onClick = { confirmPanic = true }) { Text("Run panic reset") }
-        }
-
-        SectionCard(title = "About") {
-            KeyValueRow("Version", BuildConfig.VERSION_NAME)
-            KeyValueRow("Package", BuildConfig.APPLICATION_ID)
-            KeyValueRow("Network permission", "none")
-            KeyValueRow("Telemetry", "none")
-            Spacer(Modifier.height(10.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(
-                    onClick = { onOpenUrl("https://github.com/cameleonnbss/originos-toolkit") },
-                ) { Text("Source code") }
-                OutlinedButton(
-                    onClick = {
-                        onOpenUrl("https://github.com/cameleonnbss/originos-toolkit/blob/main/LICENSE")
+            } else {
+                state.journal.forEachIndexed { index, entry ->
+                    GroupRow(
+                        title = entry.name,
+                        description = "${entry.tweakId} · ${entry.appliedAt} · " +
+                            "${entry.inverse.size} inverse op(s)",
+                        divider = true,
+                        trailing = {
+                            TextButton(onClick = { viewModel.revertTweak(entry.tweakId) }) {
+                                Text("Undo")
+                            }
+                        },
+                    )
+                }
+                GroupRowLast(
+                    title = "Revert everything",
+                    description = "All ${state.journal.size} entry(ies), in reverse order.",
+                    trailing = {
+                        TextButton(onClick = { confirmRevertAll = true }) { Text("Revert") }
                     },
-                ) { Text("MIT licence") }
+                )
             }
+        }
+
+        // The one destructive action in the app, so it gets its own plate and a
+        // sentence rather than a button sitting next to "Revert everything".
+        SectionGroup(
+            title = "Panic reset",
+            caption = "Restores factory display density and window size, then replays the " +
+                "whole journal in reverse. Safe to run twice.",
+        ) {
+            GroupRowLast(
+                title = "Put the display back",
+                description = "For the one bad case: a density that makes the UI hard to read.",
+                leading = { RowIcon(Icons.Filled.Block) },
+                trailing = {
+                    OutlinedButton(onClick = { confirmPanic = true }) { Text("Reset") }
+                },
+            )
+        }
+
+        SectionGroup(
+            title = "How the no-root part works",
+            caption = "This app never requests root. Every privileged action is a command sent " +
+                "through Shizuku, which runs it as the shell user, the same identity as adb " +
+                "shell. Anything applied can be undone, and uninstalling the app leaves the " +
+                "system exactly as it found it.",
+        ) {
+            GroupRow(
+                title = "Setup guide",
+                description = "How to start Shizuku with wireless debugging.",
+                leading = { RowIcon(Icons.Filled.Terminal) },
+                onClick = { onOpenUrl("https://shizuku.rikka.app/guide/setup/") },
+            )
+            GroupRowLast(
+                title = "Run a diagnostic",
+                description = "Samples surface latencies and shows the raw output.",
+                leading = { RowIcon(Icons.Filled.Description) },
+                onClick = { viewModel.sampleSurfaceFlinger() },
+            )
+        }
+
+        SectionGroup(
+            title = "Catalog",
+            caption = "Read from the copy bundled in the APK; nothing is downloaded.",
+        ) {
+            val rows = listOf(
+                "Tweaks" to state.catalog.tweaks.size.toString(),
+                "Profiles" to state.catalog.profiles.size.toString(),
+                "Curated entries" to state.catalog.awesome.sumOf { it.entries.size }.toString(),
+                "Catalog version" to state.catalog.version.toString(),
+                "Updated" to state.catalog.updatedAt.ifBlank { "—" },
+            )
+            rows.forEachIndexed { index, row ->
+                GroupRow(
+                    title = row.first,
+                    divider = index != rows.lastIndex,
+                    trailing = {
+                        Text(
+                            row.second,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    },
+                )
+            }
+            state.catalogError?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(16.dp),
+                )
+            }
+        }
+
+        SectionGroup(title = "About") {
+            GroupRow(
+                title = "Source code",
+                description = "github.com/cameleonnbss/originos-toolkit",
+                leading = { RowIcon(Icons.Filled.Description) },
+                onClick = { onOpenUrl("https://github.com/cameleonnbss/originos-toolkit") },
+            )
+            GroupRow(
+                title = "MIT licence",
+                leading = { RowIcon(Icons.Filled.Lock) },
+                onClick = {
+                    onOpenUrl("https://github.com/cameleonnbss/originos-toolkit/blob/main/LICENSE")
+                },
+            )
+            GroupRow(
+                title = "Version",
+                divider = true,
+                trailing = {
+                    Text(
+                        "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+            )
+            GroupRowLast(
+                title = "Network and telemetry",
+                trailing = { Badge("NONE", MaterialTheme.colorScheme.onSurfaceVariant) },
+            )
         }
 
         Spacer(Modifier.height(8.dp))
@@ -242,38 +297,33 @@ fun SettingsScreen(
 data class PermissionsState(val overlay: Boolean, val usage: Boolean)
 
 @Composable
-private fun PermissionRow(label: String, granted: Boolean, onGrant: () -> Unit) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyMedium)
-            Text(
-                if (granted) "granted" else "not granted",
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (!granted) {
+private fun PermissionRow(
+    label: String,
+    description: String,
+    granted: Boolean,
+    onGrant: () -> Unit,
+    last: Boolean = false,
+) {
+    val action: @Composable () -> Unit = {
+        if (granted) {
+            Badge("GRANTED", MaterialTheme.colorScheme.primary)
+        } else {
             OutlinedButton(onClick = onGrant) { Text("Grant") }
         }
     }
-}
-
-@Composable
-private fun SwitchRow(
-    label: String,
-    description: String,
-    checked: Boolean,
-    onChange: (Boolean) -> Unit,
-) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge)
-            Text(
-                description,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
+    if (last) {
+        GroupRowLast(
+            title = label,
+            description = description,
+            leading = { RowIcon(Icons.Filled.Lock) },
+            trailing = action,
+        )
+    } else {
+        GroupRow(
+            title = label,
+            description = description,
+            leading = { RowIcon(Icons.Filled.Lock) },
+            trailing = action,
+        )
     }
 }
