@@ -172,7 +172,18 @@ def _confirm(question: str, assume_yes: bool) -> bool:
             + "not a terminal. Re-run with --yes (or --dry-run to look first)."
         )
         return False
-    answer = input(f"{question} [y/N] ").strip().lower()
+    try:
+        answer = input(f"{question} [y/N] ").strip().lower()
+    except (EOFError, KeyboardInterrupt):
+        # Closed stdin, Ctrl-D, Ctrl-C. On Windows a redirected console can still
+        # report isatty(), so this is reachable without a pipe in sight — and it
+        # must never surface as an EOFError traceback.
+        print(
+            "\n"
+            + paint("refusing to continue: ", "red")
+            + "no answer was read. Re-run with --yes (or --dry-run to look first)."
+        )
+        return False
     return answer in ("y", "yes")
 
 

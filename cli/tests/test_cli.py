@@ -9,6 +9,7 @@ import os
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from . import CATALOG_DIR
 from originos_toolkit.cli import EXIT_ERROR, EXIT_OK, EXIT_USAGE, main
@@ -129,6 +130,16 @@ class ApplyTests(CliTestCase):
     def test_apply_without_a_tty_and_without_yes_refuses(self) -> None:
         code, out = run("apply", "--catalog", str(CATALOG_DIR), "force-max-refresh-rate")
         self.assertIn(code, (EXIT_ERROR,))
+        self.assertIn("refusing to continue", out)
+
+    def test_apply_refuses_when_stdin_ends_before_an_answer(self) -> None:
+        # A terminal that reports isatty() but cannot be read — a redirected
+        # Windows console, a closed pipe — used to escape as an EOFError.
+        with mock.patch("sys.stdin.isatty", return_value=True), mock.patch(
+            "builtins.input", side_effect=EOFError
+        ):
+            code, out = run("apply", "--catalog", str(CATALOG_DIR), "force-max-refresh-rate")
+        self.assertEqual(code, EXIT_ERROR, out)
         self.assertIn("refusing to continue", out)
 
     def test_revert_requires_an_id_or_all(self) -> None:
