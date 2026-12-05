@@ -6,6 +6,13 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [1.5.1] — 2026-12-05
+
+The release where no single command can hang the app, and the interface stops
+snapping.
+
 ### Added
 
 - **Search boxes can be cleared.** Four screens each rolled their own text field and none of
