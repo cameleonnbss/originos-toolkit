@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.core.model.AwesomeEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 // ToolkitViewModel is kept in the signature so the screen can grow actions later.
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
@@ -90,9 +91,11 @@ fun AwesomeScreen(
             if (entries.isEmpty()) return@forEach
 
             SectionCard(title = section.name, subtitle = section.blurb.ifBlank { null }) {
-                entries.forEach { entry ->
-                    EntryRow(entry, onOpenUrl)
-                    Spacer(Modifier.height(10.dp))
+                entries.forEachIndexed { index, entry ->
+                    AppearIn(index) {
+                        EntryRow(entry, onOpenUrl)
+                        Spacer(Modifier.height(10.dp))
+                    }
                 }
             }
         }
@@ -107,6 +110,7 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
         Modifier
             .fillMaxWidth()
             .clickable { onOpenUrl(entry.url) },
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.padding(12.dp)) {

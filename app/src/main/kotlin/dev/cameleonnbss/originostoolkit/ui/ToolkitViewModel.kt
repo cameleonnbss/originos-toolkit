@@ -22,6 +22,7 @@ import dev.cameleonnbss.originostoolkit.core.shell.ShizukuState
 import dev.cameleonnbss.originostoolkit.service.FpsOverlayService
 import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
 import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -112,6 +113,9 @@ data class ToolkitUiState(
 }
 
 class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
+
+    /** Held for the duration of one unit of background work. */
+    private val work = java.util.concurrent.Semaphore(1, true)
 
     private val _state = MutableStateFlow(
         ToolkitUiState(
@@ -233,7 +237,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     // -- applying ----------------------------------------------------------
 
-    fun applyTweak(tweak: Tweak, force: Boolean = false) = background {
+    fun applyTweak(tweak: Tweak, force: Boolean = false) = exclusive {
         try {
             val result = container.engine.apply(tweak, force = force)
             _state.update { it.copy(lastResult = result) }
@@ -243,7 +247,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun applyIds(ids: List<String>) = background {
+    fun applyIds(ids: List<String>) = exclusive {
         val results = container.catalog.resolve(ids).mapNotNull { tweak ->
             runCatching { container.engine.apply(tweak) }.getOrNull()
         }
@@ -267,7 +271,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         refreshJournal()
     }
 
-    fun revertTweak(tweakId: String) = background {
+    fun revertTweak(tweakId: String) = exclusive {
         try {
             val result = container.engine.revert(container.catalog.tweak(tweakId), tweakId)
             _state.update { it.copy(lastResult = result) }
@@ -277,7 +281,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun revertAll() = background {
+    fun revertAll() = exclusive {
         val results = container.engine.revertAll()
         _state.update {
             it.copy(
@@ -292,7 +296,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * Reachable even when the UI is unusable: factory display metrics first,
      * then every journaled change.
      */
-    fun panicReset() = background {
+    fun panicReset() = exclusive {
         val results = container.engine.panicReset()
         _state.update {
             it.copy(
@@ -364,7 +368,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
-    fun setPackageEnabled(packageName: String, enabled: Boolean) = background {
+    fun setPackageEnabled(packageName: String, enabled: Boolean) = exclusive {
         val command = if (enabled) {
             "pm enable --user 0 $packageName"
         } else {
@@ -539,17 +543,50 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     // -- plumbing ----------------------------------------------------------
 
+    /**
+     * Runs one unit of work off the main thread, and only one at a time.
+     *
+     * Every command here goes through the same single-connection shell helper,
+     * so a second apply issued while the first is running races it for the same
+     * binder — and the journal ends up with an entry that does not describe what
+     * the device actually did. Callers that can change state use [exclusive] to
+     * refuse politely instead; this guard is the last line of defence.
+     */
     private fun background(block: suspend () -> Unit) {
+        if (!work.tryAcquire()) return
         viewModelScope.launch {
             _state.update { it.copy(busy = true) }
             try {
                 withContext(Dispatchers.IO) { block() }
+            } catch (error: CancellationException) {
+                throw error
             } catch (error: Exception) {
                 _state.update { it.copy(message = error.message ?: error::class.java.simpleName) }
             } finally {
+                work.release()
                 _state.update { it.copy(busy = false) }
             }
         }
+    }
+
+    /**
+     * Like [background], but tells the user why nothing happened when something
+     * else is already in flight, instead of silently dropping the tap.
+     *
+     * Reserved for work that changes the device or the journal — applying,
+     * reverting, enabling a package. Reads stay on plain [background]: queueing
+     * two refreshes behind each other is harmless and keeps the screen fresh.
+     */
+    private fun exclusive(block: suspend () -> Unit) {
+        // A one-permit semaphore: zero permits left means the previous action
+        // is still running.
+        if (work.availablePermits() == 0) {
+            _state.update {
+                it.copy(message = "Still working on the previous action — one moment.")
+            }
+            return
+        }
+        background(block)
     }
 
     private fun String.toPackageSet(): Set<String> = lineSequence()

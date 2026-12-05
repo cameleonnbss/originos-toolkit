@@ -1,5 +1,14 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,14 +34,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
+import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
@@ -84,7 +96,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             )
         }
 
-        QueryField(query, { query = it })
+        SearchField(query, { query = it }, "Search tweaks, ids and summaries")
 
         NoShizukuToggle(
             checked = noShizukuOnly,
@@ -98,8 +110,8 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
-        tweaks.forEach { tweak ->
-            TweakCard(tweak, state, viewModel)
+        tweaks.forEachIndexed { index, tweak ->
+            AppearIn(index) { TweakCard(tweak, state, viewModel) }
         }
 
         if (tweaks.isEmpty()) {
@@ -133,22 +145,6 @@ private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count
 }
 
 @Composable
-private fun QueryField(query: String, onQueryChange: (String) -> Unit) {
-    OutlinedTextFieldRow(query, onQueryChange)
-}
-
-@Composable
-private fun OutlinedTextFieldRow(query: String, onQueryChange: (String) -> Unit) {
-    androidx.compose.material3.OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
-        singleLine = true,
-        placeholder = { Text("Search tweaks") },
-    )
-}
-
-@Composable
 private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
     var expanded by remember(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
@@ -156,15 +152,30 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
     val runnable = hint == null
 
     Card(
-        Modifier.fillMaxWidth(),
+        Modifier
+            .fillMaxWidth()
+            // A G2 corner here too: the row cards used a stock 12dp circle while
+            // the panels above them are superelliptical, which made the list look
+            // like it came from a different app.
+            .animateContentSize(tween(220)),
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Column(Modifier.padding(14.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                // The marker is the only feedback that an apply landed, and it
+                // used to swap instantly. Crossfading plus a scale pop makes the
+                // change register without adding a toast for every tap.
+                val markerColor by animateColorAsState(stateColor(applied), tween(320), label = "marker")
+                val markerScale by animateFloatAsState(if (applied) 1.15f else 1f, tween(320), label = "markerScale")
                 Text(
                     if (applied) "●" else "○",
-                    color = stateColor(applied),
+                    color = markerColor,
                     style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = markerScale
+                        scaleY = markerScale
+                    },
                 )
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -185,15 +196,21 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            if (expanded) {
-                Spacer(Modifier.height(8.dp))
-                Text(tweak.details, style = MaterialTheme.typography.bodySmall)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    "OriginOS: ${tweak.originOs.joinToString(", ").ifEmpty { "any" }}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(tween(200)) + fadeIn(tween(200)),
+                exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
+            ) {
+                Column {
+                    Spacer(Modifier.height(8.dp))
+                    Text(tweak.details, style = MaterialTheme.typography.bodySmall)
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "OriginOS: ${tweak.originOs.joinToString(", ").ifEmpty { "any" }}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
 
             Spacer(Modifier.height(10.dp))

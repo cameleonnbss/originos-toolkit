@@ -5,6 +5,7 @@ import android.os.Binder
 import android.os.Parcel
 import java.io.BufferedReader
 import java.io.InputStreamReader
+import java.util.concurrent.TimeUnit
 
 /**
  * Runs commands as the user Shizuku started this object with.
@@ -71,15 +72,69 @@ class ShellBinder(@Suppress("UNUSED_PARAMETER") context: Context?) : Binder() {
             // classic way an exec helper deadlocks.
             .redirectErrorStream(true)
             .start()
-        val output = BufferedReader(InputStreamReader(process.inputStream)).use { it.readText() }
-        val code = process.waitFor()
-        ShellProtocol.encode(code, output)
+
+        // The output is drained on its own thread so the wait below can be
+        // bounded. Reading it inline would block for as long as the command
+        // runs, and a command that never returns (a daemon in the foreground,
+        // a tool waiting on stdin) would hold this process — and with it every
+        // later command in the app, since the app waits on the binder — forever.
+        val output = StringBuilder()
+        var overflow = false
+        val drain = Thread {
+            runCatching {
+                BufferedReader(InputStreamReader(process.inputStream)).use { reader ->
+                    val buffer = CharArray(8_192)
+                    while (true) {
+                        val read = reader.read(buffer)
+                        if (read < 0) break
+                        synchronized(output) {
+                            // Keep draining past the cap even once we stop
+                            // storing: a full pipe would block the command and
+                            // turn a chatty `dumpsys` into a timeout.
+                            if (output.length < ShellProtocol.MAX_OUTPUT_CHARS) {
+                                output.append(buffer, 0, read)
+                            } else {
+                                overflow = true
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        drain.isDaemon = true
+        drain.start()
+
+        val finished = process.waitFor(ShellProtocol.COMMAND_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+        if (!finished) {
+            process.destroy()
+            // Give it a moment to die politely, then insist: a shell that ignores
+            // SIGTERM must not outlive the answer.
+            if (!process.waitFor(2, TimeUnit.SECONDS)) process.destroyForcibly()
+            val partial = synchronized(output) { output.toString() }.truncationNote(overflow)
+            return ShellProtocol.encode(
+                ShellProtocol.EXIT_TIMEOUT,
+                partial + ShellProtocol.TIMEOUT_MARKER +
+                    ShellProtocol.COMMAND_TIMEOUT_SECONDS + " s",
+            )
+        }
+
+        // The process is gone; let the drain finish flushing what it read.
+        drain.join(1_000)
+        val text = synchronized(output) { output.toString() }.truncationNote(overflow)
+        ShellProtocol.encode(process.exitValue(), text)
     }.getOrElse { error ->
         ShellProtocol.encode(
             ShellProtocol.EXIT_FAILURE,
             error.message ?: error::class.java.simpleName,
         )
     }
+
+    /**
+     * Says so in the output when the cap was hit, rather than handing back a
+     * string that looks complete and quietly stops halfway through a line.
+     */
+    private fun String.truncationNote(overflow: Boolean): String =
+        if (overflow) this + "\n\n[output stopped at " + ShellProtocol.MAX_OUTPUT_CHARS + " characters]" else this
 
     /** "uid=2000(shell) ..." — lets the app prove the identity it was lent. */
     private fun identity(): String = runCatching {

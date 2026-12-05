@@ -4,6 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -23,19 +28,24 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -46,7 +56,6 @@ import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.ui.components.BrandMark
 import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
-import dev.cameleonnbss.originostoolkit.ui.components.MessageDialog
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
 import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
@@ -94,6 +103,17 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
         }
     }
 
+    // Transient messages ("Reverted 3 tweak(s)", "Still working on the previous
+    // action") used to open a modal dialog that the user had to dismiss. They
+    // now arrive as a snackbar: same words, one less tap, and the page stays
+    // visible behind them.
+    val snackbarHostState = remember { SnackbarHostState() }
+    LaunchedEffect(state.message) {
+        val message = state.message ?: return@LaunchedEffect
+        viewModel.clearMessage()
+        snackbarHostState.showSnackbar(message, withDismissAction = message.length > 60)
+    }
+
     val openUrl: (String) -> Unit = { url -> context.openUrl(url) }
     val overlayAccess: () -> Unit = { context.startActivity(SpecialAccess.overlaySettingsIntent(context)) }
     val usageAccess: () -> Unit = { context.startActivity(SpecialAccess.usageAccessIntent()) }
@@ -112,16 +132,22 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
 
     Scaffold(
         containerColor = Color.Transparent,
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Column {
                 TopAppBar(
                     title = {
-                        Text(
-                            DESTINATIONS.firstOrNull { it.route == currentRoute }?.label
-                                ?: (if (currentRoute == "awesome") "Discover" else "Island"),
-                            style = MaterialTheme.typography.titleLarge,
-                            fontWeight = FontWeight.SemiBold,
-                        )
+                        // The title swaps under the bar rather than blinking, so
+                        // the header reads as one continuous surface while the
+                        // page under it changes.
+                        Crossfade(currentRoute, animationSpec = tween(180), label = "title") { route ->
+                            Text(
+                                DESTINATIONS.firstOrNull { it.route == route }?.label
+                                    ?: if (route == "awesome") "Discover" else "Island",
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
                     },
                     actions = { BrandMark(size = 30.dp, modifier = Modifier.padding(end = 16.dp)) },
                     colors = TopAppBarDefaults.topAppBarColors(
@@ -174,6 +200,14 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
+            // Tabs are siblings, not a stack, so a lateral slide would imply a
+            // direction that does not exist. A short cross-fade keeps the
+            // bottom bar's indicator meaningfully in place while the page under
+            // it changes.
+            enterTransition = { fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.98f) },
+            exitTransition = { fadeOut(tween(120)) },
+            popEnterTransition = { fadeIn(tween(180)) },
+            popExitTransition = { fadeOut(tween(120)) },
         ) {
             composable("dashboard") {
                 DashboardScreen(
@@ -191,13 +225,25 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             composable("originisland") { OriginIslandScreen() }
             composable("awesome") { AwesomeScreen(state, viewModel, openUrl) }
             composable("settings") {
-                // Re-read on every entry: the user has usually just come back
-                // from a system permission screen.
-                val permissions = remember(currentRoute) {
-                    PermissionsState(
+                // Re-read whenever the screen *resumes*, not when the tab
+                // changes. The flow this exists for is: tap Grant, land in the
+                // system screen, come back. The route never changed during any
+                // of that, so keying on it left the row saying "not granted"
+                // right after the user had granted it.
+                var permissions by remember {
+                    mutableStateOf(
+                        PermissionsState(
+                            overlay = SpecialAccess.canDrawOverlays(context),
+                            usage = SpecialAccess.hasUsageAccess(context),
+                        ),
+                    )
+                }
+                LifecycleResumeEffect(Unit) {
+                    permissions = PermissionsState(
                         overlay = SpecialAccess.canDrawOverlays(context),
                         usage = SpecialAccess.hasUsageAccess(context),
                     )
+                    onPauseOrDispose { }
                 }
                 SettingsScreen(
                     state = state,
@@ -215,7 +261,6 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
     state.preview?.let { preview -> PreviewDialog(preview) { viewModel.dismissPreview() } }
     state.lastResult?.let { result -> ResultDialog(result) { viewModel.dismissResult() } }
     state.commandOutput?.let { output -> CommandOutputDialog(output) { viewModel.dismissCommandOutput() } }
-    state.message?.let { message -> MessageDialog(message) { viewModel.clearMessage() } }
 }
 
 private fun Context.openUrl(url: String) {

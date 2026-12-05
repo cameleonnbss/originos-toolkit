@@ -6,7 +6,57 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **Search boxes can be cleared.** Four screens each rolled their own text field and none of
+  them had a clear button: filtering a 90-tweak catalog or a 400-package list meant holding
+  backspace. They now share one `SearchField` with a leading magnifier and a clear action
+  that fades in only once there is something to clear.
+- **Motion.** Tab switches cross-fade instead of cutting, the header title crossfades with
+  the page, lists assemble with a short stagger, a tweak's *Details* block expands rather
+  than snapping, panels resize smoothly when a row appears inside them, the busy bar slides
+  in instead of jolting the header, and the applied marker animates when it changes.
+
+### Changed
+
+- **Transient messages are snackbars, not dialogs.** Every "Reverted 3 tweak(s)" or refused
+  tap used to open a modal that had to be dismissed before anything else could be done. They
+  now appear at the bottom and get out of the way, with a dismiss action only when the text
+  is long enough to need one.
+- **One action at a time.** Apply, revert, panic reset and package toggles now refuse a
+  second tap while the first is still running, instead of racing two commands through the
+  same single-connection shell helper and journaling an entry that does not describe what
+  the device did.
+
+### Fixed
+
+- **A hung command could freeze every later command in the app.** The helper read its
+  process's output to completion before checking anything else, so a command that never
+  returned — a tool waiting on stdin, a daemon run in the foreground — held that process
+  forever. The app waits on the binder, so it waited forever too, and only a force-stop
+  recovered it. Output is now drained on its own thread behind a 45-second budget; a
+  command that overruns is killed, its partial output is kept, and the result is marked
+  timed out rather than failed.
+- **The shell helper can no longer be made to wait on itself.** Every command blocks briefly
+  for the asynchronous Shizuku bind, which only completes on the main thread. A command sent
+  from the main thread while the helper was still binding would therefore wait out the whole
+  timeout and then report a failure it had caused itself; it is now refused immediately with
+  a clear message.
+- **The Island tab said the notification grant was missing after it had been given.**
+  `enabled_notification_listeners` is a colon-separated list of every enabled listener, and
+  the check unflattened the whole string, which parses only the first entry. Anyone who
+  already had another listener enabled was told to grant access forever. It now checks every
+  entry, and there is a test for each shape of that setting.
+- **The Island tab kept asking for the grant, and never noticed it.** The value was read once
+  when the card first composed, and granting happens on a system screen that returns to the
+  same composition. It is now re-read whenever the screen resumes, as the Settings tab's
+  permission rows also do now — they had the same bug, keyed to a route that never changed.
+- **The Island app picker stalled the first frame.** It queried every launcher app on the
+  main thread, re-queried the whole list on every app pick, and decoded each visible icon
+  again on every recomposition. The list is read once off the main thread and icons are
+  cached.
+- **The debloat list claimed to list all packages and stopped at 200.** It now says how many
+  it is showing and how many there are.
 
 ## [1.5.0] — 2026-12-05
 

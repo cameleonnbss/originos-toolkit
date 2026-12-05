@@ -1,6 +1,5 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
-import android.content.ComponentName
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Image
@@ -27,6 +26,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +51,7 @@ import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.service.OriginIslandSender
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,7 +75,26 @@ fun OriginIslandScreen() {
     var templateFor by remember { mutableStateOf(prefs.islandAppTemplates()) }
     var templateTarget by remember { mutableStateOf<String?>(null) }
     var listenerGranted by remember { mutableStateOf(listenerEnabled(context)) }
+    // Tapping "grant" leaves for a system screen and comes back to the same
+    // composition, so a value read once never noticed the grant it had just
+    // sent the user to make.
+    LifecycleResumeEffect(Unit) {
+        listenerGranted = listenerEnabled(context)
+        onPauseOrDispose { }
+    }
     var filter by remember { mutableStateOf<String?>(null) }
+
+    // Read once, off the main thread. Blocking the first frame on
+    // queryIntentActivities across every launcher app was a visible stall.
+    val installedApps = rememberInstalledApps()
+
+    // Decoding an icon is a PackageManager round trip plus a bitmap scale, and
+    // this row recomposes on every scroll frame. Caching keeps that off the
+    // main thread's critical path after the first paint.
+    val icons = remember { HashMap<String, ImageBitmap?>() }
+    val iconFor: (String) -> ImageBitmap? = { pkg ->
+        if (icons.containsKey(pkg)) icons[pkg] else appIcon(context, pkg).also { icons[pkg] = it }
+    }
 
     // -- playground state -----------------------------------------------------
     var title by remember { mutableStateOf("OriginOS Toolkit") }
@@ -107,7 +127,7 @@ fun OriginIslandScreen() {
                 // A media app reads best as icon + text, the way OriginOS casts
                 // its own media pills; the user can still override per app.
                 if (nowPicked) {
-                    val app = loadApps(context).firstOrNull { it.pkg == pkg }
+                    val app = installedApps.firstOrNull { it.pkg == pkg }
                     if (app != null &&
                         IslandRecast.kindFor(app.label, pkg) != IslandRecast.AppKind.OTHER &&
                         templateFor[pkg] == null
@@ -120,8 +140,8 @@ fun OriginIslandScreen() {
             onTemplateRequest = { pkg -> templateTarget = pkg },
             filter = filter,
             onFilter = { filter = it },
-            installedApps = remember { loadApps(context) },
-            iconFor = { pkg -> appIcon(context, pkg) },
+            installedApps = installedApps,
+            iconFor = iconFor,
             labelFor = { pkg -> OriginIslandSender.appLabel(context, pkg) },
         )
 
@@ -270,7 +290,7 @@ private fun AppPickerChips(
                     )
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
-                val icon = iconFor(app.pkg)
+                val icon: ImageBitmap? = iconFor(app.pkg)
                 if (icon != null) {
                     Image(icon, contentDescription = null, modifier = Modifier.size(34.dp))
                 } else {
@@ -429,13 +449,26 @@ private fun appIcon(context: android.content.Context, pkg: String): androidx.com
         context.packageManager.getApplicationIcon(pkg).toBitmap(64, 64).asImageBitmap()
     }.getOrNull()
 
-private fun listenerEnabled(context: android.content.Context): Boolean =
-    ComponentName.unflattenFromString(
-        Settings.Secure.getString(
-            context.contentResolver,
-            "enabled_notification_listeners",
-        ) ?: "",
-    )?.packageName == context.packageName
+private fun listenerEnabled(context: android.content.Context): Boolean {
+    // The parsing lives in IslandRecast so it can be unit tested without an
+    // Android context; this is only the ContentResolver read.
+    val enabled = Settings.Secure.getString(
+        context.contentResolver,
+        "enabled_notification_listeners",
+    )
+    return IslandRecast.listenerEnabled(enabled, context.packageName)
+}
+
+/** Reads the app list off the main thread; the first frame shows it empty. */
+@Composable
+private fun rememberInstalledApps(): List<AppRow> {
+    val context = LocalContext.current
+    var apps by remember { mutableStateOf<List<AppRow>>(emptyList()) }
+    LaunchedEffect(context) {
+        apps = withContext(Dispatchers.IO) { loadApps(context) }
+    }
+    return apps
+}
 
 /**
  * The island preview: a dark pill with a camera-cutout notch, the fixed left

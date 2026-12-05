@@ -1,5 +1,13 @@
 package dev.cameleonnbss.originostoolkit.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
@@ -12,18 +20,28 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -42,6 +60,7 @@ import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
+import kotlinx.coroutines.delay
 
 /**
  * A titled card. Every screen is built from these so the app looks coherent.
@@ -59,7 +78,12 @@ fun SectionCard(
     content: @Composable () -> Unit,
 ) {
     Card(
-        modifier = modifier.fillMaxWidth(),
+        // Rows appear and disappear inside these panels all the time (a device
+        // property that only resolves after a refresh, a details block opening);
+        // without this the card snaps between heights.
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(tween(220)),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
@@ -147,6 +171,40 @@ fun Badge(text: String, color: Color) {
     )
 }
 
+/**
+ * The search box used by every filterable screen.
+ *
+ * It exists because four screens each rolled their own and none of them could
+ * be cleared: once you had typed something you had to hold backspace until the
+ * text was gone. Searching is the main way through a 90-tweak catalog and a
+ * 400-package list, so this is worth getting right in one place.
+ */
+@Composable
+fun SearchField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth(),
+        singleLine = true,
+        placeholder = { Text(placeholder) },
+        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        trailingIcon = {
+            // AnimatedVisibility keeps the field from twitching as it appears.
+            AnimatedVisibility(visible = value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+                IconButton(onClick = { onValueChange("") }) {
+                    Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                }
+            }
+        },
+        shape = MaterialTheme.shapes.small,
+    )
+}
+
 /** Horizontally scrolling row of single-choice pills. */
 @Composable
 fun PillRow(
@@ -172,12 +230,21 @@ fun PillRow(
     }
 }
 
+/**
+ * The thin bar under the header that says the toolkit is working.
+ *
+ * It slides in and out rather than appearing, because a 3dp line popping the
+ * header down by 3dp and back is the kind of jolt that makes an app feel
+ * unsteady — and this one is shown for every single command.
+ */
 @Composable
-fun BusyIndicator(busy: Boolean) {
-    if (busy) {
-        // The bar is the one place the brand sweep appears during normal use,
-        // so progress reads as "the toolkit is working" rather than as a
-        // generic Material indeterminate bar.
+fun BusyIndicator(busy: Boolean, modifier: Modifier = Modifier) {
+    AnimatedVisibility(
+        visible = busy,
+        modifier = modifier.fillMaxWidth(),
+        enter = expandVertically() + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+    ) {
         LinearProgressIndicator(
             modifier = Modifier
                 .fillMaxWidth()
@@ -186,6 +253,26 @@ fun BusyIndicator(busy: Boolean) {
             trackColor = Color.Transparent,
         )
     }
+}
+
+/**
+ * Fades and lifts its content in when it first appears.
+ *
+ * Used for lists so a screen assembles instead of snapping into place; [index]
+ * staggers the delay, capped so the last row is never noticeably late. Rows
+ * keep their own state across recompositions because the effect only runs once.
+ */
+@Composable
+fun AppearIn(index: Int = 0, content: @Composable () -> Unit) {
+    var shown by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (index > 0) delay((index.coerceAtMost(8) * 35).toLong())
+        shown = true
+    }
+    AnimatedVisibility(
+        visible = shown,
+        enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 6 },
+    ) { content() }
 }
 
 /**

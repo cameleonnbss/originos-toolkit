@@ -6,6 +6,7 @@ import android.content.ServiceConnection
 import android.content.pm.PackageManager
 import android.os.DeadObjectException
 import android.os.IBinder
+import android.os.Looper
 import android.os.SystemClock
 import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -184,8 +185,14 @@ class ShizukuShell(private val context: Context) : ShellRunner {
      * [ServiceConnection.onServiceConnected] runs. Without this wait the very
      * first command after opening the app always failed with "still starting",
      * which is what the issue tracker reported.
+     *
+     * Only ever call this from a worker thread. [onServiceConnected] runs on the
+     * main thread, so blocking there would guarantee the very callback being
+     * waited for could never arrive: the app would freeze for the whole timeout
+     * and then report a failure that was its own fault.
      */
     private fun awaitHelper(timeoutMs: Long): IBinder? {
+        require(!isMainThread()) { "awaitHelper must not run on the main thread" }
         val deadline = SystemClock.elapsedRealtime() + timeoutMs
         while (true) {
             helper?.let { return it }
@@ -208,6 +215,19 @@ class ShizukuShell(private val context: Context) : ShellRunner {
             return ShellResult(
                 command = command,
                 stderr = "Shizuku is not running, or this app is not authorised yet.",
+                code = 126,
+            )
+        }
+
+        // The UI calls every command from a worker; if some future call site
+        // forgets, say so plainly instead of waiting on a callback the main
+        // thread is being denied.
+        if (helper == null && isMainThread()) {
+            return ShellResult(
+                command = command,
+                stderr = "Internal: a command was sent from the main thread while the " +
+                    "shell helper was still binding. That is a bug in this build, not on " +
+                    "your phone — please report it.",
                 code = 126,
             )
         }
@@ -287,6 +307,8 @@ class ShizukuShell(private val context: Context) : ShellRunner {
         is SecurityException -> "Shizuku refused the call: this app is no longer authorised."
         else -> error.message ?: error::class.java.simpleName
     }
+
+    private fun isMainThread(): Boolean = Looper.myLooper() == Looper.getMainLooper()
 
     private companion object {
         /** How long a command waits for the asynchronous bind before giving up. */

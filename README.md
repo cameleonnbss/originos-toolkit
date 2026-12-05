@@ -152,6 +152,12 @@ captured before the change. **Panic reset** restores factory display density and
 first, then replays the whole journal backwards — reachable even if a bad density made the
 UI awkward.
 
+### Built to be poked at
+Every list is searchable, and every search box clears in one tap. Tabs cross-fade rather than
+cut, results arrive as snackbars you can ignore instead of dialogs you must dismiss, and an
+action that is already running refuses a second tap rather than sending two commands racing at
+the same shell.
+
 ---
 
 ## Quick start

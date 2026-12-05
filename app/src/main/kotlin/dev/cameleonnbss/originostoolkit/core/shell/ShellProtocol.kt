@@ -33,6 +33,24 @@ object ShellProtocol {
     const val EXIT_FAILURE = 127
 
     /**
+     * Returned when a command outlived [COMMAND_TIMEOUT_SECONDS] and was killed.
+     * Distinct from [EXIT_FAILURE] so the app can say "too slow, and here is what
+     * it printed" rather than a bare "failed".
+     */
+    const val EXIT_TIMEOUT = -9
+
+    /**
+     * Nothing in this toolkit legitimately runs for minutes: a slow `dumpsys` is
+     * two or three seconds. A command still running after this has hung, and
+     * letting it hang means the helper process — and every command queued behind
+     * it — never answers again.
+     */
+    const val COMMAND_TIMEOUT_SECONDS = 45L
+
+    /** Appended to whatever the command printed before it was killed. */
+    const val TIMEOUT_MARKER = "\n\n[stopped after "
+
+    /**
      * Binder transactions are capped around 1 MB, and `dumpsys` output is not
      * bounded by anything. Truncating in the service keeps a large command from
      * turning into a TransactionTooLargeException.

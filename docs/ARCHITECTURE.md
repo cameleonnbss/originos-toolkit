@@ -138,7 +138,15 @@ Design choices worth knowing about:
   before `onServiceConnected`, which is why the first command after opening the app used to
   fail with "the helper process is still starting" (issue #12). `exec` now waits a bounded
   2.5 s for the helper, rebinds once if the binder dies mid-call, and reports the real reason
-  when it cannot.
+  when it cannot. That wait is why `exec` must never run on the main thread: the callback it
+  waits for is delivered *there*, so a main-thread call would wait out its own timeout. The
+  shell refuses that case instead of hanging.
+- **Every command has a budget.** `ShellBinder` drains the process's output on its own thread
+  and waits at most 45 s for the process to exit. Reading the pipe inline, as it used to, meant
+  one command that never returned — a tool waiting on stdin, a daemon in the foreground — held
+  the helper forever, and since the app blocks on the binder, it held the app forever too. A
+  command that overruns is killed, its partial output is kept, and the result carries
+  `EXIT_TIMEOUT` so the UI can say it was stopped rather than that it failed.
 - **No DI framework.** `AppContainer` is a hand-written object graph. At this size, Hilt
   would be more indirection than the app has classes.
 - **The per-app watcher does not journal its writes.** It changes `peak_refresh_rate` dozens

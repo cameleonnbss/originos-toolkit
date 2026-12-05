@@ -50,6 +50,29 @@ object IslandRecast {
         return text?.takeIf { it.isNotEmpty() }
     }
 
+    /**
+     * Whether [packageName] appears in a raw enabled_notification_listeners
+     * value.
+     *
+     * That setting is a **colon-separated list** of flattened component names,
+     * one per enabled listener. The previous check ran
+     * ComponentName.unflattenFromString over the whole string, which parses only
+     * the first entry and folds everything after the first colon into its class
+     * name. So it answered "yes" when this app was the first listener and "no"
+     * for every other case, including the very common one where the user already
+     * had another listener enabled: the grant worked, the button just stayed on
+     * screen.
+     */
+    fun listenerEnabled(raw: String?, packageName: String): Boolean {
+        if (raw.isNullOrBlank() || packageName.isBlank()) return false
+        return raw.split(':').any { entry ->
+            val flat = entry.trim()
+            // Require the /class part: a bare package name is not a listener,
+            // and a malformed entry must not look like a match.
+            flat.contains('/') && flat.substringBefore('/').trim() == packageName
+        }
+    }
+
     /** The loose bucket an app falls into, for the picker's quick filters and smart defaults. */
     enum class AppKind { MUSIC, NAVIGATION, OTHER }
 

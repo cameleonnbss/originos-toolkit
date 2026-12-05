@@ -36,6 +36,7 @@ import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.KeyValueRow
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
+import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
 
 /**
@@ -122,13 +123,7 @@ fun RefreshScreen(
             title = "Per-app overrides",
             subtitle = "${state.perAppRates.size} app(s) pinned. Tap an app to change or remove its rate.",
         ) {
-            androidx.compose.material3.OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                placeholder = { Text("Search installed apps") },
-            )
+            SearchField(query, { query = it }, "Search installed apps")
             Spacer(Modifier.height(10.dp))
 
             if (state.apps.isEmpty()) {

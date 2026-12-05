@@ -15,7 +15,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -27,12 +26,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
+import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+
+/** Rows rendered at once; a phone has several hundred packages. */
+private const val PACKAGE_ROW_LIMIT = 200
 
 /**
  * Disable OEM and Google packages, reversibly.
@@ -117,53 +122,25 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             allLabel = "Catalog targets",
         )
 
-        OutlinedTextField(
-            value = query,
-            onValueChange = { query = it },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            placeholder = { Text("Filter packages") },
-        )
+        SearchField(query, { query = it }, "Filter packages by name or id")
 
         // Bundled debloat tweaks, one card each: safer than picking packages by hand.
         if (mode == "catalog") {
-            state.catalog.byCategory("debloat").forEach { tweak ->
-                Card(
-                    Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                ) {
-                    Column(Modifier.padding(14.dp)) {
-                        Text(
-                            tweak.name,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            tweak.summary,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Spacer(Modifier.height(8.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Button(onClick = { viewModel.applyTweak(tweak) }) { Text("Disable") }
-                            if (state.isApplied(tweak.id)) {
-                                OutlinedButton(onClick = { viewModel.revertTweak(tweak.id) }) {
-                                    Text("Restore")
-                                }
-                            } else {
-                                OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) {
-                                    Text("Commands")
-                                }
-                            }
-                        }
-                    }
-                }
+            state.catalog.byCategory("debloat").forEachIndexed { index, tweak ->
+                AppearIn(index) { CatalogTweakCard(tweak, state, viewModel) }
             }
         }
 
+        // Said honestly before: the list stops at 200 rows and the header still
+        // claimed to be counting all of them, so the tail looked missing rather
+        // than capped.
         Text(
-            "${packages.size} package(s)",
+            if (packages.size > PACKAGE_ROW_LIMIT) {
+                "Showing the first $PACKAGE_ROW_LIMIT of ${packages.size} package(s) — " +
+                    "filter to narrow it down."
+            } else {
+                "${packages.size} package(s)"
+            },
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -178,18 +155,53 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             )
         }
 
-        packages.take(200).forEach { packageName ->
-            PackageRow(
-                packageName = packageName,
-                label = state.packageLabels[packageName],
-                installed = state.installed.isEmpty() || packageName in state.installed,
-                disabled = packageName in state.disabled,
-                canWrite = state.canWrite,
-                onToggle = { enable -> viewModel.setPackageEnabled(packageName, enable) },
-            )
+        packages.take(PACKAGE_ROW_LIMIT).forEachIndexed { index, packageName ->
+            AppearIn(index) {
+                PackageRow(
+                    packageName = packageName,
+                    label = state.packageLabels[packageName],
+                    installed = state.installed.isEmpty() || packageName in state.installed,
+                    disabled = packageName in state.disabled,
+                    canWrite = state.canWrite,
+                    onToggle = { enable -> viewModel.setPackageEnabled(packageName, enable) },
+                )
+            }
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+}
+
+/** One bundled bundle from the catalog: what it does, and the two actions. */
+@Composable
+private fun CatalogTweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
+    Card(
+        Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.small,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    ) {
+        Column(Modifier.padding(14.dp)) {
+            Text(
+                tweak.name,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                tweak.summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(onClick = { viewModel.applyTweak(tweak) }) { Text("Disable") }
+                if (state.isApplied(tweak.id)) {
+                    OutlinedButton(onClick = { viewModel.revertTweak(tweak.id) }) { Text("Restore") }
+                } else {
+                    OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) { Text("Commands") }
+                }
+            }
+        }
     }
 }
 
@@ -207,6 +219,7 @@ private fun PackageRow(
             .fillMaxWidth()
             .padding(vertical = 3.dp)
             .clickable(enabled = canWrite && installed) { onToggle(disabled) },
+        shape = MaterialTheme.shapes.small,
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {

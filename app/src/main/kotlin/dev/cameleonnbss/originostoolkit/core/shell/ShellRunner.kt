@@ -11,6 +11,13 @@ data class ShellResult(
 ) {
     val ok: Boolean get() = code == 0
 
+    /**
+     * The helper killed this command for outliving its budget. Worth separating
+     * from an ordinary failure: the command may well have worked, it just never
+     * finished, and the output is a partial one rather than an error message.
+     */
+    val timedOut: Boolean get() = code == ShellProtocol.EXIT_TIMEOUT
+
     /** Best available output, trimmed. */
     val output: String get() = stdout.trim().ifEmpty { stderr.trim() }
 }

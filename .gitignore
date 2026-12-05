@@ -5,6 +5,7 @@
 *.dex
 *.class
 .gradle/
+.kotlin/
 build/
 captures/
 local.properties

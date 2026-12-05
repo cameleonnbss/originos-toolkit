@@ -90,4 +90,81 @@ class IslandRecastTest {
             ),
         )
     }
+
+    // -- enabled notification listeners ---------------------------------------
+    //
+    // The setting is a colon-separated list. Reading only the first entry was a
+    // real bug: with any other listener already enabled, the app reported the
+    // grant as missing right after the user had given it.
+
+    @Test
+    fun `a listener listed first is detected`() {
+        assertEquals(
+            true,
+            IslandRecast.listenerEnabled(
+                "com.example.mine/com.example.mine.Svc",
+                "com.example.mine",
+            ),
+        )
+    }
+
+    @Test
+    fun `a listener listed after another one is detected`() {
+        assertEquals(
+            true,
+            IslandRecast.listenerEnabled(
+                "com.other.one/com.other.one.Svc:com.example.mine/com.example.mine.Svc",
+                "com.example.mine",
+            ),
+        )
+    }
+
+    @Test
+    fun `a listener in the middle of a long list is detected`() {
+        assertEquals(
+            true,
+            IslandRecast.listenerEnabled(
+                "a/a.A:b/b.B:com.example.mine/com.example.mine.Svc:c/c.C",
+                "com.example.mine",
+            ),
+        )
+    }
+
+    @Test
+    fun `another apps listener does not count as ours`() {
+        assertEquals(
+            false,
+            IslandRecast.listenerEnabled(
+                "com.other.one/com.other.one.Svc",
+                "com.example.mine",
+            ),
+        )
+    }
+
+    @Test
+    fun `a package-name prefix is not a match`() {
+        // substringBefore("/") must be compared whole, not by prefix.
+        assertEquals(
+            false,
+            IslandRecast.listenerEnabled(
+                "com.example.mine.extra/com.example.mine.extra.Svc",
+                "com.example.mine",
+            ),
+        )
+    }
+
+    @Test
+    fun `a bare package name with no class is not a listener`() {
+        assertEquals(
+            false,
+            IslandRecast.listenerEnabled("com.example.mine", "com.example.mine"),
+        )
+    }
+
+    @Test
+    fun `empty and missing settings mean not granted`() {
+        assertEquals(false, IslandRecast.listenerEnabled(null, "com.example.mine"))
+        assertEquals(false, IslandRecast.listenerEnabled("", "com.example.mine"))
+        assertEquals(false, IslandRecast.listenerEnabled("  ", "com.example.mine"))
+    }
 }
