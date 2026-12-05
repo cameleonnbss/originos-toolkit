@@ -5,6 +5,18 @@
 -dontwarn rikka.shizuku.**
 -dontwarn moe.shizuku.**
 
+# The Shizuku user service is instantiated *by name* from the installed package:
+# Shizuku does Class.forName("...core.shell.ShellBinder") and then calls one of
+# the two constructors below. Renaming the class or deleting a constructor in a
+# release build breaks every privileged command with no error the user can see.
+-keep class dev.cameleonnbss.originostoolkit.core.shell.ShellBinder {
+    public <init>(android.content.Context);
+    public <init>();
+}
+-keepclassmembers class dev.cameleonnbss.originostoolkit.core.shell.ShellBinder {
+    public boolean onTransact(int, android.os.Parcel, android.os.Parcel, int);
+}
+
 # The catalog parser reads JSON by key name; nothing to keep, but keep the model
 # class members' names stable so stack traces stay readable in issues.
 -keepclassmembers class dev.cameleonnbss.originostoolkit.core.model.** { <fields>; }

@@ -14,9 +14,6 @@ concurrency:
   group: android-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  GRADLE_VERSION: "8.9"
-
 jobs:
   build:
     name: Build, test and lint
@@ -48,10 +45,11 @@ jobs:
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
 
+      # No gradle-version on purpose: the committed wrapper decides it, so CI
+      # and a laptop always build with the same Gradle. The action is still
+      # worth keeping — it caches the wrapper distribution and build caches.
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
 
       # SECURITY.md promises the permission set never grows silently.
       - name: Manifest guard
@@ -71,13 +69,13 @@ jobs:
           echo "$found"
 
       - name: Unit tests
-        run: gradle --no-daemon testDebugUnitTest
+        run: ./gradlew --no-daemon testDebugUnitTest
 
       - name: Android lint
-        run: gradle --no-daemon lint
+        run: ./gradlew --no-daemon lint
 
       - name: Assemble
-        run: gradle --no-daemon assembleDebug assembleRelease
+        run: ./gradlew --no-daemon assembleDebug assembleRelease
 
       - name: Upload test reports
         if: always()

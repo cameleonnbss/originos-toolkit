@@ -8,6 +8,72 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.5.0] — 2026-12-05
+
+The release where the shell helper actually starts, and the debloat list learns to read the
+phone by itself.
+
+### Fixed
+
+- **Shizuku's helper could never start, so every privileged command failed — issue #13.** A
+  Shizuku *user service* is not a bound Android `Service`. Shizuku starts a bare
+  `app_process`, loads the class out of the installed APK, instantiates it and casts the
+  result to `IBinder`: `attachBaseContext`, `onCreate` and `onBind` are never called. Ours
+  extended `Service` and returned its binder from `onBind`, so the cast threw
+  `ClassCastException` inside Shizuku's own starter and the helper exited before the app ever
+  saw a connection — Debloat stayed empty, and nothing said why. The helper is now
+  `core.shell.ShellBinder`, a `Binder` subclass with the `Context` and no-argument
+  constructors Shizuku looks for, and it implements Shizuku's `destroy` transaction so an
+  upgrade does not leave an orphaned uid-2000 process behind.
+- **The helper is now kept in release builds.** Nothing in `proguard-rules.pro` pinned the
+  class, and Shizuku resolves it *by name* from the installed package — a shrunk or renamed
+  helper fails only at runtime, on a device, with no build error. Both constructors and
+  `onTransact` are kept explicitly, and the class is no longer declared as a `<service>` in
+  the manifest, which invited exactly the fix that caused #13.
+- **The first command after opening the app always failed — issue #12.** `bindUserService`
+  returns long before `onServiceConnected` runs; a command sent in between found no binder and
+  reported "the helper process is still starting". Commands now wait a bounded 2.5 s for the
+  helper, rebind once if the binder dies mid-call, and say precisely what happened when they
+  cannot — instead of the same generic sentence for a stopped Shizuku, an unauthorised app and
+  a helper that crashed.
+- **`connect()` became a silent no-op after a Shizuku restart.** `onServiceDisconnected`
+  cleared the binder but left the "bind requested" flag set, so every later attempt returned
+  early and the app never rebound until it was force-stopped.
+- **A Vivo phone was told it was not a Vivo phone — issue #13.** The Home tab decided the
+  vendor from whether `ro.vivo.os.version` was readable, so a vivo V2547A whose firmware does
+  not publish that property was labelled "Not a Vivo/iQOO build". Vendor detection now reads
+  brand, manufacturer, model and fingerprint, independently of whether the version can be
+  read — and the two facts are reported separately, because they are separate facts.
+- **A refused confirmation crashed the CLI instead of refusing.** On Windows, and with a
+  redirected or closed stdin anywhere, `sys.stdin.isatty()` can still answer true; the prompt
+  then raised `EOFError` and printed a traceback. It now reads as a refusal, as it does on a
+  terminal, and the behaviour is covered by a test.
+
+### Added
+
+- **The debloat list reads itself, with or without Shizuku.** The app already holds
+  `QUERY_ALL_PACKAGES`, so `PackageManager` is enough to enumerate what is installed and which
+  packages are disabled — `pm list packages` was never the only way. Shizuku is still
+  preferred when it is up (it is what system settings itself reads), and the footer says which
+  source the list came from. Reading needs no privilege; only enabling and disabling does.
+- **App names in the debloat list.** Every row now shows the name the launcher shows, with the
+  package id underneath, and the search box matches either — nobody searches for
+  "com.vivo.gamewatch", they search for "Game".
+- **The Home tab reports a failed helper.** When Shizuku is running and authorised but the
+  shell helper could not start, the status card says so, with the reason, instead of
+  "Ready" followed by an unexplained failure on the next tap.
+- **A committed Gradle wrapper.** `./gradlew` pins Gradle 8.9, the same version CI runs, so a
+  contributor no longer has to install a matching Gradle first. `.github/workflows/android.yml`
+  builds through it.
+
+### Changed
+
+- The helper class is `core.shell.ShellBinder` rather than `core.shell.UserService`, and it is
+  no longer an Android `Service`. `docs/ARCHITECTURE.md` explains the contract, because it is
+  the kind of trap that gets "fixed" back.
+- `docs/ARCHITECTURE.md` and the README no longer claim the wrapper is deliberately absent.
+- The CLI suite is 155 tests: the extra one covers the refused-confirmation path.
+
 ## [1.4.0] — 2026-09-17
 
 The island learns to show media, and the meter learns to say why.

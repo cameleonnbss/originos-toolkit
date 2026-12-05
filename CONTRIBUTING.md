@@ -20,13 +20,14 @@ $ cd originos-toolkit
 # Python CLI — no dependencies, nothing to install
 $ make test-cli
 
-# Android app — JDK 17 and Android SDK 35
-$ gradle testDebugUnitTest lint assembleDebug
+# Android app — JDK 17 and Android SDK 35; Gradle comes from the wrapper
+$ ./gradlew testDebugUnitTest lint assembleDebug
 # or: make verify
 ```
 
-There is no committed Gradle wrapper (it would be a binary blob in the repository); CI
-provisions Gradle itself. If you want one locally: `make wrapper`.
+The wrapper is committed, so `./gradlew` uses the same Gradle as CI. To move both forward
+together, bump `distributionUrl` in `gradle/wrapper/gradle-wrapper.properties` and
+`GRADLE_VERSION` in `.github/workflows/android.yml` in the same commit.
 
 ---
 

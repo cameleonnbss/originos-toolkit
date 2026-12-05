@@ -5,7 +5,8 @@
 
 SHELL := /bin/sh
 PYTHON ?= python
-GRADLE ?= gradle
+# The wrapper is committed; set GRADLE=gradle to use a system install instead.
+GRADLE ?= ./gradlew
 CATALOG := catalog
 
 .DEFAULT_GOAL := help
@@ -62,8 +63,8 @@ apk: ## Assemble the debug APK and print its path
 	@ls -lh app/build/outputs/apk/debug/*.apk
 
 .PHONY: wrapper
-wrapper: ## Generate a local Gradle wrapper (the jar is not committed)
-	$(GRADLE) wrapper --gradle-version 8.9
+wrapper: ## Move the committed wrapper to a new Gradle version
+	$(GRADLE) wrapper --gradle-version 8.9 --distribution-type bin
 
 .PHONY: verify
 verify: lint docs-check test-cli ## Everything that must pass before a pull request

@@ -239,8 +239,8 @@ than set to a made-up default.
 Both engines (Python and Kotlin) implement this identically, and both are tested for it:
 
 ```console
-$ cd cli && python -m unittest discover -s tests -t .    # 154 tests
-$ gradle testDebugUnitTest                               # the same invariants in Kotlin
+$ cd cli && python -m unittest discover -s tests -t .    # 155 tests
+$ ./gradlew testDebugUnitTest                            # the same invariants in Kotlin
 ```
 
 ---
@@ -336,7 +336,7 @@ app/                Android app (Kotlin, Jetpack Compose, Shizuku)
   service/          per-app refresh watcher, FPS overlay
   ui/               Compose screens and view model
   src/test/         JVM tests mirroring the Python suite
-cli/                Python CLI (stdlib only) + 154 unit tests
+cli/                Python CLI (stdlib only) + 155 unit tests
 docs/               TWEAKS.md · AWESOME-ORIGINOS.md · NO-ROOT-SETUP.md · ARCHITECTURE.md ·
                     ORIGINOS-LOOK.md · …
 scripts/            generate_docs.py — keeps the docs honest; design-probe.html — the
@@ -354,16 +354,17 @@ read the same bytes. There is exactly one copy of every definition.
 ```console
 $ git clone https://github.com/cameleonnbss/originos-toolkit
 $ cd originos-toolkit
-$ gradle assembleDebug          # or open the folder in Android Studio
+$ ./gradlew assembleDebug        # or open the folder in Android Studio
 $ adb install app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Requirements: JDK 17, Android SDK 35. There is deliberately no committed Gradle wrapper
-jar — CI provisions Gradle itself, and if you want a wrapper locally:
+Requirements: JDK 17 and Android SDK 35 — the SDK Manager can install the platform, and
+Gradle itself comes from the committed wrapper, so there is nothing else to set up.
 
-```console
-$ gradle wrapper --gradle-version 8.9
-```
+> **A note on release builds.** `ShellBinder` is instantiated by Shizuku *by name*, from the
+> installed package. `app/proguard-rules.pro` keeps the class and both of its constructors;
+> if you add a field or a constructor Shizuku has to reach, add it there too. A renamed
+> helper fails only at runtime, on a device, with no build error to warn you.
 
 > **Windows:** build from a path that is pure ASCII and free of spaces. Gradle passes its test
 > worker classpath through an `@argfile`, and a non-ASCII character anywhere in that path (an
@@ -375,7 +376,7 @@ Run everything CI runs:
 ```console
 $ python scripts/generate_docs.py --check
 $ cd cli && python -m unittest discover -s tests -t . -v
-$ cd .. && gradle testDebugUnitTest lint assembleDebug
+$ cd .. && ./gradlew testDebugUnitTest lint assembleDebug
 ```
 
 ---
