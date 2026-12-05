@@ -11,6 +11,16 @@ updates:
     labels:
       - dependencies
       - android
+    ignore:
+      # These two move together and are worth more than a notification: Compose
+      # UI 1.9+ (BOM 2025.x and later) refuses to resolve under AGP 8, and AGP 9
+      # needs Gradle 9 and a DSL migration. Dependabot proposing them one at a
+      # time produced a PR whose build could not pass; remove these two entries
+      # when the migration starts, and do it as one change.
+      - dependency-name: "androidx.compose:compose-bom"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "com.android.application"
+        update-types: ["version-update:semver-major"]
     groups:
       compose:
         patterns:
