@@ -67,11 +67,18 @@ jobs:
 
   tests:
     name: CLI tests (Python ${{ matrix.python }})
-    runs-on: ubuntu-latest
+    # 3.9 is the oldest version the CLI claims to support, and the hosted images
+    # stopped shipping it when ubuntu-latest moved to 26.04 — setup-python fails
+    # outright there rather than falling back. Running it on a pinned older image
+    # keeps the claim honest; the newer versions run on the rolling image.
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.9", "3.11", "3.13"]
+        include:
+          - { os: ubuntu-24.04, python: "3.9" }
+          - { os: ubuntu-latest, python: "3.11" }
+          - { os: ubuntu-latest, python: "3.13" }
     steps:
       - uses: actions/checkout@v4
 
