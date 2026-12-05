@@ -60,8 +60,7 @@ fun DashboardScreen(
                 KeyValueRow("Android", "${snapshot.androidRelease} (API ${snapshot.sdk})")
                 KeyValueRow(
                     "OriginOS",
-                    snapshot.originOsVersion
-                        ?: if (snapshot.originOsVersionUnreadable) "unreadable without Shizuku" else "—",
+                    snapshot.originOsLabel ?: if (snapshot.isVivo) "not published" else "—",
                 )
                 snapshot.originOsBuild?.let { KeyValueRow("Build", it) }
                 snapshot.funTouchVersion?.let { KeyValueRow("FuntouchOS", it) }
@@ -73,18 +72,23 @@ fun DashboardScreen(
                 KeyValueRow("Peak refresh", snapshot.peakRefreshRate ?: "system default")
                 state.currentRefreshRate?.let { KeyValueRow("Refresh now", "%.0f Hz".format(it)) }
 
-                if (!snapshot.isOriginOs && snapshot.originOsVersionUnreadable) {
+                // Two separate facts, and they used to be conflated: *which vendor*
+                // this is, and whether its version string can be read. A Vivo phone
+                // whose build does not publish `ro.vivo.os.version` is still a Vivo
+                // phone, and telling its owner otherwise was wrong (issue #13).
+                if (snapshot.isVivo && snapshot.originOsLabel == null) {
                     Spacer(Modifier.height(10.dp))
                     Text(
-                        "This is a Vivo build but `ro.vivo.os.version` needs the shell user to " +
-                            "read, so the version is left blank rather than guessed. Everything " +
-                            "else on this page comes from the app's own APIs.",
+                        "This is a Vivo/iQOO build, but `ro.vivo.os.version` is " +
+                            (if (snapshot.viaShell) "not published by this firmware" else "not readable without the shell user") +
+                            ", so the version stays blank rather than guessed. Everything else " +
+                            "on this page comes from the app's own APIs.",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
-                if (!snapshot.isOriginOs && !snapshot.originOsVersionUnreadable) {
+                if (!snapshot.isVivo) {
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "Not a Vivo/iQOO build. The OriginOS-specific notes may not apply, " +
@@ -167,6 +171,16 @@ fun DashboardScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    // The helper is a second process with its own way of failing.
+                    // Saying so here beats an unexplained error on every command.
+                    state.helperError?.let { reason ->
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            reason + " Restart Shizuku to rebuild it.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
                 }
             }
         }

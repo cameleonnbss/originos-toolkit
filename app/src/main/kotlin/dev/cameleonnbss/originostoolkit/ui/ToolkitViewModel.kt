@@ -45,6 +45,10 @@ data class ToolkitUiState(
     val preview: PreviewState? = null,
     val installed: Set<String> = emptySet(),
     val disabled: Set<String> = emptySet(),
+    /** Package name → the name the user actually sees in the launcher. */
+    val packageLabels: Map<String, String> = emptyMap(),
+    /** True when the last package read went through Shizuku rather than this app. */
+    val packagesViaShell: Boolean = false,
     val packagesLoaded: Boolean = false,
     val experimentalEnabled: Boolean = false,
     val verifiedOnly: Boolean = false,
@@ -59,6 +63,8 @@ data class ToolkitUiState(
     val accessLevel: AccessLevel = AccessLevel.NONE,
     val writeSettingsGranted: Boolean = false,
     val runnerLabel: String = "",
+    /** Why the last attempt to start Shizuku's shell helper failed, if it did. */
+    val helperError: String? = null,
 ) {
     /**
      * True when *something* can be written: either Shizuku is up, or the user
@@ -144,6 +150,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 accessLevel = container.accessLevel,
                 writeSettingsGranted = container.writeSettingsGranted(),
                 runnerLabel = container.shell.label,
+                helperError = container.shellProvider.helperError,
                 journal = container.engine.journal,
                 currentRefreshRate = container.currentRefreshRate(),
                 supportedRates = container.supportedRefreshRates(),
@@ -314,16 +321,42 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { it.copy(apps = apps) }
     }
 
+    /**
+     * Fills the debloat list.
+     *
+     * The app enumerates packages itself (QUERY_ALL_PACKAGES), so this works with
+     * Shizuku switched off — the shell is only preferred when it is up, because
+     * `pm list packages` is the definition system settings reads. Before this,
+     * an empty list was indistinguishable from "Shizuku is not running".
+     */
     fun loadPackages() = background {
-        val installed = container.shell.exec("pm list packages").stdout.toPackageSet()
-        val disabled = container.shell.exec("pm list packages -d").stdout.toPackageSet()
+        val local = container.installedPackages()
+        val localInstalled = local.map { it.packageName }.toSet()
+        val localDisabled = local.filterNot { it.enabled }.map { it.packageName }.toSet()
+
+        val shellInstalled = if (container.shell.level.covers(AccessLevel.SHELL)) {
+            container.shell.exec("pm list packages").stdout.toPackageSet()
+        } else {
+            emptySet()
+        }
+
+        val installed = shellInstalled.ifEmpty { localInstalled }
+        val disabled = if (shellInstalled.isNotEmpty()) {
+            container.shell.exec("pm list packages -d").stdout.toPackageSet()
+        } else {
+            localDisabled
+        }
+
         _state.update {
             it.copy(
                 installed = installed,
                 disabled = disabled,
+                packageLabels = local.associate { entry -> entry.packageName to entry.label },
                 packagesLoaded = installed.isNotEmpty(),
+                packagesViaShell = shellInstalled.isNotEmpty(),
                 message = if (installed.isEmpty()) {
-                    "Could not read the package list. Shizuku must be running."
+                    "This phone returned no packages at all, which normally cannot happen: " +
+                        "the app lists them itself. Pull to refresh, and report it if it stays empty."
                 } else {
                     null
                 },

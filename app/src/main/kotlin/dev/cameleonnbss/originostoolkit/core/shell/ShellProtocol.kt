@@ -21,6 +21,14 @@ object ShellProtocol {
     const val TRANSACTION_EXEC = android.os.IBinder.FIRST_CALL_TRANSACTION
     const val TRANSACTION_WHOAMI = android.os.IBinder.FIRST_CALL_TRANSACTION + 1
 
+    /**
+     * Shizuku's own "stop now" transaction, not ours: it is sent to a user
+     * service when `unbindUserService(args, conn, remove = true)` runs, and the
+     * documentation is explicit that a service which ignores it is never killed.
+     * The value is fixed by Shizuku (`USER_SERVICE_TRANSACTION_destroy`).
+     */
+    const val TRANSACTION_DESTROY = 16777115
+
     const val EXIT_PREFIX = "exit="
     const val EXIT_FAILURE = 127
 

@@ -109,15 +109,16 @@
         </service>
 
         <!--
-          The Shizuku user service. Shizuku starts this component in its own
-          process, running as the shell user (uid 2000): everything the toolkit
-          changes happens in here. `processNameSuffix("service")` on the client
-          side is what makes the process name match `:service`.
+          The Shizuku user service is deliberately NOT declared here.
+
+          Shizuku does not bind an Android Service for a user service: it starts
+          a bare `app_process`, loads `.core.shell.ShellBinder` out of this APK,
+          instantiates it and casts it to IBinder. Declaring the class as a
+          `<service>` would only invite someone to "fix" it back into a
+          `Service` subclass, which is exactly the ClassCastException this
+          replaced (issue #13). It is reachable because the class ships in this
+          package; `app/proguard-rules.pro` keeps it.
         -->
-        <service
-            android:name=".core.shell.UserService"
-            android:exported="false"
-            android:process=":service" />
 
         <!--
           The home-screen components (OriginOS calls the same thing an atomic

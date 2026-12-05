@@ -104,7 +104,7 @@ unable to revert is bad, being unable to launch is worse.
 | --- | --- | --- |
 | Model | `core/model/Models.kt`, `CatalogParser.kt` | Parsed with `org.json`, no Kotlin serialisation plugin: fewer moving parts, and the same parser runs in JVM unit tests |
 | Ops | `core/ops/Ops.kt` | The Kotlin twin of `ops.py`, including quote-when-needed rendering |
-| Shell | `core/shell/` | `ShizukuShell` + its `UserService` helper (uid 2000) and a read-only `LocalShell` fallback, so the dashboard works before Shizuku is up |
+| Shell | `core/shell/` | `ShizukuShell` + its `ShellBinder` helper (uid 2000), a `SettingsShell` that writes the `system` namespace with no privilege at all, and a `LocalShell` fallback, so the dashboard works before Shizuku is up |
 | Engine | `core/TweakEngine.kt` | Probe → journal → write, same rules as the CLI |
 | Services | `service/` | `PerAppRefreshService` (foreground, polls `UsageStatsManager`), `FpsOverlayService` (overlay + `Choreographer`) |
 | UI | `ui/` | Compose, one `ToolkitViewModel` holding a single immutable `ToolkitUiState` |
@@ -114,17 +114,31 @@ Design choices worth knowing about:
 - **`org.json` instead of kotlinx.serialization.** The parser has to be runnable in JVM unit
   tests against the real catalog files; `org.json` needs no compiler plugin and no generated
   code, which keeps the build reproducible.
-- **A hand-written Binder protocol instead of AIDL.** Shizuku does not let an app call
-  `newProcess` directly — the supported way to get the shell identity is a *user service*:
-  Shizuku launches a component of yours in a process running as uid 2000, and you talk to it.
-  That interface could be AIDL, but AIDL is compiled by a native `aidl.exe` that fails on
-  Windows accounts or project paths containing non-ASCII characters (`C:\Users\José\...`).
+- **A Shizuku user service is a binder, not a bound service.** Shizuku does not let an app
+  call `newProcess` directly — the supported way to get the shell identity is a *user
+  service*: Shizuku launches a class of yours in a process running as uid 2000, and you talk
+  to it. The catch, and it costs every new integration a debugging session: Shizuku loads that
+  class and does `(IBinder) newInstance()`. It never calls `attachBaseContext`, `onCreate` or
+  `onBind`, so extending `android.app.Service` throws `ClassCastException` inside Shizuku's
+  starter and the helper exits before your `ServiceConnection` ever fires. That was issue #13.
+  [`ShellBinder`](../app/src/main/kotlin/dev/cameleonnbss/originostoolkit/core/shell/ShellBinder.kt)
+  extends `Binder` directly and implements Shizuku's `destroy` transaction, and
+  `proguard-rules.pro` keeps both of its constructors, because Shizuku resolves it by name out
+  of the installed package.
+- **A hand-written Binder protocol instead of AIDL.** That interface could be AIDL, but AIDL
+  is compiled by a native `aidl.exe` that fails on Windows accounts or project paths
+  containing non-ASCII characters (`C:\Users\José\...`).
   [`ShellProtocol`](../app/src/main/kotlin/dev/cameleonnbss/originostoolkit/core/shell/ShellProtocol.kt)
   does the same job — descriptor, transaction codes, exception slot — in about eighty lines of
   `Parcel` reads and writes, with no build-tool dependency.
 - **The privilege boundary is one file.** Everything the toolkit is allowed to do happens in
-  `UserService`, running as the shell user. If you want to audit the app's power, that is the
+  `ShellBinder`, running as the shell user. If you want to audit the app's power, that is the
   file to read, and `adb shell` is the reference for what it can reach.
+- **Binding is asynchronous, so a command waits for it.** `bindUserService` returns long
+  before `onServiceConnected`, which is why the first command after opening the app used to
+  fail with "the helper process is still starting" (issue #12). `exec` now waits a bounded
+  2.5 s for the helper, rebinds once if the binder dies mid-call, and reports the real reason
+  when it cannot.
 - **No DI framework.** `AppContainer` is a hand-written object graph. At this size, Hilt
   would be more indirection than the app has classes.
 - **The per-app watcher does not journal its writes.** It changes `peak_refresh_rate` dozens
@@ -134,9 +148,9 @@ Design choices worth knowing about:
   overlay receives — that tracks the panel's real refresh rate, and it is *not* a per-game
   frame counter. Real compositor timings come from the explicit
   `dumpsys SurfaceFlinger --latency` action on the dashboard.
-- **No Gradle wrapper jar is committed.** CI provisions Gradle itself
-  (`gradle/actions/setup-gradle`), which avoids a binary blob in the repository; a one-line
-  command generates a local wrapper if you want one.
+- **The Gradle wrapper is committed.** `./gradlew` pins the same Gradle that CI runs, so a
+  contributor does not have to install one at the right version first — and `gradle/actions/
+  setup-gradle` still caches for it.
 
 ## Testing
 

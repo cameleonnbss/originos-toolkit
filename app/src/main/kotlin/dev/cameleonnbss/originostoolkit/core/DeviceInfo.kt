@@ -20,9 +20,14 @@ import dev.cameleonnbss.originostoolkit.core.shell.ShellRunner
 data class DeviceSnapshot(
     val model: String = "unknown",
     val brand: String = "unknown",
+    val manufacturer: String = "unknown",
+    /** `Build.FINGERPRINT`, which spells the vendor out even when the rest does not. */
+    val fingerprint: String = "",
     val androidRelease: String = "?",
     val sdk: Int = 0,
     val originOsVersion: String? = null,
+    /** `ro.vivo.os.name` — "OriginOS" on builds that publish a name but no number. */
+    val originOsName: String? = null,
     val originOsBuild: String? = null,
     val funTouchVersion: String? = null,
     val density: Int? = null,
@@ -31,16 +36,26 @@ data class DeviceSnapshot(
     val minRefreshRate: String? = null,
     /** True when the values came from the shell user rather than the app itself. */
     val viaShell: Boolean = false,
-    /** True when the OS is Vivo's but we could not read its version without a shell. */
-    val originOsVersionUnreadable: Boolean = false,
 ) {
     /** OriginOS devices expose `ro.vivo.os.version`; others do not. */
     val isOriginOs: Boolean get() = !originOsVersion.isNullOrBlank()
 
-    val isVivo: Boolean get() = brand.contains("vivo", ignoreCase = true) ||
-        brand.contains("iqoo", ignoreCase = true) ||
-        model.contains("vivo", ignoreCase = true) ||
-        model.contains("iqoo", ignoreCase = true)
+    /**
+     * Whether this is a Vivo or iQOO build at all.
+     *
+     * Read from four independent places rather than one: `Build.BRAND` alone is
+     * not enough on every OriginOS build, and the version being unreadable says
+     * nothing about the vendor. That confusion is what made a vivo V2547A show
+     * "Not a Vivo/iQOO build" (issue #13).
+     */
+    val isVivo: Boolean
+        get() = isVivoBuild(brand, manufacturer, model, fingerprint)
+
+    /**
+     * True when the OS is Vivo's but no OriginOS version could be read — with or
+     * without the shell user. It is a fact about this build, not about access.
+     */
+    val originOsVersionUnreadable: Boolean get() = isVivo && originOsVersion == null
 
     /**
      * Likely OriginOS without being able to prove the version. Vivo ships only
@@ -48,12 +63,26 @@ data class DeviceSnapshot(
      * is labelled as a hint everywhere it is shown.
      */
     val likelyOriginOs: Boolean get() = isVivo && !isOriginOs
+
+    /** The best label for the system: a version, else its name, else nothing. */
+    val originOsLabel: String? get() = originOsVersion ?: originOsName
+
+    companion object {
+        /** Case-insensitive vendor match, because vivo writes both "vivo" and "iQOO". */
+        fun isVivoBuild(vararg values: String?): Boolean = values.any { value ->
+            value != null && (
+                value.contains("vivo", ignoreCase = true) ||
+                    value.contains("iqoo", ignoreCase = true)
+                )
+        }
+    }
 }
 
 object DeviceInfo {
 
     private val PROPS = listOf(
         "ro.vivo.os.version",
+        "ro.vivo.os.name",
         "ro.vivo.os.build.display.id",
         "ro.vivo.product.version",
     )
@@ -78,9 +107,12 @@ object DeviceInfo {
         return DeviceSnapshot(
             model = Build.MODEL ?: "unknown",
             brand = Build.BRAND ?: "unknown",
+            manufacturer = Build.MANUFACTURER ?: "unknown",
+            fingerprint = Build.FINGERPRINT ?: "",
             androidRelease = Build.VERSION.RELEASE ?: "?",
             sdk = Build.VERSION.SDK_INT,
             originOsVersion = props["ro.vivo.os.version"]?.takeIf { it.isNotBlank() && it != "unknown" },
+            originOsName = props["ro.vivo.os.name"]?.takeIf { it.isNotBlank() && it != "unknown" },
             originOsBuild = props["ro.vivo.os.build.display.id"]?.takeIf { it.isNotBlank() },
             funTouchVersion = props["ro.vivo.product.version"]?.takeIf { it.isNotBlank() },
             density = density,
@@ -90,15 +122,8 @@ object DeviceInfo {
             peakRefreshRate = readSetting(context, "peak_refresh_rate"),
             minRefreshRate = readSetting(context, "min_refresh_rate"),
             viaShell = hasShell,
-            originOsVersionUnreadable = !hasShell && isVivo(Build.BRAND ?: "", Build.MODEL ?: ""),
         )
     }
-
-    private fun isVivo(brand: String, model: String): Boolean =
-        brand.contains("vivo", ignoreCase = true) ||
-            brand.contains("iqoo", ignoreCase = true) ||
-            model.contains("vivo", ignoreCase = true) ||
-            model.contains("iqoo", ignoreCase = true)
 
     /** One `getprop` call instead of three; needs the shell user. */
     private fun readProps(runner: ShellRunner): Map<String, String> {

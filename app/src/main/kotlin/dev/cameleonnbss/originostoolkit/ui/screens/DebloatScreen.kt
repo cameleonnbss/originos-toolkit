@@ -60,7 +60,13 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         "catalog" -> catalogTargets
         "disabled" -> state.disabled.toList().sorted()
         else -> state.installed.toList().sorted()
-    }.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
+    }.filter { packageName ->
+        // Search the app's name as well as its id: nobody knows what
+        // "com.vivo.gamewatch" is called, but they can spot "Game Assistant".
+        query.isBlank() ||
+            packageName.contains(query, ignoreCase = true) ||
+            state.packageLabels[packageName]?.contains(query, ignoreCase = true) == true
+    }
 
     Column(
         Modifier
@@ -74,14 +80,23 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             subtitle = "Disabled packages stay installed and keep their data. Re-enable any of them at any time.",
         ) {
             Text(
-                if (!state.canWrite) {
-                    "Shizuku is not running, so the package list is read-only right now."
+                if (!state.packagesLoaded) {
+                    "Reading the package list…"
                 } else {
-                    "${state.installed.size} installed · ${state.disabled.size} disabled"
+                    "${state.installed.size} installed · ${state.disabled.size} disabled · " +
+                        if (state.packagesViaShell) "read through Shizuku" else "read by this app"
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            if (state.packagesLoaded && !state.canWrite) {
+                Text(
+                    "Reading needs no privileges — tapping does. Start Shizuku to enable or " +
+                        "disable a package.",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Spacer(Modifier.height(10.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { viewModel.loadPackages() }) { Text("Refresh lists") }
@@ -166,6 +181,7 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         packages.take(200).forEach { packageName ->
             PackageRow(
                 packageName = packageName,
+                label = state.packageLabels[packageName],
                 installed = state.installed.isEmpty() || packageName in state.installed,
                 disabled = packageName in state.disabled,
                 canWrite = state.canWrite,
@@ -180,6 +196,7 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
 @Composable
 private fun PackageRow(
     packageName: String,
+    label: String?,
     installed: Boolean,
     disabled: Boolean,
     canWrite: Boolean,
@@ -194,16 +211,17 @@ private fun PackageRow(
     ) {
         Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
+                // The name first: a list of reverse-DNS ids is a list of nothing.
                 Text(
-                    packageName,
+                    label?.takeIf { it.isNotBlank() && it != packageName } ?: packageName,
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Medium,
                 )
                 Text(
-                    when {
+                    packageName + " · " + when {
                         !installed -> "not on this device"
-                        disabled -> "disabled — tap to restore"
-                        else -> "enabled — tap to disable"
+                        disabled -> "disabled, tap to restore"
+                        else -> "enabled, tap to disable"
                     },
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,

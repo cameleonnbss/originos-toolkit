@@ -4,7 +4,9 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
+import android.os.DeadObjectException
 import android.os.IBinder
+import android.os.SystemClock
 import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.ops.ShellCall
@@ -74,9 +76,9 @@ object ShizukuBridge {
  * Runs commands as the `shell` user through a Shizuku *user service*.
  *
  * Shizuku does not let an app call `newProcess` directly; the supported way to
- * get shell privileges is to have Shizuku launch a component of yours in a
- * process it controls. [UserService] is that component, and this class is the
- * client side of it.
+ * get shell privileges is to have Shizuku launch a class of yours in a process
+ * it controls. [ShellBinder] is that class, and this class is the client side of
+ * it.
  *
  * No root anywhere: the helper process runs as uid 2000, it dies with Shizuku,
  * and it can only do what `adb shell` could have done.
@@ -87,12 +89,22 @@ class ShizukuShell(private val context: Context) : ShellRunner {
     override val level: AccessLevel = AccessLevel.SHELL
     override val canWrite: Boolean = true
 
+    @Volatile
     private var helper: IBinder? = null
+
+    @Volatile
     private var bindRequested = false
+
+    /** Why the last connection attempt failed, for the message the user sees. */
+    @Volatile
+    var lastError: String? = null
+        private set
+
+    private val lock = Any()
 
     private val args: Shizuku.UserServiceArgs
         get() = Shizuku.UserServiceArgs(
-            ComponentName(context.packageName, UserService::class.java.name),
+            ComponentName(context.packageName, ShellBinder::class.java.name),
         )
             .daemon(false)
             .processNameSuffix("service")
@@ -101,32 +113,93 @@ class ShizukuShell(private val context: Context) : ShellRunner {
 
     private val connection = object : ServiceConnection {
         override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            helper = service
+            synchronized(lock) {
+                if (service == null) {
+                    // Shizuku hands back a null binder when the helper process
+                    // died before it could return one. Silence here is what made
+                    // this look like a hang, so record the reason.
+                    helper = null
+                    bindRequested = false
+                    lastError = "Shizuku started its helper but the helper returned no binder."
+                } else {
+                    helper = service
+                    bindRequested = true
+                    lastError = null
+                }
+            }
         }
 
         override fun onServiceDisconnected(name: ComponentName?) {
-            helper = null
+            synchronized(lock) {
+                helper = null
+                // Rebinding has to be allowed again. Leaving this true made every
+                // later connect() a silent no-op after a Shizuku restart.
+                bindRequested = false
+            }
         }
     }
 
     /** Binds the helper process. Safe to call repeatedly; a no-op once bound. */
     fun connect() {
-        if (bindRequested || !ShizukuBridge.state.value.ready) return
-        bindRequested = true
-        runCatching { Shizuku.bindUserService(args, connection) }.onFailure {
-            bindRequested = false
-            helper = null
+        synchronized(lock) {
+            if (bindRequested || !ShizukuBridge.state.value.ready) return
+            // Claimed before the call so two callers cannot bind twice; rolled
+            // back below if Shizuku refuses the request outright.
+            bindRequested = true
+            lastError = null
+        }
+        runCatching { Shizuku.bindUserService(args, connection) }.onFailure { error ->
+            synchronized(lock) {
+                bindRequested = false
+                helper = null
+                lastError = "Shizuku refused to start the helper: " +
+                    (error.message ?: error::class.java.simpleName)
+            }
         }
     }
 
     fun disconnect() {
-        if (!bindRequested) return
+        synchronized(lock) {
+            if (!bindRequested) return
+            bindRequested = false
+            helper = null
+        }
         runCatching { Shizuku.unbindUserService(args, connection, true) }
-        helper = null
-        bindRequested = false
+    }
+
+    /** Forgets a dead binder so the next connect() genuinely rebinds. */
+    private fun reset() {
+        synchronized(lock) {
+            helper = null
+            bindRequested = false
+        }
     }
 
     override fun isAvailable(): Boolean = ShizukuBridge.state.value.ready
+
+    /**
+     * Blocks until the helper answers or [timeoutMs] elapses.
+     *
+     * The bind is asynchronous: [connect] returns long before
+     * [ServiceConnection.onServiceConnected] runs. Without this wait the very
+     * first command after opening the app always failed with "still starting",
+     * which is what the issue tracker reported.
+     */
+    private fun awaitHelper(timeoutMs: Long): IBinder? {
+        val deadline = SystemClock.elapsedRealtime() + timeoutMs
+        while (true) {
+            helper?.let { return it }
+            if (SystemClock.elapsedRealtime() >= deadline) return null
+            runCatching { Thread.sleep(POLL_MS) }
+        }
+    }
+
+    /** connect() plus the bounded wait, for the retry path. */
+    private fun reconnect(): IBinder? {
+        if (!isAvailable()) return null
+        connect()
+        return awaitHelper(CONNECT_TIMEOUT_MS)
+    }
 
     override fun exec(call: ShellCall): ShellResult {
         val command = call.render()
@@ -139,32 +212,29 @@ class ShizukuShell(private val context: Context) : ShellRunner {
             )
         }
 
-        val service = helper ?: run {
-            connect()
-            null
-        }
-        if (service == null) {
-            return ShellResult(
-                command = command,
-                stderr = "Shizuku's helper process is still starting. Try again in a second.",
-                code = 126,
-            )
-        }
+        val service = helper ?: reconnect()
+        if (service == null) return unreachable(command)
 
-        return try {
-            val payload = transact(service, ShellProtocol.TRANSACTION_EXEC, command)
-            decode(command, payload)
-        } catch (error: Exception) {
-            // A dead binder is normal: Shizuku stops whenever it wants.
-            helper = null
-            bindRequested = false
-            ShellResult(command, stderr = error.message ?: "Shizuku call failed", code = 126)
+        val attempt = runCatching { transact(service, ShellProtocol.TRANSACTION_EXEC, command) }
+        attempt.getOrNull()?.let { return decode(command, it) }
+
+        // The binder died mid-call — a Shizuku restart does that. Rebind once
+        // rather than handing the user a dead end.
+        reset()
+        val revived = reconnect()
+        if (revived == null) return unreachable(command, attempt.exceptionOrNull())
+
+        return runCatching {
+            decode(command, transact(revived, ShellProtocol.TRANSACTION_EXEC, command))
+        }.getOrElse { error ->
+            reset()
+            ShellResult(command, stderr = explain(error), code = 126)
         }
     }
 
     /** Verifies the identity the helper actually runs as, for the UI to display. */
     fun whoami(): String = runCatching {
-        val service = helper ?: return "unknown"
+        val service = helper ?: reconnect() ?: return "unknown"
         transact(service, ShellProtocol.TRANSACTION_WHOAMI, null)
     }.getOrDefault("unknown")
 
@@ -192,6 +262,37 @@ class ShizukuShell(private val context: Context) : ShellRunner {
             stderr = if (code == 0) "" else output,
             code = code,
         )
+    }
+
+    /** The helper never answered: say what that means and what to do about it. */
+    private fun unreachable(command: String, cause: Throwable? = null): ShellResult {
+        val recorded = lastError
+        val detail = when {
+            recorded != null -> recorded
+            cause != null -> explain(cause)
+            else -> "Shizuku did not hand back a shell helper within " +
+                "${CONNECT_TIMEOUT_MS / 1000} s."
+        }
+        return ShellResult(
+            command = command,
+            stderr = detail + "\n\nRestart Shizuku (a reboot also clears a stuck helper), " +
+                "then tap again. Everything that writes only the `system` settings " +
+                "namespace keeps working meanwhile.",
+            code = 126,
+        )
+    }
+
+    private fun explain(error: Throwable): String = when (error) {
+        is DeadObjectException -> "Shizuku's helper died mid-command (Shizuku restarted)."
+        is SecurityException -> "Shizuku refused the call: this app is no longer authorised."
+        else -> error.message ?: error::class.java.simpleName
+    }
+
+    private companion object {
+        /** How long a command waits for the asynchronous bind before giving up. */
+        const val CONNECT_TIMEOUT_MS = 2_500L
+
+        const val POLL_MS = 40L
     }
 }
 
@@ -234,6 +335,9 @@ class ShellProvider(
     fun connect() = shizuku.connect()
 
     fun disconnect() = shizuku.disconnect()
+
+    /** Why the last helper connection failed, or `null` when it did not. */
+    val helperError: String? get() = shizuku.lastError
 
     /** "uid=2000(shell)" when the helper is up, so the UI can prove it. */
     fun shellIdentity(): String = shizuku.whoami()

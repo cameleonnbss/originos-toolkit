@@ -3,6 +3,7 @@ package dev.cameleonnbss.originostoolkit.core
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.os.Build
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.CatalogParser
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -11,6 +12,14 @@ import dev.cameleonnbss.originostoolkit.core.shell.ShellRunner
 
 /** An installed, launchable app — the unit the per-app refresh picker works on. */
 data class AppEntry(val packageName: String, val label: String)
+
+/** One installed package, with the two things a debloat list needs to be readable. */
+data class PackageEntry(
+    val packageName: String,
+    val label: String,
+    /** `ApplicationInfo.enabled` for this user: false is what `pm disable-user` leaves behind. */
+    val enabled: Boolean,
+)
 
 /**
  * Manual dependency container.
@@ -92,5 +101,36 @@ class AppContainer(val appContext: Context) {
             }
             .distinctBy { it.packageName }
             .sortedBy { it.label.lowercase() }
+    }
+
+    /**
+     * Every installed package, read by this app.
+     *
+     * `pm list packages` needs the shell user, but a package list does not: the
+     * app holds QUERY_ALL_PACKAGES, so the debloat screen can show what is on the
+     * phone before Shizuku is anywhere near it. The shell is still preferred when
+     * it is up (it is what system settings itself reads), and this is the
+     * fallback — and the source of the human-readable names either way.
+     */
+    fun installedPackages(): List<PackageEntry> {
+        val manager: PackageManager = appContext.packageManager
+        val packages = runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                manager.getInstalledPackages(PackageManager.PackageInfoFlags.of(0L))
+            } else {
+                @Suppress("DEPRECATION")
+                manager.getInstalledPackages(0)
+            }
+        }.getOrDefault(emptyList())
+
+        return packages.mapNotNull { info ->
+            val application = info.applicationInfo ?: return@mapNotNull null
+            PackageEntry(
+                packageName = info.packageName,
+                label = runCatching { manager.getApplicationLabel(application).toString() }
+                    .getOrDefault(info.packageName),
+                enabled = application.enabled,
+            )
+        }.sortedBy { it.packageName }
     }
 }
