@@ -1,5 +1,5 @@
 [versions]
-agp = "8.7.3"
+agp = "8.13.2"
 kotlin = "2.0.21"
 coroutines = "1.9.0"
 # Pinned on purpose. The 2025.x BOMs and later ship Compose UI 1.9+, which
