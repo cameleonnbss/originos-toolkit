@@ -1,7 +1,7 @@
 [versions]
 agp = "8.7.3"
-kotlin = "2.0.21"
-coroutines = "1.9.0"
+kotlin = "2.5.0"
+coroutines = "1.11.0"
 # Pinned on purpose. The 2025.x BOMs and later ship Compose UI 1.9+, which
 # declares "requires AGP 9.1.0 or higher" and compileSdk 37 in its metadata, so
 # the build fails at dependency resolution, not at compile time. Bump this in the
