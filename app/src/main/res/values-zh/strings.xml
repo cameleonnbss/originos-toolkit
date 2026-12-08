@@ -75,6 +75,10 @@
     <string name="widget_access_settings">无 Shizuku</string>
     <string name="widget_access_none">无权限</string>
     <string name="widget_value_unknown">—</string>
+    <string name="crash_title">上次运行崩溃</string>
+    <string name="crash_hint">应用上次打开时停止了。以下是崩溃信息 — 复制后即可反馈问题。</string>
+    <string name="crash_copy">复制信息</string>
+    <string name="crash_continue">仍然打开</string>
 
     <!-- OriginIsland 实验场 -->
     <string name="channel_originisland_name">OriginIsland</string>

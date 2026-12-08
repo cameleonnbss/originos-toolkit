@@ -8,6 +8,29 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.2] — 2026-12-08
+
+The release that stops the app from being a black box when it dies.
+
+### Fixed
+
+- **A crash on open no longer leaves nothing to report.** A fatal exception is now written to
+  the app's own files directory from inside the uncaught-exception handler, and the next launch
+  opens a plain crash screen — its own process, platform views, no Compose, no view model —
+  with the trace, a copy button and a way to continue into the app. If the app cannot start at
+  all, that screen still starts, which is exactly the case it exists for.
+- **Preferences can no longer crash the startup.** Every typed read goes through a helper that
+  treats a wrong-typed stored value as absent instead of throwing `ClassCastException`; that
+  exception used to surface while the view model built its first state, i.e. before the first
+  frame, on an upgrade that changed a preference's type.
+- Notification-channel set-up at startup is now best effort, like every other optional step in
+  `Application.onCreate`.
+
+### Added
+
+- `CrashLog`: versioned header (build, Android release, model, timestamp, thread) plus the
+  stack trace, capped at 6000 characters, one file, overwritten by the next crash.
+
 ## [1.8.1] — 2026-12-08
 
 The fix release for the ghosted interface, plus a fourth home-screen tile.

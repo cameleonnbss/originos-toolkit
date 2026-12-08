@@ -2,6 +2,7 @@ package dev.cameleonnbss.originostoolkit
 
 import android.app.Application
 import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
 import dev.cameleonnbss.originostoolkit.service.Notifications
 
@@ -17,6 +18,15 @@ class OriginOsApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
+        // Installed first, before anything that could throw: a crash on the way
+        // up has to be recorded, otherwise the next launch has nothing to show
+        // and "it does not open" stays unanswerable.
+        CrashLog.install(this)
+
+        // The crash screen runs in its own process and must not start any of
+        // this: it exists precisely for the case where this code is what fails.
+        if (getProcessName().endsWith(":crash")) return
+
         // Observe the Shizuku binder before the first UI frame, so the status
         // card is never wrong-then-corrected.
         ShizukuBridge.register()
@@ -27,6 +37,6 @@ class OriginOsApp : Application() {
         ShizukuBridge.onReady = { container.shellProvider.connect() }
         ShizukuBridge.refresh()
 
-        Notifications.ensureChannels(this)
+        runCatching { Notifications.ensureChannels(this) }
     }
 }

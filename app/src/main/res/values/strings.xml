@@ -85,6 +85,13 @@
     <string name="widget_access_none">No access</string>
     <string name="widget_value_unknown">—</string>
 
+    <!-- The report shown after a fatal exception, so a crash can be reported
+         without a logcat. -->
+    <string name="crash_title">Last run crashed</string>
+    <string name="crash_hint">The app stopped the last time it was opened. This is the trace — copy it to report the crash.</string>
+    <string name="crash_copy">Copy trace</string>
+    <string name="crash_continue">Open the app anyway</string>
+
     <!-- OriginIsland playground -->
     <string name="channel_originisland_name">OriginIsland</string>
     <string name="originisland_status_title">Device support</string>

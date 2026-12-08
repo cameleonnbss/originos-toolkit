@@ -66,6 +66,10 @@
     <string name="widget_access_settings">Sans Shizuku</string>
     <string name="widget_access_none">Aucun accès</string>
     <string name="widget_value_unknown">—</string>
+    <string name="crash_title">L\'application a planté</string>
+    <string name="crash_hint">L\'appli s\'est arrêtée à la dernière ouverture. Voici la trace — copie-la pour signaler le bug.</string>
+    <string name="crash_copy">Copier la trace</string>
+    <string name="crash_continue">Ouvrir quand même</string>
 
     <!-- Bac à sable OriginIsland -->
     <string name="channel_originisland_name">OriginIsland</string>

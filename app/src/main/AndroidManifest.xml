@@ -225,6 +225,18 @@
                 android:resource="@xml/widget_shortcuts_info" />
         </receiver>
 
+        <!--
+          The crash screen. Its own process on purpose: it has to survive a
+          failure in Application.onCreate, which is the one case where a normal
+          screen can never be shown.
+        -->
+        <activity
+            android:name=".CrashReportActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:process=":crash"
+            android:theme="@style/Theme.OriginOSToolkit" />
+
         <!-- Shizuku's binder bridge. Required by dev.rikka.shizuku:provider. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

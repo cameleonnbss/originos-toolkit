@@ -14,6 +14,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
+import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
@@ -48,6 +49,18 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // A fatal exception from a previous run is shown before the app itself
+        // starts: the alternative was a window that closes instantly and a user
+        // with nothing to report but "it crashes". The crash screen can send
+        // them back here with EXTRA_IGNORE_CRASH set.
+        val ignored = intent?.getBooleanExtra(EXTRA_IGNORE_CRASH, false) == true
+        if (!ignored && CrashLog.read(this) != null) {
+            startActivity(Intent(this, CrashReportActivity::class.java))
+            finish()
+            return
+        }
+
         enableEdgeToEdge()
 
         val container = (application as OriginOsApp).container
@@ -98,6 +111,9 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Extra a home-screen component uses to open the app on a given tab. */
         const val EXTRA_ROUTE = "dev.cameleonnbss.originostoolkit.extra.ROUTE"
+
+        /** Set by the crash screen when the user chooses to continue anyway. */
+        const val EXTRA_IGNORE_CRASH = "dev.cameleonnbss.originostoolkit.extra.IGNORE_CRASH"
 
         const val ROUTE_HOME = "dashboard"
         const val ROUTE_REFRESH = "refresh"

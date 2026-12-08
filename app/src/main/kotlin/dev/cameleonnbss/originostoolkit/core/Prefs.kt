@@ -13,7 +13,7 @@ class Prefs(context: Context) {
 
     /** Experimental tweaks stay locked until the user opts in. */
     var experimentalEnabled: Boolean
-        get() = prefs.getBoolean(KEY_EXPERIMENTAL, false)
+        get() = bool(KEY_EXPERIMENTAL, false)
         set(value) = prefs.edit().putBoolean(KEY_EXPERIMENTAL, value).apply()
 
     /**
@@ -24,30 +24,30 @@ class Prefs(context: Context) {
      * only whether the manual controls are on screen.
      */
     var advancedMode: Boolean
-        get() = prefs.getBoolean(KEY_ADVANCED, false)
+        get() = bool(KEY_ADVANCED, false)
         set(value) = prefs.edit().putBoolean(KEY_ADVANCED, value).apply()
 
     /** Hide community-submitted entries that were never verified on hardware. */
     var verifiedOnly: Boolean
-        get() = prefs.getBoolean(KEY_VERIFIED_ONLY, false)
+        get() = bool(KEY_VERIFIED_ONLY, false)
         set(value) = prefs.edit().putBoolean(KEY_VERIFIED_ONLY, value).apply()
 
     var overlayEnabled: Boolean
-        get() = prefs.getBoolean(KEY_OVERLAY, false)
+        get() = bool(KEY_OVERLAY, false)
         set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
 
     var refreshWatcherEnabled: Boolean
-        get() = prefs.getBoolean(KEY_WATCHER, false)
+        get() = bool(KEY_WATCHER, false)
         set(value) = prefs.edit().putBoolean(KEY_WATCHER, value).apply()
 
     /** Refresh rate (Hz) the watcher pins to apps that have no explicit entry. */
     var defaultRefreshRate: Int
-        get() = prefs.getInt(KEY_DEFAULT_HZ, 0)
+        get() = int(KEY_DEFAULT_HZ, 0)
         set(value) = prefs.edit().putInt(KEY_DEFAULT_HZ, value).apply()
 
     /** The last app the user picked in the per-app list. */
     var lastRefreshTargetHz: Int
-        get() = prefs.getInt(KEY_LAST_HZ, 120)
+        get() = int(KEY_LAST_HZ, 120)
         set(value) = prefs.edit().putInt(KEY_LAST_HZ, value).apply()
 
     /** package name -> refresh rate, for the per-app watcher. */
@@ -90,22 +90,22 @@ class Prefs(context: Context) {
      * takes effect after the activity is recreated.
      */
     var languageTag: String
-        get() = prefs.getString(KEY_LANGUAGE, AppLanguage.SYSTEM).orEmpty()
+        get() = text(KEY_LANGUAGE, AppLanguage.SYSTEM).orEmpty()
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
     /** Which of the three looks is active; see `ThemeStyle`. */
     var themeStyle: String
-        get() = prefs.getString(KEY_THEME_STYLE, ThemeStyle.ORIGIN.id).orEmpty()
+        get() = text(KEY_THEME_STYLE, ThemeStyle.ORIGIN.id).orEmpty()
         set(value) = prefs.edit().putString(KEY_THEME_STYLE, value).apply()
 
     /** Light, dark, or follow Android. */
     var themeMode: String
-        get() = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id).orEmpty()
+        get() = text(KEY_THEME_MODE, ThemeMode.SYSTEM.id).orEmpty()
         set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
 
     /** Launcher-icon alias the user picked; see `LauncherIcon`. */
     var iconStyle: String
-        get() = prefs.getString(KEY_ICON_STYLE, LauncherIcon.GAUGE.id).orEmpty()
+        get() = text(KEY_ICON_STYLE, LauncherIcon.GAUGE.id).orEmpty()
         set(value) = prefs.edit().putString(KEY_ICON_STYLE, value).apply()
 
     /**
@@ -117,7 +117,7 @@ class Prefs(context: Context) {
      * again (a new id is used for that reason).
      */
     var dismissedSuggestions: Set<String>
-        get() = prefs.getStringSet(KEY_DISMISSED_SUGGESTIONS, emptySet()).orEmpty()
+        get() = strings(KEY_DISMISSED_SUGGESTIONS)
         set(value) = prefs.edit().putStringSet(KEY_DISMISSED_SUGGESTIONS, value).apply()
 
     /**
@@ -126,14 +126,14 @@ class Prefs(context: Context) {
      * say which choice is currently in force without a shell round trip.
      */
     var frameLockHz: Int
-        get() = prefs.getInt(KEY_FRAME_LOCK, 0)
+        get() = int(KEY_FRAME_LOCK, 0)
         set(value) = prefs.edit().putInt(KEY_FRAME_LOCK, value).apply()
 
     // -- OriginIsland recast -------------------------------------------------
 
     /** Whether picked apps' notifications are cast onto the island at all. */
     var islandRecastEnabled: Boolean
-        get() = prefs.getBoolean(KEY_ISLAND_RECAST, false)
+        get() = bool(KEY_ISLAND_RECAST, false)
         set(value) = prefs.edit().putBoolean(KEY_ISLAND_RECAST, value).apply()
 
     /** Package names whose notifications ride the island, in pick order. */
@@ -182,6 +182,30 @@ class Prefs(context: Context) {
     } else {
         "$defaultRefreshRate Hz"
     }
+
+    // -- tolerant reads -----------------------------------------------------
+
+    /**
+     * Reads that cannot throw.
+     *
+     * A preference written with one type and read with another — which happens
+     * when an older build stored a string where this one expects an int, or the
+     * other way round — makes `SharedPreferences` throw `ClassCastException`.
+     * Read during `Application.onCreate` or in the view-model's first state that
+     * kills the app before a single pixel is drawn, which is a cruel way to
+     * punish an upgrade. A wrong-typed value is simply treated as absent.
+     */
+    private fun bool(key: String, fallback: Boolean): Boolean =
+        runCatching { prefs.getBoolean(key, fallback) }.getOrDefault(fallback)
+
+    private fun int(key: String, fallback: Int): Int =
+        runCatching { prefs.getInt(key, fallback) }.getOrDefault(fallback)
+
+    private fun text(key: String, fallback: String?): String? =
+        runCatching { prefs.getString(key, fallback) }.getOrDefault(fallback)
+
+    private fun strings(key: String): Set<String> =
+        runCatching { prefs.getStringSet(key, emptySet()) }.getOrNull()?.toSet().orEmpty()
 
     private companion object {
         const val FILE = "settings"
