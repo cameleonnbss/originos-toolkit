@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Refresh -->
+    <string name="refresh_section_panel">屏幕</string>
+    <string name="refresh_now_title">当前刷新率</string>
+    <string name="refresh_now_desc">屏幕此刻的实际状态。</string>
+    <string name="refresh_peak_title">峰值设置</string>
+    <string name="refresh_peak_desc">系统允许的最高刷新率。</string>
+    <string name="refresh_peak_value_system">系统默认</string>
+    <string name="refresh_default_title">其他应用的默认值</string>
+    <string name="refresh_default_desc">用于下方没有单独设置的应用。</string>
+    <string name="refresh_default_value_system">系统</string>
+    <string name="refresh_system_default">系统默认</string>
+    <string name="refresh_frame_lock_title">帧率锁定</string>
+    <string name="refresh_pin_title">锁定屏幕刷新率</string>
+    <string name="refresh_pin_desc_locked">已锁定为 %1$d Hz，峰值与最低值同时生效。</string>
+    <string name="refresh_pin_desc_unlocked">同时写入峰值和最低值，刷新率因此无法变动。</string>
+    <string name="refresh_pin_value_unlocked">未锁定</string>
+    <string name="refresh_pin_value_unlocked_caps">未锁定</string>
+    <string name="refresh_lock_needs_access">需要 Shizuku 或“修改系统设置”授权：这两个键位于系统命名空间中。</string>
+    <string name="refresh_watcher_title">前台跟随</string>
+    <string name="refresh_watcher_caption">为当前前台应用固定刷新率，离开时自动恢复。</string>
+    <string name="refresh_watcher_row">跟随前台应用</string>
+    <string name="refresh_watcher_running">运行中。</string>
+    <string name="refresh_watcher_needs_write">需要 Shizuku 或系统设置授权。</string>
+    <string name="refresh_per_app_title">按应用设置</string>
+    <string name="refresh_per_app_caption">已固定 %1$d 个应用。</string>
+    <string name="refresh_search_apps">搜索已安装的应用</string>
+    <string name="refresh_clear_overrides">清除全部设置</string>
+    <string name="refresh_no_app_list">还没有应用列表。点按刷新以读取桌面应用。</string>
+    <string name="refresh_load_apps">加载应用</string>
+    <string name="refresh_no_match">没有与“%1$s”匹配的结果。</string>
+    <string name="refresh_rate_default">默认</string>
+    <string name="refresh_hz_now">当前 %1$.0f Hz</string>
+    <string name="refresh_hz">%1$.0f Hz</string>
+    <string name="refresh_hz_plain">%1$.0f</string>
+    <string name="refresh_cancel">取消</string>
+
+    <!-- Debloat -->
+    <string name="debloat_section_packages">应用包</string>
+    <string name="debloat_packages_caption">禁用的应用包仍然安装着，数据也保留。随时可以重新启用，这里从不卸载任何东西。</string>
+    <string name="debloat_loading">正在读取应用列表…</string>
+    <string name="debloat_counts">已安装 %1$d · 已禁用 %2$d · %3$s</string>
+    <string name="debloat_via_shell">通过 Shizuku 读取</string>
+    <string name="debloat_via_app">由本应用读取</string>
+    <string name="debloat_read_only_note">读取不需要任何权限，点按才会。启动 Shizuku 即可启用或禁用应用包。</string>
+    <string name="debloat_refresh_lists">刷新列表</string>
+    <string name="debloat_preview_bundle">预览一个套件</string>
+    <string name="debloat_filter_catalog">目录目标（%1$d）</string>
+    <string name="debloat_filter_installed">全部已安装</string>
+    <string name="debloat_filter_disabled">已禁用（%1$d）</string>
+    <string name="debloat_filter_catalog_plain">目录目标</string>
+    <string name="debloat_search">按名称或包名筛选</string>
+    <string name="debloat_bundles_title">内置套件</string>
+    <string name="debloat_bundles_caption">每个套件禁用一组指定的应用包，也可以整组恢复。</string>
+    <string name="debloat_restore">恢复</string>
+    <string name="debloat_empty_bundles">目录中没有精简套件。</string>
+    <string name="debloat_section_disabled">已禁用</string>
+    <string name="debloat_section_installed">已安装</string>
+    <string name="debloat_section_catalog">目录目标</string>
+    <string name="debloat_showing_first">显示 %2$d 个应用包中的前 %1$d 个。请筛选以缩小范围。</string>
+    <string name="debloat_count_packages">%1$d 个应用包</string>
+    <string name="debloat_no_data">还没有数据。启动 Shizuku 后刷新。</string>
+    <string name="debloat_nothing">这里什么都没有。换个筛选条件试试。</string>
+    <string name="debloat_state_absent">缺失</string>
+    <string name="debloat_state_disabled">已禁用</string>
+    <string name="debloat_state_enabled">已启用</string>
+</resources>

@@ -1,0 +1,5 @@
+<resources>
+    <!-- OriginIsland tab. Only the copy added after the first localisation pass
+         lives here; the rest of the `island_*` keys stay in strings.xml. -->
+    <string name="island_default_content">Hello from the island</string>
+</resources>

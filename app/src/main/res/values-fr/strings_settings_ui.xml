@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Écran Paramètres. -->
+<resources>
+    <string name="prefs_back">‹ Paramètres</string>
+
+    <string name="prefs_icon_applied">Icône du lanceur réglée sur %1$s. Certains lanceurs mettent quelques secondes à la redessiner.</string>
+    <string name="prefs_icon_refused">Cet appareil a refusé le changement de composant : l\'icône reste inchangée.</string>
+    <string name="prefs_advanced_off">Les outils avancés sont désactivés. Activez-les dans Comportement.</string>
+    <string name="prefs_open_behaviour">Ouvrir Comportement</string>
+    <string name="prefs_reset">Réinitialiser</string>
+    <string name="prefs_revert_all_body">Toutes les modifications journalisées sont annulées en ordre inverse. Les entrées impossibles à annuler restent dans le journal et sont signalées.</string>
+
+    <!-- Index -->
+    <string name="prefs_group_app">Application</string>
+    <string name="prefs_group_app_caption">Tout ce que le toolkit peut changer sur lui-même, et sur le téléphone.</string>
+    <string name="prefs_entry_appearance">Apparence</string>
+    <string name="prefs_entry_appearance_desc">OriginOS, Expressive ou Liquid Glass · icône · vitesse des animations.</string>
+    <string name="prefs_entry_access">Accès</string>
+    <string name="prefs_entry_behaviour">Comportement</string>
+    <string name="prefs_entry_behaviour_desc">Réglages expérimentaux, filtre « vérifiés uniquement », composants d\'écran d\'accueil.</string>
+    <string name="prefs_entry_language">Langue</string>
+    <string name="prefs_entry_language_desc">Langue de l\'interface. « Système » suit le réglage d\'Android.</string>
+    <string name="prefs_entry_tools">Console et options développeur</string>
+    <string name="prefs_entry_tools_desc">Exécuter une commande shell sans PC et ouvrir les écrans cachés d\'Android.</string>
+    <string name="prefs_entry_maintenance">Maintenance</string>
+    <string name="prefs_entry_maintenance_desc">%1$d modification(s) journalisée(s) · réinitialisation d\'urgence.</string>
+    <string name="prefs_entry_about">À propos</string>
+    <string name="prefs_entry_about_desc">Version %1$s · sources et licence.</string>
+
+    <string name="prefs_group_shortcuts">Raccourcis</string>
+    <string name="prefs_group_shortcuts_caption">Les deux écrans les plus consultés, à un geste d\'ici.</string>
+    <string name="prefs_shortcut_refresh">Fréquence d\'affichage</string>
+    <string name="prefs_shortcut_refresh_desc">Fréquences par app, verrou de fréquence d\'images et surveillance.</string>
+    <string name="prefs_shortcut_discover">Découvrir</string>
+    <string name="prefs_shortcut_discover_desc">L\'index sans root : débloaters, audio, pare-feux, l\'écosystème Shizuku.</string>
+
+    <string name="prefs_access_both">Shell prêt · autorisation des réglages accordée.</string>
+    <string name="prefs_access_shell_only">Shell prêt. L\'autorisation des réglages est facultative.</string>
+    <string name="prefs_access_settings_only">Réglages autorisés. Shizuku inactif — les réglages shell sont indisponibles.</string>
+    <string name="prefs_access_none">Aucune des deux voies d\'accès n\'est ouverte.</string>
+
+    <!-- Apparence -->
+    <string name="prefs_group_look">Style</string>
+    <string name="prefs_group_look_caption">Chaque style change ensemble les couleurs, les angles, les panneaux et la typographie.</string>
+    <string name="prefs_group_mode">Mode d\'affichage</string>
+    <string name="prefs_group_mode_caption">« Système » suit l\'interrupteur sombre d\'Android.</string>
+    <string name="prefs_group_icon">Icône du lanceur</string>
+    <string name="prefs_group_icon_caption">Trois icônes, interchangeables sans réinstallation. Votre lanceur peut avoir besoin d\'un instant pour redessiner l\'écran d\'accueil.</string>
+    <string name="prefs_group_animation">Vitesse des animations</string>
+    <string name="prefs_group_animation_caption">Échelles de fenêtre, de transition et d\'animateur d\'un coup. Nécessite Shizuku : elles vivent dans l\'espace de noms global, que seul l\'utilisateur shell peut écrire.</string>
+    <string name="prefs_animation_row">Échelle d\'animation de l\'interface</string>
+    <string name="prefs_animation_need_shizuku">Lancez Shizuku pour appliquer une échelle.</string>
+    <string name="prefs_animation_unreported">L\'appareil n\'a pas indiqué son échelle actuelle.</string>
+    <string name="prefs_animation_now">Actuellement %1$s.</string>
+    <string name="prefs_animation_reset">Revenir à 1×</string>
+
+    <string name="prefs_style_origin">OriginOS</string>
+    <string name="prefs_style_origin_desc">Angles G2, plaques filiformes, un seul accent.</string>
+    <string name="prefs_style_expressive">Expressive</string>
+    <string name="prefs_style_expressive_desc">Couleurs tonales, typographie épaisse, très arrondi.</string>
+    <string name="prefs_style_glass">Liquid Glass</string>
+    <string name="prefs_style_glass_desc">Panes translucides avec un liseré lumineux.</string>
+
+    <string name="prefs_mode_system">Système</string>
+    <string name="prefs_mode_light">Clair</string>
+    <string name="prefs_mode_dark">Sombre</string>
+
+    <string name="prefs_icon_gauge">Cadran</string>
+    <string name="prefs_icon_gauge_desc">L\'anneau de la marque, dessiné comme un cadran.</string>
+    <string name="prefs_icon_prism">Prisme</string>
+    <string name="prefs_icon_prism_desc">Une plaque de verre sur un dégradé profond.</string>
+    <string name="prefs_icon_hairline">Fil</string>
+    <string name="prefs_icon_hairline_desc">Un anneau fin sur de l\'encre. Presque monochrome.</string>
+
+    <string name="prefs_anim_off">Désactivées (0×)</string>
+    <string name="prefs_anim_value">%1$s×</string>
+    <string name="prefs_anim_desc_off">Aucune animation de fenêtre, de transition ou d\'animateur.</string>
+    <string name="prefs_anim_desc_fast">Tout s\'anime plus vite. Plus nerveux, moins soigné.</string>
+    <string name="prefs_anim_desc_slow">Tout s\'anime plus lentement. Plus facile à suivre, jamais plus rapide.</string>
+    <string name="prefs_anim_desc_default">La vitesse par défaut d\'Android.</string>
+
+    <!-- Accès -->
+    <string name="prefs_group_special_access">Accès spéciaux</string>
+    <string name="prefs_group_special_access_caption">Deux autorisations, révocables depuis les réglages du système.</string>
+    <string name="prefs_perm_overlay">Superposition à d\'autres apps</string>
+    <string name="prefs_perm_overlay_desc">Dessine l\'overlay de fréquence d\'images par-dessus les autres apps.</string>
+    <string name="prefs_perm_usage">Accès à l\'utilisation</string>
+    <string name="prefs_perm_usage_desc">Indique à la surveillance quelle app est au premier plan.</string>
+    <string name="prefs_group_command_access">Accès aux commandes</string>
+    <string name="prefs_group_command_access_caption">Deux voies indépendantes vers les mêmes commandes. Une seule suffit, et aucune n\'exige root.</string>
+    <string name="prefs_row_modify_settings">Modifier les réglages système</string>
+    <string name="prefs_modify_settings_granted">Accordé. Les réglages de l\'espace système s\'appliquent directement.</string>
+    <string name="prefs_modify_settings_off">Sans app tierce ni ordinateur. Suffisant pour les réglages de l\'espace système.</string>
+    <string name="prefs_row_shizuku">Shizuku</string>
+    <string name="prefs_shizuku_stopped">Inactif. La seule voie vers l\'utilisateur shell sans ordinateur.</string>
+    <string name="prefs_shizuku_unauthorised">Actif, mais cette app n\'est pas encore autorisée.</string>
+    <string name="prefs_shizuku_ready">Prêt. Les commandes s\'exécutent en utilisateur shell (uid 2000), comme avec adb shell.</string>
+    <string name="prefs_action_setup">Configurer</string>
+    <string name="prefs_action_grant">Autoriser</string>
+    <string name="prefs_badge_on">ON</string>
+    <string name="prefs_badge_ready">PRÊT</string>
+    <string name="prefs_restart_helper">Redémarrer l\'assistant shell</string>
+
+    <!-- Comportement -->
+    <string name="prefs_group_catalog">Catalogue</string>
+    <string name="prefs_group_catalog_caption">Ce que l\'onglet Réglages a le droit de lister.</string>
+    <string name="prefs_row_experimental">Débloquer la catégorie expérimentale</string>
+    <string name="prefs_row_experimental_desc">De vraies commandes dont le résultat dépend de votre version d\'OriginOS. Elles suivent le même cycle sonde-puis-journal que le reste, mais ne sont pas vérifiées sur toutes les versions.</string>
+    <string name="prefs_row_verified">Réglages vérifiés uniquement</string>
+    <string name="prefs_row_verified_desc">Masque les entrées communautaires jamais confirmées sur du matériel.</string>
+    <string name="prefs_row_advanced">Outils avancés</string>
+    <string name="prefs_row_advanced_desc">Affiche la console de commandes et les raccourcis vers les écrans cachés d\'Android. Rien d\'autre ne change tant que c\'est désactivé.</string>
+    <string name="prefs_group_widgets">Composants d\'écran d\'accueil</string>
+    <string name="prefs_group_widgets_caption">Deux composants atomiques sont fournis : une tuile 2×2 de rafraîchissement et une tuile 4×2 d\'état. Ajoutez-les depuis le sélecteur de widgets de votre lanceur — aucun réglage ici.</string>
+    <string name="prefs_row_refresh_tile">Tuile de fréquence d\'affichage</string>
+    <string name="prefs_row_refresh_tile_desc">Épingle la dalle à son maximum, ou la rend au système, d\'un seul geste et sans Shizuku.</string>
+
+    <!-- Outils -->
+    <string name="prefs_group_console">Console</string>
+    <string name="prefs_group_console_caption">Le même exécuteur que les réglages, exposé pour des commandes ponctuelles.</string>
+    <string name="prefs_row_open_console">Ouvrir la console</string>
+    <string name="prefs_console_ready">Les commandes s\'exécutent en utilisateur shell. Les préfixes `adb shell` sont acceptés.</string>
+    <string name="prefs_console_unready">Les commandes s\'exécutent en tant que cette app jusqu\'au démarrage de Shizuku.</string>
+    <string name="prefs_group_android_screens">Écrans Android</string>
+    <string name="prefs_group_android_screens_caption">Le système les cache derrière les options développeur ; ces lignes les ouvrent.</string>
+    <string name="prefs_row_dev_options">Options développeur</string>
+    <string name="prefs_row_dev_options_desc">Échelles d\'animation, débogage USB, surcharges d\'affichage.</string>
+    <string name="prefs_row_app_info">Infos sur l\'app</string>
+    <string name="prefs_row_app_info_desc">Autorisations, stockage et la vue du système sur cette app.</string>
+    <string name="prefs_group_docs">Documentation</string>
+    <string name="prefs_row_docs">Le dossier docs</string>
+    <string name="prefs_row_docs_desc">Ce que chaque réglage écrit réellement, et les notes sur le look OriginOS.</string>
+
+    <!-- Maintenance -->
+    <string name="prefs_journal_caption">L\'inverse exact de chaque modification faite depuis cette app, capturé avant chaque écriture.</string>
+    <string name="prefs_group_last_resort">Dernier recours</string>
+    <string name="prefs_group_last_resort_caption">Accessible même quand l\'interface est inutilisable après un mauvais changement de densité.</string>
+
+    <!-- À propos -->
+    <string name="prefs_group_build">Cette version</string>
+    <string name="prefs_group_version">Version</string>
+    <string name="prefs_group_version_caption">Le catalogue est embarqué dans l\'APK : l\'app et la CLI ne peuvent jamais diverger sur ce que fait un réglage.</string>
+    <string name="prefs_row_version">Version</string>
+    <string name="prefs_row_licence">Licence</string>
+    <string name="prefs_row_licence_desc">Open source. Le catalogue de réglages est du JSON simple.</string>
+    <string name="prefs_group_links">Liens</string>
+    <string name="prefs_row_source">Code source</string>
+    <string name="prefs_row_bug">Signaler un bug</string>
+    <string name="prefs_row_bug_desc">Le modèle de ticket demande la sortie exacte de la commande.</string>
+</resources>

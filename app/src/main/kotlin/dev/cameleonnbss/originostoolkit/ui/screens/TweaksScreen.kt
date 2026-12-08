@@ -41,8 +41,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
@@ -81,8 +83,8 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
     ) {
         if (state.catalog.tweaks.isEmpty()) {
             EmptyHint(
-                state.catalogError?.let { "The catalog could not be read: $it" }
-                    ?: "The catalog is empty.",
+                state.catalogError?.let { stringResource(R.string.tweaks_catalog_error, it) }
+                    ?: stringResource(R.string.tweaks_catalog_empty),
             )
             return@Column
         }
@@ -91,7 +93,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             options = categories.map { it.id to it.name },
             selected = category,
             onSelect = { category = it },
-            allLabel = "All (${state.catalog.tweaks.size})",
+            allLabel = stringResource(R.string.tweaks_all_label, state.catalog.tweaks.size),
         )
 
         state.catalog.categories.firstOrNull { it.id == category }?.let { selected ->
@@ -102,7 +104,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             )
         }
 
-        SearchField(query, { query = it }, "Search tweaks, ids and summaries")
+        SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
 
         NoShizukuToggle(
             checked = noShizukuOnly,
@@ -111,7 +113,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         )
 
         Text(
-            "${tweaks.size} tweak(s)",
+            stringResource(R.string.tweaks_count, tweaks.size),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -121,7 +123,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         }
 
         if (tweaks.isEmpty()) {
-            EmptyHint("Nothing matches. Clear the search or pick another category.")
+            EmptyHint(stringResource(R.string.tweaks_no_match))
         }
 
         Spacer(Modifier.height(8.dp))
@@ -139,9 +141,12 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
 private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count: Int) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text("Works without Shizuku", style = MaterialTheme.typography.bodyMedium)
             Text(
-                "$count tweak(s) only need the \"modify system settings\" grant.",
+                stringResource(R.string.tweaks_no_shizuku_title),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                stringResource(R.string.tweaks_no_shizuku_summary, count),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -208,7 +213,11 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                 Spacer(Modifier.width(10.dp))
                 Icon(
                     Icons.Filled.ExpandMore,
-                    contentDescription = if (expanded) "Hide details" else "Show details",
+                    contentDescription = if (expanded) {
+                        stringResource(R.string.tweaks_details_hide)
+                    } else {
+                        stringResource(R.string.tweaks_details_show)
+                    },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(20.dp)
@@ -228,8 +237,12 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                     Spacer(Modifier.height(10.dp))
                     Text(tweak.details, style = MaterialTheme.typography.bodySmall)
                     Spacer(Modifier.height(6.dp))
+                    val anyOs = stringResource(R.string.tweaks_originos_any)
                     Text(
-                        "OriginOS: ${tweak.originOs.joinToString(", ").ifEmpty { "any" }}",
+                        stringResource(
+                            R.string.tweaks_originos_line,
+                            tweak.originOs.joinToString(", ").ifEmpty { anyOs },
+                        ),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -248,19 +261,19 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (applied) {
                             Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
-                                Text("Revert")
+                                Text(stringResource(R.string.action_revert))
                             }
                             OutlinedButton(onClick = { viewModel.applyTweak(tweak, force = true) }) {
-                                Text("Re-apply")
+                                Text(stringResource(R.string.tweaks_reapply))
                             }
                         } else {
                             Button(onClick = { viewModel.applyTweak(tweak) }, enabled = runnable) {
-                                Text("Apply")
+                                Text(stringResource(R.string.action_apply))
                             }
                             // Previewing stays enabled: the commands are worth seeing
                             // even when this build cannot run them yet.
                             OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) {
-                                Text("Commands")
+                                Text(stringResource(R.string.tweaks_commands))
                             }
                         }
                     }

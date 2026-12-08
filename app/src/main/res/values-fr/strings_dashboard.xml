@@ -1,0 +1,82 @@
+<resources>
+    <string name="dash_section_device">Appareil</string>
+    <string name="dash_reading">Lecture des propriétés de l\'appareil…</string>
+    <string name="dash_label_model">Modèle</string>
+    <string name="dash_label_brand">Marque</string>
+    <string name="dash_label_android">Android</string>
+    <string name="dash_android_value">%1$s (API %2$d)</string>
+    <string name="dash_label_originos">OriginOS</string>
+    <string name="dash_not_published">non publiée</string>
+    <string name="dash_not_vivo">pas une build Vivo</string>
+    <string name="dash_label_build">Build</string>
+    <string name="dash_label_funtouch">FuntouchOS</string>
+    <string name="dash_label_density">Densité</string>
+    <string name="dash_density_effective">%1$d (effective)</string>
+    <string name="dash_label_resolution">Résolution</string>
+    <string name="dash_label_peak">Rafraîchissement max</string>
+    <string name="dash_system_default">réglage système</string>
+    <string name="dash_label_now">Actuel</string>
+    <string name="dash_hz">%1$.0f Hz</string>
+
+    <string name="dash_vendor_note">C\'est une build Vivo/iQOO, mais `ro.vivo.os.version` est %1$s : la version reste vide plutôt que devinée.</string>
+    <string name="dash_vendor_note_published">non publiée par ce firmware</string>
+    <string name="dash_vendor_note_shell">illisible sans l\'utilisateur shell</string>
+
+    <string name="dash_section_access">Accès</string>
+    <string name="dash_access_caption">Deux chemins indépendants vers les mêmes commandes. Un seul suffit, et aucun ne demande le root.</string>
+    <string name="dash_settings_title">Modifier les réglages système</string>
+    <string name="dash_settings_granted">Accordé. %1$d réglages sur %2$d s\'appliquent directement.</string>
+    <string name="dash_settings_not_granted">Aucune appli en plus, aucun ordinateur. %1$d réglages sur %2$d ne touchent que l\'espace système.</string>
+    <string name="dash_settings_failed">Impossible d\'ouvrir l\'écran des réglages : accordez-le à la main dans Applis → Accès spéciaux.</string>
+    <string name="dash_shizuku_title">Shizuku</string>
+    <string name="dash_shizuku_not_running">Arrêté. C\'est le seul chemin vers l\'utilisateur shell sans ordinateur, requis par les %1$d autres réglages.</string>
+    <string name="dash_shizuku_not_authorised">En marche, mais cette appli n\'est pas encore autorisée.</string>
+    <string name="dash_shizuku_ready">Prêt. Les commandes tournent en utilisateur shell (uid 2000), comme avec adb shell.</string>
+    <string name="dash_grant">Accorder</string>
+    <string name="dash_set_up">Configurer</string>
+    <string name="dash_badge_on">ON</string>
+    <string name="dash_badge_ready">PRÊT</string>
+    <string name="dash_restart_helper">Redémarrer l\'assistant shell</string>
+
+    <string name="dash_section_live">Outils en direct</string>
+    <string name="dash_overlay_title">Superposition de fréquence</string>
+    <string name="dash_overlay_desc">La fréquence de l\'écran, et la vraie cadence de l\'appli au premier plan quand l\'appareil le permet.</string>
+    <string name="dash_watcher_title">Fréquence par appli</string>
+    <string name="dash_watcher_desc">Surveille l\'appli au premier plan et fixe sa fréquence. Nécessite l\'accès à l\'usage.</string>
+    <string name="dash_timings_title">Temps de frame</string>
+    <string name="dash_timings_desc">Échantillonne les dernières latences de surface, pour vérifier une fréquence à la main.</string>
+    <string name="dash_sample">Échantillonner</string>
+
+    <string name="dash_section_profiles">Profils</string>
+    <string name="dash_profiles_caption">Des lots choisis à la main. Un appui affiche toutes les commandes avant d\'exécuter quoi que ce soit.</string>
+    <string name="dash_profile_meta">%1$s · %2$d réglage(s)</string>
+    <string name="dash_no_profiles">Aucun profil dans le catalogue.</string>
+    <string name="dash_apply">Appliquer</string>
+
+    <string name="dash_section_discover">Découvrir</string>
+    <string name="dash_discover_title">L\'index sans root</string>
+    <string name="dash_discover_meta">%1$d outils · débloat, audio, pare-feu, l\'écosystème Shizuku</string>
+
+    <string name="dash_section_journal">Journal d\'annulation</string>
+    <string name="dash_journal_caption">Chaque changement appliqué depuis cette appli, avec l\'inverse exact relevé avant l\'écriture.</string>
+    <string name="dash_journal_empty">Rien d\'appliqué pour l\'instant. Tout ce que vous appliquez est enregistré ici d\'abord, y compris les réglages qui n\'existaient pas.</string>
+    <string name="dash_journal_entry">%1$s · %2$d opération(s) inverse(s)</string>
+    <string name="dash_undo">Annuler</string>
+    <string name="dash_revert_all">Tout annuler</string>
+    <string name="dash_revert_all_desc">%1$d changement(s) enregistré(s), annulés dans l\'ordre inverse.</string>
+    <string name="dash_revert">Annuler</string>
+
+    <string name="dash_suggest_title">Pour ce téléphone</string>
+    <string name="dash_suggest_caption">Lu sur l\'appareil à l\'ouverture. Rien ici ne s\'exécute avant que vous ayez vu les commandes.</string>
+    <string name="dash_suggest_review">Voir</string>
+    <string name="dash_suggest_dismiss">Masquer</string>
+    <string name="dash_suggest_no_access_title">Ouvrir un accès</string>
+    <string name="dash_suggest_no_access_desc">Rien ne peut encore être écrit. L\'autorisation de réglages ne demande aucune appli ; Shizuku ajoute l\'utilisateur shell.</string>
+    <string name="dash_suggest_originos_title">Lire la version d\'OriginOS</string>
+    <string name="dash_suggest_originos_desc">Cette build cache `ro.vivo.os.version` aux applis. Shizuku peut la lire, ce qui indique aussi quels réglages s\'appliquent.</string>
+    <string name="dash_suggest_refresh_title">Fixer l\'écran à sa fréquence maximale</string>
+    <string name="dash_suggest_refresh_desc">L\'écran annonce un mode plus rapide que celui utilisé, et OriginOS ne met que certaines applis sur liste blanche.</string>
+    <string name="dash_suggest_vendor_title">Pas une build Vivo</string>
+    <string name="dash_suggest_vendor_desc">Les réglages propres à OriginOS ne s\'appliqueront pas ici. Tout le reste fonctionne.</string>
+    <string name="dash_suggest_tweak_desc">Vérifié, risque faible et réversible. « Voir » affiche d\'abord les commandes exactes.</string>
+</resources>

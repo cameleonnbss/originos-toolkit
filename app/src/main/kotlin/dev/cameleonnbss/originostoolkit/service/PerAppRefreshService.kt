@@ -113,7 +113,7 @@ class PerAppRefreshService : Service() {
                 restoreOriginals()
                 appliedPackage = null
                 appliedRate = 0
-                notify(getString(R.string.refresh_watcher_on), "System default")
+                notify(getString(R.string.refresh_watcher_on), getString(R.string.dash_system_default))
             }
             return
         }

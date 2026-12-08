@@ -8,6 +8,37 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.0] — 2026-12-08
+
+The release that makes the app speak, look through the glass instead of painting it, and
+read the phone before it says anything.
+
+### Added
+
+- **Advice at launch.** Home opens with a *For this phone* card built from what the app just
+  read: an OriginOS version the firmware hides, a display advertising a faster mode than the
+  one in use, an access route that is still closed, a non-Vivo build, and up to three
+  verified low-risk starting points this device can actually run. Nothing is applied from
+  the card — a suggestion opens the command preview — and each entry is dismissed by id, so
+  a dismissed recommendation stays dismissed.
+- **A complete French and Chinese interface.** Every screen, dialog, console label, empty
+  state, notification and widget string now resolves from resources (`strings_dashboard.xml`,
+  `strings_settings_ui.xml`, `strings_refresh.xml`, `strings_tweaks.xml`, `strings_island.xml`,
+  `strings_shell_ui.xml`), 458 keys per language, so **Settings → Language** changes the whole
+  app rather than the tab names. Messages composed by the view model (verdicts, panic reset,
+  access prompts, preview placeholders) moved out of Kotlin and into the same catalog.
+
+### Changed
+
+- **Liquid Glass is now an optical pane instead of a translucent fill.** Each card resamples
+  the background's own light field through a 1.35× lens, adds a dispersive hairline of the
+  brand sweep on the rim and a specular band drifting on a nine-second loop. Brushes only:
+  no render effect, no offscreen buffer, no new dependency.
+- The aura publishes its glows as data (`LocalAuraField`) so the background and every pane
+  are computed from one geometry, and cannot disagree.
+- Refresh-rate labels, the watchdog notification's fallback and every view-model sentence now
+  follow the interface language instead of being formatted in English.
+
 ## [1.7.0] — 2026-12-08
 
 Three looks, a switchable icon, an in-app console and a frame-rate lock: the

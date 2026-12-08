@@ -1,5 +1,11 @@
 package dev.cameleonnbss.originostoolkit.ui.theme
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -11,15 +17,27 @@ import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -611,35 +629,197 @@ fun AuraBackground(
         }
     }
 
-    Box(
-        modifier
-            .fillMaxSize()
-            .drawWithCache {
-                val warmBrush = Brush.radialGradient(
-                    colors = listOf(warm, Color.Transparent),
-                    center = Offset(size.width * 0.94f, size.height * 0.02f),
-                    radius = size.maxDimension * 0.85f,
+    // The field is published as data before the first layout (with a zero size),
+    // then re-published once the real size is known. Panes read it through
+    // `LocalAuraField`, so a card born before the first measure still draws the
+    // right refraction on its next frame.
+    var canvas by remember { mutableStateOf(Size.Zero) }
+    val field = remember(canvas, warm, cool, third) {
+        AuraField(canvas, auraGlows(canvas, warm, cool, third))
+    }
+
+    CompositionLocalProvider(LocalAuraField provides field) {
+        Box(
+            modifier
+                .fillMaxSize()
+                .onGloballyPositioned { coordinates ->
+                    val size = Size(
+                        coordinates.size.width.toFloat(),
+                        coordinates.size.height.toFloat(),
+                    )
+                    if (size != canvas) canvas = size
+                }
+                .drawWithCache {
+                    val brushes = field.glows.map { glow ->
+                        Brush.radialGradient(
+                            colors = listOf(glow.color, Color.Transparent),
+                            center = glow.center,
+                            radius = glow.radius,
+                        )
+                    }
+                    onDrawBehind {
+                        brushes.forEach { drawRect(it) }
+                    }
+                },
+            content = content,
+        )
+    }
+}
+
+/**
+ * The light field the aura paints, in the aura's own coordinates.
+ *
+ * Kept as data rather than as a draw call because the glass panes have to
+ * *reuse* the very same geometry: a pane that guessed at what is behind it would
+ * be a grey box with a white edge, which is what the first Liquid Glass pass
+ * was. Sampling this list is what makes the light behind a card visibly bend.
+ */
+@Immutable
+data class AuraGlow(val center: Offset, val radius: Float, val color: Color)
+
+@Immutable
+data class AuraField(val size: Size, val glows: List<AuraGlow>)
+
+/** The aura currently on screen, readable by any panel below it. */
+val LocalAuraField = staticCompositionLocalOf<AuraField?> { null }
+
+/**
+ * The three glows of the aura, in paint order, for a given canvas size.
+ *
+ * One function, used by both the background and the panes, so a change of
+ * geometry can never make the refraction disagree with the light source.
+ */
+private fun auraGlows(size: Size, warm: Color, cool: Color, third: Color?): List<AuraGlow> {
+    val glows = mutableListOf(
+        AuraGlow(
+            center = Offset(size.width * 0.94f, size.height * 0.02f),
+            radius = size.maxDimension * 0.85f,
+            color = warm,
+        ),
+        AuraGlow(
+            center = Offset(size.width * 0.04f, size.height * 0.94f),
+            radius = size.maxDimension * 0.80f,
+            color = cool,
+        ),
+    )
+    if (third != null) {
+        glows += AuraGlow(
+            center = Offset(size.width * 0.15f, size.height * 0.10f),
+            radius = size.maxDimension * 0.55f,
+            color = third,
+        )
+    }
+    return glows
+}
+
+/**
+ * A pane of liquid glass.
+ *
+ * Four optical layers, in the order a real pane shows them:
+ *
+ *  1. **transmission** — the tinted fill.
+ *  2. **refraction** — the aura behind the pane, resampled through a magnifying
+ *     lens: each glow's centre is pushed away from the pane's own centre by
+ *     [LENS] and its radius grows by the same factor, so the light bends the way
+ *     a thick bevelled edge bends it. This is the part that is actually computed
+ *     from the background rather than imitated.
+ *  3. **dispersion** — a hairline of the brand sweep along the rim, the way a
+ *     glass edge splits white light into colour. Alpha is kept low (it is an
+ *     edge, not a rainbow).
+ *  4. **specular** — a soft band of light that drifts across the pane on a slow
+ *     loop, plus a fixed top sheen. The drift is what makes the surface read as
+ *     liquid rather than as frosted plastic.
+ *
+ * Everything is drawn with brushes, so there is no offscreen buffer, no blur
+ * pass and no extra dependency: it costs the same as the flat plate it replaces.
+ */
+private const val LENS = 1.35f
+
+@Composable
+fun Modifier.glassPanel(look: PanelLook): Modifier {
+    val field = LocalAuraField.current
+    var origin by remember { mutableStateOf(Offset.Zero) }
+    val drift by rememberInfiniteTransition(label = "liquid-glass").animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse),
+        label = "specular",
+    )
+
+    return this
+        .onGloballyPositioned { coordinates ->
+            origin = coordinates.positionInRoot()
+        }
+        .drawWithCache {
+            val outline = look.shape.createOutline(size, layoutDirection, this)
+            val clip = Path().apply { addOutline(outline) }
+            val paneCenter = Offset(origin.x + size.width / 2f, origin.y + size.height / 2f)
+
+            // The aura, as seen through this pane: same glows, magnified about
+            // the pane's own centre. A glow whose centre lies exactly behind the
+            // pane therefore stays put and simply swells, which is what a lens
+            // does to a light source directly behind it.
+            val refracted = field?.glows.orEmpty().map { glow ->
+                val bent = paneCenter + (glow.center - paneCenter) * LENS
+                AuraGlow(
+                    center = bent - origin,
+                    radius = glow.radius * LENS,
+                    color = glow.color,
                 )
-                val coolBrush = Brush.radialGradient(
-                    colors = listOf(cool, Color.Transparent),
-                    center = Offset(size.width * 0.04f, size.height * 0.94f),
-                    radius = size.maxDimension * 0.80f,
-                )
-                val thirdBrush = third?.let { tint ->
-                    Brush.radialGradient(
-                        colors = listOf(tint, Color.Transparent),
-                        center = Offset(size.width * 0.15f, size.height * 0.10f),
-                        radius = size.maxDimension * 0.55f,
+            }
+            val rim = Brush.linearGradient(
+                colors = BrandSweep.map { it.copy(alpha = 0.16f) } +
+                    listOf(Color.White.copy(alpha = 0.10f)),
+                start = Offset.Zero,
+                end = Offset(size.width, size.height),
+            )
+            val sheen = Brush.verticalGradient(
+                colors = listOf(
+                    Color.White.copy(alpha = 0.16f),
+                    Color.Transparent,
+                    Color.Transparent,
+                    Color.Black.copy(alpha = 0.05f),
+                ),
+                startY = 0f,
+                endY = size.height,
+            )
+
+            onDrawWithContent {
+                clipPath(clip) {
+                    drawRect(look.fill)
+                    refracted.forEach { glow ->
+                        drawRect(
+                            Brush.radialGradient(
+                                colors = listOf(glow.color, Color.Transparent),
+                                center = glow.center,
+                                radius = glow.radius,
+                            ),
+                        )
+                    }
+                    drawRect(sheen)
+
+                    // The specular band travels the full width and a third
+                    // again, so it enters and leaves instead of reversing
+                    // mid-pane (which reads as a wobble, not as light).
+                    val x = -0.35f + 1.7f * drift
+                    drawRect(
+                        Brush.linearGradient(
+                            colors = listOf(
+                                Color.Transparent,
+                                Color.White.copy(alpha = 0.13f),
+                                Color.Transparent,
+                            ),
+                            start = Offset(size.width * (x - 0.30f), 0f),
+                            end = Offset(size.width * (x + 0.30f), size.height),
+                        ),
                     )
                 }
-                onDrawBehind {
-                    drawRect(warmBrush)
-                    drawRect(coolBrush)
-                    thirdBrush?.let { drawRect(it) }
-                }
-            },
-        content = content,
-    )
+                // Drawn after the clip so the dispersion sits on the edge
+                // itself, half in and half out, like a real bevelled rim.
+                drawPath(clip, brush = rim, style = Stroke(width = 1.4f.dp.toPx()))
+                drawContent()
+            }
+        }
 }
 
 /**

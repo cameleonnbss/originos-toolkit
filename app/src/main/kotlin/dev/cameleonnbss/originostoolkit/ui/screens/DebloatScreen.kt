@@ -22,7 +22,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -41,6 +43,9 @@ private const val PACKAGE_ROW_LIMIT = 200
  * Uses `pm disable-user --user 0` — never `pm uninstall`. The APK stays on the
  * read-only partition, the data stays put, and re-enabling restores everything.
  * That is the whole reason a no-root debloat cannot brick a phone.
+ *
+ * All user-facing text goes through `stringResource`; the package names
+ * themselves are data and stay as the system reports them.
  */
 @Composable
 fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
@@ -81,17 +86,26 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         SectionGroup(
-            title = "Packages",
-            caption = "Disabled packages stay installed and keep their data. Re-enable any of " +
-                "them at any time, and nothing here is ever uninstalled.",
+            title = stringResource(R.string.debloat_section_packages),
+            caption = stringResource(R.string.debloat_packages_caption),
         ) {
             Column(Modifier.padding(16.dp)) {
                 Text(
                     if (!state.packagesLoaded) {
-                        "Reading the package list…"
+                        stringResource(R.string.debloat_loading)
                     } else {
-                        "${state.installed.size} installed · ${state.disabled.size} disabled · " +
-                            if (state.packagesViaShell) "read through Shizuku" else "read by this app"
+                        stringResource(
+                            R.string.debloat_counts,
+                            state.installed.size,
+                            state.disabled.size,
+                            stringResource(
+                                if (state.packagesViaShell) {
+                                    R.string.debloat_via_shell
+                                } else {
+                                    R.string.debloat_via_app
+                                },
+                            ),
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -99,41 +113,42 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                 if (state.packagesLoaded && !state.canWrite) {
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Reading needs no privileges — tapping does. Start Shizuku to enable " +
-                            "or disable a package.",
+                        stringResource(R.string.debloat_read_only_note),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { viewModel.loadPackages() }) { Text("Refresh lists") }
+                    Button(onClick = { viewModel.loadPackages() }) {
+                        Text(stringResource(R.string.debloat_refresh_lists))
+                    }
                     OutlinedButton(
                         onClick = { viewModel.previewIds(listOf("debloat-vivo-store-browser")) },
-                    ) { Text("Preview a bundle") }
+                    ) { Text(stringResource(R.string.debloat_preview_bundle)) }
                 }
             }
         }
 
         PillRow(
             options = listOf(
-                "catalog" to "Catalog targets (${catalogTargets.size})",
-                "installed" to "All installed",
-                "disabled" to "Disabled (${state.disabled.size})",
+                "catalog" to stringResource(R.string.debloat_filter_catalog, catalogTargets.size),
+                "installed" to stringResource(R.string.debloat_filter_installed),
+                "disabled" to stringResource(R.string.debloat_filter_disabled, state.disabled.size),
             ),
             selected = mode,
             onSelect = { mode = it ?: "catalog" },
-            allLabel = "Catalog targets",
+            allLabel = stringResource(R.string.debloat_filter_catalog_plain),
         )
 
-        SearchField(query, { query = it }, "Filter packages by name or id")
+        SearchField(query, { query = it }, stringResource(R.string.debloat_search))
 
         // Bundled debloat tweaks, one row each: safer than picking packages by hand.
         if (mode == "catalog") {
             val tweaks = state.catalog.byCategory("debloat")
             SectionGroup(
-                title = "Bundled bundles",
-                caption = "Each one disables a named set of packages, and can be restored as a set.",
+                title = stringResource(R.string.debloat_bundles_title),
+                caption = stringResource(R.string.debloat_bundles_caption),
             ) {
                 tweaks.forEachIndexed { index, tweak ->
                     val applied = state.isApplied(tweak.id)
@@ -144,11 +159,11 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                         trailing = {
                             if (applied) {
                                 FilledTonalButton(onClick = { viewModel.revertTweak(tweak.id) }) {
-                                    Text("Restore")
+                                    Text(stringResource(R.string.debloat_restore))
                                 }
                             } else {
                                 FilledTonalButton(onClick = { viewModel.applyTweak(tweak) }) {
-                                    Text("Disable")
+                                    Text(stringResource(R.string.action_disable))
                                 }
                             }
                         },
@@ -156,7 +171,7 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                 }
                 if (tweaks.isEmpty()) {
                     Column(Modifier.padding(16.dp)) {
-                        EmptyHint("No debloat bundles in the catalog.")
+                        EmptyHint(stringResource(R.string.debloat_empty_bundles))
                     }
                 }
             }
@@ -164,28 +179,29 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
 
         SectionGroup(
             title = when (mode) {
-                "disabled" -> "Disabled"
-                "installed" -> "Installed"
-                else -> "Catalog targets"
+                "disabled" -> stringResource(R.string.debloat_section_disabled)
+                "installed" -> stringResource(R.string.debloat_section_installed)
+                else -> stringResource(R.string.debloat_section_catalog)
             },
             // Said honestly before: the list stops at 200 rows and the header still
             // claimed to be counting all of them, so the tail looked missing rather
             // than capped.
             caption = if (packages.size > PACKAGE_ROW_LIMIT) {
-                "Showing the first $PACKAGE_ROW_LIMIT of ${packages.size} package(s). " +
-                    "Filter to narrow it down."
+                stringResource(R.string.debloat_showing_first, PACKAGE_ROW_LIMIT, packages.size)
             } else {
-                "${packages.size} package(s)"
+                stringResource(R.string.debloat_count_packages, packages.size)
             },
         ) {
             if (shown.isEmpty()) {
                 Column(Modifier.padding(16.dp)) {
                     EmptyHint(
-                        if (!state.packagesLoaded) {
-                            "No package data yet. Start Shizuku, then refresh."
-                        } else {
-                            "Nothing here. Try another filter."
-                        },
+                        stringResource(
+                            if (!state.packagesLoaded) {
+                                R.string.debloat_no_data
+                            } else {
+                                R.string.debloat_nothing
+                            },
+                        ),
                     )
                 }
             }
@@ -200,11 +216,13 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                     divider = index != shown.lastIndex,
                     trailing = {
                         Badge(
-                            text = when {
-                                !installed -> "ABSENT"
-                                disabled -> "DISABLED"
-                                else -> "ENABLED"
-                            },
+                            text = stringResource(
+                                when {
+                                    !installed -> R.string.debloat_state_absent
+                                    disabled -> R.string.debloat_state_disabled
+                                    else -> R.string.debloat_state_enabled
+                                },
+                            ),
                             color = if (disabled) ColorDisabled else ColorEnabled,
                         )
                     },

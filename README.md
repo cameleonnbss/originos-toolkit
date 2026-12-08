@@ -82,11 +82,32 @@ follow the theme you picked.
 ### Three looks, and an icon you can change
 **Settings → Appearance** switches between *OriginOS* (the original G2 shapes and hairline
 plates), *Material 3 Expressive* (tonal surfaces, very round corners, heavy type) and
-*Liquid Glass* (translucent panes with a bright rim over a cool aura). A look changes the
+*Liquid Glass* (panes that refract the aura behind them). A look changes the
 colour scheme, the shapes, the panel treatment and the type scale together — not just the
 accent. Light, dark and system follow separately, and the launcher icon switches between
 *Gauge*, *Prism* and *Hairline* through `activity-alias` components, so the home screen
 updates without a reinstall.
+
+*Liquid Glass* is drawn, not faked with a grey fill: each card samples the same light field
+the background paints and resamples it through a 1.35× lens, so the glow behind it visibly
+bends; a hairline of the brand sweep runs along the rim for dispersion, and a soft specular
+band drifts across the pane on a nine-second loop. It is all brushes — no offscreen buffer,
+no blur pass, no extra dependency — so it costs the same as the flat plate it replaces.
+
+### Read at launch, then suggested
+Opening the app re-reads the phone and puts what it found in one card at the top of Home:
+an unreadable OriginOS version, a panel advertising a faster mode than the one in use, an
+access route that is still closed, and a couple of verified low-risk starting points that
+this particular device can actually run. Nothing is applied from there — a suggestion opens
+the usual command preview — and each one can be dismissed on its own, by id, so the
+recommendation does not come back on the next launch.
+
+### Three languages, not a language switch that does nothing
+English, French and Chinese ship complete: every screen, dialog, console label, widget and
+notification goes through `stringResource`, so **Settings → Language** changes the whole
+interface — including the launcher-provided label of the activity — and not just the tab
+names. Policy keys are per file (`strings_dashboard.xml`, `strings_settings_ui.xml`, …) so a
+new screen adds one file per locale instead of a merge conflict.
 
 ### A console, without the computer
 Turn on **Settings → Behaviour → Advanced tools**, then **Settings → Console & developer

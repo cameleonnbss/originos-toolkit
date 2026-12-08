@@ -1,0 +1,82 @@
+<resources>
+    <string name="dash_section_device">Device</string>
+    <string name="dash_reading">Reading device properties…</string>
+    <string name="dash_label_model">Model</string>
+    <string name="dash_label_brand">Brand</string>
+    <string name="dash_label_android">Android</string>
+    <string name="dash_android_value">%1$s (API %2$d)</string>
+    <string name="dash_label_originos">OriginOS</string>
+    <string name="dash_not_published">not published</string>
+    <string name="dash_not_vivo">not a Vivo build</string>
+    <string name="dash_label_build">Build</string>
+    <string name="dash_label_funtouch">FuntouchOS</string>
+    <string name="dash_label_density">Density</string>
+    <string name="dash_density_effective">%1$d (effective)</string>
+    <string name="dash_label_resolution">Resolution</string>
+    <string name="dash_label_peak">Peak refresh</string>
+    <string name="dash_system_default">system default</string>
+    <string name="dash_label_now">Refresh now</string>
+    <string name="dash_hz">%1$.0f Hz</string>
+
+    <string name="dash_vendor_note">This is a Vivo/iQOO build, but `ro.vivo.os.version` is %1$s, so the version stays blank rather than guessed.</string>
+    <string name="dash_vendor_note_published">not published by this firmware</string>
+    <string name="dash_vendor_note_shell">not readable without the shell user</string>
+
+    <string name="dash_section_access">Access</string>
+    <string name="dash_access_caption">Two independent routes to the same commands. Either one is enough, and neither needs root.</string>
+    <string name="dash_settings_title">Modify system settings</string>
+    <string name="dash_settings_granted">Granted. %1$d of %2$d tweaks apply directly.</string>
+    <string name="dash_settings_not_granted">No extra app, no computer. %1$d of %2$d tweaks only touch the system namespace.</string>
+    <string name="dash_settings_failed">Could not open the settings screen: grant it manually from Apps → Special access.</string>
+    <string name="dash_shizuku_title">Shizuku</string>
+    <string name="dash_shizuku_not_running">Not running. The only route to the shell user with no computer, needed by the other %1$d tweaks.</string>
+    <string name="dash_shizuku_not_authorised">Running, but this app is not authorised yet.</string>
+    <string name="dash_shizuku_ready">Ready. Commands run as the shell user (uid 2000), like adb shell.</string>
+    <string name="dash_grant">Grant</string>
+    <string name="dash_set_up">Set up</string>
+    <string name="dash_badge_on">ON</string>
+    <string name="dash_badge_ready">READY</string>
+    <string name="dash_restart_helper">Restart the shell helper</string>
+
+    <string name="dash_section_live">Live tools</string>
+    <string name="dash_overlay_title">Frame-rate overlay</string>
+    <string name="dash_overlay_desc">The panel rate, and the real frame rate of the app in front where the device allows it.</string>
+    <string name="dash_watcher_title">Per-app refresh rate</string>
+    <string name="dash_watcher_desc">Watches the foreground app and pins its rate. Needs usage access.</string>
+    <string name="dash_timings_title">Frame timings</string>
+    <string name="dash_timings_desc">Samples the last surface latencies, for checking a rate by hand.</string>
+    <string name="dash_sample">Sample</string>
+
+    <string name="dash_section_profiles">Profiles</string>
+    <string name="dash_profiles_caption">Curated bundles. Tapping one previews every command before anything runs.</string>
+    <string name="dash_profile_meta">%1$s · %2$d tweak(s)</string>
+    <string name="dash_no_profiles">No profiles in the catalog.</string>
+    <string name="dash_apply">Apply</string>
+
+    <string name="dash_section_discover">Discover</string>
+    <string name="dash_discover_title">The no-root index</string>
+    <string name="dash_discover_meta">%1$d tools · debloaters, audio, firewalls, the Shizuku ecosystem</string>
+
+    <string name="dash_section_journal">Revert journal</string>
+    <string name="dash_journal_caption">Every change applied from this app, with the exact inverse captured before it was written.</string>
+    <string name="dash_journal_empty">Nothing applied yet. Anything you apply is recorded here first, including settings that did not exist before.</string>
+    <string name="dash_journal_entry">%1$s · %2$d inverse op(s)</string>
+    <string name="dash_undo">Undo</string>
+    <string name="dash_revert_all">Revert everything</string>
+    <string name="dash_revert_all_desc">%1$d recorded change(s), undone in reverse order.</string>
+    <string name="dash_revert">Revert</string>
+
+    <string name="dash_suggest_title">For this phone</string>
+    <string name="dash_suggest_caption">Read from the device when the app opened. Nothing here runs until you have seen the commands.</string>
+    <string name="dash_suggest_review">Review</string>
+    <string name="dash_suggest_dismiss">Dismiss</string>
+    <string name="dash_suggest_no_access_title">Grant one access route</string>
+    <string name="dash_suggest_no_access_desc">Nothing can be written yet. The settings grant needs no extra app; Shizuku adds the shell user.</string>
+    <string name="dash_suggest_originos_title">Read the OriginOS version</string>
+    <string name="dash_suggest_originos_desc">This build hides `ro.vivo.os.version` from apps. Shizuku can read it, which also tells the catalog which tweaks apply.</string>
+    <string name="dash_suggest_refresh_title">Pin the panel to its fastest rate</string>
+    <string name="dash_suggest_refresh_desc">The display advertises a faster mode than the one in use, and OriginOS only whitelists some apps.</string>
+    <string name="dash_suggest_vendor_title">Not a Vivo build</string>
+    <string name="dash_suggest_vendor_desc">The OriginOS-only tweaks will not apply here. Everything else still works.</string>
+    <string name="dash_suggest_tweak_desc">Verified, low risk and reversible. Review shows the exact commands first.</string>
+</resources>

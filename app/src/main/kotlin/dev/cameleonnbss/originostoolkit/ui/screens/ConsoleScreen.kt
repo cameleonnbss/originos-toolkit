@@ -40,10 +40,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.ui.ConsoleEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -90,13 +92,14 @@ fun ConsoleScreen(
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         SectionGroup(
-            title = "Shell",
-            caption = if (state.shizuku.ready) {
-                "Commands run as the shell user (uid 2000), exactly like adb shell."
-            } else {
-                "No shell user: commands run as this app. Reads work, most writes are refused. " +
-                    "Start Shizuku for full access."
-            },
+            title = stringResource(R.string.console_section_shell),
+            caption = stringResource(
+                if (state.shizuku.ready) {
+                    R.string.console_shell_caption_root
+                } else {
+                    R.string.console_shell_caption_app
+                },
+            ),
         ) {
             Column(Modifier.padding(16.dp)) {
                 Row(
@@ -108,7 +111,7 @@ fun ConsoleScreen(
                         onValueChange = { command = it },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
-                        placeholder = { Text("settings get system peak_refresh_rate") },
+                        placeholder = { Text(stringResource(R.string.console_placeholder)) },
                         textStyle = MaterialTheme.typography.bodyMedium.copy(
                             fontFamily = FontFamily.Monospace,
                         ),
@@ -128,7 +131,7 @@ fun ConsoleScreen(
                             ) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.Send,
-                                    contentDescription = "Run",
+                                    contentDescription = stringResource(R.string.console_run),
                                 )
                             }
                         },
@@ -140,12 +143,12 @@ fun ConsoleScreen(
                             command = ""
                         },
                         enabled = command.isNotBlank() && !state.busy,
-                    ) { Text("Run") }
+                    ) { Text(stringResource(R.string.console_run)) }
                 }
 
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Common commands",
+                    stringResource(R.string.console_common),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -170,12 +173,12 @@ fun ConsoleScreen(
         }
 
         SectionGroup(
-            title = "Transcript",
-            caption = "Kept in memory only, and dropped when the app is closed.",
+            title = stringResource(R.string.console_transcript),
+            caption = stringResource(R.string.console_transcript_caption),
         ) {
             if (state.console.isEmpty()) {
                 Column(Modifier.padding(16.dp)) {
-                    EmptyHint("Nothing run yet. Type a command above, or tap one of the presets.")
+                    EmptyHint(stringResource(R.string.console_empty))
                 }
             } else {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
@@ -184,9 +187,17 @@ fun ConsoleScreen(
                     }
                     Spacer(Modifier.height(4.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { viewModel.clearConsole() }) { Text("Clear") }
+                        TextButton(onClick = { viewModel.clearConsole() }) {
+                            Text(stringResource(R.string.console_clear))
+                        }
                         Badge(
-                            if (state.shizuku.ready) "SHELL USER" else "APP UID",
+                            stringResource(
+                                if (state.shizuku.ready) {
+                                    R.string.console_badge_shell
+                                } else {
+                                    R.string.console_badge_app
+                                },
+                            ),
                             if (state.shizuku.ready) {
                                 MaterialTheme.colorScheme.primary
                             } else {
@@ -199,26 +210,24 @@ fun ConsoleScreen(
         }
 
         SectionGroup(
-            title = "Developer options",
-            caption = "Android keeps these behind seven taps on the build number; these rows " +
-                "open the real screens instead.",
+            title = stringResource(R.string.console_dev_section),
+            caption = stringResource(R.string.console_dev_caption),
         ) {
             GroupRow(
-                title = "Developer options",
-                description = "Animation scales, USB debugging, the GPU and display overrides.",
+                title = stringResource(R.string.console_dev_row),
+                description = stringResource(R.string.console_dev_row_desc),
                 leading = { RowIcon(Icons.Filled.DeveloperMode) },
                 onClick = { openSystem(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) },
             )
             GroupRow(
-                title = "Wireless debugging",
-                description = "Pair over Wi-Fi — this is the screen inside developer options " +
-                    "where Shizuku's wireless route starts too.",
+                title = stringResource(R.string.console_wireless),
+                description = stringResource(R.string.console_wireless_desc),
                 leading = { RowIcon(Icons.Filled.Wifi) },
                 onClick = { openSystem(Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS)) },
             )
             GroupRowLast(
-                title = "Shizuku",
-                description = "Opens Shizuku itself, to start it or grant this app access.",
+                title = stringResource(R.string.console_shizuku),
+                description = stringResource(R.string.console_shizuku_desc),
                 leading = { RowIcon(Icons.Filled.Memory) },
                 onClick = {
                     val opened = runCatching {
@@ -235,17 +244,16 @@ fun ConsoleScreen(
         }
 
         SectionGroup(
-            title = "Where to look next",
-            caption = "The console can only run what the current access level allows.",
+            title = stringResource(R.string.console_next),
+            caption = stringResource(R.string.console_next_caption),
         ) {
             GroupRowLast(
-                title = "SurfaceFlinger layers",
-                description = "Run `dumpsys SurfaceFlinger --list` above, then the frame-timings " +
-                    "tool on Home reads the latency of the layer in front.",
+                title = stringResource(R.string.console_next_row),
+                description = stringResource(R.string.console_next_desc),
                 leading = { RowIcon(Icons.Filled.Search) },
                 trailing = {
                     Text(
-                        "docs",
+                        stringResource(R.string.console_docs),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )

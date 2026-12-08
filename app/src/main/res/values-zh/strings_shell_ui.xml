@@ -1,0 +1,47 @@
+<resources>
+    <!-- Navigation shell -->
+    <string name="nav_home">主页</string>
+    <string name="nav_island">灵动岛</string>
+    <string name="nav_console">控制台</string>
+
+    <!-- Shared components -->
+    <string name="comp_badge_unverified">未验证</string>
+    <string name="comp_badge_one_shot">一次性</string>
+    <string name="comp_badge_no_undo">无法撤销</string>
+    <string name="comp_badge_no_shizuku">免 Shizuku</string>
+    <string name="comp_badge_shell">SHELL</string>
+    <string name="comp_clear_search">清除搜索</string>
+    <string name="comp_filter_all">全部</string>
+    <string name="comp_preview_title">%1$s 的命令</string>
+    <string name="comp_ok">确定</string>
+    <string name="comp_cancel">取消</string>
+    <string name="comp_raw_output">原始输出</string>
+    <string name="comp_reverted_title">已撤销：%1$s</string>
+
+    <!-- In-app console -->
+    <string name="console_section_shell">Shell</string>
+    <string name="console_shell_caption_root">命令以 shell 用户（uid 2000）身份运行，与 adb shell 完全一致。</string>
+    <string name="console_shell_caption_app">没有 shell 用户：命令以本应用身份运行。读取可用，多数写入会被拒绝。启动 Shizuku 以获得完整权限。</string>
+    <string name="console_placeholder">settings get system peak_refresh_rate</string>
+    <string name="console_run">运行</string>
+    <string name="console_common">常用命令</string>
+    <string name="console_transcript">记录</string>
+    <string name="console_transcript_caption">仅保存在内存中，关闭应用后即清除。</string>
+    <string name="console_empty">尚未运行任何命令。在上方输入命令，或点击一个预设。</string>
+    <string name="console_clear">清空</string>
+    <string name="console_badge_shell">SHELL 用户</string>
+    <string name="console_badge_app">应用 UID</string>
+    <string name="console_dev_section">开发者选项</string>
+    <string name="console_dev_caption">Android 把它们藏在连点七次版本号之后；这些条目直接打开真正的设置页。</string>
+    <string name="console_dev_row">开发者选项</string>
+    <string name="console_dev_row_desc">动画缩放、USB 调试、GPU 与显示覆盖。</string>
+    <string name="console_wireless">无线调试</string>
+    <string name="console_wireless_desc">通过 Wi-Fi 配对——Shizuku 的无线方案也是从这个开发者选项页面开始的。</string>
+    <string name="console_shizuku">Shizuku</string>
+    <string name="console_shizuku_desc">打开 Shizuku 本身，用于启动它或授予本应用权限。</string>
+    <string name="console_next">接下来看什么</string>
+    <string name="console_next_caption">控制台只能执行当前权限级别允许的命令。</string>
+    <string name="console_next_row">SurfaceFlinger 图层</string>
+    <string name="console_next_desc">先在上方运行 `dumpsys SurfaceFlinger --list`，然后用主页的帧时工具读取前台图层的延迟。</string>
+    <string name="console_docs">文档</string>
+</resources>

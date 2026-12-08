@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Settings
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -25,9 +27,15 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppEntry
+import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
+import dev.cameleonnbss.originostoolkit.core.Suggestion
+import dev.cameleonnbss.originostoolkit.core.SuggestionKind
+import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -61,33 +69,24 @@ fun DashboardScreen(
         // a launcher icon is cropped to its 66dp safe circle and would lose them.
         HeroCard()
 
-        SectionGroup(title = "Device") {
+        // What the app read about this phone at launch. Shown above the device
+        // table on purpose: an advice card nobody scrolls to is not advice.
+        if (state.suggestions.isNotEmpty()) {
+            SuggestionsCard(
+                suggestions = state.suggestions,
+                tweaks = state.catalog.tweaks,
+                onPreview = { viewModel.previewTweak(it) },
+                onGrantSettings = { viewModel.requestWriteSettings() },
+                onGrantShizuku = { viewModel.requestShizukuPermission() },
+                onDismiss = { viewModel.dismissSuggestion(it) },
+            )
+        }
+
+        SectionGroup(title = stringResource(R.string.dash_section_device)) {
             if (snapshot == null) {
-                Column(Modifier.padding(16.dp)) { EmptyHint("Reading device properties…") }
+                Column(Modifier.padding(16.dp)) { EmptyHint(stringResource(R.string.dash_reading)) }
             } else {
-                val rows = buildList {
-                    add("Model" to snapshot.model)
-                    add("Brand" to snapshot.brand)
-                    add("Android" to "${snapshot.androidRelease} (API ${snapshot.sdk})")
-                    add(
-                        "OriginOS" to (
-                            snapshot.originOsLabel
-                                ?: if (snapshot.isVivo) "not published" else "not a Vivo build"
-                            ),
-                    )
-                    snapshot.originOsBuild?.let { add("Build" to it) }
-                    snapshot.funTouchVersion?.let { add("FuntouchOS" to it) }
-                    add(
-                        "Density" to (
-                            snapshot.density?.let { d ->
-                                "$d${if (snapshot.viaShell) "" else " (effective)"}"
-                            } ?: "—"
-                            ),
-                    )
-                    add("Resolution" to (snapshot.resolution ?: "—"))
-                    add("Peak refresh" to (snapshot.peakRefreshRate ?: "system default"))
-                    state.currentRefreshRate?.let { add("Refresh now" to "%.0f Hz".format(it)) }
-                }
+                val rows = snapshotRows(snapshot, state.currentRefreshRate)
                 rows.forEachIndexed { index, row ->
                     GroupRow(
                         title = row.first,
@@ -112,12 +111,16 @@ fun DashboardScreen(
         if (snapshot != null && snapshot.isVivo && snapshot.originOsLabel == null) {
             Spacer(Modifier.height(8.dp))
             Text(
-                "This is a Vivo/iQOO build, but `ro.vivo.os.version` is " +
-                    (if (snapshot.viaShell) {
-                        "not published by this firmware"
-                    } else {
-                        "not readable without the shell user"
-                    }) + ", so the version stays blank rather than guessed.",
+                stringResource(
+                    R.string.dash_vendor_note,
+                    stringResource(
+                        if (snapshot.viaShell) {
+                            R.string.dash_vendor_note_published
+                        } else {
+                            R.string.dash_vendor_note_shell
+                        },
+                    ),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(start = 8.dp, end = 8.dp),
@@ -127,35 +130,46 @@ fun DashboardScreen(
         val shellFree = state.catalog.tweaks.count { Access.runsWithoutShizuku(it) }
 
         SectionGroup(
-            title = "Access",
-            caption = "Two independent routes to the same commands. Either one is enough, and " +
-                "neither needs root.",
+            title = stringResource(R.string.dash_section_access),
+            caption = stringResource(R.string.dash_access_caption),
         ) {
             GroupRow(
-                title = "Modify system settings",
+                title = stringResource(R.string.dash_settings_title),
                 description = if (state.writeSettingsGranted) {
-                    "Granted. $shellFree of ${state.catalog.tweaks.size} tweaks apply directly."
+                    stringResource(
+                        R.string.dash_settings_granted,
+                        shellFree,
+                        state.catalog.tweaks.size,
+                    )
                 } else {
-                    "No extra app, no computer. $shellFree of ${state.catalog.tweaks.size} " +
-                        "tweaks only touch the system namespace."
+                    stringResource(
+                        R.string.dash_settings_not_granted,
+                        shellFree,
+                        state.catalog.tweaks.size,
+                    )
                 },
                 leading = { RowIcon(Icons.Filled.Tune) },
                 trailing = {
                     if (state.writeSettingsGranted) {
-                        Badge("ON", Color(0xFF2E9E5B))
+                        Badge(stringResource(R.string.dash_badge_on), Color(0xFF2E9E5B))
                     } else {
-                        TextButton(onClick = { viewModel.requestWriteSettings() }) { Text("Grant") }
+                        TextButton(onClick = { viewModel.requestWriteSettings() }) {
+                            Text(stringResource(R.string.dash_grant))
+                        }
                     }
                 },
             )
             GroupRowLast(
-                title = "Shizuku",
+                title = stringResource(R.string.dash_shizuku_title),
                 description = when {
                     !state.shizuku.binderAlive ->
-                        "Not running. The only route to the shell user with no computer, " +
-                            "needed by the other ${state.catalog.tweaks.size - shellFree} tweaks."
-                    !state.shizuku.permissionGranted -> "Running, but this app is not authorised yet."
-                    else -> "Ready. Commands run as the shell user (uid 2000), like adb shell."
+                        stringResource(
+                            R.string.dash_shizuku_not_running,
+                            state.catalog.tweaks.size - shellFree,
+                        )
+                    !state.shizuku.permissionGranted ->
+                        stringResource(R.string.dash_shizuku_not_authorised)
+                    else -> stringResource(R.string.dash_shizuku_ready)
                 },
                 leading = { RowIcon(Icons.Filled.Build) },
                 trailing = {
@@ -163,12 +177,12 @@ fun DashboardScreen(
                         !state.shizuku.binderAlive ->
                             TextButton(
                                 onClick = { onOpenUrl("https://shizuku.rikka.app/guide/setup/") },
-                            ) { Text("Set up") }
+                            ) { Text(stringResource(R.string.dash_set_up)) }
                         !state.shizuku.permissionGranted ->
                             TextButton(onClick = { viewModel.requestShizukuPermission() }) {
-                                Text("Grant")
+                                Text(stringResource(R.string.dash_grant))
                             }
-                        else -> Badge("READY", Color(0xFF2E9E5B))
+                        else -> Badge(stringResource(R.string.dash_badge_ready), Color(0xFF2E9E5B))
                     }
                 },
             )
@@ -185,16 +199,15 @@ fun DashboardScreen(
                     TextButton(
                         onClick = { viewModel.retryHelper() },
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) { Text("Restart the shell helper") }
+                    ) { Text(stringResource(R.string.dash_restart_helper)) }
                 }
             }
         }
 
-        SectionGroup(title = "Live tools") {
+        SectionGroup(title = stringResource(R.string.dash_section_live)) {
             GroupRow(
-                title = "Frame-rate overlay",
-                description = "The panel rate, and the real frame rate of the app in front " +
-                    "where the device allows it.",
+                title = stringResource(R.string.dash_overlay_title),
+                description = stringResource(R.string.dash_overlay_desc),
                 leading = { RowIcon(Icons.Filled.Speed) },
                 trailing = {
                     Switch(
@@ -204,8 +217,8 @@ fun DashboardScreen(
                 },
             )
             GroupRow(
-                title = "Per-app refresh rate",
-                description = "Watches the foreground app and pins its rate. Needs usage access.",
+                title = stringResource(R.string.dash_watcher_title),
+                description = stringResource(R.string.dash_watcher_desc),
                 leading = { RowIcon(Icons.Filled.Settings) },
                 trailing = {
                     Switch(
@@ -215,45 +228,55 @@ fun DashboardScreen(
                 },
             )
             GroupRowLast(
-                title = "Frame timings",
-                description = "Samples the last surface latencies, for checking a rate by hand.",
+                title = stringResource(R.string.dash_timings_title),
+                description = stringResource(R.string.dash_timings_desc),
                 leading = { RowIcon(Icons.Filled.Memory) },
                 trailing = {
-                    TextButton(onClick = { viewModel.sampleSurfaceFlinger() }) { Text("Sample") }
+                    TextButton(onClick = { viewModel.sampleSurfaceFlinger() }) {
+                        Text(stringResource(R.string.dash_sample))
+                    }
                 },
             )
         }
 
         SectionGroup(
-            title = "Profiles",
-            caption = "Curated bundles. Tapping one previews every command before anything runs.",
+            title = stringResource(R.string.dash_section_profiles),
+            caption = stringResource(R.string.dash_profiles_caption),
         ) {
             RowDividerList(
                 items = state.catalog.profiles,
                 empty = {
-                    Column(Modifier.padding(16.dp)) { EmptyHint("No profiles in the catalog.") }
+                    Column(Modifier.padding(16.dp)) {
+                        EmptyHint(stringResource(R.string.dash_no_profiles))
+                    }
                 },
             ) { profile, isLast ->
                 val resolved = state.catalog.resolve(listOf(profile.id))
                 GroupRow(
                     title = profile.name,
-                    description = "${profile.blurb} · ${resolved.size} tweak(s)",
+                    description = stringResource(
+                        R.string.dash_profile_meta,
+                        profile.blurb,
+                        resolved.size,
+                    ),
                     divider = !isLast,
                     onClick = { viewModel.previewIds(listOf(profile.id)) },
                     trailing = {
                         FilledTonalButton(onClick = { viewModel.applyIds(listOf(profile.id)) }) {
-                            Text("Apply")
+                            Text(stringResource(R.string.dash_apply))
                         }
                     },
                 )
             }
         }
 
-        SectionGroup(title = "Discover") {
+        SectionGroup(title = stringResource(R.string.dash_section_discover)) {
             GroupRowLast(
-                title = "The no-root index",
-                description = "${state.catalog.awesome.sumOf { it.entries.size }} tools · " +
-                    "debloaters, audio, firewalls, the Shizuku ecosystem",
+                title = stringResource(R.string.dash_discover_title),
+                description = stringResource(
+                    R.string.dash_discover_meta,
+                    state.catalog.awesome.sumOf { it.entries.size },
+                ),
                 leading = { RowIcon(Icons.Filled.Explore) },
                 trailing = {
                     Icon(
@@ -267,37 +290,38 @@ fun DashboardScreen(
         }
 
         SectionGroup(
-            title = "Revert journal",
-            caption = "Every change applied from this app, with the exact inverse captured " +
-                "before it was written.",
+            title = stringResource(R.string.dash_section_journal),
+            caption = stringResource(R.string.dash_journal_caption),
         ) {
             if (state.journal.isEmpty()) {
                 Column(Modifier.padding(16.dp)) {
-                    EmptyHint(
-                        "Nothing applied yet. Anything you apply is recorded here first, " +
-                            "including settings that did not exist before.",
-                    )
+                    EmptyHint(stringResource(R.string.dash_journal_empty))
                 }
             } else {
                 state.journal.takeLast(5).reversed().forEachIndexed { index, entry ->
                     val last = index == state.journal.takeLast(5).lastIndex
                     GroupRow(
                         title = entry.name,
-                        description = "${entry.tweakId} · ${entry.inverse.size} inverse op(s)",
+                        description = stringResource(
+                            R.string.dash_journal_entry,
+                            entry.tweakId,
+                            entry.inverse.size,
+                        ),
                         divider = !last,
                         trailing = {
                             TextButton(onClick = { viewModel.revertTweak(entry.tweakId) }) {
-                                Text("Undo")
+                                Text(stringResource(R.string.dash_undo))
                             }
                         },
                     )
                 }
                 GroupRowLast(
-                    title = "Revert everything",
-                    description = "${state.journal.size} recorded change(s), undone in reverse " +
-                        "order.",
+                    title = stringResource(R.string.dash_revert_all),
+                    description = stringResource(R.string.dash_revert_all_desc, state.journal.size),
                     trailing = {
-                        TextButton(onClick = { viewModel.revertAll() }) { Text("Revert") }
+                        TextButton(onClick = { viewModel.revertAll() }) {
+                            Text(stringResource(R.string.dash_revert))
+                        }
                     },
                 )
             }
@@ -306,6 +330,153 @@ fun DashboardScreen(
         Spacer(Modifier.height(8.dp))
     }
 }
+
+/**
+ * The advice card.
+ *
+ * One row per suggestion, each dismissible on its own, and nothing is applied
+ * from here: a recommendation opens the usual command preview instead. That is
+ * the same rule the rest of the app follows — the app never writes anything the
+ * user has not seen first.
+ */
+@Composable
+private fun SuggestionsCard(
+    suggestions: List<Suggestion>,
+    tweaks: List<Tweak>,
+    onPreview: (Tweak) -> Unit,
+    onGrantSettings: () -> Unit,
+    onGrantShizuku: () -> Unit,
+    onDismiss: (String) -> Unit,
+) {
+    val byId = tweaks.associateBy { it.id }
+    SectionGroup(
+        title = stringResource(R.string.dash_suggest_title),
+        caption = stringResource(R.string.dash_suggest_caption),
+    ) {
+        suggestions.forEachIndexed { index, suggestion ->
+            val tweak = suggestion.tweakId?.let(byId::get)
+            val title = when (suggestion.kind) {
+                SuggestionKind.NO_ACCESS -> stringResource(R.string.dash_suggest_no_access_title)
+                SuggestionKind.ORIGINOS_UNREADABLE ->
+                    stringResource(R.string.dash_suggest_originos_title)
+                SuggestionKind.REFRESH_HEADROOM ->
+                    stringResource(R.string.dash_suggest_refresh_title)
+                SuggestionKind.OTHER_VENDOR -> stringResource(R.string.dash_suggest_vendor_title)
+                SuggestionKind.TWEAK -> tweak?.name.orEmpty()
+            }
+            val description = when (suggestion.kind) {
+                SuggestionKind.NO_ACCESS -> stringResource(R.string.dash_suggest_no_access_desc)
+                SuggestionKind.ORIGINOS_UNREADABLE ->
+                    stringResource(R.string.dash_suggest_originos_desc)
+                SuggestionKind.REFRESH_HEADROOM -> stringResource(R.string.dash_suggest_refresh_desc)
+                SuggestionKind.OTHER_VENDOR -> stringResource(R.string.dash_suggest_vendor_desc)
+                SuggestionKind.TWEAK -> stringResource(R.string.dash_suggest_tweak_desc)
+            }
+            val row: @Composable () -> Unit = {
+                GroupRow(
+                    title = title,
+                    description = description,
+                    divider = index != suggestions.lastIndex,
+                    leading = {
+                        RowIcon(
+                            when (suggestion.kind) {
+                                SuggestionKind.NO_ACCESS -> Icons.Filled.Build
+                                SuggestionKind.REFRESH_HEADROOM -> Icons.Filled.Speed
+                                SuggestionKind.ORIGINOS_UNREADABLE -> Icons.Filled.Memory
+                                SuggestionKind.OTHER_VENDOR -> Icons.Filled.Explore
+                                SuggestionKind.TWEAK -> Icons.Filled.Tune
+                            },
+                        )
+                    },
+                    trailing = {
+                        if (tweak != null) {
+                            TextButton(onClick = { onPreview(tweak) }) {
+                                Text(stringResource(R.string.dash_suggest_review))
+                            }
+                        } else if (
+                            suggestion.kind == SuggestionKind.NO_ACCESS ||
+                            suggestion.kind == SuggestionKind.ORIGINOS_UNREADABLE
+                        ) {
+                            TextButton(
+                                onClick = if (suggestion.kind == SuggestionKind.NO_ACCESS) {
+                                    onGrantSettings
+                                } else {
+                                    onGrantShizuku
+                                },
+                            ) { Text(stringResource(R.string.dash_grant)) }
+                        }
+                    },
+                )
+            }
+            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
+                row()
+                // Pinned to the row's own top-right corner rather than given its
+                // own trailing slot, so a row with an Apply button still has an
+                // obvious way to say "not this one".
+                IconButton(
+                    onClick = { onDismiss(suggestion.id) },
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.TopEnd)
+                        .padding(top = 2.dp),
+                ) {
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.dash_suggest_dismiss),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The device table, in the order a person reads it. */
+@Composable
+private fun snapshotRows(snapshot: DeviceSnapshot, currentHz: Float?): List<Pair<String, String>> =
+    buildList {
+        add(stringResource(R.string.dash_label_model) to snapshot.model)
+        add(stringResource(R.string.dash_label_brand) to snapshot.brand)
+        add(
+            stringResource(R.string.dash_label_android) to
+                stringResource(R.string.dash_android_value, snapshot.androidRelease, snapshot.sdk),
+        )
+        add(
+            stringResource(R.string.dash_label_originos) to (
+                snapshot.originOsLabel ?: stringResource(
+                    if (snapshot.isVivo) {
+                        R.string.dash_not_published
+                    } else {
+                        R.string.dash_not_vivo
+                    },
+                )
+                ),
+        )
+        snapshot.originOsBuild?.let {
+            add(stringResource(R.string.dash_label_build) to it)
+        }
+        snapshot.funTouchVersion?.let {
+            add(stringResource(R.string.dash_label_funtouch) to it)
+        }
+        add(
+            stringResource(R.string.dash_label_density) to (
+                snapshot.density?.let { d ->
+                    if (snapshot.viaShell) {
+                        d.toString()
+                    } else {
+                        stringResource(R.string.dash_density_effective, d)
+                    }
+                } ?: "—"
+                ),
+        )
+        add(stringResource(R.string.dash_label_resolution) to (snapshot.resolution ?: "—"))
+        add(
+            stringResource(R.string.dash_label_peak) to
+                (snapshot.peakRefreshRate ?: stringResource(R.string.dash_system_default)),
+        )
+        currentHz?.let {
+            add(stringResource(R.string.dash_label_now) to stringResource(R.string.dash_hz, it))
+        }
+    }
 
 /**
  * Iterates a list into full-width rows, telling the caller which one is last so

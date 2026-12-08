@@ -1,0 +1,47 @@
+<resources>
+    <!-- Navigation shell -->
+    <string name="nav_home">Home</string>
+    <string name="nav_island">Island</string>
+    <string name="nav_console">Console</string>
+
+    <!-- Shared components -->
+    <string name="comp_badge_unverified">UNVERIFIED</string>
+    <string name="comp_badge_one_shot">ONE-SHOT</string>
+    <string name="comp_badge_no_undo">NO UNDO</string>
+    <string name="comp_badge_no_shizuku">NO SHIZUKU</string>
+    <string name="comp_badge_shell">SHELL</string>
+    <string name="comp_clear_search">Clear search</string>
+    <string name="comp_filter_all">All</string>
+    <string name="comp_preview_title">Commands for %1$s</string>
+    <string name="comp_ok">OK</string>
+    <string name="comp_cancel">Cancel</string>
+    <string name="comp_raw_output">Raw output</string>
+    <string name="comp_reverted_title">Reverted: %1$s</string>
+
+    <!-- In-app console -->
+    <string name="console_section_shell">Shell</string>
+    <string name="console_shell_caption_root">Commands run as the shell user (uid 2000), exactly like adb shell.</string>
+    <string name="console_shell_caption_app">No shell user: commands run as this app. Reads work, most writes are refused. Start Shizuku for full access.</string>
+    <string name="console_placeholder">settings get system peak_refresh_rate</string>
+    <string name="console_run">Run</string>
+    <string name="console_common">Common commands</string>
+    <string name="console_transcript">Transcript</string>
+    <string name="console_transcript_caption">Kept in memory only, and dropped when the app is closed.</string>
+    <string name="console_empty">Nothing run yet. Type a command above, or tap one of the presets.</string>
+    <string name="console_clear">Clear</string>
+    <string name="console_badge_shell">SHELL USER</string>
+    <string name="console_badge_app">APP UID</string>
+    <string name="console_dev_section">Developer options</string>
+    <string name="console_dev_caption">Android keeps these behind seven taps on the build number; these rows open the real screens instead.</string>
+    <string name="console_dev_row">Developer options</string>
+    <string name="console_dev_row_desc">Animation scales, USB debugging, the GPU and display overrides.</string>
+    <string name="console_wireless">Wireless debugging</string>
+    <string name="console_wireless_desc">Pair over Wi-Fi — this is the screen inside developer options where Shizuku\'s wireless route starts too.</string>
+    <string name="console_shizuku">Shizuku</string>
+    <string name="console_shizuku_desc">Opens Shizuku itself, to start it or grant this app access.</string>
+    <string name="console_next">Where to look next</string>
+    <string name="console_next_caption">The console can only run what the current access level allows.</string>
+    <string name="console_next_row">SurfaceFlinger layers</string>
+    <string name="console_next_desc">Run `dumpsys SurfaceFlinger --list` above, then the frame-timings tool on Home reads the latency of the layer in front.</string>
+    <string name="console_docs">docs</string>
+</resources>

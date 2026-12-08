@@ -1,0 +1,25 @@
+<resources>
+    <!-- Catalogue de réglages -->
+    <string name="tweaks_catalog_error">Le catalogue n\'a pas pu être lu : %1$s</string>
+    <string name="tweaks_catalog_empty">Le catalogue est vide.</string>
+    <string name="tweaks_all_label">Tout (%1$d)</string>
+    <string name="tweaks_search_hint">Rechercher un réglage, un identifiant, un résumé</string>
+    <string name="tweaks_no_shizuku_title">Fonctionne sans Shizuku</string>
+    <string name="tweaks_no_shizuku_summary">%1$d réglage(s) n\'ont besoin que de l\'autorisation « modifier les réglages système ».</string>
+    <string name="tweaks_count">%1$d réglage(s)</string>
+    <string name="tweaks_no_match">Aucun résultat. Effacez la recherche ou choisissez une autre catégorie.</string>
+    <string name="tweaks_details_hide">Masquer les détails</string>
+    <string name="tweaks_details_show">Afficher les détails</string>
+    <string name="tweaks_originos_line">OriginOS : %1$s</string>
+    <string name="tweaks_originos_any">toutes</string>
+    <string name="tweaks_reapply">Réappliquer</string>
+    <string name="tweaks_commands">Commandes</string>
+
+    <!-- Découvrir (Awesome OriginOS) -->
+    <string name="discover_title">Awesome OriginOS</string>
+    <string name="discover_subtitle">Outils sans root sélectionnés par la communauté. Les liens mènent directement au projet d\'origine.</string>
+    <string name="discover_body">Aucun élément de cette liste n\'est fourni ni modifié par cette application. Les prérequis d\'accès sont affichés en badges : NO-ROOT, ADB, SHIZUKU ou ROOT.</string>
+    <string name="discover_no_root_title">Entrées sans root uniquement</string>
+    <string name="discover_no_root_summary">Masque les outils qui demandent root, Magisk ou LSPosed.</string>
+    <string name="discover_missing">La liste sélectionnée est absente des ressources du catalogue.</string>
+</resources>

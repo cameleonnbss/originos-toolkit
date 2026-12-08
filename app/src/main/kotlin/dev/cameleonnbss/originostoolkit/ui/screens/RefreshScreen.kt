@@ -30,8 +30,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
@@ -54,6 +56,9 @@ import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
  * The page is ordered by what someone actually came here for: what the panel
  * is doing right now, then the one switch that makes the rest work, then the
  * apps. Everything else is a footnote underneath.
+ *
+ * Every label is read through `stringResource`, so the screen follows the
+ * language picked in Settings rather than staying English.
  */
 @Composable
 fun RefreshScreen(
@@ -68,10 +73,12 @@ fun RefreshScreen(
         if (state.apps.isEmpty()) viewModel.loadApps()
     }
 
+    // Rates are formatted here, where the resource can be read: a `String.format`
+    // outside composition would freeze the locale at first draw.
     val services = listOfNotNull(
-        state.currentRefreshRate?.let { "%.0f Hz now".format(it) },
+        state.currentRefreshRate?.let { stringResource(R.string.refresh_hz_now, it) },
         state.supportedRates.takeIf { it.isNotEmpty() }
-            ?.joinToString(" · ") { "%.0f".format(it) }
+            ?.joinToString(" · ") { "%.0f".format(it) },
     ).joinToString("  ·  ")
 
     Column(
@@ -83,37 +90,39 @@ fun RefreshScreen(
     ) {
         // The one number worth reading from across the room.
         SectionGroup(
-            title = "Panel",
+            title = stringResource(R.string.refresh_section_panel),
             caption = services.ifBlank { null },
         ) {
             GroupRow(
-                title = "Refresh now",
-                description = "What the screen is doing at this moment.",
+                title = stringResource(R.string.refresh_now_title),
+                description = stringResource(R.string.refresh_now_desc),
                 trailing = {
                     Text(
-                        state.currentRefreshRate?.let { "%.0f Hz".format(it) } ?: "—",
+                        state.currentRefreshRate?.let { stringResource(R.string.refresh_hz, it) } ?: "—",
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
                 },
             )
             GroupRow(
-                title = "Peak setting",
-                description = "The highest rate the system will allow.",
+                title = stringResource(R.string.refresh_peak_title),
+                description = stringResource(R.string.refresh_peak_desc),
                 trailing = {
                     Text(
-                        state.snapshot?.peakRefreshRate ?: "system default",
+                        state.snapshot?.peakRefreshRate
+                            ?: stringResource(R.string.refresh_peak_value_system),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
             )
             GroupRowLast(
-                title = "Default for other apps",
-                description = "Used for any app without its own override below.",
+                title = stringResource(R.string.refresh_default_title),
+                description = stringResource(R.string.refresh_default_desc),
                 trailing = {
                     Text(
-                        state.defaultRefreshRate.takeIf { it > 0 }?.let { "$it Hz" } ?: "system",
+                        state.defaultRefreshRate.takeIf { it > 0 }?.let { "$it Hz" }
+                            ?: stringResource(R.string.refresh_default_value_system),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -132,7 +141,7 @@ fun RefreshScreen(
                         onSelect = { value ->
                             viewModel.setDefaultRefreshRate(value?.toIntOrNull() ?: 0)
                         },
-                        allLabel = "System default",
+                        allLabel = stringResource(R.string.refresh_system_default),
                     )
                 },
             )
@@ -142,22 +151,22 @@ fun RefreshScreen(
         // same value, so the panel can neither climb above it nor drop below it.
         // 60 is how a 120 Hz phone is made to behave like a 60 Hz one.
         SectionGroup(
-            title = "Frame-rate lock",
+            title = stringResource(R.string.refresh_frame_lock_title),
             caption = FrameLock.describe(state.frameLockHz.takeIf { it > 0 }),
         ) {
             GroupRowLast(
-                title = "Pin the panel",
+                title = stringResource(R.string.refresh_pin_title),
                 description = if (state.frameLockHz > 0) {
-                    "Locked at ${state.frameLockHz} Hz on both peak and minimum."
+                    stringResource(R.string.refresh_pin_desc_locked, state.frameLockHz)
                 } else {
-                    "Writes peak and minimum together, so the rate cannot move."
+                    stringResource(R.string.refresh_pin_desc_unlocked)
                 },
                 trailing = {
                     if (state.frameLockHz > 0) {
                         Badge(FrameLock.label(state.frameLockHz), MaterialTheme.colorScheme.primary)
                     } else {
                         Text(
-                            "unlocked",
+                            stringResource(R.string.refresh_pin_value_unlocked),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -174,13 +183,12 @@ fun RefreshScreen(
                         val hz = value?.toIntOrNull()
                         if (hz != null && hz != state.frameLockHz) viewModel.lockFrameRate(hz)
                     },
-                    allLabel = "Unlocked",
+                    allLabel = stringResource(R.string.refresh_pin_value_unlocked_caps),
                 )
                 if (!state.canWrite) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        "Needs Shizuku or the \"modify system settings\" grant: the two keys " +
-                            "live in the system namespace.",
+                        stringResource(R.string.refresh_lock_needs_access),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
@@ -189,15 +197,15 @@ fun RefreshScreen(
         }
 
         SectionGroup(
-            title = "Watcher",
-            caption = "Pins the rate of whatever is in front, and gives it back when you leave.",
+            title = stringResource(R.string.refresh_watcher_title),
+            caption = stringResource(R.string.refresh_watcher_caption),
         ) {
             GroupRowLast(
-                title = "Follow the foreground app",
+                title = stringResource(R.string.refresh_watcher_row),
                 description = when {
-                    state.watcherEnabled -> "Running."
-                    !state.canWrite -> "Needs Shizuku or the system-settings grant."
-                    else -> "Off. Needs usage access to know which app is in front."
+                    state.watcherEnabled -> stringResource(R.string.refresh_watcher_running)
+                    !state.canWrite -> stringResource(R.string.refresh_watcher_needs_write)
+                    else -> stringResource(R.string.refresh_watcher_off)
                 },
                 trailing = {
                     Switch(
@@ -209,23 +217,29 @@ fun RefreshScreen(
         }
 
         SectionGroup(
-            title = "Per-app overrides",
-            caption = "${state.perAppRates.size} app(s) pinned.",
+            title = stringResource(R.string.refresh_per_app_title),
+            caption = stringResource(R.string.refresh_per_app_caption, state.perAppRates.size),
         ) {
             Column(Modifier.padding(16.dp)) {
-                SearchField(query, { query = it }, "Search installed apps")
+                SearchField(
+                    query,
+                    { query = it },
+                    stringResource(R.string.refresh_search_apps),
+                )
                 if (state.perAppRates.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     TextButton(
                         onClick = { viewModel.clearPerAppRates() },
                         modifier = Modifier.padding(start = 0.dp),
-                    ) { Text("Clear every override") }
+                    ) { Text(stringResource(R.string.refresh_clear_overrides)) }
                 }
             }
             if (state.apps.isEmpty()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-                    EmptyHint("No app list yet. Tap refresh to read the launcher apps.")
-                    Button(onClick = { viewModel.loadApps() }) { Text("Load apps") }
+                    EmptyHint(stringResource(R.string.refresh_no_app_list))
+                    Button(onClick = { viewModel.loadApps() }) {
+                        Text(stringResource(R.string.refresh_load_apps))
+                    }
                 }
             } else {
                 val filtered = state.apps.filter {
@@ -237,7 +251,9 @@ fun RefreshScreen(
                 // set are the ones you come back to.
                 val ordered = filtered.sortedByDescending { state.perAppRates[it.packageName] != null }
                 if (ordered.isEmpty()) {
-                    Column(Modifier.padding(16.dp)) { EmptyHint("Nothing matches \"$query\".") }
+                    Column(Modifier.padding(16.dp)) {
+                        EmptyHint(stringResource(R.string.refresh_no_match, query))
+                    }
                 }
                 ordered.take(120).forEachIndexed { index, app ->
                     val rate = state.perAppRates[app.packageName]
@@ -251,7 +267,7 @@ fun RefreshScreen(
                                 Badge("$rate Hz", MaterialTheme.colorScheme.primary)
                             } else {
                                 Text(
-                                    "default",
+                                    stringResource(R.string.refresh_rate_default),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
@@ -289,8 +305,9 @@ private fun RatePickerDialog(
         onDismissRequest = onDismiss,
         title = { Text(app.displayLabel()) },
         text = {
+            val systemDefault = stringResource(R.string.refresh_system_default)
             val options: List<Pair<Int?, String>> =
-                listOf(null to "System default") + rates.distinct().sorted().map { it to "$it Hz" }
+                listOf(null to systemDefault) + rates.distinct().sorted().map { it to "$it Hz" }
             Column {
                 options.forEach { option ->
                     val selected = option.first == current
@@ -324,6 +341,8 @@ private fun RatePickerDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.refresh_cancel)) }
+        },
     )
 }

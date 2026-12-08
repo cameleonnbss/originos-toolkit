@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- “设置”页面。 -->
+<resources>
+    <string name="prefs_back">‹ 设置</string>
+
+    <string name="prefs_icon_applied">启动图标已设为%1$s。部分桌面需要几秒钟才会重新绘制。</string>
+    <string name="prefs_icon_refused">此设备拒绝了组件更改，图标保持不变。</string>
+    <string name="prefs_advanced_off">高级工具已关闭。请在“行为”中开启。</string>
+    <string name="prefs_open_behaviour">打开“行为”</string>
+    <string name="prefs_reset">重置</string>
+    <string name="prefs_revert_all_body">所有日志中的更改将按相反顺序撤销。无法撤销的条目会留在日志中并加以说明。</string>
+
+    <!-- 索引 -->
+    <string name="prefs_group_app">应用</string>
+    <string name="prefs_group_app_caption">工具箱能对自身和这台手机做的一切。</string>
+    <string name="prefs_entry_appearance">外观</string>
+    <string name="prefs_entry_appearance_desc">OriginOS、Expression 或液态玻璃 · 启动图标 · 动画速度。</string>
+    <string name="prefs_entry_access">权限</string>
+    <string name="prefs_entry_behaviour">行为</string>
+    <string name="prefs_entry_behaviour_desc">实验性调校、仅显示已验证项、桌面组件。</string>
+    <string name="prefs_entry_language">语言</string>
+    <string name="prefs_entry_language_desc">界面语言。“跟随系统”使用 Android 自身的设置。</string>
+    <string name="prefs_entry_tools">控制台与开发者选项</string>
+    <string name="prefs_entry_tools_desc">无需电脑即可运行 shell 命令，并打开 Android 隐藏的页面。</string>
+    <string name="prefs_entry_maintenance">维护</string>
+    <string name="prefs_entry_maintenance_desc">%1$d 项已记录更改 · 紧急重置。</string>
+    <string name="prefs_entry_about">关于</string>
+    <string name="prefs_entry_about_desc">版本 %1$s · 源码与许可。</string>
+
+    <string name="prefs_group_shortcuts">快捷入口</string>
+    <string name="prefs_group_shortcuts_caption">最常打开的两个页面，一键直达。</string>
+    <string name="prefs_shortcut_refresh">刷新率</string>
+    <string name="prefs_shortcut_refresh_desc">逐应用刷新率、帧率锁定与监视服务。</string>
+    <string name="prefs_shortcut_discover">发现</string>
+    <string name="prefs_shortcut_discover_desc">免 root 索引：精简工具、音频、防火墙、Shizuku 生态。</string>
+
+    <string name="prefs_access_both">shell 用户就绪 · 已授予设置权限。</string>
+    <string name="prefs_access_shell_only">shell 用户就绪。设置权限可选。</string>
+    <string name="prefs_access_settings_only">已授予设置权限。Shizuku 未运行 —— shell 调校不可用。</string>
+    <string name="prefs_access_none">两种访问方式尚未开通任何一种。</string>
+
+    <!-- 外观 -->
+    <string name="prefs_group_look">风格</string>
+    <string name="prefs_group_look_caption">每种风格都会同时改变配色、圆角、面板与字体。</string>
+    <string name="prefs_group_mode">显示模式</string>
+    <string name="prefs_group_mode_caption">“跟随系统”使用 Android 的深色模式开关。</string>
+    <string name="prefs_group_icon">启动图标</string>
+    <string name="prefs_group_icon_caption">三个图标，无需重装即可切换。桌面可能需要一点时间重新绘制主屏幕。</string>
+    <string name="prefs_group_animation">动画速度</string>
+    <string name="prefs_group_animation_caption">一次修改窗口、过渡和动画程序缩放。需要 Shizuku：它们位于全局设置命名空间，只有 shell 用户可写。</string>
+    <string name="prefs_animation_row">界面动画缩放</string>
+    <string name="prefs_animation_need_shizuku">启动 Shizuku 后才能应用缩放。</string>
+    <string name="prefs_animation_unreported">设备未报告当前缩放值。</string>
+    <string name="prefs_animation_now">当前为 %1$s。</string>
+    <string name="prefs_animation_reset">恢复为 1×</string>
+
+    <string name="prefs_style_origin">OriginOS</string>
+    <string name="prefs_style_origin_desc">G2 圆角、细线面板、单一强调色。</string>
+    <string name="prefs_style_expressive">Expression</string>
+    <string name="prefs_style_expressive_desc">色调化配色、粗体字重、极圆润。</string>
+    <string name="prefs_style_glass">液态玻璃</string>
+    <string name="prefs_style_glass_desc">半透明面板配明亮描边。</string>
+
+    <string name="prefs_mode_system">跟随系统</string>
+    <string name="prefs_mode_light">浅色</string>
+    <string name="prefs_mode_dark">深色</string>
+
+    <string name="prefs_icon_gauge">表盘</string>
+    <string name="prefs_icon_gauge_desc">品牌圆环，画成一只表盘。</string>
+    <string name="prefs_icon_prism">棱镜</string>
+    <string name="prefs_icon_prism_desc">深色渐变上的一片玻璃。</string>
+    <string name="prefs_icon_hairline">细环</string>
+    <string name="prefs_icon_hairline_desc">墨色上的一个细环。近乎单色。</string>
+
+    <string name="prefs_anim_off">已关闭（0×）</string>
+    <string name="prefs_anim_value">%1$s×</string>
+    <string name="prefs_anim_desc_off">完全关闭窗口、过渡和动画程序动画。</string>
+    <string name="prefs_anim_desc_fast">所有动画更快。更利落，但少了些细腻。</string>
+    <string name="prefs_anim_desc_slow">所有动画更慢。更易看懂，绝不会更快。</string>
+    <string name="prefs_anim_desc_default">Android 的默认速度。</string>
+
+    <!-- 权限 -->
+    <string name="prefs_group_special_access">特殊权限</string>
+    <string name="prefs_group_special_access_caption">两项授权，均可在系统设置中撤销。</string>
+    <string name="prefs_perm_overlay">显示在其他应用上层</string>
+    <string name="prefs_perm_overlay_desc">在其他应用之上绘制帧率悬浮窗。</string>
+    <string name="prefs_perm_usage">使用情况访问权限</string>
+    <string name="prefs_perm_usage_desc">告诉监视服务哪个应用在前台。</string>
+    <string name="prefs_group_command_access">命令权限</string>
+    <string name="prefs_group_command_access_caption">通往同一批命令的两条独立路线。任一即可，都不需要 root。</string>
+    <string name="prefs_row_modify_settings">修改系统设置</string>
+    <string name="prefs_modify_settings_granted">已授予。系统命名空间中的调校可直接生效。</string>
+    <string name="prefs_modify_settings_off">无需额外应用或电脑。足以应付系统命名空间中的调校。</string>
+    <string name="prefs_row_shizuku">Shizuku</string>
+    <string name="prefs_shizuku_stopped">未运行。这是没有电脑时通往 shell 用户的唯一途径。</string>
+    <string name="prefs_shizuku_unauthorised">运行中，但本应用尚未获得授权。</string>
+    <string name="prefs_shizuku_ready">就绪。命令以 shell 用户（uid 2000）身份执行，与 adb shell 相同。</string>
+    <string name="prefs_action_setup">配置</string>
+    <string name="prefs_action_grant">授予</string>
+    <string name="prefs_badge_on">开</string>
+    <string name="prefs_badge_ready">就绪</string>
+    <string name="prefs_restart_helper">重启 shell 助手</string>
+
+    <!-- 行为 -->
+    <string name="prefs_group_catalog">目录</string>
+    <string name="prefs_group_catalog_caption">“调校”页允许列出哪些内容。</string>
+    <string name="prefs_row_experimental">解锁实验性分类</string>
+    <string name="prefs_row_experimental_desc">真实命令，结果取决于你的 OriginOS 版本。它们和其他调校走同样的“先探测、再记日志”流程，但并未在每个版本上验证过。</string>
+    <string name="prefs_row_verified">仅显示已验证调校</string>
+    <string name="prefs_row_verified_desc">隐藏从未在真机上确认过的社区条目。</string>
+    <string name="prefs_row_advanced">高级工具</string>
+    <string name="prefs_row_advanced_desc">显示命令控制台以及通往 Android 隐藏页面的快捷方式。关闭时其他一切不变。</string>
+    <string name="prefs_group_widgets">桌面组件</string>
+    <string name="prefs_group_widgets_caption">应用自带两个原子组件：一个 2×2 刷新率磁贴和一个 4×2 状态磁贴。请在桌面的小组件选择器中添加 —— 此处无需设置。</string>
+    <string name="prefs_row_refresh_tile">刷新率磁贴</string>
+    <string name="prefs_row_refresh_tile_desc">一键把屏幕锁定在最高刷新率，或交还系统，无需 Shizuku。</string>
+
+    <!-- 工具 -->
+    <string name="prefs_group_console">控制台</string>
+    <string name="prefs_group_console_caption">与调校相同的执行器，开放用于一次性命令。</string>
+    <string name="prefs_row_open_console">打开控制台</string>
+    <string name="prefs_console_ready">命令以 shell 用户身份执行。可接受 `adb shell` 前缀。</string>
+    <string name="prefs_console_unready">在 Shizuku 启动前，命令以本应用身份执行。</string>
+    <string name="prefs_group_android_screens">Android 页面</string>
+    <string name="prefs_group_android_screens_caption">系统把这些页面藏在开发者选项里；这些行可直接打开。</string>
+    <string name="prefs_row_dev_options">开发者选项</string>
+    <string name="prefs_row_dev_options_desc">动画缩放、USB 调试、显示覆盖。</string>
+    <string name="prefs_row_app_info">应用信息</string>
+    <string name="prefs_row_app_info_desc">本应用的权限、存储以及系统视图。</string>
+    <string name="prefs_group_docs">文档</string>
+    <string name="prefs_row_docs">docs 目录</string>
+    <string name="prefs_row_docs_desc">每个调校实际写入了什么，以及 OriginOS 外观说明。</string>
+
+    <!-- 维护 -->
+    <string name="prefs_journal_caption">本应用所做的每项更改的精确反向操作，在写入前就已记录。</string>
+    <string name="prefs_group_last_resort">最后手段</string>
+    <string name="prefs_group_last_resort_caption">即使因密度改动导致界面无法使用，也可以进入。</string>
+
+    <!-- 关于 -->
+    <string name="prefs_group_build">此版本</string>
+    <string name="prefs_group_version">版本</string>
+    <string name="prefs_group_version_caption">目录随 APK 一同发布，因此应用与命令行工具对调校行为的描述永不会冲突。</string>
+    <string name="prefs_row_version">版本</string>
+    <string name="prefs_row_licence">许可</string>
+    <string name="prefs_row_licence_desc">开源。调校目录就是纯 JSON。</string>
+    <string name="prefs_group_links">链接</string>
+    <string name="prefs_row_source">源代码</string>
+    <string name="prefs_row_bug">报告问题</string>
+    <string name="prefs_row_bug_desc">问题模板会要求提供命令的完整输出。</string>
+</resources>

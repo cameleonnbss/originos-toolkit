@@ -127,4 +127,16 @@
     <string name="widget_quick_unpin">Détacher</string>
     <string name="widget_quick_undo">Annuler</string>
     <string name="widget_quick_status_max">max</string>
+    <string name="vm_panic_done">Métriques d\'affichage restaurées et %1$d réglage(s) annulé(s).</string>
+    <string name="vm_panic_done_partial">Métriques d\'affichage restaurées et %1$d réglage(s) annulé(s) ; %2$d étape(s) ont échoué — voir le détail.</string>
+    <string name="vm_verdict">%1$s %2$s.</string>
+    <string name="vm_verdict_applied">semble bien appliqué sur l\'appareil</string>
+    <string name="vm_verdict_not_applied">ne semble pas appliqué sur l\'appareil</string>
+    <string name="vm_verdict_no_state">n\'a pas d\'état lisible (action ponctuelle)</string>
+    <string name="vm_need_overlay">Accordez « superposer aux autres applis » avant d\'activer la superposition.</string>
+    <string name="vm_need_usage">Accordez l\'accès à l\'usage pour que la surveillance sache quelle appli est au premier plan.</string>
+    <string name="vm_watcher_needs_settings">La surveillance écrit dans les réglages système : accordez « modifier les réglages système » à cette appli, ou démarrez Shizuku.</string>
+    <string name="vm_busy">L\'action précédente est encore en cours — un instant.</string>
+    <string name="vm_preview_needs_value">(ce réglage a besoin d\'une valeur lue sur l\'appareil)</string>
+    <string name="vm_preview_nothing">(rien à prévisualiser)</string>
 </resources>

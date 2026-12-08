@@ -68,6 +68,7 @@ import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
+import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
 import kotlinx.coroutines.delay
@@ -139,7 +140,9 @@ fun SectionGroup(
                 .animateContentSize(tween(220)),
             shape = look.shape,
             colors = CardDefaults.cardColors(
-                containerColor = look.fill,
+                // Glass draws its own pane (transmission + refraction + rim), so
+                // the card must not paint a flat fill underneath it.
+                containerColor = if (look.sheen) Color.Transparent else look.fill,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -149,20 +152,16 @@ fun SectionGroup(
                 null
             },
         ) {
-            // Glass gets a top sheen so the pane reads as a surface catching
-            // light, not merely as a grey box with rounded corners.
-            val sheen = if (look.sheen) {
-                Modifier.background(
-                    Brush.linearGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.20f), Color.Transparent),
-                        start = Offset.Zero,
-                        end = Offset(0f, 420f),
-                    ),
-                )
+            // Glass gets the real pane treatment: the aura behind the card is
+            // resampled through a lens, the rim carries the brand sweep, and a
+            // specular band drifts across it. Every other look keeps the flat
+            // plate, which is the whole point of having three looks.
+            val pane = if (look.sheen) {
+                Modifier.fillMaxWidth().glassPanel(look)
             } else {
-                Modifier
+                Modifier.fillMaxWidth()
             }
-            Box(Modifier.fillMaxWidth().then(sheen)) { content() }
+            Box(pane) { content() }
         }
         if (caption != null) {
             Text(
@@ -313,13 +312,13 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
 fun TweakBadges(tweak: Tweak) {
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         Badge(tweak.risk.id.uppercase(), riskColor(tweak.risk))
-        if (!tweak.verified) Badge("UNVERIFIED", Color(0xFF8A8F98))
-        if (tweak.isOneShot) Badge("ONE-SHOT", Color(0xFF8A8F98))
-        if (!tweak.reversible) Badge("NO UNDO", Color(0xFF8A8F98))
+        if (!tweak.verified) Badge(stringResource(R.string.comp_badge_unverified), Color(0xFF8A8F98))
+        if (tweak.isOneShot) Badge(stringResource(R.string.comp_badge_one_shot), Color(0xFF8A8F98))
+        if (!tweak.reversible) Badge(stringResource(R.string.comp_badge_no_undo), Color(0xFF8A8F98))
         if (Access.runsWithoutShizuku(tweak)) {
-            Badge("NO SHIZUKU", Color(0xFF2E9E5B))
+            Badge(stringResource(R.string.comp_badge_no_shizuku), Color(0xFF2E9E5B))
         } else {
-            Badge("SHELL", MaterialTheme.colorScheme.primary)
+            Badge(stringResource(R.string.comp_badge_shell), MaterialTheme.colorScheme.primary)
         }
     }
 }
@@ -370,7 +369,10 @@ fun SearchField(
             // AnimatedVisibility keeps the field from twitching as it appears.
             AnimatedVisibility(visible = value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
                 IconButton(onClick = { onValueChange("") }) {
-                    Icon(Icons.Filled.Close, contentDescription = "Clear search")
+                    Icon(
+                        Icons.Filled.Close,
+                        contentDescription = stringResource(R.string.comp_clear_search),
+                    )
                 }
             }
         },
@@ -384,7 +386,7 @@ fun PillRow(
     options: List<Pair<String, String>>,
     selected: String?,
     onSelect: (String?) -> Unit,
-    allLabel: String = "All",
+    allLabel: String = stringResource(R.string.comp_filter_all),
 ) {
     Row(
         Modifier
@@ -533,7 +535,7 @@ fun HeroCard(modifier: Modifier = Modifier) {
         modifier = modifier.fillMaxWidth(),
         shape = look.shape,
         colors = CardDefaults.cardColors(
-            containerColor = look.elevatedFill,
+            containerColor = if (look.sheen) Color.Transparent else look.elevatedFill,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
@@ -543,7 +545,13 @@ fun HeroCard(modifier: Modifier = Modifier) {
             null
         },
     ) {
-        BrandLockup(Modifier.padding(18.dp))
+        if (look.sheen) {
+            Box(Modifier.fillMaxWidth().glassPanel(look)) {
+                BrandLockup(Modifier.padding(18.dp))
+            }
+        } else {
+            BrandLockup(Modifier.padding(18.dp))
+        }
     }
 }
 
@@ -573,7 +581,7 @@ fun EmptyHint(text: String) {
 fun PreviewDialog(preview: PreviewState, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Commands for ${preview.title}") },
+        title = { Text(stringResource(R.string.comp_preview_title, preview.title)) },
         text = {
             Column(Modifier.horizontalScroll(rememberScrollState())) {
                 preview.commands.forEach { command ->
@@ -586,7 +594,7 @@ fun PreviewDialog(preview: PreviewState, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -594,9 +602,9 @@ fun PreviewDialog(preview: PreviewState, onDismiss: () -> Unit) {
 fun MessageDialog(message: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("OriginOS Toolkit") },
+        title = { Text(stringResource(R.string.app_name)) },
         text = { Text(message) },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("OK") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_ok)) } },
     )
 }
 
@@ -604,7 +612,7 @@ fun MessageDialog(message: String, onDismiss: () -> Unit) {
 fun CommandOutputDialog(output: String, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Raw output") },
+        title = { Text(stringResource(R.string.comp_raw_output)) },
         text = {
             Column(Modifier.horizontalScroll(rememberScrollState())) {
                 Text(
@@ -614,7 +622,7 @@ fun CommandOutputDialog(output: String, onDismiss: () -> Unit) {
                 )
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 
@@ -632,7 +640,7 @@ fun ConfirmDialog(
         title = { Text(title) },
         text = { Text(body) },
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("Cancel") } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) } },
     )
 }
 
@@ -641,7 +649,15 @@ fun ConfirmDialog(
 fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text(if (result.reverted) "Reverted: ${result.name}" else result.name) },
+        title = {
+            Text(
+                if (result.reverted) {
+                    stringResource(R.string.comp_reverted_title, result.name)
+                } else {
+                    result.name
+                },
+            )
+        },
         text = {
             Column {
                 result.skipped.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
@@ -672,7 +688,7 @@ fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
     )
 }
 

@@ -23,8 +23,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.AwesomeEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -58,21 +60,23 @@ fun AwesomeScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         SectionCard(
-            title = "Awesome OriginOS",
-            subtitle = "Community-curated no-root tooling. Links go straight to the upstream project.",
+            title = stringResource(R.string.discover_title),
+            subtitle = stringResource(R.string.discover_subtitle),
         ) {
             Text(
-                "Nothing in this list is bundled or modified by this app. Access requirements " +
-                    "are shown as badges: NO-ROOT, ADB, SHIZUKU or ROOT.",
+                stringResource(R.string.discover_body),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("No-root entries only", style = MaterialTheme.typography.bodyLarge)
                     Text(
-                        "Hides the tools that need root, Magisk or LSPosed.",
+                        stringResource(R.string.discover_no_root_title),
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    Text(
+                        stringResource(R.string.discover_no_root_summary),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -82,7 +86,7 @@ fun AwesomeScreen(
         }
 
         if (state.catalog.awesome.isEmpty()) {
-            EmptyHint("The curated list is missing from the catalog assets.")
+            EmptyHint(stringResource(R.string.discover_missing))
             return@Column
         }
 

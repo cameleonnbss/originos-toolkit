@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Settings screen text.
+
+  Kept in its own file so the screen can be translated without touching the
+  shared strings.xml. Every key is prefixed `prefs_`.
+-->
+<resources>
+    <string name="prefs_back">‹ Settings</string>
+
+    <string name="prefs_icon_applied">Launcher icon set to %1$s. Some launchers take a few seconds to redraw it.</string>
+    <string name="prefs_icon_refused">This device refused the component change, so the icon stays as it was.</string>
+    <string name="prefs_advanced_off">Advanced tools are off. Turn them on in Behaviour.</string>
+    <string name="prefs_open_behaviour">Open Behaviour</string>
+    <string name="prefs_reset">Reset</string>
+    <string name="prefs_revert_all_body">Every journaled change is undone in reverse order. Entries that cannot be undone stay in the journal and are reported.</string>
+
+    <!-- Index -->
+    <string name="prefs_group_app">App</string>
+    <string name="prefs_group_app_caption">Everything the toolkit can change about itself, and about the phone.</string>
+    <string name="prefs_entry_appearance">Appearance</string>
+    <string name="prefs_entry_appearance_desc">OriginOS, Expressive or Liquid Glass · launcher icon · animation speed.</string>
+    <string name="prefs_entry_access">Access</string>
+    <string name="prefs_entry_behaviour">Behaviour</string>
+    <string name="prefs_entry_behaviour_desc">Experimental tweaks, verified-only filter, home-screen components.</string>
+    <string name="prefs_entry_language">Language</string>
+    <string name="prefs_entry_language_desc">The interface language. System follows Android\'s own setting.</string>
+    <string name="prefs_entry_tools">Console &amp; developer options</string>
+    <string name="prefs_entry_tools_desc">Run a shell command without a PC, and open Android\'s hidden screens.</string>
+    <string name="prefs_entry_maintenance">Maintenance</string>
+    <string name="prefs_entry_maintenance_desc">%1$d journaled change(s) · panic reset.</string>
+    <string name="prefs_entry_about">About</string>
+    <string name="prefs_entry_about_desc">Version %1$s · sources and licence.</string>
+
+    <string name="prefs_group_shortcuts">Shortcuts</string>
+    <string name="prefs_group_shortcuts_caption">The two screens people open most, one tap from here.</string>
+    <string name="prefs_shortcut_refresh">Refresh rate</string>
+    <string name="prefs_shortcut_refresh_desc">Per-app rates, the frame-rate lock and the watcher.</string>
+    <string name="prefs_shortcut_discover">Discover</string>
+    <string name="prefs_shortcut_discover_desc">The no-root index: debloaters, audio, firewalls, the Shizuku ecosystem.</string>
+
+    <string name="prefs_access_both">Shell user ready · settings grant on.</string>
+    <string name="prefs_access_shell_only">Shell user ready. Settings grant is optional.</string>
+    <string name="prefs_access_settings_only">Settings grant on. Shizuku off — shell tweaks are unavailable.</string>
+    <string name="prefs_access_none">Neither access route is open yet.</string>
+
+    <!-- Appearance -->
+    <string name="prefs_group_look">Look</string>
+    <string name="prefs_group_look_caption">Each one changes the colours, the corners, the panels and the type together.</string>
+    <string name="prefs_group_mode">Appearance mode</string>
+    <string name="prefs_group_mode_caption">System follows Android\'s dark-mode switch.</string>
+    <string name="prefs_group_icon">Launcher icon</string>
+    <string name="prefs_group_icon_caption">Three icons, switched without reinstalling. Your launcher may need a moment to redraw the home screen.</string>
+    <string name="prefs_group_animation">Animation speed</string>
+    <string name="prefs_group_animation_caption">Window, transition and animator scales at once. Needs Shizuku: they live in the global settings namespace, which only the shell user may write.</string>
+    <string name="prefs_animation_row">UI animation scale</string>
+    <string name="prefs_animation_need_shizuku">Start Shizuku to apply a scale.</string>
+    <string name="prefs_animation_unreported">The device would not report its current scale.</string>
+    <string name="prefs_animation_now">Now %1$s.</string>
+    <string name="prefs_animation_reset">Reset to 1×</string>
+
+    <string name="prefs_style_origin">OriginOS</string>
+    <string name="prefs_style_origin_desc">G2 corners, hairline plates, one accent.</string>
+    <string name="prefs_style_expressive">Expressive</string>
+    <string name="prefs_style_expressive_desc">Tonal colour, heavy type, very round.</string>
+    <string name="prefs_style_glass">Liquid Glass</string>
+    <string name="prefs_style_glass_desc">Translucent panes with a bright rim.</string>
+
+    <string name="prefs_mode_system">System</string>
+    <string name="prefs_mode_light">Light</string>
+    <string name="prefs_mode_dark">Dark</string>
+
+    <string name="prefs_icon_gauge">Gauge</string>
+    <string name="prefs_icon_gauge_desc">The brand ring, drawn as a dial.</string>
+    <string name="prefs_icon_prism">Prism</string>
+    <string name="prefs_icon_prism_desc">A glass pane over a deep gradient.</string>
+    <string name="prefs_icon_hairline">Hairline</string>
+    <string name="prefs_icon_hairline_desc">One thin ring on ink. Almost monochrome.</string>
+
+    <string name="prefs_anim_off">Off (0×)</string>
+    <string name="prefs_anim_value">%1$s×</string>
+    <string name="prefs_anim_desc_off">No window, transition or animator animation at all.</string>
+    <string name="prefs_anim_desc_fast">Everything animates faster. Snappier, with less polish.</string>
+    <string name="prefs_anim_desc_slow">Everything animates slower. Easier to follow, never faster.</string>
+    <string name="prefs_anim_desc_default">Android\'s default speed.</string>
+
+    <!-- Access -->
+    <string name="prefs_group_special_access">Special access</string>
+    <string name="prefs_group_special_access_caption">Two grants, both revocable from the system settings screen.</string>
+    <string name="prefs_perm_overlay">Display over other apps</string>
+    <string name="prefs_perm_overlay_desc">Draws the frame-rate overlay on top of other apps.</string>
+    <string name="prefs_perm_usage">Usage access</string>
+    <string name="prefs_perm_usage_desc">Tells the watcher which app is in front.</string>
+    <string name="prefs_group_command_access">Command access</string>
+    <string name="prefs_group_command_access_caption">Two independent routes to the same commands. Either one is enough, and neither needs root.</string>
+    <string name="prefs_row_modify_settings">Modify system settings</string>
+    <string name="prefs_modify_settings_granted">Granted. Tweaks in the system namespace apply directly.</string>
+    <string name="prefs_modify_settings_off">No extra app, no computer. Enough for the system-namespace tweaks.</string>
+    <string name="prefs_row_shizuku">Shizuku</string>
+    <string name="prefs_shizuku_stopped">Not running. The only route to the shell user with no computer.</string>
+    <string name="prefs_shizuku_unauthorised">Running, but this app is not authorised yet.</string>
+    <string name="prefs_shizuku_ready">Ready. Commands run as the shell user (uid 2000), like adb shell.</string>
+    <string name="prefs_action_setup">Set up</string>
+    <string name="prefs_action_grant">Grant</string>
+    <string name="prefs_badge_on">ON</string>
+    <string name="prefs_badge_ready">READY</string>
+    <string name="prefs_restart_helper">Restart the shell helper</string>
+
+    <!-- Behaviour -->
+    <string name="prefs_group_catalog">Catalog</string>
+    <string name="prefs_group_catalog_caption">What the Tweaks tab is allowed to list.</string>
+    <string name="prefs_row_experimental">Unlock the experimental category</string>
+    <string name="prefs_row_experimental_desc">Real commands whose outcome depends on your OriginOS build. They run the same probe-then-journal dance as everything else, but they are not verified on every build.</string>
+    <string name="prefs_row_verified">Verified tweaks only</string>
+    <string name="prefs_row_verified_desc">Hide community entries that were never confirmed on hardware.</string>
+    <string name="prefs_row_advanced">Advanced tools</string>
+    <string name="prefs_row_advanced_desc">Show the command console and the shortcuts to Android\'s hidden screens. Nothing else changes while this is off.</string>
+    <string name="prefs_group_widgets">Home-screen components</string>
+    <string name="prefs_group_widgets_caption">Two atomic components ship with the app: a 2×2 refresh tile and a 4×2 status tile. Add them from your launcher\'s widget picker — no setting needed here.</string>
+    <string name="prefs_row_refresh_tile">Refresh rate tile</string>
+    <string name="prefs_row_refresh_tile_desc">Pin the panel at its maximum, or hand it back to the system, with one tap and no Shizuku.</string>
+
+    <!-- Tools -->
+    <string name="prefs_group_console">Console</string>
+    <string name="prefs_group_console_caption">The same runner the tweaks use, exposed for one-off commands.</string>
+    <string name="prefs_row_open_console">Open the console</string>
+    <string name="prefs_console_ready">Commands run as the shell user. `adb shell` prefixes are accepted.</string>
+    <string name="prefs_console_unready">Commands run as this app until Shizuku is up.</string>
+    <string name="prefs_group_android_screens">Android screens</string>
+    <string name="prefs_group_android_screens_caption">The system hides these behind developer options; these rows open them.</string>
+    <string name="prefs_row_dev_options">Developer options</string>
+    <string name="prefs_row_dev_options_desc">Animation scales, USB debugging, display overrides.</string>
+    <string name="prefs_row_app_info">App info</string>
+    <string name="prefs_row_app_info_desc">Permissions, storage and the system\'s own view of this app.</string>
+    <string name="prefs_group_docs">Documentation</string>
+    <string name="prefs_row_docs">The docs folder</string>
+    <string name="prefs_row_docs_desc">What every tweak actually writes, and the OriginOS look notes.</string>
+
+    <!-- Maintenance -->
+    <string name="prefs_journal_caption">The exact inverse of every change made from this app, captured before each write.</string>
+    <string name="prefs_group_last_resort">Last resort</string>
+    <string name="prefs_group_last_resort_caption">Reachable even when the interface is unusable from a bad density change.</string>
+
+    <!-- About -->
+    <string name="prefs_group_build">This build</string>
+    <string name="prefs_group_version">Version</string>
+    <string name="prefs_group_version_caption">The catalog ships inside the APK, so the app and the CLI can never disagree about what a tweak does.</string>
+    <string name="prefs_row_version">Version</string>
+    <string name="prefs_row_licence">Licence</string>
+    <string name="prefs_row_licence_desc">Open source. The tweak catalog is plain JSON.</string>
+    <string name="prefs_group_links">Links</string>
+    <string name="prefs_row_source">Source code</string>
+    <string name="prefs_row_bug">Report a bug</string>
+    <string name="prefs_row_bug_desc">The issue template asks for the exact command output.</string>
+</resources>

@@ -1,0 +1,25 @@
+<resources>
+    <!-- Tweaks catalogue -->
+    <string name="tweaks_catalog_error">The catalog could not be read: %1$s</string>
+    <string name="tweaks_catalog_empty">The catalog is empty.</string>
+    <string name="tweaks_all_label">All (%1$d)</string>
+    <string name="tweaks_search_hint">Search tweaks, ids and summaries</string>
+    <string name="tweaks_no_shizuku_title">Works without Shizuku</string>
+    <string name="tweaks_no_shizuku_summary">%1$d tweak(s) only need the "modify system settings" grant.</string>
+    <string name="tweaks_count">%1$d tweak(s)</string>
+    <string name="tweaks_no_match">Nothing matches. Clear the search or pick another category.</string>
+    <string name="tweaks_details_hide">Hide details</string>
+    <string name="tweaks_details_show">Show details</string>
+    <string name="tweaks_originos_line">OriginOS: %1$s</string>
+    <string name="tweaks_originos_any">any</string>
+    <string name="tweaks_reapply">Re-apply</string>
+    <string name="tweaks_commands">Commands</string>
+
+    <!-- Discover (Awesome OriginOS) -->
+    <string name="discover_title">Awesome OriginOS</string>
+    <string name="discover_subtitle">Community-curated no-root tooling. Links go straight to the upstream project.</string>
+    <string name="discover_body">Nothing in this list is bundled or modified by this app. Access requirements are shown as badges: NO-ROOT, ADB, SHIZUKU or ROOT.</string>
+    <string name="discover_no_root_title">No-root entries only</string>
+    <string name="discover_no_root_summary">Hides the tools that need root, Magisk or LSPosed.</string>
+    <string name="discover_missing">The curated list is missing from the catalog assets.</string>
+</resources>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Refresh-rate screen and debloat screen.
+
+  Kept out of strings.xml so the two screens can be translated as one unit;
+  everything here is read through stringResource, so a missing translation
+  falls back to English rather than to a blank label.
+-->
+<resources>
+    <!-- Refresh -->
+    <string name="refresh_section_panel">Panel</string>
+    <string name="refresh_now_title">Refresh now</string>
+    <string name="refresh_now_desc">What the screen is doing at this moment.</string>
+    <string name="refresh_peak_title">Peak setting</string>
+    <string name="refresh_peak_desc">The highest rate the system will allow.</string>
+    <string name="refresh_peak_value_system">system default</string>
+    <string name="refresh_default_title">Default for other apps</string>
+    <string name="refresh_default_desc">Used for any app without its own override below.</string>
+    <string name="refresh_default_value_system">system</string>
+    <string name="refresh_system_default">System default</string>
+    <string name="refresh_frame_lock_title">Frame-rate lock</string>
+    <string name="refresh_pin_title">Pin the panel</string>
+    <string name="refresh_pin_desc_locked">Locked at %1$d Hz on both peak and minimum.</string>
+    <string name="refresh_pin_desc_unlocked">Writes peak and minimum together, so the rate cannot move.</string>
+    <string name="refresh_pin_value_unlocked">unlocked</string>
+    <string name="refresh_pin_value_unlocked_caps">Unlocked</string>
+    <string name="refresh_lock_needs_access">Needs Shizuku or the \"modify system settings\" grant: the two keys live in the system namespace.</string>
+    <string name="refresh_watcher_title">Watcher</string>
+    <string name="refresh_watcher_caption">Pins the rate of whatever is in front, and gives it back when you leave.</string>
+    <string name="refresh_watcher_row">Follow the foreground app</string>
+    <string name="refresh_watcher_running">Running.</string>
+    <string name="refresh_watcher_needs_write">Needs Shizuku or the system-settings grant.</string>
+    <string name="refresh_per_app_title">Per-app overrides</string>
+    <string name="refresh_per_app_caption">%1$d app(s) pinned.</string>
+    <string name="refresh_search_apps">Search installed apps</string>
+    <string name="refresh_clear_overrides">Clear every override</string>
+    <string name="refresh_no_app_list">No app list yet. Tap refresh to read the launcher apps.</string>
+    <string name="refresh_load_apps">Load apps</string>
+    <string name="refresh_no_match">Nothing matches \"%1$s\".</string>
+    <string name="refresh_rate_default">default</string>
+    <string name="refresh_hz_now">%1$.0f Hz now</string>
+    <string name="refresh_hz">%1$.0f Hz</string>
+    <string name="refresh_hz_plain">%1$.0f</string>
+    <string name="refresh_cancel">Cancel</string>
+
+    <!-- Debloat -->
+    <string name="debloat_section_packages">Packages</string>
+    <string name="debloat_packages_caption">Disabled packages stay installed and keep their data. Re-enable any of them at any time, and nothing here is ever uninstalled.</string>
+    <string name="debloat_loading">Reading the package list…</string>
+    <string name="debloat_counts">%1$d installed · %2$d disabled · %3$s</string>
+    <string name="debloat_via_shell">read through Shizuku</string>
+    <string name="debloat_via_app">read by this app</string>
+    <string name="debloat_read_only_note">Reading needs no privileges — tapping does. Start Shizuku to enable or disable a package.</string>
+    <string name="debloat_refresh_lists">Refresh lists</string>
+    <string name="debloat_preview_bundle">Preview a bundle</string>
+    <string name="debloat_filter_catalog">Catalog targets (%1$d)</string>
+    <string name="debloat_filter_installed">All installed</string>
+    <string name="debloat_filter_disabled">Disabled (%1$d)</string>
+    <string name="debloat_filter_catalog_plain">Catalog targets</string>
+    <string name="debloat_search">Filter packages by name or id</string>
+    <string name="debloat_bundles_title">Bundled bundles</string>
+    <string name="debloat_bundles_caption">Each one disables a named set of packages, and can be restored as a set.</string>
+    <string name="debloat_restore">Restore</string>
+    <string name="debloat_empty_bundles">No debloat bundles in the catalog.</string>
+    <string name="debloat_section_disabled">Disabled</string>
+    <string name="debloat_section_installed">Installed</string>
+    <string name="debloat_section_catalog">Catalog targets</string>
+    <string name="debloat_showing_first">Showing the first %1$d of %2$d package(s). Filter to narrow it down.</string>
+    <string name="debloat_count_packages">%1$d package(s)</string>
+    <string name="debloat_no_data">No package data yet. Start Shizuku, then refresh.</string>
+    <string name="debloat_nothing">Nothing here. Try another filter.</string>
+    <string name="debloat_state_absent">ABSENT</string>
+    <string name="debloat_state_disabled">DISABLED</string>
+    <string name="debloat_state_enabled">ENABLED</string>
+</resources>

@@ -134,4 +134,16 @@
     <string name="island_progress_value">%1$d%%</string>
     <string name="island_send">Show</string>
     <string name="island_unmount">Unmount</string>
+    <string name="vm_panic_done">Display metrics restored and %1$d tweak(s) reverted.</string>
+    <string name="vm_panic_done_partial">Display metrics restored and %1$d tweak(s) reverted; %2$d step(s) failed — see the details.</string>
+    <string name="vm_verdict">%1$s %2$s.</string>
+    <string name="vm_verdict_applied">looks applied on the device</string>
+    <string name="vm_verdict_not_applied">does not look applied on the device</string>
+    <string name="vm_verdict_no_state">has no readable state (one-shot action)</string>
+    <string name="vm_need_overlay">Grant \"display over other apps\" before enabling the overlay.</string>
+    <string name="vm_need_usage">Grant usage access so the watcher can tell which app is in front.</string>
+    <string name="vm_watcher_needs_settings">The watcher writes system settings: grant \"modify system settings\" to this app, or start Shizuku.</string>
+    <string name="vm_busy">Still working on the previous action — one moment.</string>
+    <string name="vm_preview_needs_value">(this tweak needs a value read from the device)</string>
+    <string name="vm_preview_nothing">(nothing to preview)</string>
 </resources>

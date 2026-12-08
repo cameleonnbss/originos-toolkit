@@ -20,6 +20,7 @@ import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
+import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +45,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -52,6 +54,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.ui.components.BrandMark
@@ -70,16 +73,28 @@ import dev.cameleonnbss.originostoolkit.ui.screens.RefreshScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.SettingsScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.TweaksScreen
 
-private data class Destination(val route: String, val label: String, val icon: ImageVector)
+// The label is a resource id rather than a string: this table is a top-level
+// constant, so it cannot call `stringResource`, and a resolved string here would
+// freeze the language at whatever it was when the class loaded.
+private data class Destination(val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
 
 private val DESTINATIONS = listOf(
-    Destination("dashboard", "Home", Icons.Filled.Memory),
-    Destination("tweaks", "Tweaks", Icons.Filled.Tune),
-    Destination("refresh", "Refresh", Icons.Filled.Speed),
-    Destination("debloat", "Debloat", Icons.Filled.DeleteSweep),
-    Destination("originisland", "Island", Icons.Filled.NotificationImportant),
-    Destination("settings", "Settings", Icons.Filled.Settings),
+    Destination("dashboard", R.string.nav_home, Icons.Filled.Memory),
+    Destination("tweaks", R.string.nav_tweaks, Icons.Filled.Tune),
+    Destination("refresh", R.string.nav_refresh, Icons.Filled.Speed),
+    Destination("debloat", R.string.nav_debloat, Icons.Filled.DeleteSweep),
+    Destination("originisland", R.string.nav_island, Icons.Filled.NotificationImportant),
+    Destination("settings", R.string.nav_settings, Icons.Filled.Settings),
 )
+
+/** The header title for a route, including the two routes that are not tabs. */
+@StringRes
+private fun titleRes(route: String): Int = when (route) {
+    "awesome" -> R.string.nav_awesome
+    "console" -> R.string.nav_console
+    "settings" -> R.string.nav_settings
+    else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_island
+}
 
 /**
  * What the bottom bar shows.
@@ -163,12 +178,7 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                         // page under it changes.
                         Crossfade(currentRoute, animationSpec = tween(180), label = "title") { route ->
                             Text(
-                                DESTINATIONS.firstOrNull { it.route == route }?.label
-                                    ?: when (route) {
-                                        "awesome" -> "Discover"
-                                        "console" -> "Console"
-                                        else -> "Island"
-                                    },
+                                stringResource(titleRes(route)),
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -184,7 +194,7 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                         ) {
                             Icon(
                                 Icons.Filled.Explore,
-                                contentDescription = "Discover",
+                                contentDescription = stringResource(R.string.nav_awesome),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -200,7 +210,7 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                         ) {
                             Icon(
                                 Icons.Filled.Settings,
-                                contentDescription = "Settings",
+                                contentDescription = stringResource(R.string.nav_settings),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
@@ -232,8 +242,18 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                                     }
                                 }
                             },
-                            icon = { Icon(destination.icon, contentDescription = destination.label) },
-                            label = { Text(destination.label, style = MaterialTheme.typography.labelSmall) },
+                            icon = {
+                                Icon(
+                                    destination.icon,
+                                    contentDescription = stringResource(destination.labelRes),
+                                )
+                            },
+                            label = {
+                                Text(
+                                    stringResource(destination.labelRes),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            },
                         )
                     }
                 }

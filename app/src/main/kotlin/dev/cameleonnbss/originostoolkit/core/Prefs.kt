@@ -8,6 +8,9 @@ class Prefs(context: Context) {
 
     private val prefs = context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 
+    /** Kept so a resource-backed label can be resolved without a Context argument. */
+    private val prefsContext: Context = context.applicationContext
+
     /** Experimental tweaks stay locked until the user opts in. */
     var experimentalEnabled: Boolean
         get() = prefs.getBoolean(KEY_EXPERIMENTAL, false)
@@ -106,6 +109,18 @@ class Prefs(context: Context) {
         set(value) = prefs.edit().putString(KEY_ICON_STYLE, value).apply()
 
     /**
+     * Suggestion ids the user has already put away on the dashboard.
+     *
+     * Keyed by the suggestion, not by the tweak: dismissing "pin 120 Hz" on a
+     * phone that has since been resold should not silence it forever on a
+     * different one, and the access card comes back as soon as it is relevant
+     * again (a new id is used for that reason).
+     */
+    var dismissedSuggestions: Set<String>
+        get() = prefs.getStringSet(KEY_DISMISSED_SUGGESTIONS, emptySet()).orEmpty()
+        set(value) = prefs.edit().putStringSet(KEY_DISMISSED_SUGGESTIONS, value).apply()
+
+    /**
      * The frame rate the user pinned, or 0 when nothing is pinned. The value
      * itself lives on the device (`peak_refresh_rate`); this only lets the UI
      * say which choice is currently in force without a shell round trip.
@@ -156,9 +171,17 @@ class Prefs(context: Context) {
     fun islandTemplateFor(packageName: String): OriginIsland.OriginIslandTemplate =
         OriginIsland.OriginIslandTemplate.fromId(islandAppTemplates()[packageName] ?: OriginIsland.OriginIslandTemplate.CAPSULE.id)
 
-    /** Friendly label for a stored refresh rate; 0 means "leave it alone". */
-    fun describeDefaultRate(): String =
-        if (defaultRefreshRate <= 0) "system default" else "$defaultRefreshRate Hz"
+    /**
+     * Friendly label for a stored refresh rate; 0 means "leave it alone".
+     *
+     * Resolved from resources rather than typed here so the label follows the
+     * interface language like every other string on screen.
+     */
+    fun describeDefaultRate(): String = if (defaultRefreshRate <= 0) {
+        prefsContext.getString(dev.cameleonnbss.originostoolkit.R.string.dash_system_default)
+    } else {
+        "$defaultRefreshRate Hz"
+    }
 
     private companion object {
         const val FILE = "settings"
@@ -177,6 +200,7 @@ class Prefs(context: Context) {
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_ICON_STYLE = "launcher_icon"
         const val KEY_FRAME_LOCK = "frame_rate_lock"
+        const val KEY_DISMISSED_SUGGESTIONS = "dismissed_suggestions"
         const val KEY_ISLAND_RECAST = "island_recast_enabled"
         const val KEY_ISLAND_APPS = "island_apps"
         const val KEY_ISLAND_TEMPLATES = "island_app_templates"

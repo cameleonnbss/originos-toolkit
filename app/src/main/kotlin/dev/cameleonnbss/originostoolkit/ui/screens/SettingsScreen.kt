@@ -3,7 +3,6 @@ package dev.cameleonnbss.originostoolkit.ui.screens
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -40,6 +39,7 @@ import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Translate
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -98,16 +98,10 @@ data class PermissionsState(val overlay: Boolean, val usage: Boolean)
  * do I change the icon?" answerable without reading five hundred words of
  * caption.
  */
-private enum class Pane(val title: String, val blurb: String) {
-    ROOT("", ""),
-    APPEARANCE("Appearance", "Theme, launcher icon and how fast the system animates."),
-    ACCESS("Access", "The grants every command depends on."),
-    BEHAVIOUR("Behaviour", "What the app is allowed to show and change."),
-    LANGUAGE("Language", "The interface language."),
-    TOOLS("Console & developer options", "Run a command, open Android's own screens."),
-    MAINTENANCE("Maintenance", "The revert journal, and the panic button."),
-    ABOUT("About", "Version, sources and licence."),
-}
+private enum class Pane { ROOT, APPEARANCE, ACCESS, BEHAVIOUR, LANGUAGE, TOOLS, MAINTENANCE, ABOUT }
+
+/** What the icon picker last reported, kept as data so it can be translated. */
+private data class IconOutcome(val icon: LauncherIcon, val ok: Boolean)
 
 @Composable
 fun SettingsScreen(
@@ -123,7 +117,7 @@ fun SettingsScreen(
     var pane by remember { mutableStateOf(Pane.ROOT) }
     var confirmPanic by remember { mutableStateOf(false) }
     var confirmRevertAll by remember { mutableStateOf(false) }
-    var iconMessage by remember { mutableStateOf<String?>(null) }
+    var iconOutcome by remember { mutableStateOf<IconOutcome?>(null) }
 
     val context = LocalContext.current
 
@@ -143,7 +137,7 @@ fun SettingsScreen(
                 onClick = { pane = Pane.ROOT },
                 modifier = Modifier.padding(start = 0.dp),
             ) {
-                Text("‹ Settings", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.prefs_back), style = MaterialTheme.typography.labelLarge)
             }
         }
 
@@ -158,15 +152,10 @@ fun SettingsScreen(
                 state = state,
                 viewModel = viewModel,
                 prefs = prefs,
-                iconMessage = iconMessage,
+                iconOutcome = iconOutcome,
                 onIconPicked = { icon ->
                     val ok = LauncherIcon.apply(context, prefs, icon)
-                    iconMessage = if (ok) {
-                        "Launcher icon set to ${icon.label.lowercase()}. Some launchers take a " +
-                            "few seconds to redraw it."
-                    } else {
-                        "This device refused the component change, so the icon stays as it was."
-                    }
+                    iconOutcome = IconOutcome(icon, ok)
                 },
             )
 
@@ -188,11 +177,13 @@ fun SettingsScreen(
             } else {
                 // Reachable only from the index row, but the route should still
                 // be sane if the switch is turned off on another page.
-                SectionGroup(title = "Advanced tools") {
+                SectionGroup(title = stringResource(R.string.prefs_row_advanced)) {
                     Column(Modifier.padding(16.dp)) {
-                        EmptyHint("Advanced tools are off. Turn them on in Behaviour.")
+                        EmptyHint(stringResource(R.string.prefs_advanced_off))
                         Spacer(Modifier.height(8.dp))
-                        TextButton(onClick = { pane = Pane.BEHAVIOUR }) { Text("Open Behaviour") }
+                        TextButton(onClick = { pane = Pane.BEHAVIOUR }) {
+                            Text(stringResource(R.string.prefs_open_behaviour))
+                        }
                     }
                 }
             }
@@ -214,7 +205,7 @@ fun SettingsScreen(
         ConfirmDialog(
             title = stringResource(R.string.panic_reset),
             body = stringResource(R.string.panic_reset_summary),
-            confirmLabel = "Reset",
+            confirmLabel = stringResource(R.string.prefs_reset),
             onConfirm = {
                 confirmPanic = false
                 viewModel.panicReset()
@@ -225,8 +216,7 @@ fun SettingsScreen(
     if (confirmRevertAll) {
         ConfirmDialog(
             title = stringResource(R.string.action_revert_all),
-            body = "Every journaled change is undone in reverse order. Entries that cannot be " +
-                "undone stay in the journal and are reported.",
+            body = stringResource(R.string.prefs_revert_all_body),
             confirmLabel = stringResource(R.string.action_revert_all),
             onConfirm = {
                 confirmRevertAll = false
@@ -236,6 +226,72 @@ fun SettingsScreen(
         )
     }
 }
+
+// ---------------------------------------------------------------------------
+// Localised names for the enums the look and icon pickers walk through
+// ---------------------------------------------------------------------------
+
+@Composable
+private fun styleLabel(style: ThemeStyle): String = stringResource(
+    when (style) {
+        ThemeStyle.ORIGIN -> R.string.prefs_style_origin
+        ThemeStyle.EXPRESSIVE -> R.string.prefs_style_expressive
+        ThemeStyle.GLASS -> R.string.prefs_style_glass
+    },
+)
+
+@Composable
+private fun styleBlurb(style: ThemeStyle): String = stringResource(
+    when (style) {
+        ThemeStyle.ORIGIN -> R.string.prefs_style_origin_desc
+        ThemeStyle.EXPRESSIVE -> R.string.prefs_style_expressive_desc
+        ThemeStyle.GLASS -> R.string.prefs_style_glass_desc
+    },
+)
+
+@Composable
+private fun modeLabel(mode: ThemeMode): String = stringResource(
+    when (mode) {
+        ThemeMode.SYSTEM -> R.string.prefs_mode_system
+        ThemeMode.LIGHT -> R.string.prefs_mode_light
+        ThemeMode.DARK -> R.string.prefs_mode_dark
+    },
+)
+
+@Composable
+private fun iconLabel(icon: LauncherIcon): String = stringResource(
+    when (icon) {
+        LauncherIcon.GAUGE -> R.string.prefs_icon_gauge
+        LauncherIcon.PRISM -> R.string.prefs_icon_prism
+        LauncherIcon.HAIRLINE -> R.string.prefs_icon_hairline
+    },
+)
+
+@Composable
+private fun iconBlurb(icon: LauncherIcon): String = stringResource(
+    when (icon) {
+        LauncherIcon.GAUGE -> R.string.prefs_icon_gauge_desc
+        LauncherIcon.PRISM -> R.string.prefs_icon_prism_desc
+        LauncherIcon.HAIRLINE -> R.string.prefs_icon_hairline_desc
+    },
+)
+
+@Composable
+private fun animationLabel(scale: Float): String = if (scale <= 0f) {
+    stringResource(R.string.prefs_anim_off)
+} else {
+    stringResource(R.string.prefs_anim_value, AnimationScale.format(scale))
+}
+
+@Composable
+private fun animationDescription(scale: Float): String = stringResource(
+    when {
+        scale <= 0f -> R.string.prefs_anim_desc_off
+        scale < 1f -> R.string.prefs_anim_desc_fast
+        scale > 1f -> R.string.prefs_anim_desc_slow
+        else -> R.string.prefs_anim_desc_default
+    },
+)
 
 // ---------------------------------------------------------------------------
 // Index
@@ -248,33 +304,33 @@ private fun SettingsIndex(
     onNavigate: (String) -> Unit,
 ) {
     SectionGroup(
-        title = "App",
-        caption = "Everything the toolkit can change about itself, and about the phone.",
+        title = stringResource(R.string.prefs_group_app),
+        caption = stringResource(R.string.prefs_group_app_caption),
     ) {
         SettingsEntry(
-            title = "Appearance",
-            description = "OriginOS, Expressive or Liquid Glass · launcher icon · animation speed.",
+            title = stringResource(R.string.prefs_entry_appearance),
+            description = stringResource(R.string.prefs_entry_appearance_desc),
             icon = Icons.Filled.Palette,
             tint = BrandSweep[3],
             onClick = { onOpen(Pane.APPEARANCE) },
         )
         SettingsEntry(
-            title = "Access",
+            title = stringResource(R.string.prefs_entry_access),
             description = accessSummary(state),
             icon = Icons.Filled.Lock,
             tint = BrandSweep[1],
             onClick = { onOpen(Pane.ACCESS) },
         )
         SettingsEntry(
-            title = "Behaviour",
-            description = "Experimental tweaks, verified-only filter, home-screen components.",
+            title = stringResource(R.string.prefs_entry_behaviour),
+            description = stringResource(R.string.prefs_entry_behaviour_desc),
             icon = Icons.Filled.Tune,
             tint = BrandSweep[0],
             onClick = { onOpen(Pane.BEHAVIOUR) },
         )
         SettingsEntry(
-            title = "Language",
-            description = "The interface language. System follows Android's own setting.",
+            title = stringResource(R.string.prefs_entry_language),
+            description = stringResource(R.string.prefs_entry_language_desc),
             icon = Icons.Filled.Translate,
             tint = BrandSweep[5],
             onClick = { onOpen(Pane.LANGUAGE) },
@@ -283,24 +339,29 @@ private fun SettingsIndex(
         // short, one switch away in Behaviour for anyone who wants it.
         if (state.advancedMode) {
             SettingsEntry(
-                title = "Console & developer options",
-                description = "Run a shell command without a PC, and open Android's hidden " +
-                    "screens.",
+                title = stringResource(R.string.prefs_entry_tools),
+                description = stringResource(R.string.prefs_entry_tools_desc),
                 icon = Icons.Filled.Terminal,
                 tint = BrandSweep[4],
                 onClick = { onOpen(Pane.TOOLS) },
             )
         }
         SettingsEntry(
-            title = "Maintenance",
-            description = "${state.journal.size} journaled change(s) · panic reset.",
+            title = stringResource(R.string.prefs_entry_maintenance),
+            description = stringResource(
+                R.string.prefs_entry_maintenance_desc,
+                state.journal.size,
+            ),
             icon = Icons.Filled.History,
             tint = BrandSweep[2],
             onClick = { onOpen(Pane.MAINTENANCE) },
         )
         GroupRowLast(
-            title = "About",
-            description = "Version ${BuildConfig.VERSION_NAME} · sources and licence.",
+            title = stringResource(R.string.prefs_entry_about),
+            description = stringResource(
+                R.string.prefs_entry_about_desc,
+                BuildConfig.VERSION_NAME,
+            ),
             leading = { RowIcon(Icons.Filled.Info, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailing = { Chevron() },
             onClick = { onOpen(Pane.ABOUT) },
@@ -308,19 +369,19 @@ private fun SettingsIndex(
     }
 
     SectionGroup(
-        title = "Shortcuts",
-        caption = "The two screens people open most, one tap from here.",
+        title = stringResource(R.string.prefs_group_shortcuts),
+        caption = stringResource(R.string.prefs_group_shortcuts_caption),
     ) {
         GroupRow(
-            title = "Refresh rate",
-            description = "Per-app rates, the frame-rate lock and the watcher.",
+            title = stringResource(R.string.prefs_shortcut_refresh),
+            description = stringResource(R.string.prefs_shortcut_refresh_desc),
             leading = { RowIcon(Icons.Filled.Speed) },
             trailing = { Chevron() },
             onClick = { onNavigate("refresh") },
         )
         GroupRowLast(
-            title = "Discover",
-            description = "The no-root index: debloaters, audio, firewalls, the Shizuku ecosystem.",
+            title = stringResource(R.string.prefs_shortcut_discover),
+            description = stringResource(R.string.prefs_shortcut_discover_desc),
             leading = { RowIcon(Icons.Filled.DeveloperMode) },
             trailing = { Chevron() },
             onClick = { onNavigate("awesome") },
@@ -354,12 +415,15 @@ private fun Chevron() {
     )
 }
 
-private fun accessSummary(state: ToolkitUiState): String = when {
-    state.shizuku.ready && state.writeSettingsGranted -> "Shell user ready · settings grant on."
-    state.shizuku.ready -> "Shell user ready. Settings grant is optional."
-    state.writeSettingsGranted -> "Settings grant on. Shizuku off — shell tweaks are unavailable."
-    else -> "Neither access route is open yet."
-}
+@Composable
+private fun accessSummary(state: ToolkitUiState): String = stringResource(
+    when {
+        state.shizuku.ready && state.writeSettingsGranted -> R.string.prefs_access_both
+        state.shizuku.ready -> R.string.prefs_access_shell_only
+        state.writeSettingsGranted -> R.string.prefs_access_settings_only
+        else -> R.string.prefs_access_none
+    },
+)
 
 // ---------------------------------------------------------------------------
 // Appearance
@@ -370,7 +434,7 @@ private fun AppearancePane(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     prefs: Prefs,
-    iconMessage: String?,
+    iconOutcome: IconOutcome?,
     onIconPicked: (LauncherIcon) -> Unit,
 ) {
     val context = LocalContext.current
@@ -379,8 +443,8 @@ private fun AppearancePane(
     val icon = LauncherIcon.fromId(prefs.iconStyle)
 
     SectionGroup(
-        title = "Look",
-        caption = "Each one changes the colours, the corners, the panels and the type together.",
+        title = stringResource(R.string.prefs_group_look),
+        caption = stringResource(R.string.prefs_group_look_caption),
     ) {
         ThemeStyle.values().forEachIndexed { index, option ->
             ThemeOptionRow(
@@ -395,12 +459,16 @@ private fun AppearancePane(
     }
 
     SectionGroup(
-        title = "Appearance mode",
-        caption = "System follows Android's dark-mode switch.",
+        title = stringResource(R.string.prefs_group_mode),
+        caption = stringResource(R.string.prefs_group_mode_caption),
     ) {
         Column(Modifier.padding(16.dp)) {
             PillRow(
-                options = ThemeMode.values().map { it.id to it.label },
+                options = listOf(
+                    ThemeMode.SYSTEM.id to modeLabel(ThemeMode.SYSTEM),
+                    ThemeMode.LIGHT.id to modeLabel(ThemeMode.LIGHT),
+                    ThemeMode.DARK.id to modeLabel(ThemeMode.DARK),
+                ),
                 selected = mode.id,
                 onSelect = { id ->
                     val next = ThemeMode.fromId(id)
@@ -412,9 +480,8 @@ private fun AppearancePane(
     }
 
     SectionGroup(
-        title = "Launcher icon",
-        caption = "Three icons, switched without reinstalling. Your launcher may need a moment " +
-            "to redraw the home screen.",
+        title = stringResource(R.string.prefs_group_icon),
+        caption = stringResource(R.string.prefs_group_icon_caption),
     ) {
         Column(Modifier.padding(16.dp)) {
             // The real icons, not three words. A launcher icon is a picture; a
@@ -455,7 +522,7 @@ private fun AppearancePane(
                         }
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            option.label,
+                            iconLabel(option),
                             style = MaterialTheme.typography.labelMedium,
                             color = if (chosen) {
                                 MaterialTheme.colorScheme.primary
@@ -468,14 +535,18 @@ private fun AppearancePane(
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                icon.blurb,
+                iconBlurb(icon),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            iconMessage?.let { message ->
+            iconOutcome?.let { outcome ->
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    message,
+                    if (outcome.ok) {
+                        stringResource(R.string.prefs_icon_applied, iconLabel(outcome.icon))
+                    } else {
+                        stringResource(R.string.prefs_icon_refused)
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.primary,
                 )
@@ -488,21 +559,20 @@ private fun AppearancePane(
     // same probe-then-journal path as every other change, so "reset" restores
     // what the phone actually had instead of a guessed 1×.
     SectionGroup(
-        title = "Animation speed",
-        caption = "Window, transition and animator scales at once. Needs Shizuku: they live in " +
-            "the global settings namespace, which only the shell user may write.",
+        title = stringResource(R.string.prefs_group_animation),
+        caption = stringResource(R.string.prefs_group_animation_caption),
     ) {
         var scale by remember(state.animationScale) {
             mutableStateOf(state.animationScale ?: 1f)
         }
         val current = state.animationScale
         GroupRowLast(
-            title = "UI animation scale",
-            description = AnimationScale.describe(scale),
+            title = stringResource(R.string.prefs_animation_row),
+            description = animationDescription(scale),
             leading = { RowIcon(Icons.Filled.Speed) },
             trailing = {
                 Text(
-                    AnimationScale.label(scale),
+                    animationLabel(scale),
                     style = MaterialTheme.typography.titleMedium,
                     color = if (state.shizuku.ready) {
                         MaterialTheme.colorScheme.primary
@@ -521,9 +591,12 @@ private fun AppearancePane(
                 )
                 Text(
                     when {
-                        !state.shizuku.ready -> "Start Shizuku to apply a scale."
-                        current == null -> "The device would not report its current scale."
-                        else -> "Now ${AnimationScale.label(current)}."
+                        !state.shizuku.ready -> stringResource(R.string.prefs_animation_need_shizuku)
+                        current == null -> stringResource(R.string.prefs_animation_unreported)
+                        else -> stringResource(
+                            R.string.prefs_animation_now,
+                            animationLabel(current),
+                        )
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -533,14 +606,14 @@ private fun AppearancePane(
                     Button(
                         onClick = { viewModel.setAnimationScale(scale) },
                         enabled = state.shizuku.ready,
-                    ) { Text("Apply") }
+                    ) { Text(stringResource(R.string.action_apply)) }
                     OutlinedButton(
                         onClick = {
                             scale = 1f
                             viewModel.setAnimationScale(1f)
                         },
                         enabled = state.shizuku.ready,
-                    ) { Text("Reset to 1×") }
+                    ) { Text(stringResource(R.string.prefs_animation_reset)) }
                 }
             },
         )
@@ -574,12 +647,12 @@ private fun ThemeOptionRow(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                style.label,
+                styleLabel(style),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
             )
             Text(
-                style.blurb,
+                styleBlurb(style),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -594,7 +667,7 @@ private fun ThemeOptionRow(
         }
     }
     if (divider) {
-        androidx.compose.material3.HorizontalDivider(
+        HorizontalDivider(
             modifier = Modifier.padding(start = 16.dp),
             color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
         )
@@ -635,18 +708,18 @@ private fun AccessPane(
     onOpenUrl: (String) -> Unit,
 ) {
     SectionGroup(
-        title = "Special access",
-        caption = "Two grants, both revocable from the system settings screen.",
+        title = stringResource(R.string.prefs_group_special_access),
+        caption = stringResource(R.string.prefs_group_special_access_caption),
     ) {
         PermissionRow(
-            label = "Display over other apps",
-            description = "Draws the frame-rate overlay on top of other apps.",
+            label = stringResource(R.string.prefs_perm_overlay),
+            description = stringResource(R.string.prefs_perm_overlay_desc),
             granted = permissions.overlay,
             onGrant = onRequestOverlayAccess,
         )
         PermissionRow(
-            label = "Usage access",
-            description = "Tells the watcher which app is in front.",
+            label = stringResource(R.string.prefs_perm_usage),
+            description = stringResource(R.string.prefs_perm_usage_desc),
             granted = permissions.usage,
             onGrant = onRequestUsageAccess,
             last = true,
@@ -654,46 +727,50 @@ private fun AccessPane(
     }
 
     SectionGroup(
-        title = "Command access",
-        caption = "Two independent routes to the same commands. Either one is enough, and " +
-            "neither needs root.",
+        title = stringResource(R.string.prefs_group_command_access),
+        caption = stringResource(R.string.prefs_group_command_access_caption),
     ) {
         GroupRow(
-            title = "Modify system settings",
-            description = if (state.writeSettingsGranted) {
-                "Granted. Tweaks in the system namespace apply directly."
-            } else {
-                "No extra app, no computer. Enough for the system-namespace tweaks."
-            },
+            title = stringResource(R.string.prefs_row_modify_settings),
+            description = stringResource(
+                if (state.writeSettingsGranted) {
+                    R.string.prefs_modify_settings_granted
+                } else {
+                    R.string.prefs_modify_settings_off
+                },
+            ),
             leading = { RowIcon(Icons.Filled.Tune) },
             trailing = {
                 if (state.writeSettingsGranted) {
-                    Badge("ON", Color(0xFF2E9E5B))
+                    Badge(stringResource(R.string.prefs_badge_on), Color(0xFF2E9E5B))
                 } else {
-                    TextButton(onClick = { viewModel.requestWriteSettings() }) { Text("Grant") }
+                    TextButton(onClick = { viewModel.requestWriteSettings() }) {
+                        Text(stringResource(R.string.prefs_action_grant))
+                    }
                 }
             },
         )
         GroupRowLast(
-            title = "Shizuku",
-            description = when {
-                !state.shizuku.binderAlive ->
-                    "Not running. The only route to the shell user with no computer."
-                !state.shizuku.permissionGranted -> "Running, but this app is not authorised yet."
-                else -> "Ready. Commands run as the shell user (uid 2000), like adb shell."
-            },
+            title = stringResource(R.string.prefs_row_shizuku),
+            description = stringResource(
+                when {
+                    !state.shizuku.binderAlive -> R.string.prefs_shizuku_stopped
+                    !state.shizuku.permissionGranted -> R.string.prefs_shizuku_unauthorised
+                    else -> R.string.prefs_shizuku_ready
+                },
+            ),
             leading = { RowIcon(Icons.Filled.Build) },
             trailing = {
                 when {
                     !state.shizuku.binderAlive ->
                         TextButton(
                             onClick = { onOpenUrl("https://shizuku.rikka.app/guide/setup/") },
-                        ) { Text("Set up") }
+                        ) { Text(stringResource(R.string.prefs_action_setup)) }
                     !state.shizuku.permissionGranted ->
                         TextButton(onClick = { viewModel.requestShizukuPermission() }) {
-                            Text("Grant")
+                            Text(stringResource(R.string.prefs_action_grant))
                         }
-                    else -> Badge("READY", Color(0xFF2E9E5B))
+                    else -> Badge(stringResource(R.string.prefs_badge_ready), Color(0xFF2E9E5B))
                 }
             },
         )
@@ -710,7 +787,7 @@ private fun AccessPane(
                 TextButton(
                     onClick = { viewModel.retryHelper() },
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                ) { Text("Restart the shell helper") }
+                ) { Text(stringResource(R.string.prefs_restart_helper)) }
             }
         }
     }
@@ -726,9 +803,9 @@ private fun PermissionRow(
 ) {
     val content: @Composable () -> Unit = {
         if (granted) {
-            Badge("ON", Color(0xFF2E9E5B))
+            Badge(stringResource(R.string.prefs_badge_on), Color(0xFF2E9E5B))
         } else {
-            TextButton(onClick = onGrant) { Text("Grant") }
+            TextButton(onClick = onGrant) { Text(stringResource(R.string.prefs_action_grant)) }
         }
     }
     if (last) {
@@ -759,14 +836,12 @@ private fun BehaviourPane(
     onNavigate: (String) -> Unit,
 ) {
     SectionGroup(
-        title = "Catalog",
-        caption = "What the Tweaks tab is allowed to list.",
+        title = stringResource(R.string.prefs_group_catalog),
+        caption = stringResource(R.string.prefs_group_catalog_caption),
     ) {
         GroupRow(
-            title = "Unlock the experimental category",
-            description = "Real commands whose outcome depends on your OriginOS build. They run " +
-                "the same probe-then-journal dance as everything else, but they are not " +
-                "verified on every build.",
+            title = stringResource(R.string.prefs_row_experimental),
+            description = stringResource(R.string.prefs_row_experimental_desc),
             leading = { RowIcon(Icons.Filled.Tune) },
             trailing = {
                 Switch(
@@ -776,8 +851,8 @@ private fun BehaviourPane(
             },
         )
         GroupRow(
-            title = "Verified tweaks only",
-            description = "Hide community entries that were never confirmed on hardware.",
+            title = stringResource(R.string.prefs_row_verified),
+            description = stringResource(R.string.prefs_row_verified_desc),
             leading = { RowIcon(Icons.Filled.Check) },
             trailing = {
                 Switch(
@@ -787,9 +862,8 @@ private fun BehaviourPane(
             },
         )
         GroupRowLast(
-            title = "Advanced tools",
-            description = "Show the command console and the shortcuts to Android's hidden " +
-                "screens. Nothing else changes while this is off.",
+            title = stringResource(R.string.prefs_row_advanced),
+            description = stringResource(R.string.prefs_row_advanced_desc),
             leading = { RowIcon(Icons.Filled.Terminal) },
             trailing = {
                 Switch(
@@ -801,14 +875,12 @@ private fun BehaviourPane(
     }
 
     SectionGroup(
-        title = "Home-screen components",
-        caption = "Two atomic components ship with the app: a 2×2 refresh tile and a 4×2 status " +
-            "tile. Add them from your launcher's widget picker — no setting needed here.",
+        title = stringResource(R.string.prefs_group_widgets),
+        caption = stringResource(R.string.prefs_group_widgets_caption),
     ) {
         GroupRowLast(
-            title = "Refresh rate tile",
-            description = "Pin the panel at its maximum, or hand it back to the system, with one " +
-                "tap and no Shizuku.",
+            title = stringResource(R.string.prefs_row_refresh_tile),
+            description = stringResource(R.string.prefs_row_refresh_tile_desc),
             leading = { RowIcon(Icons.Filled.Speed) },
             trailing = { Chevron() },
             onClick = { onNavigate("refresh") },
@@ -861,16 +933,18 @@ private fun ToolsPane(
     onOpenUrl: (String) -> Unit,
 ) {
     SectionGroup(
-        title = "Console",
-        caption = "The same runner the tweaks use, exposed for one-off commands.",
+        title = stringResource(R.string.prefs_group_console),
+        caption = stringResource(R.string.prefs_group_console_caption),
     ) {
         GroupRowLast(
-            title = "Open the console",
-            description = if (state.shizuku.ready) {
-                "Commands run as the shell user. `adb shell` prefixes are accepted."
-            } else {
-                "Commands run as this app until Shizuku is up."
-            },
+            title = stringResource(R.string.prefs_row_open_console),
+            description = stringResource(
+                if (state.shizuku.ready) {
+                    R.string.prefs_console_ready
+                } else {
+                    R.string.prefs_console_unready
+                },
+            ),
             leading = { RowIcon(Icons.Filled.Terminal) },
             trailing = { Chevron() },
             onClick = { onNavigate("console") },
@@ -878,12 +952,12 @@ private fun ToolsPane(
     }
 
     SectionGroup(
-        title = "Android screens",
-        caption = "The system hides these behind developer options; these rows open them.",
+        title = stringResource(R.string.prefs_group_android_screens),
+        caption = stringResource(R.string.prefs_group_android_screens_caption),
     ) {
         GroupRow(
-            title = "Developer options",
-            description = "Animation scales, USB debugging, display overrides.",
+            title = stringResource(R.string.prefs_row_dev_options),
+            description = stringResource(R.string.prefs_row_dev_options_desc),
             leading = { RowIcon(Icons.Filled.DeveloperMode) },
             trailing = { Chevron() },
             onClick = {
@@ -896,8 +970,8 @@ private fun ToolsPane(
             },
         )
         GroupRowLast(
-            title = "App info",
-            description = "Permissions, storage and the system's own view of this app.",
+            title = stringResource(R.string.prefs_row_app_info),
+            description = stringResource(R.string.prefs_row_app_info_desc),
             leading = { RowIcon(Icons.Filled.Info) },
             trailing = { Chevron() },
             onClick = {
@@ -913,10 +987,10 @@ private fun ToolsPane(
         )
     }
 
-    SectionGroup(title = "Documentation") {
+    SectionGroup(title = stringResource(R.string.prefs_group_docs)) {
         GroupRowLast(
-            title = "The docs folder",
-            description = "What every tweak actually writes, and the OriginOS look notes.",
+            title = stringResource(R.string.prefs_row_docs),
+            description = stringResource(R.string.prefs_row_docs_desc),
             leading = { RowIcon(Icons.Filled.Description) },
             trailing = { Chevron() },
             onClick = {
@@ -939,8 +1013,7 @@ private fun MaintenancePane(
 ) {
     SectionGroup(
         title = stringResource(R.string.journal_title),
-        caption = "The exact inverse of every change made from this app, captured before each " +
-            "write.",
+        caption = stringResource(R.string.prefs_journal_caption),
     ) {
         if (state.journal.isEmpty()) {
             Column(Modifier.padding(16.dp)) {
@@ -969,8 +1042,8 @@ private fun MaintenancePane(
     }
 
     SectionGroup(
-        title = "Last resort",
-        caption = "Reachable even when the interface is unusable from a bad density change.",
+        title = stringResource(R.string.prefs_group_last_resort),
+        caption = stringResource(R.string.prefs_group_last_resort_caption),
     ) {
         GroupRowLast(
             title = stringResource(R.string.panic_reset),
@@ -979,7 +1052,7 @@ private fun MaintenancePane(
             trailing = {
                 TextButton(onClick = onPanic) {
                     Text(
-                        "Reset",
+                        stringResource(R.string.prefs_reset),
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
@@ -994,22 +1067,21 @@ private fun MaintenancePane(
 
 @Composable
 private fun AboutPane(onOpenUrl: (String) -> Unit) {
-    SectionGroup(title = "This build") {
+    SectionGroup(title = stringResource(R.string.prefs_group_build)) {
         Box(Modifier.padding(18.dp)) { BrandLockup() }
     }
 
     SectionGroup(
-        title = "Version",
-        caption = "The catalog ships inside the APK, so the app and the CLI can never disagree " +
-            "about what a tweak does.",
+        title = stringResource(R.string.prefs_group_version),
+        caption = stringResource(R.string.prefs_group_version_caption),
     ) {
         GroupRow(
-            title = "Version",
+            title = stringResource(R.string.prefs_row_version),
             trailing = { Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium) },
         )
         GroupRowLast(
-            title = "Licence",
-            description = "Open source. The tweak catalog is plain JSON.",
+            title = stringResource(R.string.prefs_row_licence),
+            description = stringResource(R.string.prefs_row_licence_desc),
             leading = { RowIcon(Icons.Filled.Description) },
             trailing = { Chevron() },
             onClick = {
@@ -1018,17 +1090,17 @@ private fun AboutPane(onOpenUrl: (String) -> Unit) {
         )
     }
 
-    SectionGroup(title = "Links") {
+    SectionGroup(title = stringResource(R.string.prefs_group_links)) {
         GroupRow(
-            title = "Source code",
+            title = stringResource(R.string.prefs_row_source),
             description = "github.com/cameleonnbss/originos-toolkit",
             leading = { RowIcon(Icons.Filled.Description) },
             trailing = { Chevron() },
             onClick = { onOpenUrl("https://github.com/cameleonnbss/originos-toolkit") },
         )
         GroupRowLast(
-            title = "Report a bug",
-            description = "The issue template asks for the exact command output.",
+            title = stringResource(R.string.prefs_row_bug),
+            description = stringResource(R.string.prefs_row_bug_desc),
             leading = { RowIcon(Icons.Filled.Info) },
             trailing = { Chevron() },
             onClick = { onOpenUrl("https://github.com/cameleonnbss/originos-toolkit/issues/new") },

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Refresh -->
+    <string name="refresh_section_panel">Écran</string>
+    <string name="refresh_now_title">Rafraîchissement actuel</string>
+    <string name="refresh_now_desc">Ce que fait la dalle à cet instant.</string>
+    <string name="refresh_peak_title">Réglage maximal</string>
+    <string name="refresh_peak_desc">La fréquence la plus haute que le système autorise.</string>
+    <string name="refresh_peak_value_system">valeur système</string>
+    <string name="refresh_default_title">Par défaut pour les autres applis</string>
+    <string name="refresh_default_desc">S’applique à toute appli sans réglage propre ci-dessous.</string>
+    <string name="refresh_default_value_system">système</string>
+    <string name="refresh_system_default">Valeur système</string>
+    <string name="refresh_frame_lock_title">Verrou de fréquence</string>
+    <string name="refresh_pin_title">Épingler la dalle</string>
+    <string name="refresh_pin_desc_locked">Verrouillée à %1$d Hz, en maximum comme en minimum.</string>
+    <string name="refresh_pin_desc_unlocked">Écrit le maximum et le minimum ensemble, pour que la fréquence ne bouge plus.</string>
+    <string name="refresh_pin_value_unlocked">déverrouillée</string>
+    <string name="refresh_pin_value_unlocked_caps">Déverrouillée</string>
+    <string name="refresh_lock_needs_access">Nécessite Shizuku ou l’autorisation « modifier les réglages système » : les deux clés vivent dans l’espace de noms système.</string>
+    <string name="refresh_watcher_title">Surveillance</string>
+    <string name="refresh_watcher_caption">Épingle la fréquence de l’appli au premier plan, puis la restitue quand vous la quittez.</string>
+    <string name="refresh_watcher_row">Suivre l’appli au premier plan</string>
+    <string name="refresh_watcher_running">En cours.</string>
+    <string name="refresh_watcher_needs_write">Nécessite Shizuku ou l’autorisation sur les réglages système.</string>
+    <string name="refresh_per_app_title">Réglages par appli</string>
+    <string name="refresh_per_app_caption">%1$d appli(s) épinglée(s).</string>
+    <string name="refresh_search_apps">Rechercher une appli installée</string>
+    <string name="refresh_clear_overrides">Effacer tous les réglages</string>
+    <string name="refresh_no_app_list">Aucune liste d’applis. Touchez rafraîchir pour lire les applis du lanceur.</string>
+    <string name="refresh_load_apps">Charger les applis</string>
+    <string name="refresh_no_match">Rien ne correspond à « %1$s ».</string>
+    <string name="refresh_rate_default">défaut</string>
+    <string name="refresh_hz_now">%1$.0f Hz actuellement</string>
+    <string name="refresh_hz">%1$.0f Hz</string>
+    <string name="refresh_hz_plain">%1$.0f</string>
+    <string name="refresh_cancel">Annuler</string>
+
+    <!-- Debloat -->
+    <string name="debloat_section_packages">Paquets</string>
+    <string name="debloat_packages_caption">Les paquets désactivés restent installés et gardent leurs données. Vous pouvez en réactiver un à tout moment : rien ici n’est jamais désinstallé.</string>
+    <string name="debloat_loading">Lecture de la liste des paquets…</string>
+    <string name="debloat_counts">%1$d installé(s) · %2$d désactivé(s) · %3$s</string>
+    <string name="debloat_via_shell">lu via Shizuku</string>
+    <string name="debloat_via_app">lu par cette appli</string>
+    <string name="debloat_read_only_note">La lecture ne demande aucun privilège, mais toucher un paquet si. Démarrez Shizuku pour activer ou désactiver un paquet.</string>
+    <string name="debloat_refresh_lists">Rafraîchir les listes</string>
+    <string name="debloat_preview_bundle">Aperçu d’un lot</string>
+    <string name="debloat_filter_catalog">Cibles du catalogue (%1$d)</string>
+    <string name="debloat_filter_installed">Tous les paquets installés</string>
+    <string name="debloat_filter_disabled">Désactivés (%1$d)</string>
+    <string name="debloat_filter_catalog_plain">Cibles du catalogue</string>
+    <string name="debloat_search">Filtrer les paquets par nom ou par identifiant</string>
+    <string name="debloat_bundles_title">Lots fournis</string>
+    <string name="debloat_bundles_caption">Chaque lot désactive un ensemble nommé de paquets, et se restaure d’un seul geste.</string>
+    <string name="debloat_restore">Restaurer</string>
+    <string name="debloat_empty_bundles">Aucun lot de débloat dans le catalogue.</string>
+    <string name="debloat_section_disabled">Désactivés</string>
+    <string name="debloat_section_installed">Installés</string>
+    <string name="debloat_section_catalog">Cibles du catalogue</string>
+    <string name="debloat_showing_first">Les %1$d premiers paquets sur %2$d sont affichés. Filtrez pour affiner.</string>
+    <string name="debloat_count_packages">%1$d paquet(s)</string>
+    <string name="debloat_no_data">Pas encore de données. Démarrez Shizuku, puis rafraîchissez.</string>
+    <string name="debloat_nothing">Rien ici. Essayez un autre filtre.</string>
+    <string name="debloat_state_absent">ABSENT</string>
+    <string name="debloat_state_disabled">DÉSACTIVÉ</string>
+    <string name="debloat_state_enabled">ACTIVÉ</string>
+</resources>

@@ -97,8 +97,11 @@ fun OriginIslandScreen() {
     }
 
     // -- playground state -----------------------------------------------------
+    // The pre-filled sample is copy, not data: it is what a first-time user
+    // reads in the preview, so it follows the interface language.
+    val sampleContent = stringResource(R.string.island_default_content)
     var title by remember { mutableStateOf("OriginOS Toolkit") }
-    var content by remember { mutableStateOf("Hello from the island") }
+    var content by remember { mutableStateOf(sampleContent) }
     var template by remember { mutableStateOf(OriginIsland.OriginIslandTemplate.CAPSULE) }
     var progress by remember { mutableFloatStateOf(60f) }
 

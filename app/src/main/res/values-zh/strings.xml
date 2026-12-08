@@ -136,4 +136,16 @@
     <string name="widget_quick_unpin">解锁</string>
     <string name="widget_quick_undo">撤销</string>
     <string name="widget_quick_status_max">最高</string>
+    <string name="vm_panic_done">显示参数已恢复，%1$d 项调整已回滚。</string>
+    <string name="vm_panic_done_partial">显示参数已恢复，%1$d 项调整已回滚；%2$d 个步骤失败 — 请查看详情。</string>
+    <string name="vm_verdict">%1$s%2$s。</string>
+    <string name="vm_verdict_applied">在设备上看起来已生效</string>
+    <string name="vm_verdict_not_applied">在设备上看起来未生效</string>
+    <string name="vm_verdict_no_state">没有可读取的状态（一次性操作）</string>
+    <string name="vm_need_overlay">启用悬浮层前，请授予“显示在其他应用上层”权限。</string>
+    <string name="vm_need_usage">请授予“使用情况访问权限”，监视器才能判断前台应用。</string>
+    <string name="vm_watcher_needs_settings">监视器需要写入系统设置：请为本应用授予“修改系统设置”，或启动 Shizuku。</string>
+    <string name="vm_busy">上一个操作仍在进行 — 请稍候。</string>
+    <string name="vm_preview_needs_value">（此项调整需要从设备读取一个值）</string>
+    <string name="vm_preview_nothing">（没有可预览的命令）</string>
 </resources>

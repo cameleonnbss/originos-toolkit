@@ -4,6 +4,7 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.AppEntry
@@ -14,6 +15,8 @@ import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
+import dev.cameleonnbss.originostoolkit.core.Suggestion
+import dev.cameleonnbss.originostoolkit.core.Suggestions
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
@@ -83,6 +86,13 @@ data class ToolkitUiState(
     val frameLockHz: Int = 0,
     /** True when the engineering surfaces (console, developer rows) are shown. */
     val advancedMode: Boolean = false,
+    /**
+     * What the last launch detected about this device.
+     *
+     * Recomputed from the snapshot on every read, so it follows a change of
+     * access or a change of refresh rate without any extra work here.
+     */
+    val suggestions: List<Suggestion> = emptyList(),
 ) {
     /**
      * True when *something* can be written: either Shizuku is up, or the user
@@ -199,6 +209,41 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 frameLockHz = container.prefs.frameLockHz,
             )
         }
+        // The suggestion pass runs after the read above, against the state it
+        // just produced: it is a function of the snapshot, the access level and
+        // the journal, so doing it here means it can never be stale.
+        _state.update { current ->
+            val runnable = current.catalog.tweaks.filter { tweak ->
+                current.canRun(tweak) &&
+                    (current.experimentalEnabled || tweak.category != ToolkitUiState.EXPERIMENTAL_CATEGORY)
+            }
+            current.copy(
+                suggestions = Suggestions.detect(
+                    snapshot = current.snapshot,
+                    peakHz = current.supportedRates.maxOrNull(),
+                    currentHz = current.currentRefreshRate,
+                    canWrite = current.canWrite,
+                    shellReady = current.shizuku.ready,
+                    applied = current.journal.map { it.tweakId }.toSet(),
+                    runnable = runnable,
+                    dismissed = container.prefs.dismissedSuggestions,
+                    frameLockHz = current.frameLockHz,
+                ),
+            )
+        }
+    }
+
+    /**
+     * Puts one dashboard suggestion away, forever.
+     *
+     * Persisted by suggestion id rather than by tweak id, so a dismissal is not
+     * carried over to an unrelated recommendation.
+     */
+    fun dismissSuggestion(id: String) {
+        container.prefs.dismissedSuggestions = container.prefs.dismissedSuggestions + id
+        _state.update { current ->
+            current.copy(suggestions = current.suggestions.filterNot { it.id == id })
+        }
     }
 
     fun refreshShizuku() = ShizukuBridge.refresh()
@@ -216,7 +261,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         val intent = container.writeSettingsIntent().addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         runCatching { container.appContext.startActivity(intent) }.onFailure {
             _state.update {
-                it.copy(message = "Could not open the settings screen: grant it manually from Apps → Special access.")
+                it.copy(message = container.appContext.getString(dev.cameleonnbss.originostoolkit.R.string.dash_settings_failed))
             }
         }
     }
@@ -239,7 +284,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 preview = PreviewState(
                     title = tweak.name,
-                    commands = commands.ifEmpty { listOf("(this tweak needs a value read from the device)") },
+                    commands = commands.ifEmpty {
+                        listOf(container.appContext.getString(R.string.vm_preview_needs_value))
+                    },
                 ),
             )
         }
@@ -254,7 +301,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 preview = PreviewState(
                     title = "${tweaks.size} tweak(s)",
-                    commands = commands.ifEmpty { listOf("(nothing to preview)") },
+                    commands = commands.ifEmpty {
+                        listOf(container.appContext.getString(R.string.vm_preview_nothing))
+                    },
                 ),
             )
         }
@@ -461,8 +510,11 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         _state.update {
             it.copy(
                 lastResult = results.firstOrNull(),
-                message = "Display metrics restored and $reverted tweak(s) reverted" +
-                    (if (failed > 0) "; $failed step(s) failed — see the details." else "."),
+                message = container.appContext.getString(
+                    if (failed > 0) R.string.vm_panic_done_partial else R.string.vm_panic_done,
+                    reverted,
+                    failed,
+                ),
             )
         }
         refreshJournal()
@@ -471,12 +523,16 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun verifyTweak(tweak: Tweak) = background {
         val applied = container.engine.status(tweak)
-        val verdict = when (applied) {
-            true -> "looks applied on the device"
-            false -> "does not look applied on the device"
-            null -> "has no readable state (one-shot action)"
+        val verdict = container.appContext.getString(
+            when (applied) {
+                true -> R.string.vm_verdict_applied
+                false -> R.string.vm_verdict_not_applied
+                null -> R.string.vm_verdict_no_state
+            },
+        )
+        _state.update {
+            it.copy(message = container.appContext.getString(R.string.vm_verdict, tweak.name, verdict))
         }
-        _state.update { it.copy(message = "${tweak.name} $verdict.") }
     }
 
     // -- packages ----------------------------------------------------------
@@ -667,7 +723,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         if (enable) {
             if (!SpecialAccess.canDrawOverlays(container.appContext)) {
                 _state.update {
-                    it.copy(message = "Grant \"display over other apps\" before enabling the overlay.")
+                    it.copy(message = container.appContext.getString(R.string.vm_need_overlay))
                 }
                 return false
             }
@@ -685,15 +741,14 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         if (enable) {
             if (!SpecialAccess.hasUsageAccess(container.appContext)) {
                 _state.update {
-                    it.copy(message = "Grant usage access so the watcher can tell which app is in front.")
+                    it.copy(message = container.appContext.getString(R.string.vm_need_usage))
                 }
                 return false
             }
             if (!_state.value.canWrite) {
                 _state.update {
                     it.copy(
-                        message = "The watcher writes system settings: grant \"modify system " +
-                            "settings\" to this app, or start Shizuku.",
+                        message = container.appContext.getString(R.string.vm_watcher_needs_settings),
                     )
                 }
                 return false
@@ -748,7 +803,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         // is still running.
         if (work.availablePermits() == 0) {
             _state.update {
-                it.copy(message = "Still working on the previous action — one moment.")
+                it.copy(message = container.appContext.getString(R.string.vm_busy))
             }
             return
         }

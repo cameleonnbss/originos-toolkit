@@ -1,0 +1,82 @@
+<resources>
+    <string name="dash_section_device">设备</string>
+    <string name="dash_reading">正在读取设备信息…</string>
+    <string name="dash_label_model">型号</string>
+    <string name="dash_label_brand">品牌</string>
+    <string name="dash_label_android">Android</string>
+    <string name="dash_android_value">%1$s（API %2$d）</string>
+    <string name="dash_label_originos">OriginOS</string>
+    <string name="dash_not_published">未公布</string>
+    <string name="dash_not_vivo">非 vivo 机型</string>
+    <string name="dash_label_build">版本号</string>
+    <string name="dash_label_funtouch">FuntouchOS</string>
+    <string name="dash_label_density">密度</string>
+    <string name="dash_density_effective">%1$d（实际）</string>
+    <string name="dash_label_resolution">分辨率</string>
+    <string name="dash_label_peak">最高刷新率</string>
+    <string name="dash_system_default">系统默认</string>
+    <string name="dash_label_now">当前</string>
+    <string name="dash_hz">%1$.0f Hz</string>
+
+    <string name="dash_vendor_note">这是 vivo/iQOO 机型，但 `ro.vivo.os.version` %1$s，因此版本号留空而不做猜测。</string>
+    <string name="dash_vendor_note_published">未被此固件公布</string>
+    <string name="dash_vendor_note_shell">没有 shell 用户无法读取</string>
+
+    <string name="dash_section_access">权限</string>
+    <string name="dash_access_caption">两条独立的路径通向同一批命令。任选其一即可，都不需要 root。</string>
+    <string name="dash_settings_title">修改系统设置</string>
+    <string name="dash_settings_granted">已授权。%2$d 项调整中有 %1$d 项可直接生效。</string>
+    <string name="dash_settings_not_granted">无需其他应用，也无需电脑。%2$d 项调整中有 %1$d 项只涉及系统命名空间。</string>
+    <string name="dash_settings_failed">无法打开设置页面：请在 应用 → 特殊权限 中手动授权。</string>
+    <string name="dash_shizuku_title">Shizuku</string>
+    <string name="dash_shizuku_not_running">未运行。这是无需电脑即可使用 shell 用户的唯一途径，其余 %1$d 项调整需要它。</string>
+    <string name="dash_shizuku_not_authorised">正在运行，但尚未授权本应用。</string>
+    <string name="dash_shizuku_ready">就绪。命令以 shell 用户（uid 2000）执行，与 adb shell 相同。</string>
+    <string name="dash_grant">授权</string>
+    <string name="dash_set_up">设置</string>
+    <string name="dash_badge_on">开</string>
+    <string name="dash_badge_ready">就绪</string>
+    <string name="dash_restart_helper">重启 shell 辅助进程</string>
+
+    <string name="dash_section_live">实时工具</string>
+    <string name="dash_overlay_title">帧率悬浮层</string>
+    <string name="dash_overlay_desc">显示屏幕刷新率，以及设备支持时前台应用的真实帧率。</string>
+    <string name="dash_watcher_title">按应用设定刷新率</string>
+    <string name="dash_watcher_desc">跟踪前台应用并锁定其刷新率。需要“使用情况访问权限”。</string>
+    <string name="dash_timings_title">帧时序</string>
+    <string name="dash_timings_desc">采样最近的 surface 延迟，便于手动核对刷新率。</string>
+    <string name="dash_sample">采样</string>
+
+    <string name="dash_section_profiles">方案</string>
+    <string name="dash_profiles_caption">精选组合。点按后会先显示全部命令，确认后才执行。</string>
+    <string name="dash_profile_meta">%1$s · %2$d 项调整</string>
+    <string name="dash_no_profiles">目录中没有方案。</string>
+    <string name="dash_apply">应用</string>
+
+    <string name="dash_section_discover">发现</string>
+    <string name="dash_discover_title">免 root 工具索引</string>
+    <string name="dash_discover_meta">%1$d 个工具 · 精简、音频、防火墙、Shizuku 生态</string>
+
+    <string name="dash_section_journal">回滚记录</string>
+    <string name="dash_journal_caption">在此应用中应用的每项改动，写入前都已记录精确的反向操作。</string>
+    <string name="dash_journal_empty">尚未应用任何改动。应用的内容都会先记录在此，包括原本不存在的设置项。</string>
+    <string name="dash_journal_entry">%1$s · %2$d 个反向操作</string>
+    <string name="dash_undo">撤销</string>
+    <string name="dash_revert_all">全部回滚</string>
+    <string name="dash_revert_all_desc">%1$d 项已记录的改动，将按相反顺序回滚。</string>
+    <string name="dash_revert">回滚</string>
+
+    <string name="dash_suggest_title">针对这台手机</string>
+    <string name="dash_suggest_caption">应用启动时读取设备后给出。在你查看命令之前，这里不会执行任何操作。</string>
+    <string name="dash_suggest_review">查看</string>
+    <string name="dash_suggest_dismiss">忽略</string>
+    <string name="dash_suggest_no_access_title">开启一种权限</string>
+    <string name="dash_suggest_no_access_desc">目前还无法写入。系统设置授权不需要额外应用；Shizuku 则提供 shell 用户。</string>
+    <string name="dash_suggest_originos_title">读取 OriginOS 版本</string>
+    <string name="dash_suggest_originos_desc">此固件对应用隐藏了 `ro.vivo.os.version`。Shizuku 可以读取，也能据此判断哪些调整适用。</string>
+    <string name="dash_suggest_refresh_title">把屏幕锁定到最高刷新率</string>
+    <string name="dash_suggest_refresh_desc">屏幕支持比当前更高的模式，而 OriginOS 只为部分应用开了白名单。</string>
+    <string name="dash_suggest_vendor_title">非 vivo 机型</string>
+    <string name="dash_suggest_vendor_desc">仅适用于 OriginOS 的调整在此无效，其余功能照常可用。</string>
+    <string name="dash_suggest_tweak_desc">已验证、低风险且可回滚。“查看”会先显示具体命令。</string>
+</resources>
