@@ -8,6 +8,96 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.7.0] — 2026-12-08
+
+Three looks, a switchable icon, an in-app console and a frame-rate lock: the
+release that turns the toolkit from a set of forms into an app.
+
+### Added
+
+- **Three themes, chosen in Settings → Appearance.** *OriginOS* is the original G2 look;
+  *Expressive* is Material 3 Expressive — chromatic tonal surfaces, much rounder corners,
+  heavier type, the brand's coral and amber promoted to real secondary/tertiary roles;
+  *Liquid Glass* is translucent panes with a bright rim and a cool luminous background, so
+  the aura shows through every card. A theme changes the colour scheme, the shapes, the
+  panel treatment and the type scale together, not just the accent colour.
+- **Light / dark / system**, independent of the theme, persisted and applied at launch.
+- **A launcher-icon picker.** Three adaptive icons — Gauge (default), Prism (a glass pane
+  over a deep gradient) and Hairline (one thin ring on ink) — switched through
+  `activity-alias` components, so it takes effect on the home screen without reinstalling.
+  The target alias is enabled before the others are disabled, so there is never a window
+  with no launcher entry.
+- **An in-app console** (Settings → Console & developer options). Runs any command through
+  the same shell the tweaks use, accepts `adb shell ` prefixes, keeps a transcript, and
+  offers read-only presets (`getprop`, `settings get`, `wm size`, `pm list packages -3`,
+  `dumpsys SurfaceFlinger --list`). The badge on the transcript says whether commands are
+  running as uid 2000 or as the app.
+- **A frame-rate lock.** Pins `peak_refresh_rate` and `min_refresh_rate` to one rate — 60 to
+  cap a 120 Hz panel, 90/120/144 to stop it dipping — through the journal, so it reverts to
+  whatever the phone had, including "the key did not exist". Unlike the catalog's
+  force-maximum entry, this one only needs the settings grant, not Shizuku.
+- **A third home-screen component.** A 4×1 *Quick actions* row: **Cap 60** (and *Uncap*),
+  **Pin max** (and *Unpin*), and **Undo** the last journaled change — all through the engine,
+  so each tap is as revertible as one made in the app. Its status line reads the journal back
+  ("60 Hz · max · 3 undo"), because a row of buttons with no state is a guessing game.
+- **Themed home-screen plates.** All three tiles now follow the look chosen in Settings:
+  the OriginOS hairline plate, the Expressive tonal card, or the translucent Glass pane.
+- **An advanced-tools switch** (Settings → Behaviour). Off by default, which keeps the
+  Settings index short and hides the console and the developer shortcuts until they are
+  asked for. It changes nothing about what the app can do.
+- **Shortcuts to Android's own hidden screens**: developer options, app info, and Shizuku.
+
+### Changed
+
+- **Settings is an index of pages**, not one long scroll: Appearance, Access, Behaviour,
+  Language, Console & developer options, Maintenance, About. System back closes the page
+  rather than the app.
+- The refresh screen's rate picker no longer offers "System default" twice.
+- The home-screen components and the navigation bar now pick up the active theme's panel
+  treatment instead of a hard-coded surface colour.
+
+## [1.6.1] — 2026-12-08
+
+A new mark, the animation scales the catalog could not reach, and the last of
+the silent failures.
+
+### Added
+
+- **A real launcher icon.** The old mark was a ring with a gear, a wrench and a sphere
+  stacked on it — five elements at three scales, illegible at the 48dp a launcher actually
+  draws, and a gear-and-wrench is the stock "developer tool" cliché: it said nothing about
+  a refresh rate. The icon is now a gauge: a thick ring in the brand's sweep, opened at the
+  top right, with a needle through the opening, on a deep ink plate lit by the same warm and
+  cool glows as the app's own background. The themed-icon layer, the notification icon and
+  the in-app mark all use the same geometry, so the app looks like one thing on the home
+  screen, in the status bar and inside itself.
+- **An animation-speed picker.** The catalog only ever had two fixed values (0.5× and off),
+  because that is all a catalog entry can express. Settings → *Animation speed* now offers
+  the whole range in 0.25× steps from off to 1.5×, reads back the scale the phone is
+  actually using, and applies through the same probe → journal → write path as everything
+  else — so “reset to 1×” is a revert to the captured value, not a guess at the factory one.
+
+### Fixed
+
+- **A revert that failed was reported as done.** `revertAll` dropped every failure on the
+  floor with `mapNotNull { runCatching { … }.getOrNull() }`, so the app could announce
+  "Reverted 3 tweak(s)" after undoing two. Failures now come back as results, the message
+  counts them, and the entries stay in the journal.
+- **A half-started shell helper was permanent.** Shizuku's bind is asynchronous; when the
+  helper never called back, the client kept its "bind in flight" flag set and every later
+  command waited out the timeout and failed — the dead end issue #12 reported, arriving
+  late. A timed-out bind is now torn down, and the Home tab offers **Restart the shell
+  helper**, which starts a fresh helper and waits eight seconds for it instead of two and a
+  half.
+- **Panic reset did not refresh the page.** It called `refresh()` while already holding the
+  single work permit, so the follow-up read was silently dropped and the old density stayed
+  on screen. Both now share one read path.
+- **The default-rate filter listed "System default" twice** on the Refresh tab: once as the
+  pill row's own null option, once as a `0` option that did the same thing.
+- **A Vivo phone is no longer told it is not a Vivo phone** (issue #13). The vendor check
+  reads brand, manufacturer, model and fingerprint together, so a build that does not publish
+  `ro.vivo.os.version` still reports as Vivo, with the version left blank rather than guessed.
+
 ## [1.6.0] — 2026-12-05
 
 The interface rebuild: rows instead of panels, five tabs instead of seven.

@@ -127,4 +127,13 @@
     <string name="island_progress_value">%1$d%%</string>
     <string name="island_send">显示</string>
     <string name="island_unmount">卸载</string>
+
+    <string name="widget_quick_title">快捷操作</string>
+    <string name="widget_quick_description">限制为 60 Hz、锁定屏幕最高刷新率，或撤销上一次修改 —— 无需打开应用。</string>
+    <string name="widget_quick_cap">限制 60</string>
+    <string name="widget_quick_uncap">解除</string>
+    <string name="widget_quick_max">锁定最高</string>
+    <string name="widget_quick_unpin">解锁</string>
+    <string name="widget_quick_undo">撤销</string>
+    <string name="widget_quick_status_max">最高</string>
 </resources>

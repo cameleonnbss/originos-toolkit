@@ -16,4 +16,10 @@
     <color name="widget_chip">#26FFFFFF</color>
     <color name="widget_accent">#FF5B9DFF</color>
     <color name="widget_action_text">#FF00214D</color>
+
+    <!-- The themed plates, inverted: a dark violet tonal surface, and glass that
+         stays translucent so the launcher's wallpaper still shows through it. -->
+    <color name="widget_expressive_card">#F2251C41</color>
+    <color name="widget_glass_card">#9910161F</color>
+    <color name="widget_glass_hairline">#33FFFFFF</color>
 </resources>

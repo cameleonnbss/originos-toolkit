@@ -15,6 +15,8 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.Prefs
+import dev.cameleonnbss.originostoolkit.core.ThemeMode
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.theme.AuraBackground
@@ -53,7 +55,13 @@ class MainActivity : ComponentActivity() {
         requestedRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
 
         setContent {
-            ToolkitTheme {
+            // The look is resolved once, from the preferences, and can be changed
+            // in Settings → Appearance (which recreates this activity).
+            val prefs = container.prefs
+            ToolkitTheme(
+                style = ThemeStyle.fromId(prefs.themeStyle),
+                mode = ThemeMode.fromId(prefs.themeMode),
+            ) {
                 val viewModel: ToolkitViewModel = viewModel(factory = ToolkitViewModel.Factory(container))
                 // The aura sits behind everything and the navigation surface draws
                 // transparent over it, so the warm/cool wash is continuous from the

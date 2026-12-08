@@ -63,6 +63,17 @@
     <string name="widget_refresh_summary">panel %1$s · min %2$s</string>
     <string name="widget_unit_hz">Hz</string>
     <string name="widget_toolkit_description">Device, access and applied-tweak status at a glance.</string>
+
+    <!-- The 4×1 quick-actions row. Labels are short on purpose: a 4×1 tile has
+         about 40dp of height for three chips. -->
+    <string name="widget_quick_title">Quick actions</string>
+    <string name="widget_quick_description">Cap at 60 Hz, pin at the panel maximum, or undo the last change — without opening the app.</string>
+    <string name="widget_quick_cap">Cap 60</string>
+    <string name="widget_quick_uncap">Uncap</string>
+    <string name="widget_quick_max">Pin max</string>
+    <string name="widget_quick_unpin">Unpin</string>
+    <string name="widget_quick_undo">Undo</string>
+    <string name="widget_quick_status_max">max</string>
     <string name="widget_toolkit_subtitle">%1$s · %2$s Hz panel</string>
     <string name="widget_toolkit_stat_density">Density</string>
     <string name="widget_toolkit_stat_panel">Panel</string>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Prism, the glass launcher icon: background half.
+
+  Adaptive icons crop to a 66dp circle inside the 108dp canvas, and some
+  launchers parallax the foreground by a tenth of the canvas, so nothing that
+  matters sits outside 18..90. The plate here is the whole canvas on purpose —
+  it is the deep gradient the pane refracts.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="0"
+                android:startY="0"
+                android:endX="108"
+                android:endY="108">
+                <item android:offset="0" android:color="#FF0A1836" />
+                <item android:offset="0.48" android:color="#FF1B2A5C" />
+                <item android:offset="1" android:color="#FF3A2470" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Cool light from the top-left, which is what the pane catches. -->
+    <path android:pathData="M0,0h108v108h-108z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="radial"
+                android:centerX="26"
+                android:centerY="18"
+                android:gradientRadius="78">
+                <item android:offset="0" android:color="#332FA8FF" />
+                <item android:offset="1" android:color="#002FA8FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

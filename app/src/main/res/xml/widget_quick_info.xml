@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The 4×1 quick-actions component. See widget_refresh_info.xml for why
+  `updatePeriodMillis` is 0: every value it shows changes only when the user
+  taps something, and a periodic wake-up would redraw a constant.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_quick_description"
+    android:initialLayout="@layout/widget_quick"
+    android:minHeight="60dp"
+    android:minResizeHeight="60dp"
+    android:minResizeWidth="180dp"
+    android:minWidth="250dp"
+    android:previewLayout="@layout/widget_quick"
+    android:resizeMode="horizontal"
+    android:targetCellHeight="1"
+    android:targetCellWidth="4"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

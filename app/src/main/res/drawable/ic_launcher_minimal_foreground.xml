@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Hairline, the minimal launcher icon: foreground half.
+
+  The gauge, reduced to one stroke: an open ring with a bead sitting in the gap,
+  which is the same gesture as the dashboard icon at a tenth of the ink. A single
+  stroke survives being drawn at 24dp in a status bar, where a filled shape turns
+  into a blob; the bead is what tells it apart from a settings cog at that size.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!--
+      A 27-unit ring centred at 54,54, opened between 20° and 80° (the same gap
+      direction as the in-app gauge). Path is drawn clockwise from the upper
+      opening edge round to the lower one.
+    -->
+    <path
+        android:pathData="M79.37,44.77 A27,27 0 1 1 58.69,27.41"
+        android:strokeWidth="4.4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="34"
+                android:startY="30"
+                android:endX="76"
+                android:endY="78">
+                <item android:offset="0" android:color="#FFFF8F35" />
+                <item android:offset="0.45" android:color="#FFFF5E4A" />
+                <item android:offset="1" android:color="#FFB25BE0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- The bead, in the middle of the gap (angle -50° on the same ring). -->
+    <path
+        android:pathData="M75.86,33.32 A4.5,4.5 0 1 1 75.85,33.32 Z"
+        android:fillColor="#FFFFE9D6" />
+</vector>

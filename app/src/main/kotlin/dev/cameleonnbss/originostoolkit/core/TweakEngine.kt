@@ -246,9 +246,27 @@ class TweakEngine(
         return outcome
     }
 
+    /**
+     * Reverts the whole journal, newest first.
+     *
+     * A failure is reported as a result rather than silently dropped: the old
+     * version used `mapNotNull { runCatching { … }.getOrNull() }`, so a revert
+     * that threw simply vanished and the caller counted a shorter, "successful"
+     * list. Snapshotted to ids first, because [revert] mutates [entries].
+     */
     fun revertAll(): List<TweakResult> =
-        entries.asReversed().toList().mapNotNull { entry ->
-            runCatching { revert(null, entry.tweakId) }.getOrNull()
+        entries.asReversed().map { it.tweakId }.map { tweakId ->
+            runCatching { revert(null, tweakId) }.getOrElse { error ->
+                TweakResult(
+                    tweakId = tweakId,
+                    name = entries.firstOrNull { it.tweakId == tweakId }?.name ?: tweakId,
+                    errors = listOf(
+                        "could not revert $tweakId: ${error.message ?: error::class.java.simpleName}",
+                    ),
+                    reverted = true,
+                    dryRun = dryRun,
+                )
+            }
         }
 
     /**

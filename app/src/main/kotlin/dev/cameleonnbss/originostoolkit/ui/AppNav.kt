@@ -59,7 +59,9 @@ import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
+import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.OriginIslandScreen
@@ -162,7 +164,11 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                         Crossfade(currentRoute, animationSpec = tween(180), label = "title") { route ->
                             Text(
                                 DESTINATIONS.firstOrNull { it.route == route }?.label
-                                    ?: if (route == "awesome") "Discover" else "Island",
+                                    ?: when (route) {
+                                        "awesome" -> "Discover"
+                                        "console" -> "Console"
+                                        else -> "Island"
+                                    },
                                 style = MaterialTheme.typography.titleLarge,
                                 fontWeight = FontWeight.SemiBold,
                             )
@@ -211,7 +217,9 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
         bottomBar = {
             Column {
                 HorizontalDivider(color = hairline)
-                NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer) {
+                NavigationBar(
+                    containerColor = panelLook(elevated = true).elevatedFill,
+                ) {
                     TABS.forEach { destination ->
                         NavigationBarItem(
                             selected = currentRoute == destination.route,
@@ -262,6 +270,9 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             composable("debloat") { DebloatScreen(state, viewModel) }
             composable("originisland") { OriginIslandScreen() }
             composable("awesome") { AwesomeScreen(state, viewModel, openUrl) }
+            // The in-app console: the same shell the tweaks use, exposed for
+            // one-off commands. Reached from Settings → Tools.
+            composable("console") { ConsoleScreen(state, viewModel, openUrl) }
             composable("settings") {
                 // Re-read whenever the screen *resumes*, not when the tab
                 // changes. The flow this exists for is: tap Grant, land in the
@@ -288,6 +299,7 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
                     viewModel = viewModel,
                     prefs = container.prefs,
                     onOpenUrl = openUrl,
+                    onNavigate = { route -> navController.navigate(route) { launchSingleTop = true } },
                     onRequestOverlayAccess = overlayAccess,
                     onRequestUsageAccess = usageAccess,
                     permissions = permissions,

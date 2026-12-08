@@ -49,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -66,6 +68,7 @@ import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
+import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
 import kotlinx.coroutines.delay
 
@@ -123,6 +126,10 @@ fun SectionGroup(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
         )
+        // The panel treatment comes from the active look: a hairline plate in
+        // OriginOS, a tonal plate in Expressive, a translucent pane with a bright
+        // rim in Glass. One place decides, so every screen follows.
+        val look = panelLook()
         Card(
             // Rows appear and disappear inside these panels all the time (a
             // device property that only resolves after a refresh, a details
@@ -130,15 +137,32 @@ fun SectionGroup(
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize(tween(220)),
-            shape = MaterialTheme.shapes.large,
+            shape = look.shape,
             colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.surface,
+                containerColor = look.fill,
                 contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
+            border = if (look.borderWidth > 0.dp) {
+                BorderStroke(look.borderWidth, look.border)
+            } else {
+                null
+            },
         ) {
-            content()
+            // Glass gets a top sheen so the pane reads as a surface catching
+            // light, not merely as a grey box with rounded corners.
+            val sheen = if (look.sheen) {
+                Modifier.background(
+                    Brush.linearGradient(
+                        colors = listOf(Color.White.copy(alpha = 0.20f), Color.Transparent),
+                        start = Offset.Zero,
+                        end = Offset(0f, 420f),
+                    ),
+                )
+            } else {
+                Modifier
+            }
+            Box(Modifier.fillMaxWidth().then(sheen)) { content() }
         }
         if (caption != null) {
             Text(
@@ -371,7 +395,11 @@ fun PillRow(
         // A selected filter is filled and the others are quiet outlines. They
         // used to all be outlines with the chosen one simply disabled, which
         // read as "unavailable" rather than "this is the current filter".
-        PillItem(label = allLabel, selected = selected == null) { onSelect(null) }
+        // A blank `allLabel` means the screen has no "any" choice (the theme mode
+        // and icon pickers always have one selected), so no empty pill is drawn.
+        if (allLabel.isNotBlank()) {
+            PillItem(label = allLabel, selected = selected == null) { onSelect(null) }
+        }
         options.forEach { (id, label) ->
             PillItem(label = label, selected = selected == id) { onSelect(id) }
         }
@@ -500,14 +528,20 @@ fun BrandLockup(modifier: Modifier = Modifier) {
  */
 @Composable
 fun HeroCard(modifier: Modifier = Modifier) {
+    val look = panelLook(elevated = true)
     Card(
         modifier = modifier.fillMaxWidth(),
+        shape = look.shape,
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+            containerColor = look.elevatedFill,
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        border = if (look.borderWidth > 0.dp) {
+            BorderStroke(look.borderWidth, look.border)
+        } else {
+            null
+        },
     ) {
         BrandLockup(Modifier.padding(18.dp))
     }

@@ -172,13 +172,21 @@ fun DashboardScreen(
                     }
                 },
             )
+            // The helper is a second process Shizuku starts for us, and it can
+            // die (or never call back) independently of Shizuku itself. Rather
+            // than send the user to restart Shizuku, offer to rebuild it here.
             state.helperError?.let { reason ->
-                Text(
-                    reason + " Restart Shizuku to rebuild the helper.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.padding(16.dp),
-                )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    Text(
+                        reason,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(
+                        onClick = { viewModel.retryHelper() },
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) { Text("Restart the shell helper") }
+                }
             }
         }
 

@@ -13,6 +13,17 @@ class Prefs(context: Context) {
         get() = prefs.getBoolean(KEY_EXPERIMENTAL, false)
         set(value) = prefs.edit().putBoolean(KEY_EXPERIMENTAL, value).apply()
 
+    /**
+     * Show the engineering surfaces — the console and the developer rows.
+     *
+     * Off by default: the toolkit is a consumer app first, and a command field
+     * is the wrong first impression. Nothing here changes what the app *can* do,
+     * only whether the manual controls are on screen.
+     */
+    var advancedMode: Boolean
+        get() = prefs.getBoolean(KEY_ADVANCED, false)
+        set(value) = prefs.edit().putBoolean(KEY_ADVANCED, value).apply()
+
     /** Hide community-submitted entries that were never verified on hardware. */
     var verifiedOnly: Boolean
         get() = prefs.getBoolean(KEY_VERIFIED_ONLY, false)
@@ -79,6 +90,30 @@ class Prefs(context: Context) {
         get() = prefs.getString(KEY_LANGUAGE, AppLanguage.SYSTEM).orEmpty()
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
+    /** Which of the three looks is active; see `ThemeStyle`. */
+    var themeStyle: String
+        get() = prefs.getString(KEY_THEME_STYLE, ThemeStyle.ORIGIN.id).orEmpty()
+        set(value) = prefs.edit().putString(KEY_THEME_STYLE, value).apply()
+
+    /** Light, dark, or follow Android. */
+    var themeMode: String
+        get() = prefs.getString(KEY_THEME_MODE, ThemeMode.SYSTEM.id).orEmpty()
+        set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
+
+    /** Launcher-icon alias the user picked; see `LauncherIcon`. */
+    var iconStyle: String
+        get() = prefs.getString(KEY_ICON_STYLE, LauncherIcon.GAUGE.id).orEmpty()
+        set(value) = prefs.edit().putString(KEY_ICON_STYLE, value).apply()
+
+    /**
+     * The frame rate the user pinned, or 0 when nothing is pinned. The value
+     * itself lives on the device (`peak_refresh_rate`); this only lets the UI
+     * say which choice is currently in force without a shell round trip.
+     */
+    var frameLockHz: Int
+        get() = prefs.getInt(KEY_FRAME_LOCK, 0)
+        set(value) = prefs.edit().putInt(KEY_FRAME_LOCK, value).apply()
+
     // -- OriginIsland recast -------------------------------------------------
 
     /** Whether picked apps' notifications are cast onto the island at all. */
@@ -129,6 +164,7 @@ class Prefs(context: Context) {
         const val FILE = "settings"
         const val KEY_EXPERIMENTAL = "experimental_enabled"
         const val KEY_VERIFIED_ONLY = "verified_only"
+        const val KEY_ADVANCED = "advanced_mode"
         const val KEY_OVERLAY = "overlay_enabled"
         const val KEY_WATCHER = "refresh_watcher_enabled"
         const val KEY_DEFAULT_HZ = "default_refresh_rate"
@@ -137,6 +173,10 @@ class Prefs(context: Context) {
         const val KEY_WATCHER_PEAK = "watcher_original_peak"
         const val KEY_WATCHER_MIN = "watcher_original_min"
         const val KEY_LANGUAGE = "interface_language"
+        const val KEY_THEME_STYLE = "theme_style"
+        const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_ICON_STYLE = "launcher_icon"
+        const val KEY_FRAME_LOCK = "frame_rate_lock"
         const val KEY_ISLAND_RECAST = "island_recast_enabled"
         const val KEY_ISLAND_APPS = "island_apps"
         const val KEY_ISLAND_TEMPLATES = "island_app_templates"

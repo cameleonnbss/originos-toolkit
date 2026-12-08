@@ -73,6 +73,44 @@ whichever device you have.
 
 Full command-level reference: **[docs/TWEAKS.md](docs/TWEAKS.md)** (generated from the catalog).
 
+### Home-screen components
+Three tiles ship with the app: a 2×2 refresh-rate switch, a 4×2 status tile, and a 4×1
+*Quick actions* row — cap at 60 Hz, pin at the panel maximum, undo the last change. Every
+tap goes through the same engine and the same revert journal as the app, and all three
+follow the theme you picked.
+
+### Three looks, and an icon you can change
+**Settings → Appearance** switches between *OriginOS* (the original G2 shapes and hairline
+plates), *Material 3 Expressive* (tonal surfaces, very round corners, heavy type) and
+*Liquid Glass* (translucent panes with a bright rim over a cool aura). A look changes the
+colour scheme, the shapes, the panel treatment and the type scale together — not just the
+accent. Light, dark and system follow separately, and the launcher icon switches between
+*Gauge*, *Prism* and *Hairline* through `activity-alias` components, so the home screen
+updates without a reinstall.
+
+### A console, without the computer
+Turn on **Settings → Behaviour → Advanced tools**, then **Settings → Console & developer
+options** runs any command through the same shell the
+tweaks use — `adb shell ` prefixes accepted — with a transcript and read-only presets
+(`getprop`, `settings get`, `wm size`, `pm list packages -3`, `dumpsys SurfaceFlinger
+--list`). It also opens Android's own developer-options and app-info screens, which the
+system otherwise hides seven taps deep.
+
+### A frame-rate lock
+Pinning `peak_refresh_rate` and `min_refresh_rate` to the same number is how you cap a
+120 Hz panel at 60 for battery, or stop it dipping to 60 mid-game. The **Refresh** tab
+offers 60/90/120/144/165, writes through the journal, and reverts to whatever the phone had
+— including a key that did not exist. Unlike the catalog's force-maximum entry it only
+needs the settings grant, not Shizuku.
+
+### Animation speed, on a slider
+The catalog can only carry fixed values, which is why it shipped 0.5× and off and nothing
+in between. **Settings → Animation speed** covers the whole range in 0.25× steps up to 1.5×,
+reads back the scale the phone is actually using, and writes all three Android scales
+(`window_animation_scale`, `transition_animation_scale`, `animator_duration_scale`) through
+the same probe → journal → write path as everything else. *Reset to 1×* is therefore a revert
+to the value captured on the way in, not a guess at what Android shipped with.
+
 ### One-click profiles
 `daily-balanced` · `gaming-max` · `battery-max` · `privacy-hardened` · `clean-slate` ·
 `smooth-navigation`. No profile bundles a high-risk tweak, and every one can be previewed

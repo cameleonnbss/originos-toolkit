@@ -13,6 +13,8 @@ import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
+import dev.cameleonnbss.originostoolkit.core.FrameLock
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
@@ -42,10 +44,22 @@ object WidgetUpdater {
     /** Internal broadcast the component's chip sends. */
     const val ACTION_TOGGLE_FORCE_MAX = "dev.cameleonnbss.originostoolkit.widget.TOGGLE_FORCE_MAX"
 
+    /** The quick-actions row: cap, pin, undo. */
+    const val ACTION_QUICK_CAP = "dev.cameleonnbss.originostoolkit.widget.QUICK_CAP"
+    const val ACTION_QUICK_MAX = "dev.cameleonnbss.originostoolkit.widget.QUICK_MAX"
+    const val ACTION_QUICK_UNDO = "dev.cameleonnbss.originostoolkit.widget.QUICK_UNDO"
+
+    /** What [QuickActionsWidgetProvider] is allowed to receive. */
+    val QUICK_ACTIONS = setOf(ACTION_QUICK_CAP, ACTION_QUICK_MAX, ACTION_QUICK_UNDO)
+
     private const val REQUEST_TOGGLE = 91
     private const val REQUEST_OPEN_REFRESH = 92
     private const val REQUEST_OPEN_REFRESH_BLOCKED = 93
     private const val REQUEST_OPEN_HOME = 94
+    private const val REQUEST_QUICK_CAP = 95
+    private const val REQUEST_QUICK_MAX = 96
+    private const val REQUEST_QUICK_UNDO = 97
+    private const val REQUEST_OPEN_QUICK = 98
 
     /** `FLAG_IMMUTABLE` is mandatory from API 31; nothing here is mutated later. */
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -56,6 +70,53 @@ object WidgetUpdater {
     fun refreshAll(context: Context) {
         update(context, RefreshWidgetProvider::class.java, ::refreshViews)
         update(context, ToolkitWidgetProvider::class.java, ::toolkitViews)
+        update(context, QuickActionsWidgetProvider::class.java, ::quickViews)
+    }
+
+    /**
+     * Runs one chip of the quick-actions row.
+     *
+     * *Cap* is a toggle: tapping it while 60 Hz is already pinned releases the
+     * lock, which is why it reads "Uncap" on the tile. It reverts the catalog's
+     * force-maximum entry first, for the same reason the app's own picker does —
+     * writing a lock on top of a forced maximum would journal the forced value
+     * as if it were the phone's.
+     */
+    fun performQuickAction(context: Context, action: String?): TweakResult? {
+        val container = container(context) ?: return null
+        val engine = container.engine
+        return runCatching {
+            when (action) {
+                ACTION_QUICK_CAP -> {
+                    val alreadyCapped = container.prefs.frameLockHz == 60
+                    listOf(FrameLock.TWEAK_ID, FrameLock.MAX_TWEAK_ID).forEach { id ->
+                        if (engine.isApplied(id)) engine.revert(container.catalog.tweak(id), id)
+                    }
+                    if (alreadyCapped) {
+                        container.prefs.frameLockHz = 0
+                        null
+                    } else {
+                        engine.apply(FrameLock.tweakFor(60)).also {
+                            container.prefs.frameLockHz = 60
+                        }
+                    }
+                }
+
+                ACTION_QUICK_MAX -> toggleForceMax(context)
+
+                ACTION_QUICK_UNDO -> {
+                    val last = engine.journal.lastOrNull()
+                    if (last == null) {
+                        null
+                    } else {
+                        if (last.tweakId == FrameLock.TWEAK_ID) container.prefs.frameLockHz = 0
+                        engine.revert(container.catalog.tweak(last.tweakId), last.tweakId)
+                    }
+                }
+
+                else -> null
+            }
+        }.getOrNull()
     }
 
     /**
@@ -82,6 +143,7 @@ object WidgetUpdater {
     fun refreshViews(context: Context): RemoteViews {
         val state = refreshState(context)
         val views = RemoteViews(context.packageName, R.layout.widget_refresh)
+        views.setInt(R.id.widget_refresh_root, "setBackgroundResource", lookCard(context))
 
         views.setTextViewText(R.id.widget_refresh_value, state.headline)
         views.setTextViewText(
@@ -118,9 +180,56 @@ object WidgetUpdater {
         return views
     }
 
+    fun quickViews(context: Context): RemoteViews {
+        val container = container(context)
+        val capped = container?.prefs?.frameLockHz == 60
+        val pinned = runCatching {
+            container?.engine?.isApplied(FORCE_MAX_TWEAK) == true
+        }.getOrDefault(false)
+        val undoable = runCatching { container?.engine?.journal?.size ?: 0 }.getOrDefault(0)
+
+        val views = RemoteViews(context.packageName, R.layout.widget_quick)
+        views.setInt(R.id.widget_quick_root, "setBackgroundResource", lookCard(context))
+        views.setTextViewText(
+            R.id.widget_quick_cap,
+            context.getString(if (capped) R.string.widget_quick_uncap else R.string.widget_quick_cap),
+        )
+        views.setTextViewText(
+            R.id.widget_quick_max,
+            context.getString(if (pinned) R.string.widget_quick_unpin else R.string.widget_quick_max),
+        )
+        views.setTextViewText(R.id.widget_quick_undo, context.getString(R.string.widget_quick_undo))
+
+        val status = buildList {
+            if (capped) add("60 Hz")
+            if (pinned) add(context.getString(R.string.widget_quick_status_max))
+            if (undoable > 0) add("$undoable undo")
+        }.joinToString(" · ").ifBlank { UNKNOWN }
+        views.setTextViewText(R.id.widget_quick_state, status)
+
+        views.setOnClickPendingIntent(
+            R.id.widget_quick_root,
+            openApp(context, MainActivity.ROUTE_REFRESH, REQUEST_OPEN_QUICK),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_quick_cap,
+            quickAction(context, ACTION_QUICK_CAP, REQUEST_QUICK_CAP),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_quick_max,
+            quickAction(context, ACTION_QUICK_MAX, REQUEST_QUICK_MAX),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_quick_undo,
+            quickAction(context, ACTION_QUICK_UNDO, REQUEST_QUICK_UNDO),
+        )
+        return views
+    }
+
     fun toolkitViews(context: Context): RemoteViews {
         val state = toolkitState(context)
         val views = RemoteViews(context.packageName, R.layout.widget_toolkit)
+        views.setInt(R.id.widget_toolkit_root, "setBackgroundResource", lookCard(context))
 
         views.setTextViewText(R.id.widget_toolkit_title, state.model)
         views.setTextViewText(
@@ -170,6 +279,22 @@ object WidgetUpdater {
         )
     }
 
+    /**
+     * The plate a tile is drawn on, following the look chosen in Settings.
+     *
+     * Text colours are deliberately *not* touched: the layouts already resolve
+     * `widget_text`/`widget_muted` from the phone's light or dark mode, and a
+     * tile whose fill changed but whose text did not is exactly the kind of
+     * half-themed surface that ends up unreadable in one of the two modes.
+     */
+    private fun lookCard(context: Context): Int = when (
+        ThemeStyle.fromId(container(context)?.prefs?.themeStyle)
+    ) {
+        ThemeStyle.ORIGIN -> R.drawable.widget_card
+        ThemeStyle.EXPRESSIVE -> R.drawable.widget_card_expressive
+        ThemeStyle.GLASS -> R.drawable.widget_card_glass
+    }
+
     /** The strongest identity the toolkit currently has, by the app's own rules. */
     fun accessLevel(context: Context): AccessLevel = when {
         ShizukuBridge.state.value.ready -> AccessLevel.SHELL
@@ -207,6 +332,11 @@ object WidgetUpdater {
         if (ids.isEmpty()) return
         val views = build(context)
         ids.forEach { id -> manager.updateAppWidget(id, views) }
+    }
+
+    private fun quickAction(context: Context, action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, QuickActionsWidgetProvider::class.java).setAction(action)
+        return PendingIntent.getBroadcast(context, requestCode, intent, FLAGS)
     }
 
     private fun toggle(context: Context): PendingIntent {

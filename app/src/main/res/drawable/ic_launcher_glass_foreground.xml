@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Prism, the glass launcher icon: foreground half.
+
+  A single pane of glass with a bright rim over the deep plate, plus the brand's
+  coral-to-violet bead at its centre. The rim is the icon at 48dp: the pane
+  outline alone reads as a rounded square, and the bead is the only warm pixel,
+  so it stays recognisable when the whole thing is 5mm across.
+
+  Geometry is deliberately inside 30..78 of the 108 canvas: the safe circle is
+  21..87, and this keeps a visible margin inside it after a launcher's parallax.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- The pane: a squircle filled with a faint top-down sheen. -->
+    <path
+        android:pathData="M46,28 L62,28 C74.15,28 82,35.85 82,48 L82,60 C82,72.15 74.15,80 62,80 L46,80 C33.85,80 26,72.15 26,60 L26,48 C26,35.85 33.85,28 46,28 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="54"
+                android:startY="28"
+                android:endX="54"
+                android:endY="80">
+                <item android:offset="0" android:color="#4DFFFFFF" />
+                <item android:offset="0.55" android:color="#26FFFFFF" />
+                <item android:offset="1" android:color="#1AFFFFFF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- The rim, brightest along the top edge. -->
+    <path
+        android:pathData="M46,28 L62,28 C74.15,28 82,35.85 82,48 L82,60 C82,72.15 74.15,80 62,80 L46,80 C33.85,80 26,72.15 26,60 L26,48 C26,35.85 33.85,28 46,28 Z"
+        android:strokeWidth="2.6"
+        android:strokeLineJoin="round"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="26"
+                android:startY="28"
+                android:endX="82"
+                android:endY="80">
+                <item android:offset="0" android:color="#F2FFFFFF" />
+                <item android:offset="0.5" android:color="#B3E8F4FF" />
+                <item android:offset="1" android:color="#66A0C8FF" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Specular streak across the upper-left of the pane. -->
+    <path
+        android:pathData="M34,52 C40,38 52,32 64,33 C56,36 46,42 39,53 Z"
+        android:fillColor="#40FFFFFF" />
+
+    <!-- The brand bead: the one warm mark. -->
+    <path android:pathData="M54,46.5 A7.5,7.5 0 1 1 53.99,46.5 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:type="linear"
+                android:startX="47"
+                android:startY="47"
+                android:endX="61"
+                android:endY="61">
+                <item android:offset="0" android:color="#FFFF8F35" />
+                <item android:offset="0.55" android:color="#FFFF5E4A" />
+                <item android:offset="1" android:color="#FFA94ED6" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

@@ -118,4 +118,13 @@
     <string name="island_progress_value">%1$d%%</string>
     <string name="island_send">Afficher</string>
     <string name="island_unmount">Démonter</string>
+
+    <string name="widget_quick_title">Actions rapides</string>
+    <string name="widget_quick_description">Brider à 60 Hz, épingler au maximum de l’écran, ou annuler la dernière modification — sans ouvrir l’application.</string>
+    <string name="widget_quick_cap">Brider 60</string>
+    <string name="widget_quick_uncap">Libérer</string>
+    <string name="widget_quick_max">Épingler max</string>
+    <string name="widget_quick_unpin">Détacher</string>
+    <string name="widget_quick_undo">Annuler</string>
+    <string name="widget_quick_status_max">max</string>
 </resources>

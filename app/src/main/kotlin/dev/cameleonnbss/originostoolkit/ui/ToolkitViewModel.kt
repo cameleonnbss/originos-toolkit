@@ -4,12 +4,14 @@ import android.content.Intent
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
+import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.TweakResult
@@ -33,6 +35,13 @@ import kotlinx.coroutines.withContext
 
 /** The command preview shown before anything runs. */
 data class PreviewState(val title: String, val commands: List<String>)
+
+/** One command run from the console, with its output. */
+data class ConsoleEntry(
+    val command: String,
+    val output: String,
+    val ok: Boolean,
+)
 
 data class ToolkitUiState(
     val catalog: Catalog,
@@ -66,6 +75,14 @@ data class ToolkitUiState(
     val runnerLabel: String = "",
     /** Why the last attempt to start Shizuku's shell helper failed, if it did. */
     val helperError: String? = null,
+    /** The window / transition / animator scale in use right now, when readable. */
+    val animationScale: Float? = null,
+    /** Command console transcript, oldest first. */
+    val console: List<ConsoleEntry> = emptyList(),
+    /** The frame rate the user pinned, or 0 when nothing is pinned. */
+    val frameLockHz: Int = 0,
+    /** True when the engineering surfaces (console, developer rows) are shown. */
+    val advancedMode: Boolean = false,
 ) {
     /**
      * True when *something* can be written: either Shizuku is up, or the user
@@ -123,10 +140,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             catalogError = container.catalogError,
             experimentalEnabled = container.prefs.experimentalEnabled,
             verifiedOnly = container.prefs.verifiedOnly,
+            advancedMode = container.prefs.advancedMode,
             defaultRefreshRate = container.prefs.defaultRefreshRate,
             perAppRates = container.prefs.perAppRates(),
             overlayEnabled = container.prefs.overlayEnabled,
             watcherEnabled = container.prefs.refreshWatcherEnabled,
+            animationScale = AnimationScale.read(container.appContext),
+            frameLockHz = container.prefs.frameLockHz,
         ),
     )
     val state: StateFlow<ToolkitUiState> = _state.asStateFlow()
@@ -145,7 +165,17 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     // -- reading -----------------------------------------------------------
 
-    fun refresh() = background {
+    fun refresh() = background { readIntoState() }
+
+    /**
+     * Re-reads everything the UI derives from the device.
+     *
+     * Split out of [refresh] so an action that is already holding the single
+     * work permit can re-read too. Calling `refresh()` from inside `exclusive`
+     * used to be a silent no-op — the permit was taken, so the follow-up read
+     * was dropped — which is why a panic reset left the old density on screen.
+     */
+    private suspend fun readIntoState() {
         if (ShizukuBridge.state.value.ready) container.shellProvider.connect()
         val snapshot = container.snapshot()
         _state.update {
@@ -160,10 +190,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 supportedRates = container.supportedRefreshRates(),
                 experimentalEnabled = container.prefs.experimentalEnabled,
                 verifiedOnly = container.prefs.verifiedOnly,
+                advancedMode = container.prefs.advancedMode,
                 defaultRefreshRate = container.prefs.defaultRefreshRate,
                 perAppRates = container.prefs.perAppRates(),
                 overlayEnabled = container.prefs.overlayEnabled,
                 watcherEnabled = container.prefs.refreshWatcherEnabled,
+                animationScale = AnimationScale.read(container.appContext),
+                frameLockHz = container.prefs.frameLockHz,
             )
         }
     }
@@ -283,13 +316,138 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun revertAll() = exclusive {
         val results = container.engine.revertAll()
+        val failed = results.count { !it.ok }
         _state.update {
             it.copy(
                 lastResult = results.firstOrNull(),
-                message = if (results.isEmpty()) "The journal is empty." else "Reverted ${results.size} tweak(s).",
+                message = when {
+                    results.isEmpty() -> "The journal is empty."
+                    // A revert that failed used to be dropped on the floor, so
+                    // the app claimed a clean undo it had not performed.
+                    failed == 0 -> "Reverted ${results.size} tweak(s)."
+                    else -> "Reverted ${results.size - failed} of ${results.size} tweak(s); " +
+                        "$failed could not be undone and stay in the journal."
+                },
             )
         }
         refreshJournal()
+    }
+
+    /**
+     * Applies one animation scale to all three Android scales.
+     *
+     * Whichever animation entry was applied before is reverted first: the
+     * engine snapshots the *current* values as the inverse, so writing on top of
+     * a previous choice would journal `0.5` as if it were the factory value and
+     * lose the real one.
+     */
+    fun setAnimationScale(scale: Float) = exclusive {
+        (listOf(AnimationScale.TWEAK_ID) + AnimationScale.CATALOG_IDS).forEach { id ->
+            if (container.engine.isApplied(id)) {
+                runCatching { container.engine.revert(container.catalog.tweak(id), id) }
+            }
+        }
+        val tweak = AnimationScale.tweakFor(scale)
+        val result = container.engine.apply(tweak)
+        _state.update {
+            it.copy(
+                lastResult = result,
+                animationScale = AnimationScale.read(container.appContext),
+            )
+        }
+        refreshJournal()
+    }
+
+    /**
+     * Pins the panel to one rate, or releases it when [hz] is null.
+     *
+     * The catalog's `force-max-refresh-rate` writes the same two keys, so it is
+     * reverted first: writing a lock on top of it would journal the forced value
+     * as if it were the phone's own, and "unlock" would then restore 144 Hz.
+     */
+    fun lockFrameRate(hz: Int?) = exclusive {
+        (listOf(FrameLock.TWEAK_ID) + FrameLock.MAX_TWEAK_ID).forEach { id ->
+            if (container.engine.isApplied(id)) {
+                runCatching { container.engine.revert(container.catalog.tweak(id), id) }
+            }
+        }
+        val result = if (hz == null || hz <= 0) {
+            container.prefs.frameLockHz = 0
+            _state.update { it.copy(frameLockHz = 0) }
+            null
+        } else {
+            val applied = container.engine.apply(FrameLock.tweakFor(hz))
+            container.prefs.frameLockHz = hz
+            _state.update { it.copy(frameLockHz = hz) }
+            applied
+        }
+        _state.update {
+            it.copy(
+                lastResult = result ?: it.lastResult,
+                frameLockHz = container.prefs.frameLockHz,
+                message = if (hz == null || hz <= 0) {
+                    "Frame-rate lock released."
+                } else {
+                    "Panel pinned at $hz Hz."
+                },
+            )
+        }
+        refreshJournal()
+        readIntoState()
+    }
+
+    // -- console -----------------------------------------------------------
+
+    /**
+     * Runs one command through the same runner the tweaks use and keeps the
+     * transcript in memory.
+     *
+     * `adb shell ` is stripped because half the commands people copy out of a
+     * guide start with it, and pasting one into the field should just work.
+     */
+    fun runConsoleCommand(raw: String) = background {
+        val command = raw.trim()
+            .removePrefix("adb shell ")
+            .removePrefix("adb ")
+            .trim()
+        if (command.isEmpty()) return@background
+
+        val result = container.shell.exec(command)
+        val entry = ConsoleEntry(
+            command = command,
+            output = result.output.ifBlank {
+                if (result.ok) "(no output)" else "(exited with code ${result.code})"
+            },
+            ok = result.ok,
+        )
+        _state.update { it.copy(console = (it.console + entry).takeLast(40)) }
+    }
+
+    fun clearConsole() = _state.update { it.copy(console = emptyList()) }
+
+    /**
+     * Drops a stuck shell helper and starts a fresh one.
+     *
+     * Shizuku's bind is asynchronous, and a helper that never calls back used to
+     * leave the client waiting with no way out but a restart — the dead end
+     * issue #12 reported. It is a button now.
+     */
+    fun retryHelper() = background {
+        val started = container.shellProvider.restartHelper()
+        _state.update {
+            it.copy(
+                helperError = container.shellProvider.helperError,
+                runnerLabel = container.shell.label,
+                accessLevel = container.accessLevel,
+                writeSettingsGranted = container.writeSettingsGranted(),
+                message = if (started) {
+                    "The shell helper is running again."
+                } else {
+                    "The helper still will not start. Restart Shizuku, or reboot once: " +
+                        "a half-started Shizuku survives until it is killed."
+                },
+            )
+        }
     }
 
     /**
@@ -298,14 +456,17 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      */
     fun panicReset() = exclusive {
         val results = container.engine.panicReset()
+        val reverted = results.drop(1).count { it.ok }
+        val failed = results.count { !it.ok }
         _state.update {
             it.copy(
                 lastResult = results.firstOrNull(),
-                message = "Display metrics restored and ${results.size - 1} tweak(s) reverted.",
+                message = "Display metrics restored and $reverted tweak(s) reverted" +
+                    (if (failed > 0) "; $failed step(s) failed — see the details." else "."),
             )
         }
         refreshJournal()
-        refresh()
+        readIntoState()
     }
 
     fun verifyTweak(tweak: Tweak) = background {
@@ -474,6 +635,11 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     fun setExperimental(enabled: Boolean) = background {
         container.prefs.experimentalEnabled = enabled
         _state.update { it.copy(experimentalEnabled = enabled) }
+    }
+
+    fun setAdvancedMode(enabled: Boolean) = background {
+        container.prefs.advancedMode = enabled
+        _state.update { it.copy(advancedMode = enabled) }
     }
 
     fun setVerifiedOnly(enabled: Boolean) = background {

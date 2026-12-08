@@ -205,7 +205,33 @@ class ShizukuShell(private val context: Context) : ShellRunner {
     private fun reconnect(): IBinder? {
         if (!isAvailable()) return null
         connect()
-        return awaitHelper(CONNECT_TIMEOUT_MS)
+        val service = awaitHelper(CONNECT_TIMEOUT_MS)
+        if (service == null) {
+            // A bind that never calls back leaves `bindRequested` at true, and
+            // every later connect() is then a silent no-op — the client waits
+            // out its timeout forever. That is the "helper is still starting"
+            // dead end of issue #12, arriving late. Drop the half-finished bind
+            // so the next attempt genuinely starts one, and say so once.
+            if (lastError == null) {
+                lastError = "Shizuku's shell helper did not answer within " +
+                    "${CONNECT_TIMEOUT_MS / 1000} s."
+            }
+            disconnect()
+        }
+        return service
+    }
+
+    /**
+     * Drops whatever helper we have and starts a new one, waiting bounded.
+     *
+     * Only call from a worker thread: it blocks on the asynchronous bind. True
+     * when the fresh helper answered.
+     */
+    fun restartHelper(): Boolean {
+        disconnect()
+        if (!isAvailable()) return false
+        connect()
+        return awaitHelper(HELPER_RESTART_TIMEOUT_MS) != null
     }
 
     override fun exec(call: ShellCall): ShellResult {
@@ -314,6 +340,9 @@ class ShizukuShell(private val context: Context) : ShellRunner {
         /** How long a command waits for the asynchronous bind before giving up. */
         const val CONNECT_TIMEOUT_MS = 2_500L
 
+        /** A cold helper process starts a whole `app_process`; give it longer. */
+        const val HELPER_RESTART_TIMEOUT_MS = 8_000L
+
         const val POLL_MS = 40L
     }
 }
@@ -360,6 +389,9 @@ class ShellProvider(
 
     /** Why the last helper connection failed, or `null` when it did not. */
     val helperError: String? get() = shizuku.lastError
+
+    /** Drops a stuck helper and starts a new one. Worker thread only. */
+    fun restartHelper(): Boolean = shizuku.restartHelper()
 
     /** "uid=2000(shell)" when the helper is up, so the UI can prove it. */
     fun shellIdentity(): String = shizuku.whoami()

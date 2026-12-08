@@ -34,4 +34,9 @@
     <color name="widget_chip">#14101418</color>
     <color name="widget_accent">#FF1A6DFF</color>
     <color name="widget_action_text">#FFFFFFFF</color>
+
+    <!-- The two themed plates. Light values here; values-night overrides them. -->
+    <color name="widget_expressive_card">#F2E8FF</color>
+    <color name="widget_glass_card">#99FFFFFF</color>
+    <color name="widget_glass_hairline">#B3FFFFFF</color>
 </resources>

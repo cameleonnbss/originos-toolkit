@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The home-screen plate for the Expressive look: a tonal fill with no hairline,
+  and the largest corner radius the launcher will render. Colour comes from
+  `values/colors.xml` and `values-night/colors.xml`, so the tile follows the
+  phone's light/dark setting the way the app does.
+-->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/widget_expressive_card" />
+    <corners android:radius="26dp" />
+</shape>

@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.core.AppEntry
+import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -118,8 +119,10 @@ fun RefreshScreen(
                     )
                 },
                 content = {
+                    // No "0" entry: the pill row's own "System default" is the
+                    // null selection, and listing it twice made the same choice
+                    // appear as two different filters.
                     val options = buildList {
-                        add("0" to "System default")
                         state.supportedRates.forEach { add(it.toInt().toString() to "${it.toInt()} Hz") }
                         if (state.supportedRates.none { it >= 144f }) add("144" to "144 Hz")
                     }
@@ -133,6 +136,56 @@ fun RefreshScreen(
                     )
                 },
             )
+        }
+
+        // A lock is not the same choice as "force maximum": both keys go to the
+        // same value, so the panel can neither climb above it nor drop below it.
+        // 60 is how a 120 Hz phone is made to behave like a 60 Hz one.
+        SectionGroup(
+            title = "Frame-rate lock",
+            caption = FrameLock.describe(state.frameLockHz.takeIf { it > 0 }),
+        ) {
+            GroupRowLast(
+                title = "Pin the panel",
+                description = if (state.frameLockHz > 0) {
+                    "Locked at ${state.frameLockHz} Hz on both peak and minimum."
+                } else {
+                    "Writes peak and minimum together, so the rate cannot move."
+                },
+                trailing = {
+                    if (state.frameLockHz > 0) {
+                        Badge(FrameLock.label(state.frameLockHz), MaterialTheme.colorScheme.primary)
+                    } else {
+                        Text(
+                            "unlocked",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+            ) {
+                val rates = FrameLock.CHOICES.filter { hz ->
+                    state.supportedRates.isEmpty() || state.supportedRates.any { it >= hz - 1f }
+                }.ifEmpty { listOf(60) }
+                PillRow(
+                    options = rates.map { it.toString() to "$it Hz" },
+                    selected = state.frameLockHz.takeIf { it > 0 }?.toString(),
+                    onSelect = { value ->
+                        val hz = value?.toIntOrNull()
+                        if (hz != null && hz != state.frameLockHz) viewModel.lockFrameRate(hz)
+                    },
+                    allLabel = "Unlocked",
+                )
+                if (!state.canWrite) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        "Needs Shizuku or the \"modify system settings\" grant: the two keys " +
+                            "live in the system namespace.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
         }
 
         SectionGroup(

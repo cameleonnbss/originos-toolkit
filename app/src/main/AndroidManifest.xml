@@ -60,17 +60,63 @@
         android:theme="@style/Theme.OriginOSToolkit"
         tools:targetApi="35">
 
+        <!--
+          The real activity. It deliberately carries no launcher intent-filter:
+          the home-screen entry points are the three aliases below, which is how
+          Android supports switching an app's icon (Settings → Appearance). One
+          alias is enabled in the manifest, so a fresh install has an icon before
+          any code runs, and `LauncherIcon.apply` enables the target before
+          disabling the others.
+        -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
             android:label="@string/app_name"
             android:launchMode="singleTop"
-            android:theme="@style/Theme.OriginOSToolkit">
+            android:theme="@style/Theme.OriginOSToolkit" />
+
+        <!-- The default icon: the brand gauge. Enabled on install. -->
+        <activity-alias
+            android:name="${applicationId}.IconDefault"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="@string/app_name"
+            android:roundIcon="@mipmap/ic_launcher_round"
+            android:targetActivity=".MainActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-        </activity>
+        </activity-alias>
+
+        <!-- Prism: a glass pane over a deep gradient. -->
+        <activity-alias
+            android:name="${applicationId}.IconGlass"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_glass"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- Hairline: one thin ring on ink. -->
+        <activity-alias
+            android:name="${applicationId}.IconMinimal"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_minimal"
+            android:label="@string/app_name"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- Watches the foreground app and applies its refresh-rate profile. -->
         <service
@@ -139,6 +185,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_refresh_info" />
+        </receiver>
+
+        <!-- The 4×1 quick-actions row: cap at 60, pin at maximum, undo last. -->
+        <receiver
+            android:name=".widget.QuickActionsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_quick_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_quick_info" />
         </receiver>
 
         <receiver
