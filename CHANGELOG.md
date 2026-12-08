@@ -8,6 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.4] — 2026-12-08
+
+The second pass on the ghosted text.
+
+### Fixed
+
+- **Text still reading as doubled/stacked.** The opaque page layer was there, but on some
+  devices the system's launch animation and the two NavHost screens mid-transition still let
+  a second copy of every label show through. The window animation is now disabled, the page
+  colour is also drawn by a dedicated solid modifier (not only inside the draw pass), and the
+  screen transition is a plain cross-fade with no scale, so the two layers can never disagree
+  on where a line sits.
+
 ## [1.8.3] — 2026-12-08
 
 The fix for the crash the crash screen itself reported.

@@ -7,6 +7,14 @@
     -->
     <style name="Theme.OriginOSToolkit" parent="@android:style/Theme.DeviceDefault.DayNight">
         <item name="android:windowBackground">@color/surface</item>
+        <!--
+          No launch animation: the zoom/fade the system runs between the launcher
+          and the first frame is what used to let the previous app's screen show
+          through the (then transparent) Compose surface as doubled text. With an
+          opaque window background and no animation there is nothing to ghost.
+        -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:windowActionBar">false</item>

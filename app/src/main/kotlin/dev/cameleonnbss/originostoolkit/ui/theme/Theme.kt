@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -649,6 +650,11 @@ fun AuraBackground(
         Box(
             modifier
                 .fillMaxSize()
+                // A solid backing layer that exists independently of the draw
+                // pass: even before the first frame is composed, and even on
+                // devices where the draw-behind rect is skipped, the window
+                // shows an opaque page instead of the previous app's screen.
+                .background(page)
                 .onGloballyPositioned { coordinates ->
                     val size = Size(
                         coordinates.size.width.toFloat(),

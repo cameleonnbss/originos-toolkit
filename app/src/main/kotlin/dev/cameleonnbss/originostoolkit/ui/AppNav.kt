@@ -8,7 +8,6 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -270,9 +269,13 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             // direction that does not exist. A short cross-fade keeps the
             // bottom bar's indicator meaningfully in place while the page under
             // it changes.
-            enterTransition = { fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.98f) },
+            // A plain cross-fade, no scale: scaling the incoming page while the
+            // outgoing one is still fading left two copies of every label on
+            // screen long enough to read as stacked text. Fading only keeps the
+            // two layers from ever disagreeing on where a line sits.
+            enterTransition = { fadeIn(tween(150)) },
             exitTransition = { fadeOut(tween(120)) },
-            popEnterTransition = { fadeIn(tween(180)) },
+            popEnterTransition = { fadeIn(tween(150)) },
             popExitTransition = { fadeOut(tween(120)) },
         ) {
             composable("dashboard") {
