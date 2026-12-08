@@ -5,7 +5,16 @@ on:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  # A tag push releases. The manual trigger exists so a release can also be cut
+  # from the Actions tab — useful when the tag cannot be pushed from wherever the
+  # build is being driven from, and for re-running a failed publish.
   workflow_dispatch:
+    inputs:
+      release:
+        description: "Version to publish, e.g. 1.7.0 (leave empty to only build)"
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -97,7 +106,9 @@ jobs:
   release:
     name: Publish release
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') ||
+      (github.event_name == 'workflow_dispatch' && inputs.release != '')
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -109,10 +120,29 @@ jobs:
           name: apks
           path: apks
 
+      # One place decides what this release is called: the tag that triggered it,
+      # or the version typed into the manual trigger.
+      - name: Resolve the version
+        id: version
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            raw="${{ inputs.release }}"
+          else
+            raw="${GITHUB_REF_NAME}"
+          fi
+          version="${raw#v}"
+          if [ -z "$version" ]; then
+            echo "::error::no version to release"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v${version}" >> "$GITHUB_OUTPUT"
+
       - name: Rename the artifacts
         run: |
           set -eu
-          version="${GITHUB_REF_NAME#v}"
+          version="${{ steps.version.outputs.version }}"
           mkdir -p dist
           cp apks/debug/*.apk "dist/originos-toolkit-${version}-debug.apk"
           if ls apks/release/*.apk >/dev/null 2>&1; then
@@ -123,10 +153,14 @@ jobs:
       - name: Create the GitHub release
         uses: softprops/action-gh-release@v3
         with:
+          # On a tag push this is the pushed tag; on a manual run it is the tag
+          # the action creates from the checked-out commit.
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: ${{ steps.version.outputs.tag }}
           generate_release_notes: true
           files: dist/*.apk
           body: |
-            ## OriginOS Toolkit ${{ github.ref_name }}
+            ## OriginOS Toolkit ${{ steps.version.outputs.tag }}
 
             No-root tweak toolkit for Vivo / iQOO devices on OriginOS (FuntouchOS works too).
 
