@@ -657,11 +657,14 @@ fun AuraBackground(
                     if (size != canvas) canvas = size
                 }
                 .drawWithCache {
-                    val brushes = field.glows.map { glow ->
+                    // Draw from the actual draw size rather than from `field`,
+                    // which is published from the (possibly stale) canvas state
+                    // and can still hold zero-radius glows on the first frame.
+                    val brushes = auraGlows(size, warm, cool, third).map { glow ->
                         Brush.radialGradient(
                             colors = listOf(glow.color, Color.Transparent),
                             center = glow.center,
-                            radius = glow.radius,
+                            radius = glow.radius.coerceAtLeast(1f),
                         )
                     }
                     onDrawBehind {
@@ -698,6 +701,13 @@ val LocalAuraField = staticCompositionLocalOf<AuraField?> { null }
  * geometry can never make the refraction disagree with the light source.
  */
 private fun auraGlows(size: Size, warm: Color, cool: Color, third: Color?): List<AuraGlow> {
+    // A zero-sized canvas (before the first layout pass) would yield a zero
+    // radius, and RadialGradient rejects a non-positive ending radius with an
+    // IllegalArgumentException. Bail out in that case; the aura is redrawn
+    // once the real size is known.
+    if (size.width <= 0f || size.height <= 0f || size.maxDimension <= 0f) {
+        return emptyList()
+    }
     val glows = mutableListOf(
         AuraGlow(
             center = Offset(size.width * 0.94f, size.height * 0.02f),
@@ -767,11 +777,11 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
             // the pane's own centre. A glow whose centre lies exactly behind the
             // pane therefore stays put and simply swells, which is what a lens
             // does to a light source directly behind it.
-            val refracted = field?.glows.orEmpty().map { glow ->
+            val refracted = field?.glows.orEmpty().filter { it.radius > 0f }.map { glow ->
                 val bent = paneCenter + (glow.center - paneCenter) * LENS
                 AuraGlow(
                     center = bent - origin,
-                    radius = glow.radius * LENS,
+                    radius = (glow.radius * LENS).coerceAtLeast(1f),
                     color = glow.color,
                 )
             }
@@ -800,7 +810,7 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                             Brush.radialGradient(
                                 colors = listOf(glow.color, Color.Transparent),
                                 center = glow.center,
-                                radius = glow.radius,
+                                radius = glow.radius.coerceAtLeast(1f),
                             ),
                         )
                     }

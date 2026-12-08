@@ -8,6 +8,19 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.3] — 2026-12-08
+
+The fix for the crash the crash screen itself reported.
+
+### Fixed
+
+- **`IllegalArgumentException: ending radius must be > 0` on open.** `AuraBackground` built its
+  radial glows from a `Size.Zero` canvas on the first frame, so each glow's radius was `0` and
+  `RadialGradient` rejected it before the first pixel was drawn. The aura now derives its glows
+  from the actual draw size, bails out when the canvas is still empty, and coerces every radius
+  to a positive value; the same guards are applied to the glass pane's refracted glows. This is
+  the exact trace captured by the 1.8.2 crash screen (Theme.kt:669).
+
 ## [1.8.2] — 2026-12-08
 
 The release that stops the app from being a black box when it dies.
