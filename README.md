@@ -166,18 +166,22 @@ documents the whole protocol and its limits.
 
 ### Home-screen components, cut like the system's own
 
-Two *atomic components* — OriginOS's word for a home-screen widget — ship with the app:
+Four *atomic components* — OriginOS's word for a home-screen widget — ship with the app:
 
 - a **2×2 refresh-rate tile** that shows the panel maximum and pins or releases
-  `force-max-refresh-rate` with one tap, and
+  `force-max-refresh-rate` with one tap,
+- a **4×1 quick-actions row** — cap at 60 Hz, pin at the panel maximum, undo the last change —
+  with a status line that reads the journal back,
 - a **4×2 status tile** with the model, the Android version, the density, the panel rate, the
-  number of applied tweaks and the access level the app is running with.
+  number of applied tweaks and the access level the app is running with, and
+- a **4×2 shortcuts tile** with one chip per daily screen: tweaks, island, refresh, debloat.
 
-The refresh tile is a second door into the same engine, not a shortcut around it: the change
-is read, journalled and only then written, exactly as in the app, so a tap on the home screen
-reverts from **Settings → Revert journal** like anything else. Both are `RemoteViews` — no
-Glance, no extra dependency, no new permission — and they read only what an unprivileged app
-can read, so a widget never makes Shizuku wake up just to draw a label.
+The refresh tile and the quick-actions row are a second door into the same engine, not a
+shortcut around it: a change is read, journalled and only then written, exactly as in the app,
+so a tap on the home screen reverts from **Settings → Revert journal** like anything else. All
+four are `RemoteViews` — no Glance, no extra dependency, no new permission — and they read only
+what an unprivileged app can read, so a widget never makes Shizuku wake up just to draw a label.
+The shortcuts tile reads nothing at all, so it can never show a stale number.
 
 They are shaped the way the system shapes its own components, which is measured rather than
 copied by eye: see **[docs/ORIGINOS-LOOK.md](docs/ORIGINOS-LOOK.md)** for the plates, the pixel

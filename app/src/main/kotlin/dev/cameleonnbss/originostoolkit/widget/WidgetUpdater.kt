@@ -60,6 +60,9 @@ object WidgetUpdater {
     private const val REQUEST_QUICK_MAX = 96
     private const val REQUEST_QUICK_UNDO = 97
     private const val REQUEST_OPEN_QUICK = 98
+    private const val REQUEST_OPEN_TWEAKS = 101
+    private const val REQUEST_OPEN_ISLAND = 102
+    private const val REQUEST_OPEN_DEBLOAT = 103
 
     /** `FLAG_IMMUTABLE` is mandatory from API 31; nothing here is mutated later. */
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -71,6 +74,7 @@ object WidgetUpdater {
         update(context, RefreshWidgetProvider::class.java, ::refreshViews)
         update(context, ToolkitWidgetProvider::class.java, ::toolkitViews)
         update(context, QuickActionsWidgetProvider::class.java, ::quickViews)
+        update(context, ShortcutsWidgetProvider::class.java, ::shortcutsViews)
     }
 
     /**
@@ -222,6 +226,34 @@ object WidgetUpdater {
         views.setOnClickPendingIntent(
             R.id.widget_quick_undo,
             quickAction(context, ACTION_QUICK_UNDO, REQUEST_QUICK_UNDO),
+        )
+        return views
+    }
+
+    /**
+     * The four doors of the shortcuts tile.
+     *
+     * Nothing is read from the device: these are pure navigation, so the tile
+     * renders identically before the first refresh and after a reboot.
+     */
+    fun shortcutsViews(context: Context): RemoteViews {
+        val views = RemoteViews(context.packageName, R.layout.widget_shortcuts)
+        views.setInt(R.id.widget_shortcuts_root, "setBackgroundResource", lookCard(context))
+        views.setOnClickPendingIntent(
+            R.id.widget_shortcuts_tweaks,
+            openApp(context, "tweaks", REQUEST_OPEN_TWEAKS),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_shortcuts_island,
+            openApp(context, "originisland", REQUEST_OPEN_ISLAND),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_shortcuts_refresh,
+            openApp(context, MainActivity.ROUTE_REFRESH, REQUEST_OPEN_REFRESH),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_shortcuts_debloat,
+            openApp(context, "debloat", REQUEST_OPEN_DEBLOAT),
         )
         return views
     }

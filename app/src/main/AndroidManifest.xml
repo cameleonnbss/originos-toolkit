@@ -212,6 +212,19 @@
                 android:resource="@xml/widget_toolkit_info" />
         </receiver>
 
+        <!-- The 4×2 shortcuts tile: four doors, no state. -->
+        <receiver
+            android:name=".widget.ShortcutsWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_shortcuts_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_shortcuts_info" />
+        </receiver>
+
         <!-- Shizuku's binder bridge. Required by dev.rikka.shizuku:provider. -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"

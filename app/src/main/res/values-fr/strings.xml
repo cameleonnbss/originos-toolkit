@@ -127,6 +127,8 @@
     <string name="widget_quick_unpin">Détacher</string>
     <string name="widget_quick_undo">Annuler</string>
     <string name="widget_quick_status_max">max</string>
+    <string name="widget_shortcuts_title">Raccourcis</string>
+    <string name="widget_shortcuts_description">Quatre portes : réglages, île, fréquence d’affichage et débloat.</string>
     <string name="vm_panic_done">Métriques d\'affichage restaurées et %1$d réglage(s) annulé(s).</string>
     <string name="vm_panic_done_partial">Métriques d\'affichage restaurées et %1$d réglage(s) annulé(s) ; %2$d étape(s) ont échoué — voir le détail.</string>
     <string name="vm_verdict">%1$s %2$s.</string>

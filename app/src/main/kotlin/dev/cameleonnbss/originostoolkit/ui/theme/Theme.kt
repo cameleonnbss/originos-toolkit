@@ -629,6 +629,13 @@ fun AuraBackground(
         }
     }
 
+    // The page colour is painted opaquely before anything else. The glows are
+    // translucent by design and the scaffolds above this one are transparent,
+    // so without this rect the window has no backing layer at all: on some
+    // devices (and during the launcher's open animation) the previous screen
+    // stays visible *through* the app, which reads as doubled, ghosted text.
+    val page = MaterialTheme.colorScheme.background
+
     // The field is published as data before the first layout (with a zero size),
     // then re-published once the real size is known. Panes read it through
     // `LocalAuraField`, so a card born before the first measure still draws the
@@ -658,6 +665,7 @@ fun AuraBackground(
                         )
                     }
                     onDrawBehind {
+                        drawRect(page)
                         brushes.forEach { drawRect(it) }
                     }
                 },

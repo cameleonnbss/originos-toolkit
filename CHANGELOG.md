@@ -8,6 +8,31 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.1] — 2026-12-08
+
+The fix release for the ghosted interface, plus a fourth home-screen tile.
+
+### Fixed
+
+- **The doubled, unreadable text.** `AuraBackground` painted only translucent glows and the
+  scaffolds above it are transparent, so the window had no opaque backing layer at all: the
+  previous frame stayed visible through the whole app, which showed as two screens of text
+  stacked on each other on the Home tab and through the launcher's open animation. The page
+  colour is now painted opaquely before the glows, and every pane reads at full contrast
+  again.
+- **The Discover page titled itself "Island".** The header title fell back to the island label
+  for any route it did not know; the fallback is Home now.
+
+### Added
+
+- **A 4×2 shortcuts tile.** Four chips — Tweaks, Island, Refresh, Debloat — each opening the
+  app on that screen. It holds no state, so it can never show a stale number.
+
+### Changed
+
+- The quick-actions chips are left-aligned with a proper text inset instead of being centred
+  in a pill, so the three labels read as a row of actions rather than three floating words.
+
 ## [1.8.0] — 2026-12-08
 
 The release that makes the app speak, look through the glass instead of painting it, and

@@ -93,7 +93,7 @@ private fun titleRes(route: String): Int = when (route) {
     "awesome" -> R.string.nav_awesome
     "console" -> R.string.nav_console
     "settings" -> R.string.nav_settings
-    else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_island
+    else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
 }
 
 /**
