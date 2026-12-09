@@ -154,4 +154,6 @@
     <string name="vm_busy">上一个操作仍在进行 — 请稍候。</string>
     <string name="vm_preview_needs_value">（此项调整需要从设备读取一个值）</string>
     <string name="vm_preview_nothing">（没有可预览的命令）</string>
+    <string name="tweaks_hint_shell">需要 Shizuku（或通过 adb 生成的脚本）：此项调整使用 shell 用户。</string>
+    <string name="tweaks_hint_settings">请为本应用授予“修改系统设置”，或启动 Shizuku。</string>
 </resources>

@@ -145,4 +145,6 @@
     <string name="vm_busy">L\'action précédente est encore en cours — un instant.</string>
     <string name="vm_preview_needs_value">(ce réglage a besoin d\'une valeur lue sur l\'appareil)</string>
     <string name="vm_preview_nothing">(rien à prévisualiser)</string>
+    <string name="tweaks_hint_shell">Nécessite Shizuku (ou le script généré via adb) : ce réglage utilise l\'utilisateur shell.</string>
+    <string name="tweaks_hint_settings">Accordez « modifier les réglages système » à cette appli, ou démarrez Shizuku.</string>
 </resources>

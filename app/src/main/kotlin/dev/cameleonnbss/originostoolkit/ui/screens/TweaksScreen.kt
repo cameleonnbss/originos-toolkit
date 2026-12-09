@@ -13,15 +13,17 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material3.Button
@@ -37,6 +39,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,7 +52,6 @@ import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
-import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
@@ -74,59 +76,75 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                 it.summary.contains(query, ignoreCase = true)
         }
 
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .verticalScroll(rememberScrollState())
-            .padding(16.dp),
+    val selectedBlurb = state.catalog.categories.firstOrNull { it.id == category }?.blurb
+
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (state.catalog.tweaks.isEmpty()) {
-            EmptyHint(
-                state.catalogError?.let { stringResource(R.string.tweaks_catalog_error, it) }
-                    ?: stringResource(R.string.tweaks_catalog_empty),
-            )
-            return@Column
+            item {
+                EmptyHint(
+                    state.catalogError?.let { stringResource(R.string.tweaks_catalog_error, it) }
+                        ?: stringResource(R.string.tweaks_catalog_empty),
+                )
+            }
+            return@LazyColumn
         }
 
-        PillRow(
-            options = categories.map { it.id to it.name },
-            selected = category,
-            onSelect = { category = it },
-            allLabel = stringResource(R.string.tweaks_all_label, state.catalog.tweaks.size),
-        )
+        item {
+            PillRow(
+                options = categories.map { it.id to it.name },
+                selected = category,
+                onSelect = { category = it },
+                allLabel = stringResource(R.string.tweaks_all_label, state.catalog.tweaks.size),
+            )
+        }
 
-        state.catalog.categories.firstOrNull { it.id == category }?.let { selected ->
+        if (selectedBlurb != null) {
+            item {
+                Text(
+                    selectedBlurb,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+
+        item {
+            SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
+        }
+
+        item {
+            NoShizukuToggle(
+                checked = noShizukuOnly,
+                onChange = { noShizukuOnly = it },
+                count = state.catalog.tweaks.count { Access.runsWithoutShizuku(it) },
+            )
+        }
+
+        item {
             Text(
-                selected.blurb,
-                style = MaterialTheme.typography.bodySmall,
+                stringResource(R.string.tweaks_count, tweaks.size),
+                style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
 
-        SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
-
-        NoShizukuToggle(
-            checked = noShizukuOnly,
-            onChange = { noShizukuOnly = it },
-            count = state.catalog.tweaks.count { Access.runsWithoutShizuku(it) },
-        )
-
-        Text(
-            stringResource(R.string.tweaks_count, tweaks.size),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-
-        tweaks.forEachIndexed { index, tweak ->
-            AppearIn(index) { TweakCard(tweak, state, viewModel) }
+        // Lazy on purpose: the catalog is around ninety expandable cards, each
+        // with animated markers, so composing every one at once made this the
+        // heaviest page in the app. Now only the rows on screen are composed and
+        // kept; the rest are built when they scroll in.
+        items(tweaks, key = { it.id }) { tweak ->
+            TweakCard(tweak, state, viewModel)
         }
 
         if (tweaks.isEmpty()) {
-            EmptyHint(stringResource(R.string.tweaks_no_match))
+            item { EmptyHint(stringResource(R.string.tweaks_no_match)) }
         }
 
-        Spacer(Modifier.height(8.dp))
+        item { Spacer(Modifier.height(8.dp)) }
     }
 }
 
@@ -139,7 +157,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
  */
 @Composable
 private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count: Int) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.tweaks_no_shizuku_title),
@@ -157,10 +175,10 @@ private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count
 
 @Composable
 private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
-    var expanded by remember(tweak.id) { mutableStateOf(false) }
+    var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
-    val hint = state.accessHint(tweak)
-    val runnable = hint == null
+    val hintRes = state.accessHintRes(tweak)
+    val runnable = hintRes == null
 
     // The marker is the only feedback that an apply landed, and it used to swap
     // instantly. Crossfading plus a small scale pop makes the change register
@@ -248,10 +266,10 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                     )
 
                     // Says what this specific tweak is missing, not "Shizuku is off".
-                    hint?.let {
+                    hintRes?.let {
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            it,
+                            stringResource(it),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.error,
                         )

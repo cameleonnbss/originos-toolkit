@@ -4,17 +4,16 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
-import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
@@ -78,7 +77,9 @@ import dev.cameleonnbss.originostoolkit.ui.screens.TweaksScreen
 private data class Destination(val route: String, @StringRes val labelRes: Int, val icon: ImageVector)
 
 private val DESTINATIONS = listOf(
-    Destination("dashboard", R.string.nav_home, Icons.Filled.Memory),
+    // A dashboard glyph, not a memory-chip one: the tab is the page that shows
+    // what the app read about this phone, and a RAM chip told nobody that.
+    Destination("dashboard", R.string.nav_home, Icons.Filled.Dashboard),
     Destination("tweaks", R.string.nav_tweaks, Icons.Filled.Tune),
     Destination("refresh", R.string.nav_refresh, Icons.Filled.Speed),
     Destination("debloat", R.string.nav_debloat, Icons.Filled.DeleteSweep),
@@ -124,7 +125,12 @@ private val TABS = DESTINATIONS.filter {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: String? = null) {
+fun AppNav(
+    viewModel: ToolkitViewModel,
+    container: AppContainer,
+    startRoute: String? = null,
+    onRouteHandled: () -> Unit = {},
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val navController = rememberNavController()
@@ -136,6 +142,9 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
         if (route != null && route != currentRoute) {
             navController.navigate(route) { launchSingleTop = true }
         }
+        // A one-shot request must stay one-shot: keeping it would send the app
+        // back to the tile's tab after every recreation (rotation, theme change).
+        onRouteHandled()
     }
 
     // Transient messages ("Reverted 3 tweak(s)", "Still working on the previous
@@ -172,16 +181,15 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             Column {
                 TopAppBar(
                     title = {
-                        // The title swaps under the bar rather than blinking, so
-                        // the header reads as one continuous surface while the
-                        // page under it changes.
-                        Crossfade(currentRoute, animationSpec = tween(180), label = "title") { route ->
-                            Text(
-                                stringResource(titleRes(route)),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.SemiBold,
-                            )
-                        }
+                        // One label, never two. A cross-fade drew the old and the
+                        // new title on top of each other for 180 ms, which is
+                        // exactly the doubled text this app kept being reported
+                        // for. The swap is instant and reads as a page change.
+                        Text(
+                            stringResource(titleRes(currentRoute)),
+                            style = MaterialTheme.typography.titleLarge,
+                            fontWeight = FontWeight.SemiBold,
+                        )
                     },
                     actions = {
                         IconButton(
@@ -265,18 +273,15 @@ fun AppNav(viewModel: ToolkitViewModel, container: AppContainer, startRoute: Str
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            // Tabs are siblings, not a stack, so a lateral slide would imply a
-            // direction that does not exist. A short cross-fade keeps the
-            // bottom bar's indicator meaningfully in place while the page under
-            // it changes.
-            // A plain cross-fade, no scale: scaling the incoming page while the
-            // outgoing one is still fading left two copies of every label on
-            // screen long enough to read as stacked text. Fading only keeps the
-            // two layers from ever disagreeing on where a line sits.
-            enterTransition = { fadeIn(tween(150)) },
-            exitTransition = { fadeOut(tween(120)) },
-            popEnterTransition = { fadeIn(tween(150)) },
-            popExitTransition = { fadeOut(tween(120)) },
+            // Pages slide past each other; they never sit on top of each other.
+            // Any overlap transition (fade, scale, fade-through) keeps two sets
+            // of labels at the same coordinates for a moment, and that is what
+            // still read as stacked text on the phone. A slide moves the old
+            // page fully out of the way before the new one arrives.
+            enterTransition = { slideInHorizontally(tween(240)) { width -> width } },
+            exitTransition = { slideOutHorizontally(tween(240)) { width -> -width } },
+            popEnterTransition = { slideInHorizontally(tween(220)) { width -> -width } },
+            popExitTransition = { slideOutHorizontally(tween(220)) { width -> width } },
         ) {
             composable("dashboard") {
                 DashboardScreen(

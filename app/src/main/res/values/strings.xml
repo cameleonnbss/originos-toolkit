@@ -155,4 +155,8 @@
     <string name="vm_busy">Still working on the previous action — one moment.</string>
     <string name="vm_preview_needs_value">(this tweak needs a value read from the device)</string>
     <string name="vm_preview_nothing">(nothing to preview)</string>
+    <!-- Why a tweak cannot run yet. Resource strings, not literals in the view
+         model: these were the last English-only sentences in the interface. -->
+    <string name="tweaks_hint_shell">Needs Shizuku (or the generated script over adb): this one uses the shell user.</string>
+    <string name="tweaks_hint_settings">Grant \"modify system settings\" to this app, or start Shizuku.</string>
 </resources>

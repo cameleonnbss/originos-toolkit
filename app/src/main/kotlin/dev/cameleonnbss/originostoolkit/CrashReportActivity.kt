@@ -31,6 +31,11 @@ class CrashReportActivity : Activity() {
         super.onCreate(savedInstanceState)
 
         val report = CrashLog.read(this).orEmpty()
+        // Cleared as soon as it is on screen. The text stays in `report` for the
+        // whole life of this screen, but a report the user never tapped through
+        // (back, Home, recents) used to greet the next launch all over again.
+        // One crash is shown once.
+        CrashLog.clear(this)
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -83,10 +88,6 @@ class CrashReportActivity : Activity() {
             Button(this).apply {
                 text = getString(R.string.crash_continue)
                 setOnClickListener {
-                    // Cleared here, not before: the trace stayed readable for as
-                    // long as this screen was up, and a new crash writes a new
-                    // one, so nothing is lost by moving on.
-                    CrashLog.clear(this@CrashReportActivity)
                     startActivity(
                         Intent(this@CrashReportActivity, MainActivity::class.java)
                             .putExtra(MainActivity.EXTRA_IGNORE_CRASH, true),

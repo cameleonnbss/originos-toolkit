@@ -66,6 +66,7 @@
         android:layout_gravity="start"
         android:layout_marginTop="8dp"
         android:background="@drawable/widget_chip"
+        android:ellipsize="end"
         android:maxLines="1"
         android:paddingStart="9dp"
         android:paddingTop="4dp"

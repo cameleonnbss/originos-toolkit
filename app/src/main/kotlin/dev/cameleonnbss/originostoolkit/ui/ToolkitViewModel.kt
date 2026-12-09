@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.ui
 
 import android.content.Intent
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -116,13 +117,17 @@ data class ToolkitUiState(
         AccessLevel.SHELL -> shizuku.ready
     }
 
-    /** One sentence explaining what is missing, or `null` when nothing is. */
-    fun accessHint(tweak: Tweak): String? = when {
+    /**
+     * One sentence explaining what is missing, or `null` when nothing is.
+     *
+     * A resource id, not a string: these two sentences were the last hard-coded
+     * English in the interface, so a French or Chinese build showed them as-is.
+     */
+    @StringRes
+    fun accessHintRes(tweak: Tweak): Int? = when {
         canRun(tweak) -> null
-        Access.of(tweak) == AccessLevel.SHELL ->
-            "Needs Shizuku (or the generated script over adb): this one uses the shell user."
-        else ->
-            "Grant \"modify system settings\" to this app, or start Shizuku."
+        Access.of(tweak) == AccessLevel.SHELL -> R.string.tweaks_hint_shell
+        else -> R.string.tweaks_hint_settings
     }
 
     fun isApplied(tweakId: String): Boolean = journal.any { it.tweakId == tweakId }

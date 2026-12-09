@@ -81,7 +81,14 @@ class MainActivity : ComponentActivity() {
                 // status bar to the gesture bar instead of being cut off by the
                 // scaffold's own background.
                 AuraBackground {
-                    AppNav(viewModel, container, startRoute = requestedRoute.value)
+                    AppNav(
+                        viewModel = viewModel,
+                        container = container,
+                        startRoute = requestedRoute.value,
+                        // Consumed once: otherwise a rotation replayed the tile's
+                        // route and pulled the user off the tab they were on.
+                        onRouteHandled = { requestedRoute.value = null },
+                    )
                 }
             }
         }

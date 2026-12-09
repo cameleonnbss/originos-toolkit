@@ -8,6 +8,32 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.5] — 2026-12-09
+
+The pass that removes the last places where two texts could sit on one spot.
+
+### Fixed
+
+- **Doubled text in the header.** The page title cross-faded the old and the new
+  label on top of each other for 180 ms. It now swaps instantly, so only one
+  title is ever drawn.
+- **Doubled text between tabs.** Pages no longer cross-fade. A cross-fade leaves
+  two full screens at the same coordinates while it runs; pages now slide past
+  each other, so the old page is out of the way before the new one arrives.
+- **A tile route replayed on rotation.** Opening a tab from a home-screen
+  component is now a one-shot request. Before, a rotation or a theme change sent
+  the app back to that tab.
+- **A crash report is shown once.** The trace was only cleared when the user
+  tapped “Open the app anyway”, so backing out of the crash screen made it
+  return on every launch. It is now cleared as soon as it is on screen.
+- Widget chips ellipsize instead of clipping when a translation is longer than
+  the tile.
+
+### Changed
+
+- The tweaks catalog is a lazy list. It used to compose all ~90 expandable cards
+  at once; now only the rows on screen are composed, which keeps the page light.
+
 ## [1.8.4] — 2026-12-08
 
 The second pass on the ghosted text.
