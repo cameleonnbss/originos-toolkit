@@ -2,7 +2,7 @@
 
 # Awesome OriginOS
 
-A curated list of **35** tools for Vivo / iQOO devices running OriginOS (and FuntouchOS), with the access level each one needs stated up front.
+A curated list of **40** tools for Vivo / iQOO devices running OriginOS (and FuntouchOS), with the access level each one needs stated up front.
 
 This is the same list the app shows on its **Discover** screen, shipped from [`catalog/awesome.json`](../catalog/awesome.json). It is community-maintained: if a project moved, was archived or a better alternative exists, open a pull request.
 
@@ -25,6 +25,7 @@ This is the same list the app shows on its **Discover** screen, shipped from [`c
 - [Debloat & app management](#debloat)
 - [Privacy, firewall & tracking](#privacy)
 - [Display, launcher & audio](#display-audio)
+- [Origin Island & dynamic-island ports](#origin-island)
 
 <a id="foundation"></a>
 
@@ -271,6 +272,42 @@ Boots a GSI or a second Android image through Dynamic System Updates without era
 An interactive lab for Android 16's Live Updates API and for OEM dynamic-island clones, with a recaster that re-posts notifications you already receive as a Live Update, as a HyperIsland island, or — on the experimental branch — as a vivo OriginIsland. Live Updates are AOSP and work on any Android 16 build; HyperIsland speaks Xiaomi's miui.focus.param JSON and needs HyperOS. The vivo half lives on the originos-experimental branch: it drives OriginOS 6's island around the camera cutout through the notification.superx.* notification extras (fixed left template, a right template among six, a progress variant) and builds on the HyperIsland Toolkit. Every island payload is silently ignored on ROMs that do not implement it, so check which half you are testing. Needs Android 16 and a notification-listener grant; treat it as instrumentation rather than a daily driver.
 
 `theVakhovskeIsTaken/CunnyPlayground` · tags: live-updates, notifications, android16, hyperisland, originisland, recaster, playground
+
+<a id="origin-island"></a>
+
+## Origin Island & dynamic-island ports
+
+_Live pills around the camera cutout: vivo's own island, and the open re-implementations that bring the same idea to other phones. Check the access column before installing._
+
+### [Origin Isle](https://github.com/fvhde/origin-isle) — `NO-ROOT`
+
+Brings the OriginOS island to any app: downloads, navigation, calls, payments, media and live sports scores. Casts notifications to the island with a per-app allow or deny list, and credits the OriginIsland protocol work this toolkit also ports.
+
+`fvhde/origin-isle` · tags: originisland, originos, notifications, media
+
+### [Smart Island](https://github.com/agupta07505/SmartIsland) — `NO-ROOT`
+
+Open-source dynamic island for Android 8+ under GPLv3. Shows notifications, media, calls, timers and charging around the camera cutout, plus a clock or network speed when nothing is happening. Everything stays on the device.
+
+`agupta07505/SmartIsland` · tags: dynamic-island, overlay, notifications, gpl
+
+### [Dynamic Island for Android](https://github.com/ajitpal/dynamic-island-android) — `NO-ROOT`
+
+MIT-licensed island for Android 12+ that asks for no internet permission at all: music, calls, timers, message previews with quick reply, live scores and deliveries. It shrinks back into the camera hole when idle.
+
+`ajitpal/dynamic-island-android` · tags: dynamic-island, android12, no-internet, mit
+
+### [OmniLand](https://github.com/andrasulthan-alt/OmniLand) — `NO-ROOT`
+
+Fork of NothingLand that aims at any Android phone rather than Nothing's own hardware: calls, timers, downloads, music and notifications in a pill around the front camera, with signed releases.
+
+`andrasulthan-alt/OmniLand` · tags: dynamic-island, overlay, fork
+
+### [LiveBridge](https://github.com/appsfolder/livebridge) — `NO-ROOT`
+
+Turns progress notifications (taxi, delivery, food orders, weather) into Live Updates, with OTP extraction, per-app presentation overrides and optional Xiaomi Hyper Island support. A Flutter companion, not a replacement for the island tab in this toolkit.
+
+`appsfolder/livebridge` · tags: live-updates, dynamic-island, notifications, hyperisland
 
 ## Contributing an entry
 
