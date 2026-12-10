@@ -1,6 +1,6 @@
 {
-  "awesomeVersion": 2,
-  "updatedAt": "2026-09-17",
+  "awesomeVersion": 3,
+  "updatedAt": "2026-12-10",
   "note": "Community-curated, no-root-first. Every entry lists an explicit access requirement. Descriptions are paraphrased; links point at the upstream project.",
   "sections": [
     {
@@ -322,6 +322,53 @@
           "access": "no-root",
           "description": "An interactive lab for Android 16's Live Updates API and for OEM dynamic-island clones, with a recaster that re-posts notifications you already receive as a Live Update, as a HyperIsland island, or — on the experimental branch — as a vivo OriginIsland. Live Updates are AOSP and work on any Android 16 build; HyperIsland speaks Xiaomi's miui.focus.param JSON and needs HyperOS. The vivo half lives on the originos-experimental branch: it drives OriginOS 6's island around the camera cutout through the notification.superx.* notification extras (fixed left template, a right template among six, a progress variant) and builds on the HyperIsland Toolkit. Every island payload is silently ignored on ROMs that do not implement it, so check which half you are testing. Needs Android 16 and a notification-listener grant; treat it as instrumentation rather than a daily driver.",
           "tags": ["live-updates", "notifications", "android16", "hyperisland", "originisland", "recaster", "playground"]
+        }
+      ]
+    },
+    {
+      "id": "origin-island",
+      "name": "Origin Island & dynamic-island ports",
+      "blurb": "Live pills around the camera cutout: vivo's own island, and the open re-implementations that bring the same idea to other phones. Check the access column before installing.",
+      "entries": [
+        {
+          "name": "Origin Isle",
+          "repo": "fvhde/origin-isle",
+          "url": "https://github.com/fvhde/origin-isle",
+          "access": "no-root",
+          "description": "Brings the OriginOS island to any app: downloads, navigation, calls, payments, media and live sports scores. Casts notifications to the island with a per-app allow or deny list, and credits the OriginIsland protocol work this toolkit also ports.",
+          "tags": ["originisland", "originos", "notifications", "media"]
+        },
+        {
+          "name": "Smart Island",
+          "repo": "agupta07505/SmartIsland",
+          "url": "https://github.com/agupta07505/SmartIsland",
+          "access": "no-root",
+          "description": "Open-source dynamic island for Android 8+ under GPLv3. Shows notifications, media, calls, timers and charging around the camera cutout, plus a clock or network speed when nothing is happening. Everything stays on the device.",
+          "tags": ["dynamic-island", "overlay", "notifications", "gpl"]
+        },
+        {
+          "name": "Dynamic Island for Android",
+          "repo": "ajitpal/dynamic-island-android",
+          "url": "https://github.com/ajitpal/dynamic-island-android",
+          "access": "no-root",
+          "description": "MIT-licensed island for Android 12+ that asks for no internet permission at all: music, calls, timers, message previews with quick reply, live scores and deliveries. It shrinks back into the camera hole when idle.",
+          "tags": ["dynamic-island", "android12", "no-internet", "mit"]
+        },
+        {
+          "name": "OmniLand",
+          "repo": "andrasulthan-alt/OmniLand",
+          "url": "https://github.com/andrasulthan-alt/OmniLand",
+          "access": "no-root",
+          "description": "Fork of NothingLand that aims at any Android phone rather than Nothing's own hardware: calls, timers, downloads, music and notifications in a pill around the front camera, with signed releases.",
+          "tags": ["dynamic-island", "overlay", "fork"]
+        },
+        {
+          "name": "LiveBridge",
+          "repo": "appsfolder/livebridge",
+          "url": "https://github.com/appsfolder/livebridge",
+          "access": "no-root",
+          "description": "Turns progress notifications (taxi, delivery, food orders, weather) into Live Updates, with OTP extraction, per-app presentation overrides and optional Xiaomi Hyper Island support. A Flutter companion, not a replacement for the island tab in this toolkit.",
+          "tags": ["live-updates", "dynamic-island", "notifications", "hyperisland"]
         }
       ]
     }

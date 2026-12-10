@@ -111,7 +111,7 @@
     <string name="prefs_row_advanced">Outils avancés</string>
     <string name="prefs_row_advanced_desc">Affiche la console de commandes et les raccourcis vers les écrans cachés d\'Android. Rien d\'autre ne change tant que c\'est désactivé.</string>
     <string name="prefs_group_widgets">Composants d\'écran d\'accueil</string>
-    <string name="prefs_group_widgets_caption">Deux composants atomiques sont fournis : une tuile 2×2 de rafraîchissement et une tuile 4×2 d\'état. Ajoutez-les depuis le sélecteur de widgets de votre lanceur — aucun réglage ici.</string>
+    <string name="prefs_group_widgets_caption">Cinq composants atomiques sont fournis : une tuile 2×2 de rafraîchissement, une rangée 4×1 d\'actions rapides, une tuile 4×2 d\'état, une tuile 4×2 de raccourcis et une tuile 4×2 de notifications. Ajoutez-les depuis le sélecteur de widgets de votre lanceur — aucun réglage ici.</string>
     <string name="prefs_row_refresh_tile">Tuile de fréquence d\'affichage</string>
     <string name="prefs_row_refresh_tile_desc">Épingle la dalle à son maximum, ou la rend au système, d\'un seul geste et sans Shizuku.</string>
 

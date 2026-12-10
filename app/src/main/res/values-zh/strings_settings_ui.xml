@@ -111,7 +111,7 @@
     <string name="prefs_row_advanced">高级工具</string>
     <string name="prefs_row_advanced_desc">显示命令控制台以及通往 Android 隐藏页面的快捷方式。关闭时其他一切不变。</string>
     <string name="prefs_group_widgets">桌面组件</string>
-    <string name="prefs_group_widgets_caption">应用自带两个原子组件：一个 2×2 刷新率磁贴和一个 4×2 状态磁贴。请在桌面的小组件选择器中添加 —— 此处无需设置。</string>
+    <string name="prefs_group_widgets_caption">应用自带五个原子组件：2×2 刷新率磁贴、4×1 快捷操作行、4×2 状态磁贴、4×2 快捷入口磁贴和 4×2 通知磁贴。请在桌面的小组件选择器中添加 —— 此处无需设置。</string>
     <string name="prefs_row_refresh_tile">刷新率磁贴</string>
     <string name="prefs_row_refresh_tile_desc">一键把屏幕锁定在最高刷新率，或交还系统，无需 Shizuku。</string>
 

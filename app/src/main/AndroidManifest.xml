@@ -40,6 +40,20 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="QueryAllPackagesPermission" />
 
+    <!--
+      The notifications + toggles tile.
+
+      ACCESS_NOTIFICATION_POLICY is a special access the user grants in
+      Settings (Notifications → Do not disturb access); without it the tile
+      opens that screen instead of pretending the switch moved.
+      ACCESS_WIFI_STATE is install-time and read-only: the tile needs the
+      radio state to draw the Wi-Fi chip.
+      EXPAND_STATUS_BAR is install-time too; it lets the tile open the shade.
+    -->
+    <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+
     <!-- Long-running overlay and per-app refresh watcher. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
@@ -223,6 +237,25 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_shortcuts_info" />
+        </receiver>
+
+        <!--
+          The 4×2 notifications + toggles tile.
+
+          Its notification line reads the listener's in-memory digest, so it
+          needs notification access to say anything; the torch, Wi-Fi and shade
+          chips work without it.
+        -->
+        <receiver
+            android:name=".widget.NotifWidgetProvider"
+            android:exported="false"
+            android:label="@string/widget_notif_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_notif_info" />
         </receiver>
 
         <!--

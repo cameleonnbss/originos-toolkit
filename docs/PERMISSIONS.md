@@ -14,6 +14,9 @@ This is the complete permission set of the Android app. It is **locked**: the CI
 | `android.permission.FOREGROUND_SERVICE` | Keep the overlay and the refresh watcher alive while you use other apps. | both services | Structural |
 | `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` | Android 14+ requires a declared type for these two services. | both services | Structural |
 | `android.permission.POST_NOTIFICATIONS` | Show the foreground-service notification on Android 13+. | both services | Yes — the services run silently if denied |
+| `android.permission.ACCESS_NOTIFICATION_POLICY` | Turn do not disturb on and off from the notifications tile. | `Toggles` | Yes — that chip opens the system grant screen until it is allowed |
+| `android.permission.ACCESS_WIFI_STATE` | Read whether Wi-Fi is on, so the tile can draw the real state instead of guessing. | `Toggles` | No, but it is install-time and read-only |
+| `android.permission.EXPAND_STATUS_BAR` | Open the notification shade from the tile, which is what a notifications tile is for. | `Toggles` | No, but it is install-time and asks for no dialog |
 | `moe.shizuku.manager.permission.API_V23` | Speak to Shizuku's binder API. | `ShizukuShell` | Required for any tweak |
 | notification access (user grant, not a `uses-permission`) | Read the notifications of the apps the user picked on the Island tab, to re-post them as island casts. The listener service requires `android.permission.BIND_NOTIFICATION_LISTENER_SERVICE`, which only the system can hold. | `IslandCastListener` | Yes — everything else works without it; the grant is requested from the Island tab |
 

@@ -116,7 +116,7 @@
     <string name="prefs_row_advanced">Advanced tools</string>
     <string name="prefs_row_advanced_desc">Show the command console and the shortcuts to Android\'s hidden screens. Nothing else changes while this is off.</string>
     <string name="prefs_group_widgets">Home-screen components</string>
-    <string name="prefs_group_widgets_caption">Two atomic components ship with the app: a 2×2 refresh tile and a 4×2 status tile. Add them from your launcher\'s widget picker — no setting needed here.</string>
+    <string name="prefs_group_widgets_caption">Five atomic components ship with the app: a 2×2 refresh tile, a 4×1 quick-actions row, a 4×2 status tile, a 4×2 shortcuts tile and a 4×2 notifications tile. Add them from your launcher\'s widget picker — no setting needed here.</string>
     <string name="prefs_row_refresh_tile">Refresh rate tile</string>
     <string name="prefs_row_refresh_tile_desc">Pin the panel at its maximum, or hand it back to the system, with one tap and no Shizuku.</string>
 

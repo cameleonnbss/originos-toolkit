@@ -74,10 +74,10 @@ whichever device you have.
 Full command-level reference: **[docs/TWEAKS.md](docs/TWEAKS.md)** (generated from the catalog).
 
 ### Home-screen components
-Three tiles ship with the app: a 2×2 refresh-rate switch, a 4×2 status tile, and a 4×1
-*Quick actions* row — cap at 60 Hz, pin at the panel maximum, undo the last change. Every
-tap goes through the same engine and the same revert journal as the app, and all three
-follow the theme you picked.
+Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions* row — cap at
+60 Hz, pin at the panel maximum, undo the last change — a 4×2 status tile, a 4×2 shortcuts
+tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same engine and
+the same revert journal as the app, and all five follow the theme you picked.
 
 ### Three looks, and an icon you can change
 **Settings → Appearance** switches between *OriginOS* (the original G2 shapes and hairline
@@ -166,7 +166,7 @@ documents the whole protocol and its limits.
 
 ### Home-screen components, cut like the system's own
 
-Four *atomic components* — OriginOS's word for a home-screen widget — ship with the app:
+Five *atomic components* — OriginOS's word for a home-screen widget — ship with the app:
 
 - a **2×2 refresh-rate tile** that shows the panel maximum and pins or releases
   `force-max-refresh-rate` with one tap,
@@ -174,14 +174,20 @@ Four *atomic components* — OriginOS's word for a home-screen widget — ship w
   with a status line that reads the journal back,
 - a **4×2 status tile** with the model, the Android version, the density, the panel rate, the
   number of applied tweaks and the access level the app is running with, and
-- a **4×2 shortcuts tile** with one chip per daily screen: tweaks, island, refresh, debloat.
+- a **4×2 shortcuts tile** with one chip per daily screen: tweaks, island, refresh, debloat, and
+- a **4×2 notifications + toggles tile**: the newest notification, a live count, and one-tap
+  torch, do not disturb, Wi-Fi and notification-shade switches, all left-aligned.
 
 The refresh tile and the quick-actions row are a second door into the same engine, not a
 shortcut around it: a change is read, journalled and only then written, exactly as in the app,
 so a tap on the home screen reverts from **Settings → Revert journal** like anything else. All
-four are `RemoteViews` — no Glance, no extra dependency, no new permission — and they read only
-what an unprivileged app can read, so a widget never makes Shizuku wake up just to draw a label.
-The shortcuts tile reads nothing at all, so it can never show a stale number.
+five are `RemoteViews` — no Glance, no extra dependency — and none asks for a runtime
+permission. The notifications tile needs the same one-time notification access the Island tab
+uses to read a notification line, its do-not-disturb switch opens the standard special-access
+screen until that grant is given, and Wi-Fi toggles through Shizuku when it is up (otherwise
+the chip opens Android's own Wi-Fi panel). Widgets still read only what an unprivileged app can
+read, so a tile never makes Shizuku wake up just to draw a label. The shortcuts tile reads
+nothing at all, so it can never show a stale number.
 
 They are shaped the way the system shapes its own components, which is measured rather than
 copied by eye: see **[docs/ORIGINOS-LOOK.md](docs/ORIGINOS-LOOK.md)** for the plates, the pixel

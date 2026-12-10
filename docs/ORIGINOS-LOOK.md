@@ -128,12 +128,15 @@ under it. Both bars are transparent so the aura runs from the status bar to the 
 
 ### The home-screen components — `widget/`
 
-The app ships two *atomic components*, which is what OriginOS calls a home-screen widget:
+The app ships five *atomic components*, which is what OriginOS calls a home-screen widget:
 
 | Component | Size | What it does |
 | --- | --- | --- |
 | Refresh rate | 2×2 | Shows the panel maximum, and a chip that pins/releases `force-max-refresh-rate` through the engine — journal and all |
+| Quick actions | 4×1 | Cap at 60 Hz, pin at the panel maximum, undo the last journalled change |
 | Status | 4×2 | Model, Android version, density, panel rate, applied count, access level — read-only |
+| Shortcuts | 4×2 | Four doors: tweaks, island, refresh, debloat |
+| Notifications | 4×2 | Newest notification and count, plus torch, do-not-disturb, Wi-Fi and shade switches |
 
 They are `RemoteViews`, not Compose or Glance: a widget is inflated by the launcher, Compose
 cannot draw there, and Glance would add a dependency to a tree this project keeps deliberately

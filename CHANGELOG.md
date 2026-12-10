@@ -8,6 +8,38 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.6] — 2026-12-10
+
+The tile the home screen was missing: what just arrived, and the four switches
+you reach for most.
+
+### Added
+
+- **A 4×2 *Notifications & toggles* tile.** It shows the live notification count
+  and the newest notification (app name and title), and four one-tap switches:
+  **torch**, **do not disturb**, **Wi-Fi** and the **notification shade**. Every
+  label is left-aligned with a text inset, so the row reads as a panel rather
+  than four centred words.
+- The notification line is fed by the existing notification listener: the same
+  grant that casts apps to the island now also keeps a small in-memory digest
+  for the tile. Without the grant the tile says so and its tap opens the system
+  screen — it never shows an empty list as if there were no notifications.
+- Tapping the newest notification opens its source app; if that app has no
+  launcher entry, it opens the shade instead of doing nothing.
+- **Wi-Fi toggles itself through Shizuku** (*svc wifi enable/disable*). Without
+  Shizuku the same chip opens Android's Wi-Fi panel, so one tap still gets the
+  job done and the chip never claims a change that did not happen. Do not
+  disturb uses the standard policy grant, and the torch needs no permission.
+- **A Discover section for island projects.** Origin Isle, Smart Island,
+  Dynamic Island for Android, OmniLand and LiveBridge, each with its access
+  requirement, so the island tab is no longer the only place to learn what else
+  exists.
+
+### Changed
+
+- The notification digest is memory-only. A message can carry a one-time code,
+  and a home-screen tile is not a reason to write it to disk.
+
 ## [1.8.5] — 2026-12-09
 
 The pass that removes the last places where two texts could sit on one spot.

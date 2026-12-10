@@ -64,7 +64,7 @@ jobs:
       - name: Manifest guard
         run: |
           set -eu
-          allowed='SYSTEM_ALERT_WINDOW|WRITE_SETTINGS|PACKAGE_USAGE_STATS|QUERY_ALL_PACKAGES|FOREGROUND_SERVICE|FOREGROUND_SERVICE_SPECIAL_USE|POST_NOTIFICATIONS|API_V23'
+          allowed='SYSTEM_ALERT_WINDOW|WRITE_SETTINGS|PACKAGE_USAGE_STATS|QUERY_ALL_PACKAGES|FOREGROUND_SERVICE|FOREGROUND_SERVICE_SPECIAL_USE|POST_NOTIFICATIONS|ACCESS_NOTIFICATION_POLICY|ACCESS_WIFI_STATE|EXPAND_STATUS_BAR|API_V23'
           found=$(grep -o 'android:name="[^"]*"' app/src/main/AndroidManifest.xml \
             | sed 's/android:name="//;s/"//' \
             | grep -E '^android\.permission\.|^moe\.shizuku' || true)

@@ -7,10 +7,12 @@ import android.service.notification.StatusBarNotification
 import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.IslandRecast
+import dev.cameleonnbss.originostoolkit.core.NotificationDigest
 import dev.cameleonnbss.originostoolkit.core.OriginIsland
+import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
 
 /**
- * The island re-caster: picked apps' notifications ride the island.
+ * The island re-caster, and the source of the notifications home-screen tile.
  *
  * The flow is deliberately boring. Every incoming notification is matched
  * against the user's pick list; anything else is dropped without so much as a
@@ -34,13 +36,37 @@ class IslandCastListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         OriginIslandSender.ensureChannel(this)
+        // The listener is the only component that may read the active list, and
+        // it was just re-created: replace whatever the digest held rather than
+        // pretending an old entry is still in the shade.
+        runCatching { NotificationDigest.replaceAll(activeNotifications.orEmpty().toList()) }
+        WidgetUpdater.refreshNotifications(this)
+    }
+
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        // Access was revoked or the system unbound us. Clearing is the honest
+        // move: the tile must not keep showing message text it can no longer see.
+        NotificationDigest.clear()
+        WidgetUpdater.refreshNotifications(this)
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        // The home-screen tile has its own, much smaller, consumer of this data.
+        // It is updated for every app, not only the ones picked for the island —
+        // except this app's own foreground-service notifications, which would
+        // otherwise become the newest "notification" on the tile.
+        if (sbn.packageName != packageName) {
+            NotificationDigest.record(sbn)
+            WidgetUpdater.refreshNotifications(this)
+        }
         cast(sbn)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        NotificationDigest.remove(sbn)
+        WidgetUpdater.refreshNotifications(this)
+
         val manager = castManager() ?: return
         if (!manager.prefs.islandRecastEnabled) return
         if (sbn.packageName in manager.prefs.islandApps()) {

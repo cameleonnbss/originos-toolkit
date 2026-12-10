@@ -14,6 +14,8 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.FrameLock
+import dev.cameleonnbss.originostoolkit.core.IslandRecast
+import dev.cameleonnbss.originostoolkit.core.NotificationDigest
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -52,6 +54,15 @@ object WidgetUpdater {
     /** What [QuickActionsWidgetProvider] is allowed to receive. */
     val QUICK_ACTIONS = setOf(ACTION_QUICK_CAP, ACTION_QUICK_MAX, ACTION_QUICK_UNDO)
 
+    /** The notifications + toggles row: torch, DND, Wi-Fi, shade. */
+    const val ACTION_NOTIF_TORCH = "dev.cameleonnbss.originostoolkit.widget.NOTIF_TORCH"
+    const val ACTION_NOTIF_DND = "dev.cameleonnbss.originostoolkit.widget.NOTIF_DND"
+    const val ACTION_NOTIF_WIFI = "dev.cameleonnbss.originostoolkit.widget.NOTIF_WIFI"
+    const val ACTION_NOTIF_SHADE = "dev.cameleonnbss.originostoolkit.widget.NOTIF_SHADE"
+
+    /** What [NotifWidgetProvider] is allowed to receive. */
+    val NOTIF_ACTIONS = setOf(ACTION_NOTIF_TORCH, ACTION_NOTIF_DND, ACTION_NOTIF_WIFI, ACTION_NOTIF_SHADE)
+
     private const val REQUEST_TOGGLE = 91
     private const val REQUEST_OPEN_REFRESH = 92
     private const val REQUEST_OPEN_REFRESH_BLOCKED = 93
@@ -63,6 +74,13 @@ object WidgetUpdater {
     private const val REQUEST_OPEN_TWEAKS = 101
     private const val REQUEST_OPEN_ISLAND = 102
     private const val REQUEST_OPEN_DEBLOAT = 103
+    private const val REQUEST_OPEN_NOTIF = 110
+    private const val REQUEST_NOTIF_TORCH = 111
+    private const val REQUEST_NOTIF_DND = 112
+    private const val REQUEST_NOTIF_WIFI = 113
+    private const val REQUEST_NOTIF_SHADE = 114
+    private const val REQUEST_OPEN_NOTIF_SOURCE = 115
+    private const val REQUEST_OPEN_NOTIF_ACCESS = 116
 
     /** `FLAG_IMMUTABLE` is mandatory from API 31; nothing here is mutated later. */
     private const val FLAGS = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
@@ -75,6 +93,19 @@ object WidgetUpdater {
         update(context, ToolkitWidgetProvider::class.java, ::toolkitViews)
         update(context, QuickActionsWidgetProvider::class.java, ::quickViews)
         update(context, ShortcutsWidgetProvider::class.java, ::shortcutsViews)
+        refreshNotifications(context)
+    }
+
+    /**
+     * Redraws only the notifications tile.
+     *
+     * The notification listener calls this for every posted or removed
+     * notification. Rebuilding the other four tiles at that rate would be work
+     * for nothing, and `update` already returns before building anything when
+     * the tile is not placed.
+     */
+    fun refreshNotifications(context: Context) {
+        update(context, NotifWidgetProvider::class.java, ::notifViews)
     }
 
     /**
@@ -258,6 +289,115 @@ object WidgetUpdater {
         return views
     }
 
+    /**
+     * The 4×2 notifications + toggles tile.
+     *
+     * The notification block is honest about the one thing that can be missing:
+     * without notification access there is no list to read, so the tile says so
+     * and its tap opens the grant screen. The four switches stay live either
+     * way, because torch and the shade need no grant at all.
+     */
+    fun notifViews(context: Context): RemoteViews {
+        val access = notificationsGranted(context)
+        val latest = if (access) NotificationDigest.snapshot().firstOrNull() else null
+        val count = if (access) NotificationDigest.count() else 0
+
+        val views = RemoteViews(context.packageName, R.layout.widget_notif)
+        views.setInt(R.id.widget_notif_root, "setBackgroundResource", lookCard(context))
+        views.setTextViewText(R.id.widget_notif_count, if (access) count.toString() else UNKNOWN)
+        views.setTextColor(
+            R.id.widget_notif_count,
+            context.getColor(if (count > 0) R.color.widget_accent else R.color.widget_muted),
+        )
+
+        when {
+            !access -> {
+                views.setTextViewText(
+                    R.id.widget_notif_app,
+                    context.getString(R.string.widget_notif_access),
+                )
+                views.setTextViewText(
+                    R.id.widget_notif_headline,
+                    context.getString(R.string.widget_notif_access_hint),
+                )
+                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_muted))
+                views.setOnClickPendingIntent(
+                    R.id.widget_notif_latest,
+                    openNotificationAccess(context),
+                )
+            }
+
+            latest == null -> {
+                views.setTextViewText(R.id.widget_notif_app, "")
+                views.setTextViewText(
+                    R.id.widget_notif_headline,
+                    context.getString(R.string.widget_notif_empty),
+                )
+                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_muted))
+                views.setOnClickPendingIntent(R.id.widget_notif_latest, shade(context))
+            }
+
+            else -> {
+                views.setTextViewText(R.id.widget_notif_app, appLabel(context, latest.packageName))
+                views.setTextViewText(
+                    R.id.widget_notif_headline,
+                    latest.title.ifBlank { latest.text },
+                )
+                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_text))
+                views.setOnClickPendingIntent(
+                    R.id.widget_notif_latest,
+                    openNotification(context, latest.packageName),
+                )
+            }
+        }
+
+        bindChip(views, context, R.id.widget_notif_torch, Toggles.torchOn(context))
+        bindChip(views, context, R.id.widget_notif_dnd, Toggles.dndOn(context))
+        bindChip(views, context, R.id.widget_notif_wifi, Toggles.wifiOn(context) == true)
+        // The shade chip is a one-shot action, never "on".
+        bindChip(views, context, R.id.widget_notif_shade, false)
+
+        views.setOnClickPendingIntent(
+            R.id.widget_notif_torch,
+            notifAction(context, ACTION_NOTIF_TORCH, REQUEST_NOTIF_TORCH),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_notif_dnd,
+            if (Toggles.dndGranted(context)) {
+                notifAction(context, ACTION_NOTIF_DND, REQUEST_NOTIF_DND)
+            } else {
+                openDndAccess(context)
+            },
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_notif_wifi,
+            if (Toggles.canToggleWifi(context)) {
+                notifAction(context, ACTION_NOTIF_WIFI, REQUEST_NOTIF_WIFI)
+            } else {
+                openWifiPanel(context)
+            },
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_notif_shade,
+            notifAction(context, ACTION_NOTIF_SHADE, REQUEST_NOTIF_SHADE),
+        )
+        views.setOnClickPendingIntent(
+            R.id.widget_notif_root,
+            openApp(context, MainActivity.ROUTE_HOME, REQUEST_OPEN_NOTIF),
+        )
+        return views
+    }
+
+    /** Runs one chip of the notifications tile. */
+    fun performNotifAction(context: Context, action: String?) {
+        when (action) {
+            ACTION_NOTIF_TORCH -> Toggles.toggleTorch(context)
+            ACTION_NOTIF_DND -> Toggles.toggleDnd(context)
+            ACTION_NOTIF_WIFI -> Toggles.toggleWifi(context)
+            ACTION_NOTIF_SHADE -> Toggles.expandShade(context)
+        }
+    }
+
     fun toolkitViews(context: Context): RemoteViews {
         val state = toolkitState(context)
         val views = RemoteViews(context.packageName, R.layout.widget_toolkit)
@@ -345,6 +485,39 @@ object WidgetUpdater {
 
     // -- labels and intents ------------------------------------------------
 
+    /**
+     * Paints one switch: accent when it is on, quiet when it is off.
+     *
+     * State is carried by the fill so a glance is enough; the label stays the
+     * same, because swapping "Torch" for "Torch on" on a 9sp chip is how labels
+     * start truncating in the languages that need the room most.
+     */
+    private fun bindChip(views: RemoteViews, context: Context, id: Int, on: Boolean) {
+        views.setInt(
+            id,
+            "setBackgroundResource",
+            if (on) R.drawable.widget_action else R.drawable.widget_chip,
+        )
+        views.setTextColor(
+            id,
+            context.getColor(if (on) R.color.widget_action_text else R.color.widget_text),
+        )
+    }
+
+    /** The friendly app name for the notification line, never a blank. */
+    private fun appLabel(context: Context, packageName: String): String = runCatching {
+        val manager = context.packageManager
+        val info = manager.getApplicationInfo(packageName, 0)
+        manager.getApplicationLabel(info).toString()
+    }.getOrElse { packageName }
+
+    private fun notificationsGranted(context: Context): Boolean = IslandRecast.listenerEnabled(
+        runCatching {
+            Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners")
+        }.getOrNull(),
+        context.packageName,
+    )
+
     private fun chipLabel(context: Context, action: WidgetAction): String = when (action) {
         WidgetAction.APPLY -> context.getString(R.string.widget_refresh_action_pin)
         WidgetAction.REVERT -> context.getString(R.string.widget_refresh_action_unpin)
@@ -382,5 +555,49 @@ object WidgetUpdater {
             .putExtra(MainActivity.EXTRA_ROUTE, route)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
         return PendingIntent.getActivity(context, requestCode, intent, FLAGS)
+    }
+
+    private fun notifAction(context: Context, action: String, requestCode: Int): PendingIntent {
+        val intent = Intent(context, NotifWidgetProvider::class.java).setAction(action)
+        return PendingIntent.getBroadcast(context, requestCode, intent, FLAGS)
+    }
+
+    private fun shade(context: Context): PendingIntent = notifAction(
+        context,
+        ACTION_NOTIF_SHADE,
+        REQUEST_NOTIF_SHADE,
+    )
+
+    /**
+     * Opens the source app of the newest notification when it has a launcher
+     * entry, and the shade when it does not. A system alert with no activity is
+     * common enough that a dead tap would be noticeable.
+     */
+    private fun openNotification(context: Context, packageName: String): PendingIntent {
+        val launch = runCatching { context.packageManager.getLaunchIntentForPackage(packageName) }
+            .getOrNull()
+            ?: return shade(context)
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
+        return PendingIntent.getActivity(context, REQUEST_OPEN_NOTIF_SOURCE, launch, FLAGS)
+    }
+
+    private fun openNotificationAccess(context: Context): PendingIntent {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, REQUEST_OPEN_NOTIF_ACCESS, intent, FLAGS)
+    }
+
+    private fun openDndAccess(context: Context): PendingIntent {
+        val intent = Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, REQUEST_NOTIF_DND, intent, FLAGS)
+    }
+
+    /** One tap to Android's own Wi-Fi panel when the shell cannot toggle it. */
+    private fun openWifiPanel(context: Context): PendingIntent {
+        val intent = runCatching { Intent(Settings.Panel.ACTION_WIFI) }
+            .getOrElse { Intent(Settings.ACTION_WIFI_SETTINGS) }
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return PendingIntent.getActivity(context, REQUEST_NOTIF_WIFI, intent, FLAGS)
     }
 }
