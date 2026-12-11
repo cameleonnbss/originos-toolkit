@@ -155,6 +155,14 @@
     <string name="backup_restore_not_ours">That file is not an OriginOS Toolkit backup. Nothing was restored.</string>
     <string name="backup_restore_too_new">This backup comes from a newer version of the app. Update the app, then restore it. Nothing was changed.</string>
 
+    <!-- Diagnostics -->
+    <string name="diag_group_title">Diagnostics</string>
+    <string name="diag_group_caption">The phone, the access, the settings and the journal in one text, ready to paste into a GitHub issue. It has no account, serial number, IP address or notification content.</string>
+    <string name="diag_row_report">Copy a diagnostic report</string>
+    <string name="diag_row_report_desc">One tap copies a plain-text report. Review it before you paste it: it lists the app package names you set a refresh rate for.</string>
+    <string name="diag_copy_ok">Diagnostic report copied. Paste it into a GitHub issue.</string>
+    <string name="diag_copy_failed">The report could not be built or copied.</string>
+
     <!-- Maintenance -->
     <string name="prefs_journal_caption">The exact inverse of every change made from this app, captured before each write.</string>
     <string name="prefs_group_last_resort">Last resort</string>

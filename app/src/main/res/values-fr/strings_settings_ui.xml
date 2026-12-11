@@ -150,6 +150,14 @@
     <string name="backup_restore_not_ours">Ce fichier n\'est pas une sauvegarde OriginOS Toolkit. Rien n\'a été restauré.</string>
     <string name="backup_restore_too_new">Cette sauvegarde vient d\'une version plus récente de l\'app. Mettez l\'app à jour, puis restaurez-la. Rien n\'a été modifié.</string>
 
+    <!-- Diagnostic -->
+    <string name="diag_group_title">Diagnostic</string>
+    <string name="diag_group_caption">Le téléphone, les accès, les réglages et le journal en un seul texte, prêt à coller dans une issue GitHub. Il ne contient ni compte, ni numéro de série, ni adresse IP, ni contenu de notification.</string>
+    <string name="diag_row_report">Copier un rapport de diagnostic</string>
+    <string name="diag_row_report_desc">Un appui copie un rapport en texte brut. Relisez-le avant de le coller : il liste les noms de paquets des applis pour lesquelles vous avez fixé une fréquence.</string>
+    <string name="diag_copy_ok">Rapport de diagnostic copié. Collez-le dans une issue GitHub.</string>
+    <string name="diag_copy_failed">Le rapport n\'a pas pu être construit ou copié.</string>
+
     <!-- Maintenance -->
     <string name="prefs_journal_caption">L\'inverse exact de chaque modification faite depuis cette app, capturé avant chaque écriture.</string>
     <string name="prefs_group_last_resort">Dernier recours</string>

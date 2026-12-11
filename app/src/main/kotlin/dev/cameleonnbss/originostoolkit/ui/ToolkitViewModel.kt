@@ -13,6 +13,8 @@ import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
+import dev.cameleonnbss.originostoolkit.core.DiagnosticInput
+import dev.cameleonnbss.originostoolkit.core.Diagnostics
 import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
@@ -39,6 +41,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /** The command preview shown before anything runs. */
 data class PreviewState(val title: String, val commands: List<String>)
@@ -823,6 +828,43 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             BackupCodec.Reason.TOO_NEW -> context.getString(R.string.backup_restore_too_new)
         }
     }
+
+    // -- diagnostics -------------------------------------------------------
+
+    /**
+     * The text the Settings screen copies into a GitHub issue.
+     *
+     * The device snapshot comes from the last read rather than a new shell
+     * round trip: the button sits on a page that has already loaded it, and one
+     * tap must stay one quick tap. Every grant is read live, because a switch
+     * flipped in Android Settings since the last refresh is exactly the kind of
+     * fact a bug report needs.
+     */
+    fun diagnosticReport(): String = Diagnostics.build(
+        DiagnosticInput(
+            appVersion = BuildConfig.VERSION_NAME,
+            appVersionCode = BuildConfig.VERSION_CODE,
+            generatedAt = SimpleDateFormat("yyyy-MM-dd HH:mm z", Locale.US).format(Date()),
+            device = _state.value.snapshot ?: DeviceSnapshot(),
+            currentHz = _state.value.currentRefreshRate ?: container.currentRefreshRate(),
+            supportedHz = _state.value.supportedRates.ifEmpty {
+                container.supportedRefreshRates()
+            },
+            shizuku = _state.value.shizuku,
+            runner = _state.value.runnerLabel,
+            level = _state.value.accessLevel,
+            helperError = _state.value.helperError,
+            writeSettings = _state.value.writeSettingsGranted,
+            usageAccess = SpecialAccess.hasUsageAccess(container.appContext),
+            overlayAccess = SpecialAccess.canDrawOverlays(container.appContext),
+            notificationAccess = SpecialAccess.hasNotificationAccess(container.appContext),
+            preferences = container.backup.currentPreferences(),
+            overlayEnabled = container.prefs.overlayEnabled,
+            frameLockHz = container.prefs.frameLockHz,
+            perAppRates = container.prefs.perAppRates(),
+            journal = container.engine.journal,
+        ),
+    )
 
     /** Shows one localised sentence in the snackbar. */
     fun note(@StringRes id: Int) {

@@ -1,5 +1,7 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
@@ -28,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Block
+import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
@@ -1077,6 +1080,28 @@ private fun MaintenancePane(
     }
 
     SectionGroup(
+        title = stringResource(R.string.diag_group_title),
+        caption = stringResource(R.string.diag_group_caption),
+    ) {
+        GroupRowLast(
+            title = stringResource(R.string.diag_row_report),
+            description = stringResource(R.string.diag_row_report_desc),
+            leading = { RowIcon(Icons.Filled.BugReport) },
+            trailing = {
+                TextButton(
+                    onClick = {
+                        val report = runCatching { viewModel.diagnosticReport() }.getOrNull()
+                        val copied = report != null && copyDiagnosticReport(context, report)
+                        viewModel.note(
+                            if (copied) R.string.diag_copy_ok else R.string.diag_copy_failed,
+                        )
+                    },
+                ) { Text(stringResource(R.string.action_copy)) }
+            },
+        )
+    }
+
+    SectionGroup(
         title = stringResource(R.string.journal_title),
         caption = stringResource(R.string.prefs_journal_caption),
     ) {
@@ -1211,6 +1236,17 @@ private fun writeBackupFile(context: android.content.Context, uri: Uri, text: St
             output.write(text.toByteArray(Charsets.UTF_8))
             output.flush()
         } != null
+    }.getOrDefault(false)
+
+/** Copies the report, returning false instead of throwing into the click. */
+private fun copyDiagnosticReport(context: android.content.Context, text: String): Boolean =
+    runCatching {
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+            ?: return@runCatching false
+        clipboard.setPrimaryClip(
+            ClipData.newPlainText(context.getString(R.string.diag_group_title), text),
+        )
+        true
     }.getOrDefault(false)
 
 /** Reads at most [MAX_BACKUP_BYTES]; `null` means unreadable or too large. */

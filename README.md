@@ -235,6 +235,20 @@ The file is versioned (`format: originos-toolkit-backup`, `version: 1`). A file 
 build is read tolerantly: a section it does not carry stays untouched. A file written by a
 newer build is refused whole instead of half-applied.
 
+### A diagnostic report, in one tap
+**Settings → Maintenance → Diagnostics** copies one plain-text report for a GitHub issue: the
+phone model, the Android, OriginOS and app versions, every access grant and the shell helper's
+state, the current settings and per-app rates, and the revert journal with its inverse
+commands.
+
+It reads as answers even when nothing is wrong — `granted`, `not running`, `none`, `not
+pinned` — so an issue never starts with blank sections. And it is built to leave the phone:
+no account, serial number, Android ID, IP address, notification content or build fingerprint,
+and no free-text journal note. App package names appear where they are the setting being
+reported, in the per-app rates and the journaled steps; the row says to review the report
+before pasting it. The report itself is English on purpose, so every report in the issue
+tracker reads the same.
+
 ### Built to be poked at
 Every list is searchable, and every search box clears in one tap. Tabs cross-fade rather than
 cut, results arrive as snackbars you can ignore instead of dialogs you must dismiss, and an

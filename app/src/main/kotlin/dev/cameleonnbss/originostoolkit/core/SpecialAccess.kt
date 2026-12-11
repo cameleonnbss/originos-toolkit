@@ -36,6 +36,20 @@ object SpecialAccess {
 
     fun usageAccessIntent(): Intent = Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)
 
+    /**
+     * Notification access, read the way the Island tab reads it.
+     *
+     * `enabled_notification_listeners` is a colon-separated list of flattened
+     * component names, so the parsing lives in [IslandRecast] where it is tested
+     * without Android. This is only the `ContentResolver` read.
+     */
+    fun hasNotificationAccess(context: Context): Boolean = runCatching {
+        IslandRecast.listenerEnabled(
+            Settings.Secure.getString(context.contentResolver, "enabled_notification_listeners"),
+            context.packageName,
+        )
+    }.getOrDefault(false)
+
     fun appDetailsIntent(context: Context): Intent = Intent(
         Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
         Uri.parse("package:${context.packageName}"),

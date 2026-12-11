@@ -8,6 +8,38 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.10.0] — 2026-12-11
+
+One button that says what this phone is, what it can do, and what you changed — with
+nothing personal in it.
+
+### Added
+
+- **A diagnostic report, copied in one tap.** Settings → Maintenance → Diagnostics builds
+  one plain-text report and puts it on the clipboard, ready to paste into a GitHub issue.
+  It has the model and the Android version, the app version and build, the OriginOS
+  version when it is readable, every access grant (Shizuku, *modify system settings*,
+  usage access, overlay, notification access), the shell mode and helper state, the
+  current settings, the per-app rates and the revert journal with its inverse commands.
+- The report is written to be read when nothing is wrong, not only when something is:
+  every fact carries a value (`granted`, `not running`, `none`, `not pinned`), an empty
+  journal says so in words, and no section is a blank heading.
+- **Built to leave the phone.** It carries no account, serial number, Android ID, IP
+  address, notification content or build fingerprint, and journal notes — free text that
+  a restored file could carry — are left out. Every value is flattened onto one line and
+  capped, so a crafted tweak name cannot forge a section. App package names stay where
+  they are the setting being reported (the per-app rates and the journaled steps); they
+  are app identifiers, not account or device identifiers, and the row says to review the
+  report before pasting it.
+- 11 JVM tests pin the shape and the redaction rules: healthy report, missing grants,
+  empty journal and empty rates, OriginOS read without a guess, note suppression,
+  fingerprint suppression, newline flattening, and the 25-row and 4-step caps.
+
+### Changed
+
+- `SpecialAccess` now reports notification access, read through the same
+  colon-separated-list parser the Island tab and the notifications tile use.
+
 ## [1.9.0] — 2026-12-11
 
 Your choices now survive a wipe, and a file from an older build cannot break them.
