@@ -7,6 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.provider.Settings
+import android.text.format.DateUtils
+import android.view.View
 import android.widget.RemoteViews
 import dev.cameleonnbss.originostoolkit.MainActivity
 import dev.cameleonnbss.originostoolkit.OriginOsApp
@@ -304,7 +306,7 @@ object WidgetUpdater {
 
         val views = RemoteViews(context.packageName, R.layout.widget_notif)
         views.setInt(R.id.widget_notif_root, "setBackgroundResource", lookCard(context))
-        views.setTextViewText(R.id.widget_notif_count, if (access) count.toString() else UNKNOWN)
+        views.setTextViewText(R.id.widget_notif_count, if (access) countText(count) else UNKNOWN)
         views.setTextColor(
             R.id.widget_notif_count,
             context.getColor(if (count > 0) R.color.widget_accent else R.color.widget_muted),
@@ -312,10 +314,8 @@ object WidgetUpdater {
 
         when {
             !access -> {
-                views.setTextViewText(
-                    R.id.widget_notif_app,
-                    context.getString(R.string.widget_notif_access),
-                )
+                showAppLine(views, context.getString(R.string.widget_notif_access), age = null)
+                hideBody(views)
                 views.setTextViewText(
                     R.id.widget_notif_headline,
                     context.getString(R.string.widget_notif_access_hint),
@@ -328,7 +328,9 @@ object WidgetUpdater {
             }
 
             latest == null -> {
-                views.setTextViewText(R.id.widget_notif_app, "")
+                // Nothing to attribute and no age to print: the one line says it all.
+                hideAppLine(views)
+                hideBody(views)
                 views.setTextViewText(
                     R.id.widget_notif_headline,
                     context.getString(R.string.widget_notif_empty),
@@ -338,12 +340,18 @@ object WidgetUpdater {
             }
 
             else -> {
-                views.setTextViewText(R.id.widget_notif_app, appLabel(context, latest.packageName))
-                views.setTextViewText(
-                    R.id.widget_notif_headline,
-                    latest.title.ifBlank { latest.text },
-                )
+                val headline = latest.title.ifBlank { latest.text }
+                showAppLine(views, appLabel(context, latest.packageName), ageText(context, latest.postedAt))
+                views.setTextViewText(R.id.widget_notif_headline, headline)
                 views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_text))
+                // The body repeats the title when a notification has one and nothing
+                // else; printing it twice would look like the doubled text again.
+                val body = if (latest.title.isBlank() || latest.text == headline) "" else latest.text
+                views.setTextViewText(R.id.widget_notif_text, body)
+                views.setViewVisibility(
+                    R.id.widget_notif_text,
+                    if (body.isBlank()) View.GONE else View.VISIBLE,
+                )
                 views.setOnClickPendingIntent(
                     R.id.widget_notif_latest,
                     openNotification(context, latest.packageName),
@@ -510,6 +518,44 @@ object WidgetUpdater {
         val info = manager.getApplicationInfo(packageName, 0)
         manager.getApplicationLabel(info).toString()
     }.getOrElse { packageName }
+
+    /** The source app and how fresh the notification is, on the muted line. */
+    private fun showAppLine(views: RemoteViews, label: String, age: String?) {
+        views.setViewVisibility(R.id.widget_notif_app, View.VISIBLE)
+        views.setTextViewText(R.id.widget_notif_app, label)
+        views.setTextViewText(R.id.widget_notif_age, age.orEmpty())
+        views.setViewVisibility(
+            R.id.widget_notif_age,
+            if (age.isNullOrBlank()) View.GONE else View.VISIBLE,
+        )
+    }
+
+    private fun hideAppLine(views: RemoteViews) {
+        views.setViewVisibility(R.id.widget_notif_app, View.GONE)
+        views.setViewVisibility(R.id.widget_notif_age, View.GONE)
+    }
+
+    private fun hideBody(views: RemoteViews) {
+        views.setTextViewText(R.id.widget_notif_text, "")
+        views.setViewVisibility(R.id.widget_notif_text, View.GONE)
+    }
+
+    /**
+     * "now" under a minute, then Android's own abbreviated relative span
+     * ("3 min. ago", "il y a 3 min") so the line is short and translated.
+     */
+    private fun ageText(context: Context, postedAt: Long): String {
+        val now = System.currentTimeMillis()
+        if (now - postedAt < DateUtils.MINUTE_IN_MILLIS) {
+            return context.getString(R.string.widget_notif_now)
+        }
+        return DateUtils.getRelativeTimeSpanString(
+            postedAt,
+            now,
+            DateUtils.MINUTE_IN_MILLIS,
+            DateUtils.FORMAT_ABBREV_RELATIVE,
+        ).toString()
+    }
 
     private fun notificationsGranted(context: Context): Boolean = IslandRecast.listenerEnabled(
         runCatching {

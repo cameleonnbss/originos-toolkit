@@ -17,7 +17,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/widget_card"
     android:orientation="vertical"
-    android:padding="10dp">
+    android:padding="8dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -53,20 +53,39 @@
         android:id="@+id/widget_notif_latest"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="3dp"
+        android:layout_marginTop="2dp"
         android:layout_weight="1"
         android:gravity="top"
         android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/widget_notif_app"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:textColor="@color/widget_muted"
-            android:textSize="10sp"
-            tools:text="Messages" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/widget_notif_app"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="9sp"
+                tools:text="Messages" />
+
+            <TextView
+                android:id="@+id/widget_notif_age"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/widget_muted"
+                android:textSize="9sp"
+                tools:text="3 min. ago" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/widget_notif_headline"
@@ -77,13 +96,30 @@
             android:textColor="@color/widget_text"
             android:textSize="12sp"
             android:textStyle="bold"
-            tools:text="Camille — see you at 19:30" />
+            tools:text="Camille" />
+
+        <!--
+          The message itself. A title alone says who wrote, not what was said;
+          this is the line the tile exists for. Hidden when the notification has
+          no body or repeats its title.
+        -->
+        <TextView
+            android:id="@+id/widget_notif_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textColor="@color/widget_muted"
+            android:textSize="10sp"
+            android:visibility="gone"
+            tools:text="See you at 19:30, I booked the table."
+            tools:visibility="visible" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="34dp"
-        android:layout_marginTop="6dp"
+        android:layout_height="32dp"
+        android:layout_marginTop="4dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
@@ -91,14 +127,14 @@
             android:id="@+id/widget_notif_torch"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip"
             android:ellipsize="end"
             android:gravity="center_vertical|start"
             android:maxLines="1"
-            android:paddingStart="9dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="3dp"
             android:text="@string/widget_notif_torch"
             android:textAllCaps="true"
             android:textColor="@color/widget_text"
@@ -109,14 +145,14 @@
             android:id="@+id/widget_notif_dnd"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip"
             android:ellipsize="end"
             android:gravity="center_vertical|start"
             android:maxLines="1"
-            android:paddingStart="9dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="3dp"
             android:text="@string/widget_notif_dnd"
             android:textAllCaps="true"
             android:textColor="@color/widget_text"
@@ -127,14 +163,14 @@
             android:id="@+id/widget_notif_wifi"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_marginEnd="5dp"
+            android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_chip"
             android:ellipsize="end"
             android:gravity="center_vertical|start"
             android:maxLines="1"
-            android:paddingStart="9dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="3dp"
             android:text="@string/widget_notif_wifi"
             android:textAllCaps="true"
             android:textColor="@color/widget_text"
@@ -150,8 +186,8 @@
             android:ellipsize="end"
             android:gravity="center_vertical|start"
             android:maxLines="1"
-            android:paddingStart="9dp"
-            android:paddingEnd="4dp"
+            android:paddingStart="8dp"
+            android:paddingEnd="3dp"
             android:text="@string/widget_notif_shade"
             android:textAllCaps="true"
             android:textColor="@color/widget_text"

@@ -142,7 +142,7 @@
     <string name="widget_quick_status_max">最高</string>
     <!-- 4×2 通知与开关组件。 -->
     <string name="widget_notif_title">通知</string>
-    <string name="widget_notif_description">最近一条通知、实时数量，以及四个一键开关：手电筒、免打扰、Wi-Fi 和通知栏。</string>
+    <string name="widget_notif_description">最近一条通知（应用、标题、内容和时间）、实时数量，以及四个一键开关：手电筒、免打扰、Wi-Fi 和通知栏。</string>
     <string name="widget_notif_empty">没有新通知</string>
     <string name="widget_notif_access">需要通知访问权限</string>
     <string name="widget_notif_access_hint">点按以授予权限</string>
@@ -150,6 +150,7 @@
     <string name="widget_notif_dnd">免打扰</string>
     <string name="widget_notif_wifi">Wi-Fi</string>
     <string name="widget_notif_shade">通知栏</string>
+    <string name="widget_notif_now">刚刚</string>
     <string name="widget_shortcuts_title">快捷入口</string>
     <string name="widget_shortcuts_description">四个入口：调校、灵动岛、刷新率和精简。</string>
     <string name="vm_panic_done">显示参数已恢复，%1$d 项调整已回滚。</string>

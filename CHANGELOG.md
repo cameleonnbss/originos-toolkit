@@ -8,6 +8,30 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.7] — 2026-12-11
+
+The notifications tile now shows the message, not only who sent it.
+
+### Added
+
+- The tile prints the notification **body** under its title, and **how long ago**
+  it arrived ("now", "3 min. ago") next to the source app. A title alone says
+  who wrote; the body is what "what did I miss?" actually asks.
+- The **do-not-disturb chip follows** changes made from Quick Settings. The
+  notification listener reports interruption-filter changes, so the two controls
+  cannot disagree.
+
+### Changed
+
+- The count badge stops at **99+**, so a busy day cannot widen the header past
+  the tile on a narrow 4×2 cell.
+- Tighter spacing keeps the extra body line inside the tile; the switches stay
+  at the bottom and are never the part that gets clipped.
+
+### Fixed
+
+- An empty tile no longer leaves a blank app line above "No new notifications".
+
 ## [1.8.6] — 2026-12-10
 
 The tile the home screen was missing: what just arrived, and the four switches

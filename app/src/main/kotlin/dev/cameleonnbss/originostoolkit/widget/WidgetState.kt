@@ -112,6 +112,19 @@ data class ToolkitWidgetState(
 const val UNKNOWN = "—"
 
 /**
+ * The notification badge: two digits at most, then `99+`.
+ *
+ * A four-digit count would push the header line wider than the tile on the
+ * narrow 4×2 cells some launchers give a widget, and nobody reads the exact
+ * number past a hundred — "a lot" is the message.
+ */
+fun countText(count: Int): String = when {
+    count <= 0 -> "0"
+    count > 99 -> "99+"
+    else -> count.toString()
+}
+
+/**
  * Refresh rates are floats in Android's settings and in the display modes —
  * `120.0`, `59.94`, `165.0` — and no one wants to read `120.0 Hz` on a home
  * screen tile. A whole number is printed as one; anything genuinely fractional

@@ -133,7 +133,7 @@
     <string name="widget_quick_status_max">max</string>
     <!-- La tuile 4×2 notifications + bascules. -->
     <string name="widget_notif_title">Notifications</string>
-    <string name="widget_notif_description">Votre dernière notification, un compteur en direct et quatre bascules d’un geste : torche, silence, Wi-Fi et volet des notifications.</string>
+    <string name="widget_notif_description">Votre dernière notification — appli, titre, message et ancienneté —, un compteur en direct et quatre bascules d’un geste : torche, silence, Wi-Fi et volet des notifications.</string>
     <string name="widget_notif_empty">Aucune nouvelle notification</string>
     <string name="widget_notif_access">Accès aux notifications requis</string>
     <string name="widget_notif_access_hint">Touchez pour accorder l’accès</string>
@@ -141,6 +141,7 @@
     <string name="widget_notif_dnd">Silence</string>
     <string name="widget_notif_wifi">Wi-Fi</string>
     <string name="widget_notif_shade">Volet</string>
+    <string name="widget_notif_now">à l’instant</string>
     <string name="widget_shortcuts_title">Raccourcis</string>
     <string name="widget_shortcuts_description">Quatre portes : réglages, île, fréquence d’affichage et débloat.</string>
     <string name="vm_panic_done">Métriques d\'affichage restaurées et %1$d réglage(s) annulé(s).</string>

@@ -51,6 +51,15 @@ class IslandCastListener : NotificationListenerService() {
         WidgetUpdater.refreshNotifications(this)
     }
 
+    /**
+     * Do not disturb can be switched from Quick Settings as well as from the
+     * tile. This callback keeps the DND chip truthful in both directions.
+     */
+    override fun onInterruptionFilterChanged(interruptionFilter: Int) {
+        super.onInterruptionFilterChanged(interruptionFilter)
+        WidgetUpdater.refreshNotifications(this)
+    }
+
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         // The home-screen tile has its own, much smaller, consumer of this data.
         // It is updated for every app, not only the ones picked for the island —

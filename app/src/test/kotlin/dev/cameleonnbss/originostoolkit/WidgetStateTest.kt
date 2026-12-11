@@ -7,6 +7,7 @@ import dev.cameleonnbss.originostoolkit.widget.RefreshWidgetState
 import dev.cameleonnbss.originostoolkit.widget.ToolkitWidgetState
 import dev.cameleonnbss.originostoolkit.widget.UNKNOWN
 import dev.cameleonnbss.originostoolkit.widget.WidgetAction
+import dev.cameleonnbss.originostoolkit.widget.countText
 import dev.cameleonnbss.originostoolkit.widget.hzText
 import dev.cameleonnbss.originostoolkit.widget.parseHz
 import org.junit.Assert.assertEquals
@@ -121,6 +122,15 @@ class WidgetStateTest {
     fun `the min line follows the setting`() {
         assertEquals("60", state(min = "60.0").minText)
         assertEquals("59.94", state(min = "59.94").minText)
+    }
+
+    @Test
+    fun `the notification badge stops at two digits`() {
+        assertEquals("0", countText(0))
+        assertEquals("1", countText(1))
+        assertEquals("99", countText(99))
+        assertEquals("99+", countText(100))
+        assertEquals("99+", countText(4321))
     }
 
     @Test
