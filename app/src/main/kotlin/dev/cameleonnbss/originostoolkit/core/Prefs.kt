@@ -36,6 +36,13 @@ class Prefs(context: Context) {
         get() = bool(KEY_OVERLAY, false)
         set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
 
+    /**
+     * What the user asked for, not whether the process is alive right now.
+     *
+     * A foreground service does not survive a reboot or a force-stop, so this
+     * stays true across one; `MainActivity.onStart` starts the watcher again
+     * when the user next opens the app. Only the switch clears it.
+     */
     var refreshWatcherEnabled: Boolean
         get() = bool(KEY_WATCHER, false)
         set(value) = prefs.edit().putBoolean(KEY_WATCHER, value).apply()

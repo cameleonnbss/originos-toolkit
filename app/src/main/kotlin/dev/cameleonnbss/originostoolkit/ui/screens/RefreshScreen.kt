@@ -203,8 +203,11 @@ fun RefreshScreen(
             GroupRowLast(
                 title = stringResource(R.string.refresh_watcher_row),
                 description = when {
-                    state.watcherEnabled -> stringResource(R.string.refresh_watcher_running)
+                    // A watcher that cannot write is not doing its job, so the
+                    // missing grant is the more useful sentence even when the
+                    // switch is on.
                     !state.canWrite -> stringResource(R.string.refresh_watcher_needs_write)
+                    state.watcherEnabled -> stringResource(R.string.refresh_watcher_running)
                     else -> stringResource(R.string.refresh_watcher_off)
                 },
                 trailing = {

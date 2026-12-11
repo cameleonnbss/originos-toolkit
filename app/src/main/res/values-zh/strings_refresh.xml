@@ -23,6 +23,10 @@
     <string name="refresh_watcher_row">跟随前台应用</string>
     <string name="refresh_watcher_running">运行中。</string>
     <string name="refresh_watcher_needs_write">需要 Shizuku 或系统设置授权。</string>
+    <string name="refresh_watcher_paused_title">逐应用监视已暂停</string>
+    <string name="refresh_watcher_paused_text">屏幕已关闭。已恢复原始刷新率，唤醒后继续监视。</string>
+    <string name="refresh_watcher_no_write_title">需要写入授权</string>
+    <string name="refresh_watcher_no_write_text">请授予本应用“修改系统设置”权限，或启动 Shizuku。</string>
     <string name="refresh_per_app_title">按应用设置</string>
     <string name="refresh_per_app_caption">已固定 %1$d 个应用。</string>
     <string name="refresh_search_apps">搜索已安装的应用</string>

@@ -30,6 +30,10 @@
     <string name="refresh_watcher_row">Follow the foreground app</string>
     <string name="refresh_watcher_running">Running.</string>
     <string name="refresh_watcher_needs_write">Needs Shizuku or the system-settings grant.</string>
+    <string name="refresh_watcher_paused_title">Per-app watcher paused</string>
+    <string name="refresh_watcher_paused_text">The screen is off. Your rates are back and the watcher resumes on wake.</string>
+    <string name="refresh_watcher_no_write_title">Write access needed</string>
+    <string name="refresh_watcher_no_write_text">Grant “modify system settings” to this app, or start Shizuku.</string>
     <string name="refresh_per_app_title">Per-app overrides</string>
     <string name="refresh_per_app_caption">%1$d app(s) pinned.</string>
     <string name="refresh_search_apps">Search installed apps</string>

@@ -3,8 +3,11 @@ package dev.cameleonnbss.originostoolkit.service
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import androidx.core.app.NotificationCompat
+import dev.cameleonnbss.originostoolkit.MainActivity
 import dev.cameleonnbss.originostoolkit.R
 
 /**
@@ -50,6 +53,16 @@ object Notifications {
         .setSmallIcon(R.drawable.ic_notification)
         .setContentTitle(title)
         .setContentText(text)
+        // An ongoing notification is the app's only visible handle while it runs
+        // in the background; tapping it must do something.
+        .setContentIntent(
+            PendingIntent.getActivity(
+                context,
+                0,
+                Intent(context, MainActivity::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            ),
+        )
         .setOngoing(true)
         .setSilent(true)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)

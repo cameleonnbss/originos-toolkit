@@ -23,6 +23,10 @@
     <string name="refresh_watcher_row">Suivre l’appli au premier plan</string>
     <string name="refresh_watcher_running">En cours.</string>
     <string name="refresh_watcher_needs_write">Nécessite Shizuku ou l’autorisation sur les réglages système.</string>
+    <string name="refresh_watcher_paused_title">Surveillance en pause</string>
+    <string name="refresh_watcher_paused_text">L’écran est éteint. Vos fréquences d’origine sont rendues et la surveillance reprend au réveil.</string>
+    <string name="refresh_watcher_no_write_title">Autorisation d’écriture requise</string>
+    <string name="refresh_watcher_no_write_text">Accordez « modifier les réglages système » à cette appli, ou lancez Shizuku.</string>
     <string name="refresh_per_app_title">Réglages par appli</string>
     <string name="refresh_per_app_caption">%1$d appli(s) épinglée(s).</string>
     <string name="refresh_search_apps">Rechercher une appli installée</string>

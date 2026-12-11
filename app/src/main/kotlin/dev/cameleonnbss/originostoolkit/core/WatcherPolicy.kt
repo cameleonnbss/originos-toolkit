@@ -1,0 +1,55 @@
+package dev.cameleonnbss.originostoolkit.core
+
+/**
+ * What one poll of the per-app watcher should do.
+ *
+ * The service keeps the Android calls — usage log, shell writes, notification —
+ * and this keeps the decision, so the rules can be read in one place and pinned
+ * by JVM tests without a device.
+ */
+sealed interface WatcherStep {
+
+    /** Nothing to do: the display already shows what the policy wants. */
+    data object Idle : WatcherStep
+
+    /** Put back the values captured before the watcher started. */
+    data object Restore : WatcherStep
+
+    /** Pin [hz] for [packageName]. */
+    data class Apply(val packageName: String, val hz: Int) : WatcherStep
+}
+
+object WatcherPolicy {
+
+    /**
+     * One poll.
+     *
+     * [appliedHz] is 0 when nothing is pinned, which is also the state after a
+     * restore. [targetHz] is the rate configured for [foreground], or 0 when the
+     * app follows the system.
+     */
+    fun next(
+        screenOn: Boolean,
+        foreground: String?,
+        self: String,
+        appliedPackage: String?,
+        appliedHz: Int,
+        targetHz: Int,
+    ): WatcherStep {
+        // With the screen off nothing is drawn: a pinned rate buys nothing and
+        // the lock screen should not inherit the rate chosen for a game.
+        if (!screenOn) return if (appliedHz != 0) WatcherStep.Restore else WatcherStep.Idle
+
+        // The toolkit's own screen is not the app whose rate the user wants.
+        // Leaving the last app pinned until another one is known is deliberate:
+        // a momentarily unreadable usage log is not a reason to drop the rate.
+        if (foreground == null || foreground == self) return WatcherStep.Idle
+
+        if (targetHz <= 0) {
+            // "System default" for the app in front: give it back.
+            return if (appliedHz != 0) WatcherStep.Restore else WatcherStep.Idle
+        }
+        if (foreground == appliedPackage && appliedHz == targetHz) return WatcherStep.Idle
+        return WatcherStep.Apply(foreground, targetHz)
+    }
+}

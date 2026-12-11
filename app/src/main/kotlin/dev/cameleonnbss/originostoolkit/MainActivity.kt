@@ -16,8 +16,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
+import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
+import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
 import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.theme.AuraBackground
@@ -91,6 +93,28 @@ class MainActivity : ComponentActivity() {
                     )
                 }
             }
+        }
+    }
+
+    /**
+     * Puts the per-app watcher back on screen, because a foreground service does
+     * not survive a reboot, a force-stop or a low-memory kill.
+     *
+     * The preference records what the user asked for, so the switch had been
+     * able to say "on" over a watcher that was not running. Opening the app is
+     * the point where that can be checked and corrected. Nothing starts at
+     * boot: this still happens only because the user opened the app.
+     */
+    override fun onStart() {
+        super.onStart()
+        val prefs = (application as OriginOsApp).container.prefs
+        if (!prefs.refreshWatcherEnabled) return
+        if (SpecialAccess.hasUsageAccess(this)) {
+            runCatching { PerAppRefreshService.start(this) }
+        } else {
+            // Revoked from Android's settings: do not keep a switch on that
+            // points at a watcher which cannot see the foreground app.
+            prefs.refreshWatcherEnabled = false
         }
     }
 

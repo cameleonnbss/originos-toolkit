@@ -8,6 +8,43 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.8.8] — 2026-12-11
+
+The watcher now tells the truth, and gives the panel back when nobody is looking.
+
+### Fixed
+
+- **The per-app switch could say "on" over a watcher that was not running.** A
+  foreground service does not survive a reboot or a force-stop, but the
+  preference did, so the switch reported what the user had asked for as if it
+  were the current state. Opening the app now starts the watcher again when it
+  is wanted and usage access is still granted; if that grant was revoked, the
+  switch is cleared instead. Nothing starts at boot: this happens because the
+  user opened the app.
+- **The watcher no longer polls with the screen off.** Nothing is drawn then, so
+  a pinned rate bought nothing while the loop still queried the usage log every
+  2.5 s. Screen off now restores the values captured when the watcher started,
+  and screen on recaptures them and pins the app in front before the first
+  frame. A rate chosen for a game is therefore not left on the lock screen.
+- A service destroyed by Android no longer clears the user's choice: the
+  preference is cleared by the switch, not by a process ending.
+
+### Changed
+
+- Tapping either foreground-service notification opens the app instead of doing
+  nothing.
+- The watcher's remaining English sentences moved into the three string
+  catalogs, so its notification follows the interface language like the rest of
+  the app.
+- The Refresh tab reports a missing write grant before it reports "Running": a
+  watcher that cannot write is not doing its job.
+
+### Added
+
+- `WatcherPolicy`, the poll decision as a pure function — idle, restore, or
+  apply. Nine JVM tests pin the rules: screen off, own app, an app with no rate,
+  a changed rate, and an unchanged one.
+
 ## [1.8.7] — 2026-12-11
 
 The notifications tile now shows the message, not only who sent it.

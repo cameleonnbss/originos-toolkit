@@ -3,13 +3,18 @@ package dev.cameleonnbss.originostoolkit.service
 import android.app.Service
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.IBinder
+import android.os.PowerManager
 import androidx.core.content.ContextCompat
 import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.WatcherPolicy
+import dev.cameleonnbss.originostoolkit.core.WatcherStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -18,6 +23,8 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The headline feature: **per-app refresh rate**.
@@ -33,17 +40,62 @@ import kotlinx.coroutines.launch
  * value repeatedly by design, it keeps its own two originals in [Prefs] instead
  * of writing to the revert journal — the journal is for deliberate, one-off
  * changes you want to see listed and undo.
+ *
+ * The watcher stops working with the screen off. Nothing is drawn then, the
+ * original values go back, and the lock screen therefore never inherits the
+ * rate chosen for a game. It resumes on the screen-on broadcast, before the
+ * first frame the user can see.
  */
 class PerAppRefreshService : Service() {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Serialises polls and screen transitions, so a restore cannot be overtaken. */
+    private val gate = Mutex()
     private var pollJob: Job? = null
 
     private lateinit var container: AppContainer
     private var appliedPackage: String? = null
     private var appliedRate = 0
+    private var screenOn = true
+    private var screenReceiverRegistered = false
+
+    /**
+     * Screen on/off is a protected system broadcast, so a dynamic receiver sees
+     * it without any permission. Registered for the life of the service: the
+     * watcher lives in the foreground, it does not need a manifest entry.
+     */
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                Intent.ACTION_SCREEN_OFF -> setScreen(false)
+                Intent.ACTION_SCREEN_ON -> setScreen(true)
+            }
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onCreate() {
+        super.onCreate()
+        container = (application as OriginOsApp).container
+        screenOn = runCatching {
+            getSystemService(PowerManager::class.java)?.isInteractive ?: true
+        }.getOrDefault(true)
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_SCREEN_ON)
+            addAction(Intent.ACTION_SCREEN_OFF)
+        }
+        runCatching {
+            ContextCompat.registerReceiver(
+                this,
+                screenReceiver,
+                filter,
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+            screenReceiverRegistered = true
+        }
+    }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
@@ -51,7 +103,6 @@ class PerAppRefreshService : Service() {
             return START_NOT_STICKY
         }
 
-        container = (application as OriginOsApp).container
         container.prefs.refreshWatcherEnabled = true
 
         startForeground(
@@ -60,70 +111,96 @@ class PerAppRefreshService : Service() {
                 this,
                 Notifications.CHANNEL_REFRESH,
                 getString(R.string.refresh_watcher_on),
-                getString(R.string.refresh_watcher_on),
+                getString(
+                    if (screenOn) {
+                        R.string.refresh_watcher_on
+                    } else {
+                        R.string.refresh_watcher_paused_text
+                    },
+                ),
             ),
         )
 
         captureOriginals()
-        startPolling()
+        if (screenOn) {
+            startPolling()
+        } else {
+            notify(
+                getString(R.string.refresh_watcher_paused_title),
+                getString(R.string.refresh_watcher_paused_text),
+            )
+        }
         return START_STICKY
     }
 
     override fun onDestroy() {
         pollJob?.cancel()
+        if (screenReceiverRegistered) {
+            runCatching { unregisterReceiver(screenReceiver) }
+            screenReceiverRegistered = false
+        }
         scope.cancel()
         restoreOriginals()
-        if (::container.isInitialized) {
-            container.prefs.refreshWatcherEnabled = false
-        }
+        // The preference is the user's choice, not this process's lifetime. It
+        // is cleared by the switch, never here: Android may destroy a foreground
+        // service on its own, and that is not the user turning the watcher off.
         super.onDestroy()
     }
 
     // -- polling -----------------------------------------------------------
 
     private fun startPolling() {
-        if (pollJob?.isActive == true) return
+        if (!screenOn || pollJob?.isActive == true) return
         pollJob = scope.launch {
             while (isActive) {
-                runCatching { tick() }
+                gate.withLock { runCatching { tick() } }
                 delay(POLL_INTERVAL_MS)
             }
         }
     }
 
+    /** One poll. The caller holds [gate]. */
     private fun tick() {
         // Either route will do: Shizuku, or the settings grant. This used to
         // insist on Shizuku, which was simply wrong for a system-namespace key.
         if (!container.shell.canWrite) {
             notify(
-                "Write access needed",
-                "Grant \"modify system settings\" to this app, or start Shizuku.",
+                getString(R.string.refresh_watcher_no_write_title),
+                getString(R.string.refresh_watcher_no_write_text),
             )
             return
         }
 
-        val foreground = currentForegroundPackage() ?: return
-        if (foreground == packageName) return
+        val foreground = currentForegroundPackage()
+        val target = foreground?.let { app ->
+            container.prefs.perAppRates()[app] ?: container.prefs.defaultRefreshRate
+        } ?: 0
 
-        val rate = container.prefs.perAppRates()[foreground]
-            ?: container.prefs.defaultRefreshRate
-
-        if (rate <= 0) {
-            if (appliedRate != 0) {
+        when (
+            val step = WatcherPolicy.next(
+                screenOn = screenOn,
+                foreground = foreground,
+                self = packageName,
+                appliedPackage = appliedPackage,
+                appliedHz = appliedRate,
+                targetHz = target,
+            )
+        ) {
+            WatcherStep.Idle -> Unit
+            WatcherStep.Restore -> {
                 restoreOriginals()
                 appliedPackage = null
                 appliedRate = 0
-                notify(getString(R.string.refresh_watcher_on), getString(R.string.dash_system_default))
+                notify(
+                    getString(R.string.refresh_watcher_on),
+                    getString(R.string.dash_system_default),
+                )
             }
-            return
-        }
-
-        if (foreground == appliedPackage && rate == appliedRate) return
-
-        if (applyRate(rate)) {
-            appliedPackage = foreground
-            appliedRate = rate
-            notify(label(foreground), "$rate Hz")
+            is WatcherStep.Apply -> if (applyRate(step.hz)) {
+                appliedPackage = step.packageName
+                appliedRate = step.hz
+                notify(label(step.packageName), "${step.hz} Hz")
+            }
         }
     }
 
@@ -144,6 +221,42 @@ class PerAppRefreshService : Service() {
             }
         }
         return latest
+    }
+
+    // -- screen state ------------------------------------------------------
+
+    private fun setScreen(on: Boolean) {
+        if (screenOn == on) return
+        screenOn = on
+        scope.launch {
+            gate.withLock { if (on) resume() else pause() }
+        }
+    }
+
+    /** Screen off: stop polling and give the panel its own values back. */
+    private fun pause() {
+        pollJob?.cancel()
+        pollJob = null
+        if (appliedPackage != null || appliedRate != 0) {
+            restoreOriginals()
+            appliedPackage = null
+            appliedRate = 0
+        }
+        notify(
+            getString(R.string.refresh_watcher_paused_title),
+            getString(R.string.refresh_watcher_paused_text),
+        )
+    }
+
+    /** Screen on: read the originals again, then pin what is in front at once. */
+    private fun resume() {
+        if (!screenOn) return
+        captureOriginals()
+        notify(getString(R.string.refresh_watcher_on), getString(R.string.refresh_watcher_on))
+        startPolling()
+        // The next poll would wait 2.5 s; the first frame after unlock should
+        // already run at the right rate.
+        runCatching { tick() }
     }
 
     // -- writing -----------------------------------------------------------
@@ -189,7 +302,13 @@ class PerAppRefreshService : Service() {
     // -- notification ------------------------------------------------------
 
     private fun notify(title: String, text: String) {
-        Notifications.update(this, Notifications.ID_REFRESH, Notifications.CHANNEL_REFRESH, title, text)
+        Notifications.update(
+            this,
+            Notifications.ID_REFRESH,
+            Notifications.CHANNEL_REFRESH,
+            title,
+            text,
+        )
     }
 
     private fun label(pkg: String): String = runCatching {

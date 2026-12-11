@@ -57,7 +57,9 @@ OriginOS decides for you which apps may run above 60/90 Hz. This watcher decides
 pick a rate per app (or a default for everything), and it pins `peak_refresh_rate` /
 `min_refresh_rate` while that app is in the foreground, restoring your original values the
 moment you leave it. Rates are read from the panel itself, so 120/144/165 Hz all work on
-whichever device you have.
+whichever device you have. With the screen off the watcher rests and gives your originals
+back, so the lock screen never inherits a rate picked for a game; opening the app restarts
+the watcher if Android stopped it.
 
 ### 39 reversible tweaks across 8 categories
 | Category | What is in it |
