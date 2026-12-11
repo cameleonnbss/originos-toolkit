@@ -131,6 +131,25 @@
     <string name="prefs_row_docs">docs 目录</string>
     <string name="prefs_row_docs_desc">每个调校实际写入了什么，以及 OriginOS 外观说明。</string>
 
+    <!-- 备份 -->
+    <string name="backup_group_title">备份</string>
+    <string name="backup_group_caption">你的选择、逐应用刷新率和回退日志保存在一个 JSON 文件中。清除数据或重装应用不再会毁掉它们。</string>
+    <string name="backup_row_export">导出备份</string>
+    <string name="backup_row_export_desc">把你的设置保存到你选择的文件。无需权限：由系统文件选择器写入。</string>
+    <string name="backup_action_export">导出</string>
+    <string name="backup_row_restore">从文件恢复</string>
+    <string name="backup_row_restore_desc">文件中的设置会替换当前设置。逐应用刷新率和日志条目将被添加。外观和语言在重启后生效。</string>
+    <string name="backup_action_restore">恢复</string>
+    <string name="backup_confirm_title">恢复此备份？</string>
+    <string name="backup_confirm_body">文件中的设置会替换当前设置，逐应用刷新率和日志条目将被添加。不会删除任何内容。回退时日志会执行命令，因此请只恢复你自己导出的文件。</string>
+    <string name="backup_export_ok">备份已保存。</string>
+    <string name="backup_export_failed">备份未能保存。</string>
+    <string name="backup_restore_ok">备份已恢复：%1$d 项设置、%2$d 个应用刷新率、%3$d 条日志。</string>
+    <string name="backup_restore_read_failed">无法读取该文件。请选择你导出的 JSON 文件。</string>
+    <string name="backup_restore_not_json">该文件不是有效的 JSON，未恢复任何内容。</string>
+    <string name="backup_restore_not_ours">该文件不是 OriginOS Toolkit 备份，未恢复任何内容。</string>
+    <string name="backup_restore_too_new">此备份来自更新版本的应用。请先更新应用，再恢复它。未做任何更改。</string>
+
     <!-- 维护 -->
     <string name="prefs_journal_caption">本应用所做的每项更改的精确反向操作，在写入前就已记录。</string>
     <string name="prefs_group_last_resort">最后手段</string>

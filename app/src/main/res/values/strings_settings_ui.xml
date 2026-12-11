@@ -136,6 +136,25 @@
     <string name="prefs_row_docs">The docs folder</string>
     <string name="prefs_row_docs_desc">What every tweak actually writes, and the OriginOS look notes.</string>
 
+    <!-- Backup -->
+    <string name="backup_group_title">Backup</string>
+    <string name="backup_group_caption">Your choices, the per-app rates and the revert journal in one JSON file. A data wipe or a reinstall no longer destroys them.</string>
+    <string name="backup_row_export">Export a backup</string>
+    <string name="backup_row_export_desc">Saves your settings to a file you choose. No permission needed: the system picker does the writing.</string>
+    <string name="backup_action_export">Export</string>
+    <string name="backup_row_restore">Restore from a file</string>
+    <string name="backup_row_restore_desc">Settings in the file replace the current ones. App rates and journal rows are added. The look and the language apply after a restart.</string>
+    <string name="backup_action_restore">Restore</string>
+    <string name="backup_confirm_title">Restore this backup?</string>
+    <string name="backup_confirm_body">Settings from the file replace the current ones, and app rates and journal rows are added. Nothing is deleted. The journal can run commands when you revert, so restore only a file you exported yourself.</string>
+    <string name="backup_export_ok">Backup saved.</string>
+    <string name="backup_export_failed">The backup could not be saved.</string>
+    <string name="backup_restore_ok">Backup restored: %1$d setting(s), %2$d app rate(s) and %3$d journal row(s).</string>
+    <string name="backup_restore_read_failed">That file could not be read. Pick the JSON file you exported.</string>
+    <string name="backup_restore_not_json">That file is not valid JSON, so nothing was restored.</string>
+    <string name="backup_restore_not_ours">That file is not an OriginOS Toolkit backup. Nothing was restored.</string>
+    <string name="backup_restore_too_new">This backup comes from a newer version of the app. Update the app, then restore it. Nothing was changed.</string>
+
     <!-- Maintenance -->
     <string name="prefs_journal_caption">The exact inverse of every change made from this app, captured before each write.</string>
     <string name="prefs_group_last_resort">Last resort</string>

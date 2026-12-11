@@ -1,8 +1,11 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,6 +32,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DeveloperMode
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
@@ -51,6 +56,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,6 +89,9 @@ import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.theme.BrandSweep
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** The permission grants the Settings screen reports on. */
 data class PermissionsState(val overlay: Boolean, val usage: Boolean)
@@ -1011,6 +1020,62 @@ private fun MaintenancePane(
     onRevertAll: () -> Unit,
     onPanic: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // A file that is already in memory, waiting for the user to say yes.
+    var pendingRestore by remember { mutableStateOf<String?>(null) }
+
+    val exportLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val text = runCatching { viewModel.exportBackup() }.getOrNull()
+        if (text == null) {
+            viewModel.note(R.string.backup_export_failed)
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val written = withContext(Dispatchers.IO) { writeBackupFile(context, uri, text) }
+            viewModel.note(if (written) R.string.backup_export_ok else R.string.backup_export_failed)
+        }
+    }
+
+    val restoreLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val text = withContext(Dispatchers.IO) { readBackupFile(context, uri) }
+            if (text == null) viewModel.note(R.string.backup_restore_read_failed) else pendingRestore = text
+        }
+    }
+
+    SectionGroup(
+        title = stringResource(R.string.backup_group_title),
+        caption = stringResource(R.string.backup_group_caption),
+    ) {
+        GroupRow(
+            title = stringResource(R.string.backup_row_export),
+            description = stringResource(R.string.backup_row_export_desc),
+            leading = { RowIcon(Icons.Filled.FileDownload) },
+            trailing = {
+                TextButton(
+                    onClick = { exportLauncher.launch(suggestedBackupName(System.currentTimeMillis())) },
+                ) { Text(stringResource(R.string.backup_action_export)) }
+            },
+        )
+        GroupRowLast(
+            title = stringResource(R.string.backup_row_restore),
+            description = stringResource(R.string.backup_row_restore_desc),
+            leading = { RowIcon(Icons.Filled.FileUpload) },
+            trailing = {
+                TextButton(onClick = { restoreLauncher.launch(arrayOf("*/*")) }) {
+                    Text(stringResource(R.string.backup_action_restore))
+                }
+            },
+        )
+    }
+
     SectionGroup(
         title = stringResource(R.string.journal_title),
         caption = stringResource(R.string.prefs_journal_caption),
@@ -1039,6 +1104,20 @@ private fun MaintenancePane(
                 }
             }
         }
+    }
+
+    if (pendingRestore != null) {
+        ConfirmDialog(
+            title = stringResource(R.string.backup_confirm_title),
+            body = stringResource(R.string.backup_confirm_body),
+            confirmLabel = stringResource(R.string.backup_action_restore),
+            onConfirm = {
+                val raw = pendingRestore
+                pendingRestore = null
+                if (raw != null) viewModel.restoreBackup(raw)
+            },
+            onDismiss = { pendingRestore = null },
+        )
     }
 
     SectionGroup(
@@ -1107,3 +1186,47 @@ private fun AboutPane(onOpenUrl: (String) -> Unit) {
         )
     }
 }
+
+// ---------------------------------------------------------------------------
+// Backup files
+// ---------------------------------------------------------------------------
+
+/**
+ * Largest file a restore will read. A full backup is a few kilobytes, so this
+ * only stops a mis-picked video from being pulled into memory.
+ */
+private const val MAX_BACKUP_BYTES = 2 * 1024 * 1024
+
+/** `originos-toolkit-backup-2026-12-11.json`, offered in the save dialog. */
+private fun suggestedBackupName(now: Long): String {
+    val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+        .format(java.util.Date(now))
+    return "originos-toolkit-backup-$stamp.json"
+}
+
+/** Writes the backup through the document the user picked. */
+private fun writeBackupFile(context: android.content.Context, uri: Uri, text: String): Boolean =
+    runCatching {
+        context.contentResolver.openOutputStream(uri)?.use { output ->
+            output.write(text.toByteArray(Charsets.UTF_8))
+            output.flush()
+        } != null
+    }.getOrDefault(false)
+
+/** Reads at most [MAX_BACKUP_BYTES]; `null` means unreadable or too large. */
+private fun readBackupFile(context: android.content.Context, uri: Uri): String? =
+    runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            val buffer = ByteArray(8192)
+            val collected = java.io.ByteArrayOutputStream()
+            var total = 0
+            while (true) {
+                val read = input.read(buffer)
+                if (read <= 0) break
+                total += read
+                if (total > MAX_BACKUP_BYTES) return@use null
+                collected.write(buffer, 0, read)
+            }
+            collected.toString("UTF-8")
+        }
+    }.getOrNull()

@@ -69,8 +69,27 @@ class Prefs(context: Context) {
     fun setPerAppRate(packageName: String, rate: Int?) {
         val current = perAppRates().toMutableMap()
         if (rate == null || rate <= 0) current.remove(packageName) else current[packageName] = rate
+        writePerAppRates(current)
+    }
+
+    /**
+     * Adds the rates from a backup over the current ones.
+     *
+     * A merge, not a replace: an app pinned after the backup was written keeps
+     * its rate, and the file only fills in what is missing or different.
+     */
+    fun mergePerAppRates(rates: Map<String, Int>) {
+        if (rates.isEmpty()) return
+        val current = perAppRates().toMutableMap()
+        rates.forEach { (packageName, rate) ->
+            if (rate > 0) current[packageName] = rate
+        }
+        writePerAppRates(current)
+    }
+
+    private fun writePerAppRates(rates: Map<String, Int>) {
         val json = JSONObject()
-        current.forEach { (key, value) -> json.put(key, value) }
+        rates.forEach { (key, value) -> json.put(key, value) }
         prefs.edit().putString(KEY_PER_APP, json.toString()).apply()
     }
 
@@ -170,8 +189,13 @@ class Prefs(context: Context) {
     fun setIslandTemplate(packageName: String, templateId: Int) {
         val current = islandAppTemplates().toMutableMap()
         current[packageName] = templateId
+        setIslandTemplates(current)
+    }
+
+    /** Replaces the whole package -> template map, used when a backup is restored. */
+    fun setIslandTemplates(templates: Map<String, Int>) {
         val json = JSONObject()
-        current.forEach { (key, value) -> json.put(key, value) }
+        templates.forEach { (key, value) -> json.put(key, value) }
         prefs.edit().putString(KEY_ISLAND_TEMPLATES, json.toString()).apply()
     }
 

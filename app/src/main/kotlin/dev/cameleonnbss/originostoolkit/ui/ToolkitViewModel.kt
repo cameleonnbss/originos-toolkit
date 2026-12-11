@@ -5,16 +5,19 @@ import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.AppEntry
+import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
+import dev.cameleonnbss.originostoolkit.core.RestoreReport
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.Suggestions
@@ -765,6 +768,65 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         container.prefs.refreshWatcherEnabled = enable
         _state.update { it.copy(watcherEnabled = enable) }
         return true
+    }
+
+    // -- backup ------------------------------------------------------------
+
+    /** The backup as JSON text, built from the choices in the stores right now. */
+    fun exportBackup(): String = container.backup.export(BuildConfig.VERSION_NAME)
+
+    /**
+     * Applies a backup that the caller already read from the system picker.
+     *
+     * The report becomes one sentence of the user's language here, so the screen
+     * only has to show `state.message` like it does for every other action.
+     */
+    fun restoreBackup(raw: String) = exclusive {
+        val report = container.backup.restore(raw)
+        reconcileWatcher(report.watcherEnabled)
+        readIntoState()
+        _state.update { it.copy(message = restoreMessage(report)) }
+    }
+
+    /**
+     * Makes the watcher agree with the switch a backup carried.
+     *
+     * Restoring "on" when the process is not running would repeat the lie 1.8.8
+     * removed, so the service is started when access allows it and the switch is
+     * cleared when it does not.
+     */
+    private fun reconcileWatcher(enabled: Boolean?) {
+        if (enabled == null) return
+        if (!enabled) {
+            PerAppRefreshService.stop(container.appContext)
+            return
+        }
+        val usable = SpecialAccess.hasUsageAccess(container.appContext) && _state.value.canWrite
+        if (usable) {
+            PerAppRefreshService.start(container.appContext)
+        } else {
+            container.prefs.refreshWatcherEnabled = false
+        }
+    }
+
+    private fun restoreMessage(report: RestoreReport): String {
+        val context = container.appContext
+        return when (report.reason) {
+            null -> context.getString(
+                R.string.backup_restore_ok,
+                report.preferences,
+                report.appRates,
+                report.journalRows,
+            )
+            BackupCodec.Reason.NOT_JSON -> context.getString(R.string.backup_restore_not_json)
+            BackupCodec.Reason.NOT_A_BACKUP -> context.getString(R.string.backup_restore_not_ours)
+            BackupCodec.Reason.TOO_NEW -> context.getString(R.string.backup_restore_too_new)
+        }
+    }
+
+    /** Shows one localised sentence in the snackbar. */
+    fun note(@StringRes id: Int) {
+        _state.update { it.copy(message = container.appContext.getString(id)) }
     }
 
     // -- plumbing ----------------------------------------------------------

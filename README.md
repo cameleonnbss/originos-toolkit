@@ -223,6 +223,18 @@ captured before the change. **Panic reset** restores factory display density and
 first, then replays the whole journal backwards — reachable even if a bad density made the
 UI awkward.
 
+### A backup you can keep
+**Settings → Maintenance → Backup** writes your choices, the per-app refresh rates and the
+revert journal into one JSON file, through Android's own save dialog — no storage permission,
+nothing uploaded. **Restore** reads it back after a wipe or a reinstall: settings named in the
+file replace the current ones, app rates are merged, and journal rows are appended when they
+are not already there. Nothing is deleted, and the journal is what lets **Revert** keep working
+afterwards.
+
+The file is versioned (`format: originos-toolkit-backup`, `version: 1`). A file from an older
+build is read tolerantly: a section it does not carry stays untouched. A file written by a
+newer build is refused whole instead of half-applied.
+
 ### Built to be poked at
 Every list is searchable, and every search box clears in one tap. Tabs cross-fade rather than
 cut, results arrive as snackbars you can ignore instead of dialogs you must dismiss, and an
@@ -409,7 +421,7 @@ The documented op set, the auto-inverse rules and the risk levels are described 
 ```
 catalog/            tweaks.json · profiles.json · awesome.json   ← single source of truth
 app/                Android app (Kotlin, Jetpack Compose, Shizuku)
-  core/             models, catalog parser, op layer, engine, journal
+  core/             models, catalog parser, op layer, engine, journal, backup
   service/          per-app refresh watcher, FPS overlay
   ui/               Compose screens and view model
   src/test/         JVM tests mirroring the Python suite

@@ -34,6 +34,9 @@ class AppContainer(val appContext: Context) {
 
     val journalStore: JournalStore = SharedPrefsJournalStore(appContext)
 
+    /** Export and restore of the choices above; see `Backup.kt`. */
+    val backup: BackupManager = BackupManager(prefs, journalStore)
+
     val shellProvider = ShellProvider(appContext)
 
     val engine = TweakEngine(shellProvider, journalStore)

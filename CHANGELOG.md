@@ -8,6 +8,36 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.9.0] — 2026-12-11
+
+Your choices now survive a wipe, and a file from an older build cannot break them.
+
+### Added
+
+- **Backup and restore**, in Settings → Maintenance. Export writes the interface
+  choices, the per-app refresh rates and the revert journal to one JSON file
+  through the system save dialog; Restore reads it back after a data wipe or a
+  reinstall. No new permission: the picker owns the file, and nothing is
+  uploaded.
+- The file is versioned (`format` + `version`). The reader accepts a file with no
+  version at all, ignores unknown keys and wrong-typed values, skips a broken
+  journal row instead of the whole file, and refuses a file from a newer build
+  whole rather than half-applying it.
+- A restore never deletes. Settings named in the file replace the current value,
+  app rates are merged over the existing map, and journal rows are appended only
+  when the same tweak and timestamp are not already there.
+- The per-app watcher switch comes back as an intention, then reconciled: the
+  service starts when usage access and a writer are available, and the switch is
+  cleared when they are not — the same honesty 1.8.8 gave it.
+- 13 JVM tests pin the format: round trip, version 0, foreign file, newer
+  version, broken JSON, unknown keys, bad journal rows, out-of-range rates, and
+  the rule that an absent section stays absent.
+
+### Changed
+
+- `Prefs` gained a bulk setter for the island templates and a per-app rate merge,
+  so a restore writes each section once instead of once per app.
+
 ## [1.8.8] — 2026-12-11
 
 The watcher now tells the truth, and gives the panel back when nobody is looking.
