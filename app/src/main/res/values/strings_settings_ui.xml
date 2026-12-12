@@ -16,6 +16,8 @@
     <string name="prefs_revert_all_body">Every journaled change is undone in reverse order. Entries that cannot be undone stay in the journal and are reported.</string>
 
     <!-- Index -->
+    <string name="prefs_group_theme_quick">Theme</string>
+    <string name="prefs_group_theme_quick_caption">Changes the whole app at once. The choice stays after a restart.</string>
     <string name="prefs_group_app">App</string>
     <string name="prefs_group_app_caption">Everything the toolkit can change about itself, and about the phone.</string>
     <string name="prefs_entry_appearance">Appearance</string>
@@ -71,7 +73,7 @@
     <string name="prefs_mode_dark">Dark</string>
 
     <string name="prefs_icon_gauge">Gauge</string>
-    <string name="prefs_icon_gauge_desc">The brand ring, drawn as a dial.</string>
+    <string name="prefs_icon_gauge_desc">A white dial and a coral needle on a cobalt tile.</string>
     <string name="prefs_icon_prism">Prism</string>
     <string name="prefs_icon_prism_desc">A glass pane over a deep gradient.</string>
     <string name="prefs_icon_hairline">Hairline</string>

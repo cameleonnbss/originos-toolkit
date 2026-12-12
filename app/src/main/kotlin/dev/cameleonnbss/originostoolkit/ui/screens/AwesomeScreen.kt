@@ -32,7 +32,6 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.AwesomeEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
-import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 // ToolkitViewModel is kept in the signature so the screen can grow actions later.
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
@@ -100,11 +99,9 @@ fun AwesomeScreen(
             if (entries.isEmpty()) return@forEach
 
             SectionCard(title = section.name, subtitle = section.blurb.ifBlank { null }) {
-                entries.forEachIndexed { index, entry ->
-                    AppearIn(index) {
-                        EntryRow(entry, onOpenUrl)
-                        Spacer(Modifier.height(10.dp))
-                    }
+                entries.forEach { entry ->
+                    EntryRow(entry, onOpenUrl)
+                    Spacer(Modifier.height(10.dp))
                 }
             }
         }

@@ -11,6 +11,8 @@
     <string name="prefs_revert_all_body">所有日志中的更改将按相反顺序撤销。无法撤销的条目会留在日志中并加以说明。</string>
 
     <!-- 索引 -->
+    <string name="prefs_group_theme_quick">主题</string>
+    <string name="prefs_group_theme_quick_caption">一次更改整个应用。重启后仍会保留。</string>
     <string name="prefs_group_app">应用</string>
     <string name="prefs_group_app_caption">工具箱能对自身和这台手机做的一切。</string>
     <string name="prefs_entry_appearance">外观</string>
@@ -66,7 +68,7 @@
     <string name="prefs_mode_dark">深色</string>
 
     <string name="prefs_icon_gauge">表盘</string>
-    <string name="prefs_icon_gauge_desc">品牌圆环，画成一只表盘。</string>
+    <string name="prefs_icon_gauge_desc">蓝色磁贴上的白色表盘与珊瑚色指针。</string>
     <string name="prefs_icon_prism">棱镜</string>
     <string name="prefs_icon_prism_desc">深色渐变上的一片玻璃。</string>
     <string name="prefs_icon_hairline">细环</string>

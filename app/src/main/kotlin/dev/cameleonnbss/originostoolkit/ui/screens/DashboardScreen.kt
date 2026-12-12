@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -39,6 +40,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -364,7 +366,13 @@ fun DashboardScreen(
  * `strings_dashboard.xml` are written for that width.
  */
 @Composable
-private fun QuickPanel(onNavigate: (String) -> Unit) {
+internal fun QuickPanel(onNavigate: (String) -> Unit) {
+    val tiles = listOf(
+        Triple(R.string.dash_tile_tweaks, Icons.Filled.Tune, "tweaks"),
+        Triple(R.string.dash_tile_refresh, Icons.Filled.Speed, "refresh"),
+        Triple(R.string.dash_tile_debloat, Icons.Filled.DeleteSweep, "debloat"),
+        Triple(R.string.dash_tile_island, Icons.Filled.NotificationImportant, "originisland"),
+    )
     Column(Modifier.fillMaxWidth()) {
         Text(
             stringResource(R.string.dash_quick_title).uppercase(),
@@ -374,19 +382,35 @@ private fun QuickPanel(onNavigate: (String) -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
         )
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            QuickTile(R.string.dash_tile_tweaks, Icons.Filled.Tune, "tweaks", onNavigate)
-            QuickTile(R.string.dash_tile_refresh, Icons.Filled.Speed, "refresh", onNavigate)
-            QuickTile(R.string.dash_tile_debloat, Icons.Filled.DeleteSweep, "debloat", onNavigate)
-            QuickTile(
-                R.string.dash_tile_island,
-                Icons.Filled.NotificationImportant,
-                "originisland",
-                onNavigate,
-            )
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // Four 58dp columns cannot hold "Fréquence" at a large font. On a
+            // narrow screen, or as soon as the font grows, the quick panel
+            // becomes a 2×2 OriginOS grid instead of ellipsising every label.
+            val compact = maxWidth < 340.dp || LocalDensity.current.fontScale >= 1.15f
+            if (compact) {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    tiles.chunked(2).forEach { pair ->
+                        Row(
+                            Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            pair.forEach { (label, icon, route) ->
+                                QuickTile(label, icon, route, onNavigate)
+                            }
+                            if (pair.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            } else {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    tiles.forEach { (label, icon, route) ->
+                        QuickTile(label, icon, route, onNavigate)
+                    }
+                }
+            }
         }
     }
 }
@@ -447,7 +471,7 @@ private fun RowScope.QuickTile(
  * user has not seen first.
  */
 @Composable
-private fun SuggestionsCard(
+internal fun SuggestionsCard(
     suggestions: List<Suggestion>,
     tweaks: List<Tweak>,
     onPreview: (Tweak) -> Unit,

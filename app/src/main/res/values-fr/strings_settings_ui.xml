@@ -11,6 +11,8 @@
     <string name="prefs_revert_all_body">Toutes les modifications journalisées sont annulées en ordre inverse. Les entrées impossibles à annuler restent dans le journal et sont signalées.</string>
 
     <!-- Index -->
+    <string name="prefs_group_theme_quick">Thème</string>
+    <string name="prefs_group_theme_quick_caption">Change toute l\'appli d\'un coup. Le choix reste après un redémarrage.</string>
     <string name="prefs_group_app">Application</string>
     <string name="prefs_group_app_caption">Tout ce que le toolkit peut changer sur lui-même, et sur le téléphone.</string>
     <string name="prefs_entry_appearance">Apparence</string>
@@ -66,7 +68,7 @@
     <string name="prefs_mode_dark">Sombre</string>
 
     <string name="prefs_icon_gauge">Cadran</string>
-    <string name="prefs_icon_gauge_desc">L\'anneau de la marque, dessiné comme un cadran.</string>
+    <string name="prefs_icon_gauge_desc">Un cadran blanc et une aiguille corail sur une tuile bleue.</string>
     <string name="prefs_icon_prism">Prisme</string>
     <string name="prefs_icon_prism_desc">Une plaque de verre sur un dégradé profond.</string>
     <string name="prefs_icon_hairline">Fil</string>

@@ -9,6 +9,8 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -196,6 +198,7 @@ fun OriginIslandScreen() {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun RecastCard(
     recastOn: Boolean,
@@ -227,9 +230,9 @@ private fun RecastCard(
         }
         if (recastOn) {
             Spacer(Modifier.height(8.dp))
-            Row(
-                Modifier.horizontalScroll(rememberScrollState()),
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 listOf(
                     null to stringResource(R.string.island_filter_all),
@@ -352,6 +355,7 @@ private fun TemplateSheet(current: Int, onPick: (Int) -> Unit, onDismiss: () -> 
     )
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PlaygroundCard(
     title: String,
@@ -386,9 +390,9 @@ private fun PlaygroundCard(
         )
 
         Spacer(Modifier.height(10.dp))
-        Row(
-            Modifier.horizontalScroll(rememberScrollState()),
+        FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             OriginIsland.OriginIslandTemplate.entries.forEach { candidate ->
                 androidx.compose.material3.FilterChip(
@@ -409,7 +413,12 @@ private fun PlaygroundCard(
         }
 
         Spacer(Modifier.height(10.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Two labels in one Row clipped the second one on a 320dp screen at a
+        // large font. FlowRow keeps both buttons whole and wraps if needed.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
             androidx.compose.material3.Button(onClick = onSend) {
                 Text(stringResource(R.string.island_send))
             }
@@ -504,6 +513,7 @@ private fun IslandPreview(
             color = Color(0xFFF2F4F7),
             style = MaterialTheme.typography.labelLarge,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
         Spacer(Modifier.size(10.dp))
@@ -538,7 +548,14 @@ private fun IslandPreview(
             }
 
             OriginIsland.OriginIslandTemplate.TEXT_ICON -> {
-                Text(content.take(12), color = Color(0xFFF2F4F7), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    content.take(12),
+                    color = Color(0xFFF2F4F7),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
                 Spacer(Modifier.size(6.dp))
                 Box(Modifier.size(12.dp).background(Color(0xFF80CBC4), CircleShape))
             }
@@ -546,7 +563,14 @@ private fun IslandPreview(
             OriginIsland.OriginIslandTemplate.ICON_TEXT -> {
                 Box(Modifier.size(12.dp).background(Color(0xFF80CBC4), CircleShape))
                 Spacer(Modifier.size(6.dp))
-                Text(content.take(12), color = Color(0xFFF2F4F7), style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                Text(
+                    content.take(12),
+                    color = Color(0xFFF2F4F7),
+                    style = MaterialTheme.typography.labelMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
             }
 
             OriginIsland.OriginIslandTemplate.CAPSULE -> {
@@ -555,7 +579,9 @@ private fun IslandPreview(
                     color = Color(0xFF06231F),
                     style = MaterialTheme.typography.labelMedium,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
+                        .weight(1f, fill = false)
                         .background(Color(0xFF80CBC4), RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )

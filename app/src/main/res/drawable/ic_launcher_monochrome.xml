@@ -2,10 +2,9 @@
 <!--
   OriginOS Toolkit — monochrome layer for Android 13+ themed icons.
 
-  A themed icon is tinted by the launcher and keeps only the alpha channel, so
-  this is the mark as a flat silhouette: the ring (same annulus with the 46°
-  gap), the needle reaching through that gap, and the pivot. No gradient, no
-  highlight — the gaps are what make it readable once it is one colour.
+  The same gauge as a flat silhouette: ring, three scale ticks, needle and hub.
+  The launcher keeps only the alpha channel and tints the rest, so the closed
+  ring and the ticks are what make the shape readable in one colour.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -14,16 +13,25 @@
     android:viewportHeight="108">
 
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M58.11,24.79 A29.5,29.5 0 1 1 79.55,39.25 L71.75,43.75 A20.5,20.5 0 1 0 56.85,33.70 Z" />
+        android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7"
+        android:fillColor="#00000000" />
 
     <path
-        android:pathData="M54,54 L67.4,34.1"
+        android:pathData="M35.6,64.6 L27.3,69.4 M33.1,50.3 L23.7,48.7 M40.4,37.8 L34.2,30.4"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="6.5"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <path
+        android:pathData="M54,54 L69.2,38.8"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="5.5"
         android:strokeLineCap="round" />
 
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,54 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
+        android:pathData="M54,54 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" />
 </vector>

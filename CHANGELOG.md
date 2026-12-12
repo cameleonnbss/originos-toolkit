@@ -8,6 +8,64 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.12.0] — 2026-12-12
+
+A layout pass for large fonts and narrow screens, a one-tap look selector, a new gauge
+icon, and a checked source for the package data.
+
+### Fixed
+
+- **Stacked text in grouped rows, at the root.** `GroupRow` measured its trailing control
+  before the weighted text column. At a large font a value, badge or button could take the
+  whole width and leave the title at 0 dp, so the title, description and next row shared
+  coordinates. At `fontScale >= 1.15` or below 360 dp the trailing control now sits on its
+  own line under the text; above that width it is capped at 132 dp. Rows align at the top
+  and use paragraph line-breaking with automatic hyphenation.
+- Section cards no longer run `animateContentSize`. During the 220 ms animation a card kept
+  its old height while its content grew, which is the same collision seen as text drawn
+  over a card edge. Every card is measured at its real content height now.
+- Removed the staggered `AppearIn` entrance from the Discover list. It is no longer needed,
+  and a list entry can never be invisible on its first frame.
+- The quick panel becomes a 2×2 grid below 340 dp or at 1.15× font. The bottom navigation
+  hides its labels at 1.3× font and the OriginOS title drops to `titleLarge` there, so the
+  bar and the title stop competing for the same width.
+- Choice pills now wrap instead of scrolling: at 2× font the last refresh option (144 Hz)
+  was half outside the card. Filter and template rows in Discover and the Island screen wrap
+  for the same reason.
+- Console preset commands break at `.`, `_`, `/` and `-` with zero-width spaces. At 2× font
+  `peak_refresh_rate` was wider than the card and both ends were clipped; the command that
+  runs is unchanged. The console field and Run button are stacked, and its placeholder is
+  one ellipsised line instead of a four-line block.
+- Brand lockup, the Frequency dialog, the section captions and the entry cards all follow
+  the same rule: a control that cannot fit moves below the text, and a text block is never
+  given a fixed height.
+
+### Added
+
+- **A look selector at the top of Settings.** OriginOS, Liquid Glass and Material 3
+  Expressive are one tap away, not one pane deeper. The choice is written to `Prefs` and
+  applied to the whole activity immediately; it survives a restart. Appearance still has
+  the larger preview rows and the light/dark/system choice.
+- **A new launcher icon: a gauge.** A closed white dial, three coral scale ticks and a
+  coral needle on a cobalt field. The adaptive foreground, background and monochrome
+  layers are all new, so themed icons and the round mask work from the same geometry. The
+  in-app brand mark uses the same gauge with the brand sweep, because a white ring would
+  disappear on the app's light surface.
+- **`docs/DATA-SOURCES.md`** records the online sources, their revisions and their licences:
+  package IDs were checked against UAD-ng, and the no-root index against awesome-shizuku.
+  No upstream prose is copied into the APK, and the app still has no network permission.
+- **`scripts/check_online_data.py`** prints every bundled `pm_disable` package and whether
+  UAD-ng knows it. It is read-only and is run before a release that changes package data.
+- **Paparazzi layout proofs** for Dashboard, Refresh, Console, Settings, Tweaks, Debloat,
+  Discover, the Island, the long-text rows, the quick panel and the icon at 320 dp / 2×
+  font. Goldens live in `app/src/test/snapshots/images` and are checked by
+  `testDebugUnitTest`; `docs/LAYOUT-CHECKS.md` shows the rendered screens.
+
+### Changed
+
+- The README points at the layout and data-source pages, and the icon description now
+  matches the gauge rather than the old brush-like mark.
+
 ## [1.11.0] — 2026-12-11
 
 Three complete looks — and a contrast budget that is measured, not eyeballed.

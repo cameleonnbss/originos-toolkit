@@ -16,7 +16,7 @@ for Vivo / iQOO phones running OriginOS (FuntouchOS works too).**
 [Features](#features) · [Quick start](#quick-start) · [No-root setup](#no-root-setup-in-5-minutes) ·
 [The revert guarantee](#the-revert-guarantee) · [CLI](#command-line) · [Catalog format](#catalog-format) ·
 [Build](#build-from-source) · [FAQ](docs/FAQ.md) · [Awesome list](docs/AWESOME-ORIGINOS.md) ·
-[The look](docs/ORIGINOS-LOOK.md)
+[The look](docs/ORIGINOS-LOOK.md) · [Data sources](docs/DATA-SOURCES.md) · [Layout checks](docs/LAYOUT-CHECKS.md)
 
 </div>
 
@@ -81,15 +81,22 @@ Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions*
 tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same engine and
 the same revert journal as the app, and all five follow the theme you picked.
 
-### Three looks, and an icon you can change
-**Settings → Appearance** switches between *OriginOS* (G2 tiles, hairline plates, large
+### Three looks, one tap away
+**Settings opens with a look selector** for *OriginOS* (G2 tiles, hairline plates, large
 titles and a vivid blue accent), *Material 3 Expressive* (big tonal shapes, heavy type,
 press motion) and *Liquid Glass* (translucent panes that refract the aura behind them).
-Each row shows a miniature panel in that look, not three colour dots. A look changes the
-colour scheme, the shapes, the panel treatment and the type scale together — not just the
-accent. Light, dark and system follow separately, and the launcher icon switches between
-*Gauge*, *Prism* and *Hairline* through `activity-alias` components, so the home screen
-updates without a reinstall.
+The choice is written to `Prefs` and applies to the whole activity at once; it survives a
+restart. Appearance still carries the larger preview rows, the light/dark/system choice and
+the icon picker. A look changes the colour scheme, the shapes, the panel treatment and the
+type scale together — not just the accent, and the launcher icon switches between *Gauge*,
+*Prism* and *Hairline* through `activity-alias` components, so the home screen updates
+without a reinstall.
+
+The default *Gauge* is a closed white dial with three coral scale ticks and a coral needle
+on a cobalt field. It is built as an adaptive foreground/background pair with a monochrome
+layer, so the round mask, the squircle mask and a themed-icon launcher all use the same
+geometry. The old open rainbow ring with a long needle read as a brush stroke at 48 dp;
+a closed ring has no stroke end to suggest one.
 
 *Liquid Glass* is drawn, not faked with a grey fill: each card samples the same light field
 the background paints and resamples it through a 1.35× lens, so the glow behind it visibly
@@ -106,6 +113,15 @@ black, and each semantic badge colour are pinned at WCAG AA by JVM tests, so a p
 change that drops a caption to 4.2:1 fails the build instead of shipping. Every row and
 tile answers a press with a small spring scale; dialogs scroll and badges wrap on narrow
 screens.
+
+### Readable when the font grows
+Every screen was rendered at **320 dp and 2× font**, with long French and English strings,
+not only eyeballed at the default size. Group rows move their trailing value, badge or
+button below the text at 1.15× font (or below 360 dp), so a long value can never squeeze
+the title to zero width. Cards are measured at their content height instead of animating
+from the old one, choice pills wrap instead of clipping their last option, and console
+presets can break inside a long shell token. The rendered proof and the list of what
+changed are in **[docs/LAYOUT-CHECKS.md](docs/LAYOUT-CHECKS.md)**.
 
 ### Read at launch, then suggested
 Opening the app re-reads the phone and puts what it found in one card at the top of Home:
@@ -153,12 +169,17 @@ command-by-command before it runs.
 ### Debloat that cannot brick anything
 `pm disable-user --user 0`, never `pm uninstall`: the APK stays on the read-only partition,
 the data stays put, and re-enabling restores everything. The app shows what is installed,
-what is disabled, and what each package does.
+what is disabled, and what each package does. Package IDs are cross-checked against
+[UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation);
+descriptions and risk notes are this project's own. See
+[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 
 ### A curated *no-root* index, built in
 The **Discover** screen ships the [Awesome OriginOS](docs/AWESOME-ORIGINOS.md) list — 35
 tools, each labelled `NO-ROOT`, `ADB`, `SHIZUKU` or `ROOT`, so nobody installs a rooted
-Magisk module by accident.
+Magisk module by accident. The index is cross-checked against
+[awesome-shizuku](https://github.com/timschneeb/awesome-shizuku); the provenance and the
+share-alike terms are in [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 
 ### An OriginIsland playground, for the Vivo phones that have one
 

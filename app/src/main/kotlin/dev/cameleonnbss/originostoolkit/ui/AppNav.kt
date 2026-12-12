@@ -47,6 +47,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -130,6 +131,10 @@ private val TABS = DESTINATIONS.filter {
 @Composable
 private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destination) -> Unit) {
     val expressive = LocalThemeStyle.current == ThemeStyle.EXPRESSIVE
+    // A labelled five-tab bar needs about 60dp per label. At a large font the
+    // words cannot fit, so the icons carry the bar and the descriptions stay in
+    // the accessibility tree. That is better than a row of clipped labels.
+    val showLabels = LocalDensity.current.fontScale < 1.3f
     val colors = NavigationBarItemDefaults.colors(
         selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
         selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -155,13 +160,17 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
                     contentDescription = stringResource(destination.labelRes),
                 )
             },
-            label = {
-                Text(
-                    stringResource(destination.labelRes),
-                    style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            label = if (showLabels) {
+                {
+                    Text(
+                        stringResource(destination.labelRes),
+                        style = MaterialTheme.typography.labelSmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            } else {
+                null
             },
         )
     }
@@ -187,6 +196,7 @@ fun AppNav(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val themeStyle = LocalThemeStyle.current
+    val denseText = LocalDensity.current.fontScale >= 1.3f
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "dashboard"
@@ -237,7 +247,7 @@ fun AppNav(
                             // OriginOS sets its page titles large; Expressive
                             // and Glass keep the slightly tighter scale that
                             // their own type ramp already defines.
-                            style = if (themeStyle == ThemeStyle.ORIGIN) {
+                            style = if (themeStyle == ThemeStyle.ORIGIN && !denseText) {
                                 MaterialTheme.typography.headlineSmall
                             } else {
                                 MaterialTheme.typography.titleLarge

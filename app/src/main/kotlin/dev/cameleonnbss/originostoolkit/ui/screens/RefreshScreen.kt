@@ -311,7 +311,9 @@ private fun RatePickerDialog(
             val systemDefault = stringResource(R.string.refresh_system_default)
             val options: List<Pair<Int?, String>> =
                 listOf(null to systemDefault) + rates.distinct().sorted().map { it to "$it Hz" }
-            Column {
+            // Scrolls inside the dialog. At 2x font the list is taller than the
+            // dialog and used to push the cancel button off the bottom.
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 options.forEach { option ->
                     val selected = option.first == current
                     Row(

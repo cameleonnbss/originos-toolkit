@@ -1,0 +1,125 @@
+# Large-font layout checks
+
+This page records the layout bug that shipped before 1.12.0, the root fix, and the
+renders that prove it at **320 dp and 2× font**. The renders are made with Paparazzi
+from the same Composables the app uses; they are not mock-ups.
+
+## The cause
+
+`GroupRow` is the unit most screens are built from. It laid out its trailing value,
+badge or button as an **unweighted child of a `Row`**, next to a weighted text column.
+Compose measures unweighted children first. At a large font, a long button or a value
+such as "144 Hz" could take the whole row width and leave the text column at **0 dp**.
+The title and description had no line box to grow into, and the next row was measured
+at the collapsed height — so their drawing overlapped.
+
+Two more things made it look worse:
+
+- `SectionGroup` animated its height with `animateContentSize`. For 220 ms the card kept
+  its old height while its content grew, which put later cards on top of the content.
+- The old list entrance (`AppearIn`) offset the drawing during a slide. It did not move
+  the next item while the slide was in progress.
+
+## The fix
+
+- `GroupRow` moves the trailing control onto its **own line below the text** at
+  `fontScale >= 1.15` or below 360 dp. Above that, the trailing box is capped at 132 dp
+  and aligned to the top. The text column keeps the full width, and every row is measured
+  at its real height.
+- `SectionGroup` and `PanelCard` no longer animate their height. The old `AppearIn`
+  entrance was removed; Discover entries are present on the first frame.
+- The quick panel becomes 2×2 below 340 dp or at 1.15× font; the bottom navigation hides
+  its labels at 1.3×; the hero lockup stacks at 1.3×.
+- Choice pills (`PillRow`) wrap instead of scrolling. At 2× font the last refresh option
+  was half outside the card.
+- Console presets get a zero-width break after `.`, `_`, `/` and `-`; the executed command
+  is unchanged.
+- Buttons that used to share a row with a text field or a label now stack or use
+  `FlowRow`. The frequency dialog scrolls.
+
+## Renders
+
+All renders use `Paparazzi`, a Pixel 5 frame with `density = 160`, `screenWidth = 320`,
+`fontScale = 2f`, and the OriginOS light theme. The output image is scaled down by
+layoutlib; the layout itself is 320 dp wide.
+
+### Dashboard, suggestions and quick panel
+
+![Dashboard at 320 dp and 2x font](screenshots/dashboard-320-2x.png)
+
+![The suggestions card at 320 dp and 2x font](screenshots/suggestions-320-2x.png)
+
+![The quick panel at 320 dp and 2x font](screenshots/quick-panel-320-2x.png)
+
+The suggestions card is the one from the report: every description now has room, and the
+dismiss button sits on its own line instead of on top of the action.
+
+### Long grouped rows
+
+![Long rows at 320 dp and 2x font](screenshots/long-text-rows-320-2x.png)
+
+`Fréquence`, `Fréquence max`, `Blocage des réglages` and an access row, with the exact
+long strings that used to collide. No row shares a baseline or a coordinate with another.
+
+### Refresh, console, settings
+
+![Refresh at 320 dp and 2x font](screenshots/refresh-320-2x.png)
+
+All six refresh choices are visible: the pills wrap instead of clipping 144 Hz.
+
+![Console at 320 dp and 2x font](screenshots/console-320-2x.png)
+
+The placeholder is one ellipsised line, and the preset commands wrap at separators rather
+than being cut on both sides.
+
+![Settings at 320 dp and 2x font](screenshots/settings-320-2x.png)
+
+The look selector is the first card: OriginOS, Expressive and Liquid Glass all fit at 2×
+font.
+
+### Tweaks, debloat, Discover, Island
+
+![Tweaks at 320 dp and 2x font](screenshots/tweaks-320-2x.png)
+
+![Debloat at 320 dp and 2x font](screenshots/debloat-320-2x.png)
+
+![Discover at 320 dp and 2x font](screenshots/awesome-320-2x.png)
+
+![OriginIsland at 320 dp and 2x font](screenshots/origin-island-320-2x.png)
+
+These four screens are included because they carry the longest labels: category names,
+package descriptions, tool descriptions and template names.
+
+### Launcher icon
+
+![The gauge icon at 108, 72 and 48 dp](screenshots/launcher-icon-108-72-48.png)
+
+The real adaptive foreground and background vectors, rendered at 108, 72 and 48 dp inside a
+round mask. The launcher applies the final squircle/squircle mask; this shows that the
+mark survives the 66 dp safe circle and stays legible at 48 dp.
+
+## What was not checked
+
+- **No physical device or emulator was available.** The renders use Android's layoutlib,
+  not a phone's renderer. Font metrics and the launcher's mask can differ slightly on a
+  device.
+- Touch, scrolling, the actual theme switch and the icon alias switch were not exercised.
+  The screenshot tests render the screens; they do not click them.
+- The **onboarding card** from the report is not a screen in this build. The dashboard
+  advice card is the closest equivalent and is covered above.
+
+## Reproduce or update
+
+The tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt` and
+`ScreenPreviewTest.kt`; the goldens are in `app/src/test/snapshots/images/`.
+
+```sh
+# verify (also runs in CI's testDebugUnitTest)
+./gradlew :app:testDebugUnitTest --tests '*PreviewTest*'
+
+# re-record after an intentional layout change
+./gradlew :app:recordPaparazziDebug --tests '*PreviewTest*'
+```
+
+The Settings render includes the version name, so re-record the goldens when the version
+changes.

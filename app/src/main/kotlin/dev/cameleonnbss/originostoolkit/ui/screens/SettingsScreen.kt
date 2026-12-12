@@ -162,6 +162,7 @@ fun SettingsScreen(
         when (pane) {
             Pane.ROOT -> SettingsIndex(
                 state = state,
+                prefs = prefs,
                 onOpen = { pane = it },
                 onNavigate = onNavigate,
             )
@@ -318,9 +319,32 @@ private fun animationDescription(scale: Float): String = stringResource(
 @Composable
 private fun SettingsIndex(
     state: ToolkitUiState,
+    prefs: Prefs,
     onOpen: (Pane) -> Unit,
     onNavigate: (String) -> Unit,
 ) {
+    val context = LocalContext.current
+    val currentStyle = ThemeStyle.fromId(prefs.themeStyle)
+    // The three looks, at the top of Settings rather than one screen deeper.
+    // A vertical preview row still explains each one under Appearance; this is
+    // the direct selector people look for, and it is where the choice is made.
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_theme_quick),
+        caption = stringResource(R.string.prefs_group_theme_quick_caption),
+    ) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
+            PillRow(
+                options = ThemeStyle.values().map { style -> style.id to styleLabel(style) },
+                selected = currentStyle.id,
+                onSelect = { id ->
+                    val next = ThemeStyle.fromId(id)
+                    if (next != currentStyle) AppTheme.apply(context, prefs, style = next)
+                },
+                allLabel = "",
+            )
+        }
+    }
+
     SectionGroup(
         title = stringResource(R.string.prefs_group_app),
         caption = stringResource(R.string.prefs_group_app_caption),
@@ -740,7 +764,9 @@ private fun ThemeSwatch(style: ThemeStyle) {
     }
     Box(
         Modifier
-            .size(width = 64.dp, height = 42.dp)
+            // 46dp, not 42: the diagram's three lines and their 4dp gaps need
+            // 45dp inside the padding. A fixed 42dp cut the bottom pill.
+            .size(width = 64.dp, height = 46.dp)
             .clip(shape)
             .background(fill, shape)
             .border(1.dp, edge, shape),

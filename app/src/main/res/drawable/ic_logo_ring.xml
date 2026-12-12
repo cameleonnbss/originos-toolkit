@@ -2,14 +2,13 @@
 <!--
   OriginOS Toolkit — in-app brand mark.
 
-  The launcher foreground, shifted by (-18,-18) into a 72-unit viewport so the
-  gauge fills 82% of its box. The launcher layer is generous on purpose — an
-  adaptive icon has to survive a 66dp safe circle — but that same padding reads
-  as a bug when the mark sits in a toolbar at 46dp. Hence a second, tightly
-  cropped copy rather than a scale factor at the call site.
+  The launcher gauge, shifted by (-18,-18) into a 72-unit viewport so it fills
+  82% of its box. The ring keeps the brand sweep because this copy sits on the
+  app's own light or dark surface, where a white ring would disappear; the
+  launcher copy is white because it sits on cobalt. Same geometry, same meaning.
 
-  Draw it with `Icon(..., tint = Color.Unspecified)`; the sweep gradient is the
-  whole point and a theme tint would flatten it.
+  Draw it with `Icon(..., tint = Color.Unspecified)`; the sweep is the point and a
+  theme tint would flatten it.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -18,9 +17,12 @@
     android:viewportWidth="72"
     android:viewportHeight="72">
 
+    <!-- The closed ring, in the brand sweep. -->
     <path
-        android:pathData="M40.11,6.79 A29.5,29.5 0 1 1 61.55,21.25 L53.75,25.75 A20.5,20.5 0 1 0 38.85,15.70 Z">
-        <aapt:attr name="android:fillColor">
+        android:pathData="M36,36 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0"
+        android:strokeWidth="7"
+        android:fillColor="#00000000">
+        <aapt:attr name="android:strokeColor">
             <gradient
                 android:type="sweep"
                 android:centerX="36"
@@ -36,18 +38,26 @@
         </aapt:attr>
     </path>
 
-
+    <!-- Three scale ticks, crossing the band. -->
     <path
-        android:pathData="M36,36 L49.4,16.1"
-        android:strokeColor="#FFF4F7FB"
-        android:strokeWidth="6.5"
-        android:strokeLineCap="round" />
+        android:pathData="M17.6,46.6 L9.3,51.4 M15.1,32.3 L5.7,30.7 M22.4,19.8 L16.2,12.4"
+        android:strokeColor="#FFFF6B4A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
 
+    <!-- The needle and the hub. -->
+    <path
+        android:pathData="M36,36 L51.2,20.8"
+        android:strokeColor="#FFFF6B4A"
+        android:strokeWidth="5.5"
+        android:strokeLineCap="round" />
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M36,36 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
-
+        android:strokeColor="#660B1220"
+        android:strokeWidth="1.2"
+        android:pathData="M36,36 m-5.2,0 a5.2,5.2 0 1,0 10.4,0 a5.2,5.2 0 1,0 -10.4,0" />
     <path
-        android:fillColor="#FF0B0E14"
-        android:pathData="M36,36 m-1.9,0 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0" />
+        android:fillColor="#FFFF6B4A"
+        android:pathData="M36,36 m-2.2,0 a2.2,2.2 0 1,0 4.4,0 a2.2,2.2 0 1,0 -4.4,0" />
 </vector>

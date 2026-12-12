@@ -4,6 +4,8 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    // Test-only renderer for the large-font layout proofs; nothing ships in the APK.
+    alias(libs.plugins.paparazzi)
 }
 
 android {
@@ -14,8 +16,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 23
-        versionName = "1.11.0"
+        versionCode = 24
+        versionName = "1.12.0"
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -113,5 +115,7 @@ dependencies {
     implementation(libs.shizuku.provider)
 
     testImplementation(libs.junit)
+    // The layout renders pass a no-op ViewModel into the real screens.
+    testImplementation(libs.mockito.core)
     testImplementation(libs.json)
 }

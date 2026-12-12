@@ -3,7 +3,6 @@ package dev.cameleonnbss.originostoolkit.ui.components
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -22,6 +21,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -51,7 +51,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,10 +62,14 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -87,7 +90,6 @@ import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
 import dev.cameleonnbss.originostoolkit.ui.theme.okColor
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
-import kotlinx.coroutines.delay
 
 /**
  * A titled card. Every screen is built from these so the app looks coherent.
@@ -146,12 +148,13 @@ fun SectionGroup(
         // The panel treatment comes from the active look: a hairline plate in
         // OriginOS, a tonal plate in Expressive, a translucent pane with a bright
         // rim in Glass. One place decides, so every screen follows.
-        PanelCard(
-            // Rows appear and disappear inside these panels all the time (a
-            // device property that only resolves after a refresh, a details
-            // block opening), so the height has to be animated or it snaps.
-            modifier = Modifier.animateContentSize(tween(220)),
-        ) { content() }
+        //
+        // No `animateContentSize` here: while that animation runs, the card keeps
+        // its old height and the caption or the next card is placed at that old
+        // height. The content then grows underneath it, which is exactly the
+        // overlap this pass exists to remove. The panel is always measured at the
+        // height of its real content.
+        PanelCard { content() }
         if (caption != null) {
             Text(
                 caption,
@@ -254,33 +257,72 @@ fun GroupRow(
     onClick: (() -> Unit)? = null,
     content: @Composable (() -> Unit)? = null,
 ) {
+    val fontScale = LocalDensity.current.fontScale
+    val narrowScreen = LocalConfiguration.current.screenWidthDp < 360
+    // This is the root fix for the stacked-text reports. A Row measures its
+    // unweighted trailing child first; a long button, badge or value at 1.3x font
+    // can take the whole width and leave the weighted title column at 0 dp. The
+    // title and the description then have no line box to grow, and the row's
+    // neighbours draw over them. On a narrow screen, or as soon as the font is
+    // enlarged, the trailing control moves under the text instead. The text gets
+    // the full width and every row is measured at its real height.
+    val stackTrailing = trailing != null && (fontScale >= 1.15f || narrowScreen)
+    val titleStyle = MaterialTheme.typography.bodyLarge.copy(
+        lineBreak = LineBreak.Paragraph,
+        hyphens = Hyphens.Auto,
+    )
+    val descriptionStyle = MaterialTheme.typography.bodySmall.copy(
+        lineBreak = LineBreak.Paragraph,
+        hyphens = Hyphens.Auto,
+    )
     val clickable = if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier
     Column(modifier.fillMaxWidth().then(clickable)) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 14.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            // Top, not centre: a two-line title and a taller trailing control
+            // read as one row instead of floating against each other.
+            verticalAlignment = Alignment.Top,
         ) {
             if (leading != null) {
                 leading()
                 Spacer(Modifier.width(14.dp))
             }
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.bodyLarge)
+                Text(title, style = titleStyle)
                 if (description != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
                         description,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = descriptionStyle,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
             }
-            if (trailing != null) {
+            if (trailing != null && !stackTrailing) {
                 Spacer(Modifier.width(12.dp))
-                trailing()
+                // Even in one-line mode the control cannot take more than a
+                // third of the row. The old unbounded trailing is what made a
+                // long value squeeze the label to nothing.
+                Box(
+                    modifier = Modifier.widthIn(max = 132.dp),
+                    contentAlignment = Alignment.CenterEnd,
+                ) { trailing() }
             }
+        }
+        if (trailing != null && stackTrailing) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(
+                        start = if (leading != null) 68.dp else 16.dp,
+                        end = 16.dp,
+                        bottom = 12.dp,
+                    ),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) { trailing() }
         }
         if (content != null) {
             Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp)) { content() }
@@ -472,7 +514,8 @@ fun SearchField(
     )
 }
 
-/** Horizontally scrolling row of single-choice pills. */
+/** A wrapping row of single-choice pills. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PillRow(
     options: List<Pair<String, String>>,
@@ -480,11 +523,14 @@ fun PillRow(
     onSelect: (String?) -> Unit,
     allLabel: String = stringResource(R.string.comp_filter_all),
 ) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+    // A scrolling row clipped its last pill at 2x font: "144" was only half on
+    // screen, which reads as a broken control even though it can be scrolled.
+    // Wrapping always shows every choice, and at normal size the pills still fit
+    // on one line, so the look does not change.
+    FlowRow(
+        Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         // A selected filter is filled and the others are quiet outlines. They
         // used to all be outlines with the chosen one simply disabled, which
@@ -553,26 +599,6 @@ fun BusyIndicator(busy: Boolean, modifier: Modifier = Modifier) {
 }
 
 /**
- * Fades and lifts its content in when it first appears.
- *
- * Used for lists so a screen assembles instead of snapping into place; [index]
- * staggers the delay, capped so the last row is never noticeably late. Rows
- * keep their own state across recompositions because the effect only runs once.
- */
-@Composable
-fun AppearIn(index: Int = 0, content: @Composable () -> Unit) {
-    var shown by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (index > 0) delay((index.coerceAtMost(8) * 35).toLong())
-        shown = true
-    }
-    AnimatedVisibility(
-        visible = shown,
-        enter = fadeIn(tween(220)) + slideInVertically(tween(220)) { it / 6 },
-    ) { content() }
-}
-
-/**
  * The app's own lockup: the ring mark, the wordmark, the tagline, and the
  * brand sweep as an underline.
  *
@@ -582,30 +608,49 @@ fun AppearIn(index: Int = 0, content: @Composable () -> Unit) {
  */
 @Composable
 fun BrandLockup(modifier: Modifier = Modifier) {
+    val stacked = LocalDensity.current.fontScale >= 1.3f
+    val brandText: @Composable (Modifier) -> Unit = { textModifier ->
+        Column(textModifier) {
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold,
+                // At a large font a one-line wordmark is cut. Give it two lines
+                // instead of letting the tail run under the icon or the edge.
+                maxLines = if (stacked) 2 else 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                stringResource(R.string.app_tagline),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = if (stacked) 3 else 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
     Column(modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        if (stacked) {
+            // The icon and the text become one vertical lockup. Side by side at
+            // 1.3x, the 46dp mark + 14dp gap leaves too little for the name.
             Icon(
                 painter = painterResource(R.drawable.ic_logo_ring),
                 contentDescription = null,
                 tint = Color.Unspecified,
                 modifier = Modifier.size(46.dp),
             )
-            Spacer(Modifier.size(14.dp))
-            Column {
-                Text(
-                    stringResource(R.string.app_name),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+            Spacer(Modifier.height(10.dp))
+            brandText(Modifier.fillMaxWidth())
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_logo_ring),
+                    contentDescription = null,
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(46.dp),
                 )
-                Text(
-                    stringResource(R.string.app_tagline),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Spacer(Modifier.size(14.dp))
+                brandText(Modifier.weight(1f))
             }
         }
         Spacer(Modifier.size(14.dp))

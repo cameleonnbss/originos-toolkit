@@ -2,67 +2,48 @@
 <!--
   OriginOS Toolkit — adaptive-icon foreground.
 
-  The mark is a gauge, not a toolbox: a thick ring opened at the top right, and
-  a needle sweeping through the opening. It reads at 48dp, which the previous
-  mark (ring + gear + wrench + sphere, five elements at three scales) did not —
-  a gear and a wrench is also the stock "developer tool" cliché, so it said
-  nothing about a refresh rate.
+  A gauge, not a brush: one closed white ring, three scale ticks on the left, a
+  coral needle to the upper right and a hub. The old mark was an open multicolour
+  ring with a long white needle; at 48dp the opening and the needle merged into a
+  brush stroke. A closed ring has no stroke end to read that way, and the three
+  ticks say "instrument" before the shape is even resolved.
 
-  Geometry is in the 108-unit adaptive grid and inside the 66dp safe circle:
-  the ring's outer edge is at radius 29.5 and the needle's round tip stops at
-  27.25, both well short of 33. The ring is a filled annulus with a 44° gap
-  rather than a stroked arc, so the sweep gradient behaves identically on every
-  API level.
-
-  Angles are measured from 3 o'clock, counter-clockwise, as they are drawn:
-  the gap runs from 30° to 82°.
+  Geometry stays inside radius 30.8 from (54,54); the safe circle is 33. Nothing
+  is thinner than 2.6 units, so it survives the 66dp crop and launcher parallax.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!--
-      The ring: outer arc clockwise from 77° the long way round to 33°, a radial
-      step inwards, then the inner arc back. One closed path, so the hole is a
-      real hole and the gradient is painted once across the whole annulus.
-    -->
+    <!-- The ring: a 26-unit circle with a 7-unit stroke. -->
     <path
-        android:pathData="M58.11,24.79 A29.5,29.5 0 1 1 79.55,39.25 L71.75,43.75 A20.5,20.5 0 1 0 56.85,33.70 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="sweep"
-                android:centerX="54"
-                android:centerY="54">
-                <item android:offset="0.000" android:color="#FFFF8F35" />
-                <item android:offset="0.140" android:color="#FFFF5E4A" />
-                <item android:offset="0.300" android:color="#FFEF4E86" />
-                <item android:offset="0.460" android:color="#FFA94ED6" />
-                <item android:offset="0.620" android:color="#FF4E63E6" />
-                <item android:offset="0.800" android:color="#FF3E9EE6" />
-                <item android:offset="1.000" android:color="#FFFF8F35" />
-            </gradient>
-        </aapt:attr>
-    </path>
+        android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="7"
+        android:fillColor="#00000000" />
 
-
-    <!-- The needle, reaching through the gap. Length 24 at 56°, so the tip floats clear of both
-         ends of the ring. -->
+    <!-- Three scale ticks, crossing the band on the lower left. -->
     <path
-        android:pathData="M54,54 L67.4,34.1"
-        android:strokeColor="#FFF4F7FB"
-        android:strokeWidth="6.5"
+        android:pathData="M35.6,64.6 L27.3,69.4 M33.1,50.3 L23.7,48.7 M40.4,37.8 L34.2,30.4"
+        android:strokeColor="#FFFF6B4A"
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
+
+    <!-- The needle, stopping inside the ring. -->
+    <path
+        android:pathData="M54,54 L69.2,38.8"
+        android:strokeColor="#FFFF6B4A"
+        android:strokeWidth="5.5"
         android:strokeLineCap="round" />
 
-    <!-- The pivot: a white knob, so the needle and hub read as one instrument. -->
+    <!-- The hub: white body, coral centre. -->
     <path
         android:fillColor="#FFFFFFFF"
-        android:pathData="M54,54 m-5.5,0 a5.5,5.5 0 1,0 11,0 a5.5,5.5 0 1,0 -11,0" />
-
-    <!-- A hairline inside the knob, so it does not read as a plain dot. -->
+        android:pathData="M54,54 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" />
     <path
-        android:fillColor="#FF0B0E14"
-        android:pathData="M54,54 m-1.9,0 a1.9,1.9 0 1,0 3.8,0 a1.9,1.9 0 1,0 -3.8,0" />
+        android:fillColor="#FFFF6B4A"
+        android:pathData="M54,54 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
 </vector>

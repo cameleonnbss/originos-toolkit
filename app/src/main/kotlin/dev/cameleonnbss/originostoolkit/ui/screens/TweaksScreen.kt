@@ -196,7 +196,7 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
 
     // The tweak card is a panel like every other one, so a glass or an
     // expressive build no longer shows a flat OriginOS plate here.
-    PanelCard(modifier = Modifier.animateContentSize(tween(220))) {
+    PanelCard {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             // The header is the whole affordance: tapping anywhere on it opens
             // the row. Ninety rows each carrying three buttons made the list

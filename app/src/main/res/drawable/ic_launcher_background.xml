@@ -2,15 +2,14 @@
 <!--
   OriginOS Toolkit — adaptive-icon background.
 
-  A deep ink plate rather than the pale mint one it used to be: the mark is a
-  full-hue sweep, and against near-white the indigo and azure ends of it went
-  pastel and muddy. Dark also gives the icon an identity of its own on a shelf
-  of white-plated OEM icons, without a logo to carry it.
+  A single cobalt plate, not a rainbow. The old foreground carried a full-hue
+  sweep on a dark plate; at 48dp the sweep and the white needle merged into
+  something that read as a blue brush stroke. One saturated blue gives the white
+  gauge and the coral needle a clean, high-contrast field, and it matches the
+  app's own accent (#0F5ED9).
 
-  The two glows are the same pair the app's own aura uses — warm at the top
-  right, cool at the bottom left — at low alpha, so the plate has lighting
-  rather than a flat fill. Transparent stops repeat the glow's RGB so the light
-  fades to nothing instead of fading to black.
+  The light in the top-left is the same lighting idea as the app's aura, kept
+  low so it never competes with the mark.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:aapt="http://schemas.android.com/aapt"
@@ -23,41 +22,26 @@
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="linear"
-                android:startX="0"
+                android:startX="8"
                 android:startY="0"
                 android:endX="108"
                 android:endY="108">
-                <item android:offset="0" android:color="#FF141A25" />
-                <item android:offset="0.55" android:color="#FF0C1017" />
-                <item android:offset="1" android:color="#FF090C11" />
+                <item android:offset="0" android:color="#FF0B57C7" />
+                <item android:offset="0.55" android:color="#FF0C4EB4" />
+                <item android:offset="1" android:color="#FF082F7A" />
             </gradient>
         </aapt:attr>
     </path>
 
-    <!-- Warm glow, top right, under the ring's amber end. -->
     <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
         <aapt:attr name="android:fillColor">
             <gradient
                 android:type="radial"
-                android:centerX="92"
-                android:centerY="10"
-                android:gradientRadius="76">
-                <item android:offset="0" android:color="#4DFF8F35" />
-                <item android:offset="1" android:color="#00FF8F35" />
-            </gradient>
-        </aapt:attr>
-    </path>
-
-    <!-- Cool glow, bottom left, under the ring's indigo end. -->
-    <path android:pathData="M0,0 L108,0 L108,108 L0,108 Z">
-        <aapt:attr name="android:fillColor">
-            <gradient
-                android:type="radial"
-                android:centerX="14"
-                android:centerY="100"
-                android:gradientRadius="70">
-                <item android:offset="0" android:color="#4D4E63E6" />
-                <item android:offset="1" android:color="#004E63E6" />
+                android:centerX="22"
+                android:centerY="12"
+                android:gradientRadius="92">
+                <item android:offset="0" android:color="#40FFFFFF" />
+                <item android:offset="1" android:color="#00FFFFFF" />
             </gradient>
         </aapt:attr>
     </path>

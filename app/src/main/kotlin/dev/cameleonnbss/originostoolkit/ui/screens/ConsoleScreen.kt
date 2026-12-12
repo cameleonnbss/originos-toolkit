@@ -4,10 +4,11 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,6 +45,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.ui.ConsoleEntry
@@ -69,6 +71,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
  * without it the app's own uid, where most `pm` and `settings put` calls will be
  * refused. The badge above the field says which one is in force.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ConsoleScreen(
     state: ToolkitUiState,
@@ -102,41 +105,47 @@ fun ConsoleScreen(
             ),
         ) {
             Column(Modifier.padding(16.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    OutlinedTextField(
-                        value = command,
-                        onValueChange = { command = it },
-                        modifier = Modifier.weight(1f),
-                        singleLine = true,
-                        placeholder = { Text(stringResource(R.string.console_placeholder)) },
-                        textStyle = MaterialTheme.typography.bodyMedium.copy(
-                            fontFamily = FontFamily.Monospace,
-                        ),
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                        keyboardActions = KeyboardActions(
-                            onGo = {
+                // The field takes its own line and the button sits below it. A
+                // side-by-side Row at 1.5x font left the field about one glyph
+                // wide, which is where its placeholder and the button met.
+                OutlinedTextField(
+                    value = command,
+                    onValueChange = { command = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.console_placeholder),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(
+                        fontFamily = FontFamily.Monospace,
+                    ),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+                    keyboardActions = KeyboardActions(
+                        onGo = {
+                            viewModel.runConsoleCommand(command)
+                            command = ""
+                        },
+                    ),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
                                 viewModel.runConsoleCommand(command)
                                 command = ""
                             },
-                        ),
-                        trailingIcon = {
-                            IconButton(
-                                onClick = {
-                                    viewModel.runConsoleCommand(command)
-                                    command = ""
-                                },
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.Send,
-                                    contentDescription = stringResource(R.string.console_run),
-                                )
-                            }
-                        },
-                        shape = MaterialTheme.shapes.small,
-                    )
+                        ) {
+                            Icon(
+                                Icons.AutoMirrored.Filled.Send,
+                                contentDescription = stringResource(R.string.console_run),
+                            )
+                        }
+                    },
+                    shape = MaterialTheme.shapes.small,
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     Button(
                         onClick = {
                             viewModel.runConsoleCommand(command)
@@ -153,16 +162,20 @@ fun ConsoleScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(6.dp))
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
+                FlowRow(
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     QUICK_COMMANDS.forEach { quick ->
                         TextButton(onClick = { viewModel.runConsoleCommand(quick) }) {
                             Text(
-                                quick,
+                                // A shell token has no spaces to break at. At 2x
+                                // font `peak_refresh_rate` was wider than the
+                                // card and both ends were clipped; a zero-width
+                                // space after each separator lets it wrap while
+                                // the command that runs stays byte-identical.
+                                breakableCommand(quick),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontFamily = FontFamily.Monospace,
                             )
@@ -186,7 +199,10 @@ fun ConsoleScreen(
                         ConsoleBlock(entry, index != state.console.lastIndex)
                     }
                     Spacer(Modifier.height(4.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
                         TextButton(onClick = { viewModel.clearConsole() }) {
                             Text(stringResource(R.string.console_clear))
                         }
@@ -317,6 +333,15 @@ private fun ConsoleBlock(entry: ConsoleEntry, divider: Boolean) {
 }
 
 /** Presets that are safe to run read-only on every build, Shizuku or not. */
+private fun breakableCommand(command: String): String = buildString(command.length + 8) {
+    command.forEach { character ->
+        append(character)
+        if (character == '.' || character == '_' || character == '/' || character == '-') {
+            append('\u200B')
+        }
+    }
+}
+
 private val QUICK_COMMANDS = listOf(
     "getprop ro.vivo.os.version",
     "settings get system peak_refresh_rate",
