@@ -124,13 +124,15 @@ dark Settings images above and below.
 at 2× font "Android Platform Tools (adb)" showed as "Android Platfor…". The badge now drops
 below the name at `fontScale >= 1.15` or below 360 dp, and the repository path gets two
 lines. See [before](screenshots/audit-before/awesome-dark.png) and
-[after](screenshots/audit-after/awesome-dark.png).
+[after](screenshots/audit-after/awesome-dark.png), or the
+[side-by-side pair](screenshots/audit-after/compare-awesome.png).
 
 **The Island page touched the screen edge.** It was the only tab without page padding: its
 first caption began at 8 dp from the edge and its panels ran to both edges. It now uses the
 same 16 dp inset as every other tab. See
 [before](screenshots/audit-before/island-dark.png) and
-[after](screenshots/audit-after/island-dark.png).
+[after](screenshots/audit-after/island-dark.png), or the
+[side-by-side pair](screenshots/audit-after/compare-island.png).
 
 **The search hint wrapped inside a single-line field.** At 2× font, "Search tweaks, ids and
 summaries" became a three-line paragraph inside a one-line field. `SearchField` now draws
@@ -138,7 +140,8 @@ one ellipsised line. The same pair of images shows a fourth dark-only fault: the
 without Shizuku" label was black, because it sits on the page and inherited Compose's
 default content colour. It now names `onSurface`. See
 [before](screenshots/audit-before/tweaks-dark.png) and
-[after](screenshots/audit-after/tweaks-dark.png).
+[after](screenshots/audit-after/tweaks-dark.png), or the
+[side-by-side pair](screenshots/audit-after/compare-contrast.png).
 
 **Small type was below the Material 3 floor.** `labelSmall` was 10 sp, `labelMedium` 11 sp
 and `titleSmall` 13 sp. Badges, quick-panel labels, app chips and repository names used
