@@ -110,7 +110,11 @@ fun OriginIslandScreen() {
     Column(
         Modifier
             .fillMaxWidth()
-            .verticalScroll(rememberScrollState()),
+            .verticalScroll(rememberScrollState())
+            // This page was the only tab without page padding: its section
+            // captions and cards started at x = 8 dp and touched the screen
+            // edge, while every other screen sits at 16 dp.
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         RecastCard(

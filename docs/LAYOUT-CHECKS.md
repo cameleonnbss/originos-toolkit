@@ -40,8 +40,8 @@ Two more things made it look worse:
 ## Renders
 
 All renders use `Paparazzi`, a Pixel 5 frame with `density = 160`, `screenWidth = 320`,
-`fontScale = 2f`, and the OriginOS light theme. The output image is scaled down by
-layoutlib; the layout itself is 320 dp wide.
+`fontScale = 2f`, and the OriginOS light theme, unless a section says otherwise. The output
+image is scaled down by layoutlib; the layout itself is 320 dp wide.
 
 ### Dashboard, suggestions and quick panel
 
@@ -98,6 +98,68 @@ The real adaptive foreground and background vectors, rendered at 108, 72 and 48 
 round mask. The launcher applies the final squircle/squircle mask; this shows that the
 mark survives the 66 dp safe circle and stays legible at 48 dp.
 
+## Audit: light, dark and the three looks (1.13.0)
+
+`ThemeAuditPreviewTest` renders every screen again in **dark mode**, and the dashboard in
+all three looks and both modes (six renders). That is 14 new goldens on top of the 12
+above. No render shows two text blocks on the same coordinates.
+
+### Three looks, six renders
+
+| OriginOS, light | Liquid Glass, light | Expressive, light |
+| --- | --- | --- |
+| ![OriginOS light](screenshots/audit-after/look-origin-light.png) | ![Liquid Glass light](screenshots/audit-after/look-glass-light.png) | ![Expressive light](screenshots/audit-after/look-expressive-light.png) |
+
+| OriginOS, dark | Liquid Glass, dark | Expressive, dark |
+| --- | --- | --- |
+| ![OriginOS dark](screenshots/audit-after/look-origin-dark.png) | ![Liquid Glass dark](screenshots/audit-after/look-glass-dark.png) | ![Expressive dark](screenshots/audit-after/look-expressive-dark.png) |
+
+The three are real schemes, not colour swaps: each changes its palette, corner geometry,
+panel fill and type ramp. The selector at the top of Settings is rendered in the light and
+dark Settings images above and below.
+
+### Findings and fixes
+
+**Discover cut the tool name.** The access badge was measured before the weighted title, so
+at 2× font "Android Platform Tools (adb)" showed as "Android Platfor…". The badge now drops
+below the name at `fontScale >= 1.15` or below 360 dp, and the repository path gets two
+lines. See [before](screenshots/audit-before/awesome-dark.png) and
+[after](screenshots/audit-after/awesome-dark.png).
+
+**The Island page touched the screen edge.** It was the only tab without page padding: its
+first caption began at 8 dp from the edge and its panels ran to both edges. It now uses the
+same 16 dp inset as every other tab. See
+[before](screenshots/audit-before/island-dark.png) and
+[after](screenshots/audit-after/island-dark.png).
+
+**The search hint wrapped inside a single-line field.** At 2× font, "Search tweaks, ids and
+summaries" became a three-line paragraph inside a one-line field. `SearchField` now draws
+one ellipsised line. See [before](screenshots/audit-before/tweaks-dark.png) and
+[after](screenshots/audit-after/tweaks-dark.png).
+
+**Small type was below the Material 3 floor.** `labelSmall` was 10 sp, `labelMedium` 11 sp
+and `titleSmall` 13 sp. Badges, quick-panel labels, app chips and repository names used
+them. They are now 11, 12 and 14 sp, with matching line heights. This changes every render
+on this page; the images above and below are the re-recorded set.
+
+### The other dark screens
+
+![Dashboard, dark](screenshots/audit-after/dark-dashboard.png)
+
+![Refresh, dark](screenshots/audit-after/dark-refresh.png)
+
+![Settings, dark](screenshots/audit-after/dark-settings.png)
+
+![Tweaks, dark](screenshots/audit-after/dark-tweaks.png)
+
+![Debloat, dark](screenshots/audit-after/dark-debloat.png)
+
+![Discover, dark](screenshots/audit-after/dark-awesome.png)
+
+![Island, dark](screenshots/audit-after/dark-origin-island.png)
+
+![Console, dark](screenshots/audit-after/dark-console.png)
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -105,6 +167,12 @@ mark survives the 66 dp safe circle and stays legible at 48 dp.
   device.
 - Touch, scrolling, the actual theme switch and the icon alias switch were not exercised.
   The screenshot tests render the screens; they do not click them.
+- The look choice is written to `SharedPreferences` and read again in
+  `MainActivity.onCreate`. That restart was **not** performed: no device or emulator was
+  available, and layoutlib's preference editor is a stub. `ThemeChoiceTest` checks the ids
+  and the fallback, not the write to disk.
+- Dark mode was checked on renders, not on an OLED panel. Pure-black surroundings can make
+  a dark grey caption harder to read than it looks in a screenshot.
 - The **onboarding card** from the report is not a screen in this build. The dashboard
   advice card is the closest equivalent and is covered above.
 

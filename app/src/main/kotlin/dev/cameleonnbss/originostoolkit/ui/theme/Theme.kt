@@ -438,10 +438,14 @@ private fun originTypography(): Typography = Typography().let { base ->
             lineHeight = 20.sp,
             letterSpacing = 0.sp,
         ),
+        // The three label sizes and titleSmall were below the Material 3 ramp
+        // (10/11/13 sp). On a 320 dp phone that is caption-sized body text —
+        // repo names, app chips and the quick-panel labels were the smallest
+        // text on screen. They now use the platform minimums.
         titleSmall = base.titleSmall.copy(
             fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            lineHeight = 18.sp,
+            fontSize = 14.sp,
+            lineHeight = 20.sp,
         ),
         bodyLarge = base.bodyLarge.copy(
             fontSize = 14.5.sp,
@@ -465,12 +469,14 @@ private fun originTypography(): Typography = Typography().let { base ->
         ),
         labelMedium = base.labelMedium.copy(
             fontWeight = FontWeight.SemiBold,
-            fontSize = 11.sp,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
             letterSpacing = 0.4.sp,
         ),
         labelSmall = base.labelSmall.copy(
             fontWeight = FontWeight.Medium,
-            fontSize = 10.sp,
+            fontSize = 11.sp,
+            lineHeight = 16.sp,
             letterSpacing = 0.5.sp,
         ),
     )

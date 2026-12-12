@@ -497,7 +497,10 @@ fun SearchField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        placeholder = { Text(placeholder) },
+        // One line, ellipsised. The field is singleLine, and at 2x font the
+        // placeholder used to wrap onto three lines inside it, so the hint read
+        // as a paragraph and pushed the glyph down against the border.
+        placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
         trailingIcon = {
             // AnimatedVisibility keeps the field from twitching as it appears.

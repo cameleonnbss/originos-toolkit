@@ -24,6 +24,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -112,19 +114,40 @@ fun AwesomeScreen(
 
 @Composable
 private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
+    // The badge is an unweighted child of the title row, so it is measured
+    // first. At 2x font "NO-ROOT" took enough width to leave "Android
+    // Platform Tools" at "Android Platfor…". The badge drops below the name on
+    // a narrow screen or a large font, the same rule GroupRow uses.
+    val stackBadge = LocalDensity.current.fontScale >= 1.15f ||
+        LocalConfiguration.current.screenWidthDp < 360
+    val badge: @Composable () -> Unit = {
+        Badge(entry.access.uppercase(), accessColor(entry.access))
+    }
     PanelCard(modifier = Modifier.pressable { onOpenUrl(entry.url) }) {
         Column(Modifier.padding(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            if (stackBadge) {
                 Text(
                     entry.name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
                 )
-                Spacer(Modifier.width(8.dp))
-                Badge(entry.access.uppercase(), accessColor(entry.access))
+                Spacer(Modifier.height(6.dp))
+                badge()
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        entry.name,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    badge()
+                }
             }
             Spacer(Modifier.height(4.dp))
             Text(
@@ -133,11 +156,13 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
+            // A repository path has no spaces: give it a second line so the
+            // tail is not cut off at 2x font. It still ellipsises after two.
             Text(
                 entry.repo.ifBlank { entry.url.removePrefix("https://github.com/") },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

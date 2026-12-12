@@ -8,6 +8,43 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.13.0] — 2026-12-12
+
+A light/dark audit of every screen, a readability floor for small type, and proof that the
+look selector survives a restart.
+
+### Fixed
+
+- **Discover entry titles were cut at a large font.** The access badge sat in the same row
+  as the name and was measured first, so at 2× font "Android Platform Tools" became
+  "Android Platfor…". The badge now drops under the name at `fontScale >= 1.15` or below
+  360 dp. The repository path gets two lines instead of one.
+- **The Island page had no page padding.** Its section captions started at 8 dp and the
+  panels touched the left and right screen edges, alone among the tabs. It now uses the
+  same 16 dp page inset as the other screens.
+- **Search hints wrapped inside a single-line field.** At 2× font the placeholder became a
+  three-line paragraph inside a one-line `OutlinedTextField`. It is now one ellipsised line
+  on every screen that uses `SearchField`.
+
+### Changed
+
+- **Small type is no longer below the Material 3 scale.** `labelSmall` was 10 sp,
+  `labelMedium` 11 sp and `titleSmall` 13 sp. They now use 11, 12 and 14 sp, so badges,
+  quick-panel labels, repo names and app chips keep the platform minimum on a 320 dp
+  phone. Line heights follow the same ramp.
+
+### Added
+
+- **Dark and per-look renders.** `ThemeAuditPreviewTest` renders the dashboard in all three
+  looks and both modes, plus every other screen in dark mode at 320 dp / 2× font. Dark
+  text and the glass and expressive panels are now checked by a golden, not by eye only.
+- **`ThemeChoiceTest`.** The three looks, their ids and the light/dark/system modes are
+  tested as a round trip, including the fallback for an unknown stored value. The write to
+  `SharedPreferences` and the read in `MainActivity.onCreate` are not exercised by a JVM
+  test: layoutlib's preference editor is a stub. A real restart is on the device checklist.
+- **`docs/screenshots/audit-before/` and `audit-after/`** hold the paired evidence for this
+  audit; `docs/LAYOUT-CHECKS.md` lists the findings and the fixes.
+
 ## [1.12.0] — 2026-12-12
 
 A layout pass for large fonts and narrow screens, a one-tap look selector, a new gauge
