@@ -41,7 +41,7 @@
 
     <!-- Apparence -->
     <string name="prefs_group_look">Style</string>
-    <string name="prefs_group_look_caption">Chaque style change ensemble les couleurs, les angles, les panneaux et la typographie.</string>
+    <string name="prefs_group_look_caption">Chaque style change ensemble les couleurs, les angles, les panneaux, la typographie et le mouvement.</string>
     <string name="prefs_group_mode">Mode d\'affichage</string>
     <string name="prefs_group_mode_caption">« Système » suit l\'interrupteur sombre d\'Android.</string>
     <string name="prefs_group_icon">Icône du lanceur</string>
@@ -55,11 +55,11 @@
     <string name="prefs_animation_reset">Revenir à 1×</string>
 
     <string name="prefs_style_origin">OriginOS</string>
-    <string name="prefs_style_origin_desc">Angles G2, plaques filiformes, un seul accent.</string>
+    <string name="prefs_style_origin_desc">Tuiles G2, plaques filiformes, accent bleu vif et grands titres. Le langage des tuiles d\'accueil d\'OriginOS.</string>
     <string name="prefs_style_expressive">Expressive</string>
-    <string name="prefs_style_expressive_desc">Couleurs tonales, typographie épaisse, très arrondi.</string>
+    <string name="prefs_style_expressive_desc">Grandes formes tonales, typographie épaisse et mouvement à l\'appui. Material 3 Expressive.</string>
     <string name="prefs_style_glass">Liquid Glass</string>
-    <string name="prefs_style_glass_desc">Panes translucides avec un liseré lumineux.</string>
+    <string name="prefs_style_glass_desc">Panes translucides, réfraction douce et liserés lumineux. Le texte reste lisible sur fond clair ou coloré.</string>
 
     <string name="prefs_mode_system">Système</string>
     <string name="prefs_mode_light">Clair</string>

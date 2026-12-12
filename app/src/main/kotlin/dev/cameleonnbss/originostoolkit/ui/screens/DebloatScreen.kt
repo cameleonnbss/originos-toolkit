@@ -2,6 +2,8 @@ package dev.cameleonnbss.originostoolkit.ui.screens
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +35,8 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
+import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
 /** Rows rendered at once; a phone has several hundred packages. */
 private const val PACKAGE_ROW_LIMIT = 200
@@ -47,6 +51,7 @@ private const val PACKAGE_ROW_LIMIT = 200
  * All user-facing text goes through `stringResource`; the package names
  * themselves are data and stay as the system reports them.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
     var mode by remember { mutableStateOf("catalog") }
@@ -119,7 +124,12 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                     )
                 }
                 Spacer(Modifier.height(12.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Two long French labels do not fit one 320dp row side by side;
+                // wrapping keeps both buttons whole instead of clipping the last.
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Button(onClick = { viewModel.loadPackages() }) {
                         Text(stringResource(R.string.debloat_refresh_lists))
                     }
@@ -223,7 +233,7 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                                     else -> R.string.debloat_state_enabled
                                 },
                             ),
-                            color = if (disabled) ColorDisabled else ColorEnabled,
+                            color = if (disabled) neutralColor() else stateColor(true),
                         )
                     },
                     onClick = if (state.canWrite && installed) {
@@ -239,5 +249,3 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
     }
 }
 
-private val ColorEnabled = Color(0xFF2E9E5B)
-private val ColorDisabled = Color(0xFF8A8F98)

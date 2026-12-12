@@ -78,12 +78,12 @@ val BrandCoral = Color(0xFFFF5E4A)
 val BrandViolet = Color(0xFFA94ED6)
 
 /** The single accent used for interactive controls, light theme. */
-private val AccentLight = Color(0xFF1A6DFF)
+private val AccentLight = Color(0xFF0F5ED9)
 
 /** The same accent lifted for dark surfaces, where the flat blue is too heavy. */
 private val AccentDark = Color(0xFF5B9DFF)
 
-private val DarkColors = darkColorScheme(
+internal val DarkColors = darkColorScheme(
     primary = AccentDark,
     onPrimary = Color(0xFF00214D),
     primaryContainer = Color(0xFF0F3D78),
@@ -119,7 +119,7 @@ private val DarkColors = darkColorScheme(
     surfaceBright = Color(0xFF2B333D),
     surfaceDim = Color(0xFF07090C),
 
-    outline = Color(0xFF3C444F),
+    outline = Color(0xFF606B79),
     outlineVariant = Color(0xFF262D36),
     inverseSurface = Color(0xFFE8ECF1),
     inverseOnSurface = Color(0xFF11151A),
@@ -130,7 +130,7 @@ private val DarkColors = darkColorScheme(
     scrim = Color(0xFF000000),
 )
 
-private val LightColors = lightColorScheme(
+internal val LightColors = lightColorScheme(
     primary = AccentLight,
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD6E4FF),
@@ -142,7 +142,7 @@ private val LightColors = lightColorScheme(
     secondaryContainer = Color(0xFFE7E2FF),
     onSecondaryContainer = Color(0xFF21105C),
 
-    tertiary = Color(0xFFD93F2B),
+    tertiary = Color(0xFFCC3A28),
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFFFDDD6),
     onTertiaryContainer = Color(0xFF5C1508),
@@ -164,7 +164,7 @@ private val LightColors = lightColorScheme(
     surfaceBright = Color(0xFFFFFFFF),
     surfaceDim = Color(0xFFE4E8EE),
 
-    outline = Color(0xFFAEB8C4),
+    outline = Color(0xFF7F8B99),
     outlineVariant = Color(0xFFD7DEE7),
     inverseSurface = Color(0xFF2B3138),
     inverseOnSurface = Color(0xFFF1F3F6),
@@ -183,7 +183,7 @@ private val LightColors = lightColorScheme(
 // container, not only on the control, and the type scale is heavier. The two
 // brand hues that were decoration in the OriginOS look become functional here —
 // violet is the primary, the ring's coral is the secondary, amber the tertiary.
-private val ExpressiveLight = lightColorScheme(
+internal val ExpressiveLight = lightColorScheme(
     primary = Color(0xFF6236D9),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFE7DEFF),
@@ -226,7 +226,7 @@ private val ExpressiveLight = lightColorScheme(
     scrim = Color(0xFF000000),
 )
 
-private val ExpressiveDark = darkColorScheme(
+internal val ExpressiveDark = darkColorScheme(
     primary = Color(0xFFCDBDFF),
     onPrimary = Color(0xFF31146B),
     primaryContainer = Color(0xFF4A2BA0),
@@ -277,8 +277,10 @@ private val ExpressiveDark = darkColorScheme(
 // The schemes stay legible on their own — the panel look in `panelLook()` is
 // what adds the translucency — because a colour scheme with alpha everywhere
 // makes every text contrast check unknowable.
-private val GlassLight = lightColorScheme(
-    primary = Color(0xFF0A6CD6),
+internal val GlassLight = lightColorScheme(
+    // Deep enough that the accent also passes as text on its own 14% badge
+    // tint (4.5:1), not only as a button fill with white on it.
+    primary = Color(0xFF075FBF),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFD3E7FF),
     onPrimaryContainer = Color(0xFF002F5C),
@@ -299,7 +301,7 @@ private val GlassLight = lightColorScheme(
     surface = Color(0xFFFFFFFF),
     onSurface = Color(0xFF0B1220),
     surfaceVariant = Color(0xFFDCE7F2),
-    onSurfaceVariant = Color(0xFF4A5A6B),
+    onSurfaceVariant = Color(0xFF3F4F60),
 
     surfaceContainerLowest = Color(0xFFFFFFFF),
     surfaceContainerLow = Color(0xFFF3F8FD),
@@ -320,12 +322,12 @@ private val GlassLight = lightColorScheme(
     scrim = Color(0xFF000000),
 )
 
-private val GlassDark = darkColorScheme(
+internal val GlassDark = darkColorScheme(
     primary = Color(0xFF7CC0FF),
     onPrimary = Color(0xFF00325A),
     primaryContainer = Color(0xFF11497A),
     onPrimaryContainer = Color(0xFFD3E7FF),
-    inversePrimary = Color(0xFF0A6CD6),
+    inversePrimary = Color(0xFF075FBF),
 
     secondary = Color(0xFF6FD6F2),
     onSecondary = Color(0xFF003642),
@@ -342,7 +344,7 @@ private val GlassDark = darkColorScheme(
     surface = Color(0xFF10161F),
     onSurface = Color(0xFFE7EEF6),
     surfaceVariant = Color(0xFF1C2633),
-    onSurfaceVariant = Color(0xFFA9B8C8),
+    onSurfaceVariant = Color(0xFFB7C6D5),
 
     surfaceContainerLowest = Color(0xFF05080D),
     surfaceContainerLow = Color(0xFF0C121A),
@@ -502,6 +504,23 @@ private fun glassTypography(): Typography = originTypography().let { base ->
 val LocalThemeStyle = staticCompositionLocalOf { ThemeStyle.ORIGIN }
 
 /**
+ * How much of the background a glass pane shows through it.
+ *
+ * High enough that captions stay at 4.5:1 over a saturated background — the
+ * old 0.58 let a coral glow through and dropped grey text to 4.39:1 — and low
+ * enough that the pane still reads as glass. The elevated value is used for the
+ * dock and the hero, where a little more body helps the content stand out.
+ * `ThemeContrastTest` composites these values over every brand hue, white and
+ * black before it calls them safe.
+ */
+internal object GlassPane {
+    const val FILL_LIGHT = 0.76f
+    const val FILL_DARK = 0.84f
+    const val ELEVATED_LIGHT = 0.84f
+    const val ELEVATED_DARK = 0.90f
+}
+
+/**
  * How a panel is drawn in the active look.
  *
  * Pulled out of the components so all of them age together: a glass build
@@ -542,10 +561,16 @@ fun panelLook(elevated: Boolean = false): PanelLook {
             sheen = false,
         )
         ThemeStyle.GLASS -> PanelLook(
-            fill = scheme.surface.copy(alpha = if (dark) 0.62f else 0.58f),
-            elevatedFill = scheme.surface.copy(alpha = if (dark) 0.74f else 0.72f),
-            border = if (dark) Color.White.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.72f),
-            borderWidth = 1.dp,
+            fill = scheme.surface.copy(
+                alpha = if (dark) GlassPane.FILL_DARK else GlassPane.FILL_LIGHT,
+            ),
+            elevatedFill = scheme.surface.copy(
+                alpha = if (dark) GlassPane.ELEVATED_DARK else GlassPane.ELEVATED_LIGHT,
+            ),
+            // The pane draws its own lit rim; a second Card border would read as
+            // a double frame, so the Card border is switched off for glass.
+            border = if (dark) Color.White.copy(alpha = 0.26f) else Color.White.copy(alpha = 0.88f),
+            borderWidth = 0.dp,
             shape = MaterialTheme.shapes.large,
             sheen = true,
         )
@@ -763,10 +788,13 @@ private const val LENS = 1.35f
 fun Modifier.glassPanel(look: PanelLook): Modifier {
     val field = LocalAuraField.current
     var origin by remember { mutableStateOf(Offset.Zero) }
+    val dark = look.fill.luminance() < 0.5f
     val drift by rememberInfiniteTransition(label = "liquid-glass").animateFloat(
         initialValue = 0f,
         targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(9000, easing = LinearEasing), RepeatMode.Reverse),
+        // Slower than the first pass: a highlight that crosses the pane every
+        // nine seconds reads as a wobble when several cards share the screen.
+        animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Reverse),
         label = "specular",
     )
 
@@ -791,26 +819,54 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                     color = glow.color,
                 )
             }
+            // A second, wider and fainter pass of the same glow. This is the
+            // blur, drawn honestly: a radial gradient has no edge of its own, so
+            // two of them together read as an out-of-focus light rather than as
+            // a printed circle. No offscreen buffer, no dependency.
+            val bloom = refracted.map { glow ->
+                AuraGlow(
+                    center = glow.center,
+                    radius = glow.radius * 1.45f,
+                    color = glow.color.copy(alpha = glow.color.alpha * 0.45f),
+                )
+            }
             val rim = Brush.linearGradient(
-                colors = BrandSweep.map { it.copy(alpha = 0.16f) } +
-                    listOf(Color.White.copy(alpha = 0.10f)),
+                colors = BrandSweep.map { it.copy(alpha = 0.22f) } +
+                    listOf(Color.White.copy(alpha = if (dark) 0.18f else 0.35f)),
                 start = Offset.Zero,
                 end = Offset(size.width, size.height),
             )
             val sheen = Brush.verticalGradient(
                 colors = listOf(
-                    Color.White.copy(alpha = 0.16f),
+                    Color.White.copy(alpha = if (dark) 0.12f else 0.30f),
                     Color.Transparent,
                     Color.Transparent,
-                    Color.Black.copy(alpha = 0.05f),
+                    Color.Black.copy(alpha = if (dark) 0.18f else 0.06f),
                 ),
                 startY = 0f,
+                endY = size.height,
+            )
+            val innerShadow = Brush.verticalGradient(
+                colors = listOf(
+                    Color.Transparent,
+                    Color.Black.copy(alpha = if (dark) 0.16f else 0.05f),
+                ),
+                startY = size.height * 0.72f,
                 endY = size.height,
             )
 
             onDrawWithContent {
                 clipPath(clip) {
                     drawRect(look.fill)
+                    bloom.forEach { glow ->
+                        drawRect(
+                            Brush.radialGradient(
+                                colors = listOf(glow.color, Color.Transparent),
+                                center = glow.center,
+                                radius = glow.radius.coerceAtLeast(1f),
+                            ),
+                        )
+                    }
                     refracted.forEach { glow ->
                         drawRect(
                             Brush.radialGradient(
@@ -820,7 +876,14 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                             ),
                         )
                     }
+                    // The legibility layer. Light behind a pane lifts dark text,
+                    // so a faint white wash keeps captions readable over a coral
+                    // glow; dark glass gets the opposite wash.
+                    drawRect(
+                        if (dark) Color.Black.copy(alpha = 0.10f) else Color.White.copy(alpha = 0.12f),
+                    )
                     drawRect(sheen)
+                    drawRect(innerShadow)
 
                     // The specular band travels the full width and a third
                     // again, so it enters and leaves instead of reversing
@@ -830,7 +893,7 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                         Brush.linearGradient(
                             colors = listOf(
                                 Color.Transparent,
-                                Color.White.copy(alpha = 0.13f),
+                                Color.White.copy(alpha = if (dark) 0.08f else 0.14f),
                                 Color.Transparent,
                             ),
                             start = Offset(size.width * (x - 0.30f), 0f),
@@ -838,9 +901,27 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                         ),
                     )
                 }
-                // Drawn after the clip so the dispersion sits on the edge
-                // itself, half in and half out, like a real bevelled rim.
-                drawPath(clip, brush = rim, style = Stroke(width = 1.4f.dp.toPx()))
+                // A bevelled edge: a soft shadow line, then the lit rim, then a
+                // short top highlight. Three thin strokes and the surface reads
+                // as a thick piece of glass rather than as a sticker.
+                drawPath(
+                    clip,
+                    color = if (dark) {
+                        Color.White.copy(alpha = 0.08f)
+                    } else {
+                        Color.Black.copy(alpha = 0.10f)
+                    },
+                    style = Stroke(width = 2.4f.dp.toPx()),
+                )
+                drawPath(clip, brush = rim, style = Stroke(width = 1.2f.dp.toPx()))
+                if (size.width > 48.dp.toPx()) {
+                    drawLine(
+                        color = Color.White.copy(alpha = if (dark) 0.24f else 0.62f),
+                        start = Offset(20.dp.toPx(), 1.2f.dp.toPx()),
+                        end = Offset(size.width - 20.dp.toPx(), 1.2f.dp.toPx()),
+                        strokeWidth = 1.dp.toPx(),
+                    )
+                }
                 drawContent()
             }
         }
@@ -859,18 +940,21 @@ fun brandBrush(): Brush = Brush.horizontalGradient(BrandSweep)
 // Semantic colours
 // ---------------------------------------------------------------------------
 
-/** Traffic-light colour for a catalog risk level, tuned for the greys. */
+/** Traffic-light colour for a catalog risk level, contrast-checked in both modes. */
 @Composable
-fun riskColor(risk: Risk): Color = when (risk) {
-    Risk.LOW -> Color(0xFF2FA36B)
-    Risk.MEDIUM -> Color(0xFFD98E1F)
-    Risk.HIGH -> Color(0xFFD9423A)
-}
+fun riskColor(risk: Risk): Color = SemanticColors.risk(risk, isDarkScheme())
 
 /** Colour for the "applied / not applied / unknown" marker. */
 @Composable
-fun stateColor(applied: Boolean?): Color = when (applied) {
-    true -> Color(0xFF2FA36B)
-    false -> MaterialTheme.colorScheme.outline
-    null -> Color(0xFFD98E1F)
-}
+fun stateColor(applied: Boolean?): Color = SemanticColors.state(applied, isDarkScheme())
+
+/** Colour for a curated-index access label (`NO-ROOT`, `ADB`, `SHIZUKU`, `ROOT`). */
+@Composable
+fun accessColor(access: String): Color = SemanticColors.access(access, isDarkScheme())
+
+/** General state colours, for the screens that need one outside a badge. */
+@Composable
+fun okColor(): Color = SemanticColors.ok(isDarkScheme())
+
+@Composable
+fun neutralColor(): Color = SemanticColors.neutral(isDarkScheme())

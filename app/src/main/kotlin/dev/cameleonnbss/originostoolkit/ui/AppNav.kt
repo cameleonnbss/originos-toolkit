@@ -7,8 +7,11 @@ import android.net.Uri
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
@@ -40,11 +43,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -55,11 +60,14 @@ import androidx.navigation.compose.rememberNavController
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.components.BrandMark
 import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
+import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
@@ -115,6 +123,51 @@ private val TABS = DESTINATIONS.filter {
 }
 
 /**
+ * The five tabs, shared by the flat bar and the floating glass dock, so the two
+ * can never drift apart. A label is one line: Material already sizes the bar for
+ * five items, and an ellipsis is better than a second line that moves the icons.
+ */
+@Composable
+private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destination) -> Unit) {
+    val expressive = LocalThemeStyle.current == ThemeStyle.EXPRESSIVE
+    val colors = NavigationBarItemDefaults.colors(
+        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        selectedTextColor = MaterialTheme.colorScheme.primary,
+        // Expressive tints its bar with the same violet as the primary container;
+        // the indicator has to come from the secondary family or the selected
+        // pill disappears into the bar.
+        indicatorColor = if (expressive) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.primaryContainer
+        },
+        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    TABS.forEach { destination ->
+        NavigationBarItem(
+            selected = currentRoute == destination.route,
+            colors = colors,
+            onClick = { onSelect(destination) },
+            icon = {
+                Icon(
+                    destination.icon,
+                    contentDescription = stringResource(destination.labelRes),
+                )
+            },
+            label = {
+                Text(
+                    stringResource(destination.labelRes),
+                    style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+        )
+    }
+}
+
+/**
  * The navigation surface: five daily-use tabs, plus Discover, which is a
  * reference list rather than something you open every day.
  *
@@ -133,6 +186,7 @@ fun AppNav(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val themeStyle = LocalThemeStyle.current
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: "dashboard"
@@ -166,13 +220,6 @@ fun AppNav(
     // exactly how the system's own apps title themselves. Both bars are
     // transparent-ish so the aura behind the page stays continuous.
     val hairline = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
-    val itemColors = NavigationBarItemDefaults.colors(
-        selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        selectedTextColor = MaterialTheme.colorScheme.primary,
-        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 
     Scaffold(
         containerColor = Color.Transparent,
@@ -187,8 +234,17 @@ fun AppNav(
                         // for. The swap is instant and reads as a page change.
                         Text(
                             stringResource(titleRes(currentRoute)),
-                            style = MaterialTheme.typography.titleLarge,
+                            // OriginOS sets its page titles large; Expressive
+                            // and Glass keep the slightly tighter scale that
+                            // their own type ramp already defines.
+                            style = if (themeStyle == ThemeStyle.ORIGIN) {
+                                MaterialTheme.typography.headlineSmall
+                            } else {
+                                MaterialTheme.typography.titleLarge
+                            },
                             fontWeight = FontWeight.SemiBold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     },
                     actions = {
@@ -232,16 +288,26 @@ fun AppNav(
             }
         },
         bottomBar = {
-            Column {
-                HorizontalDivider(color = hairline)
-                NavigationBar(
-                    containerColor = panelLook(elevated = true).elevatedFill,
+            if (themeStyle == ThemeStyle.GLASS) {
+                // A floating glass dock, not a painted bar: the page keeps
+                // showing behind it, and the rim is the same one every card
+                // wears. It costs one animated pane, not five.
+                val look = panelLook(elevated = true)
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                        .glassPanel(look),
                 ) {
-                    TABS.forEach { destination ->
-                        NavigationBarItem(
-                            selected = currentRoute == destination.route,
-                            colors = itemColors,
-                            onClick = {
+                    NavigationBar(
+                        containerColor = Color.Transparent,
+                        // Clip the item ripples and the indicator to the dock's
+                        // silhouette; a transparent bar does not do it on its own.
+                        modifier = Modifier.clip(look.shape),
+                    ) {
+                        NavigationItems(
+                            currentRoute = currentRoute,
+                            onSelect = { destination ->
                                 if (currentRoute != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
@@ -249,17 +315,27 @@ fun AppNav(
                                     }
                                 }
                             },
-                            icon = {
-                                Icon(
-                                    destination.icon,
-                                    contentDescription = stringResource(destination.labelRes),
-                                )
-                            },
-                            label = {
-                                Text(
-                                    stringResource(destination.labelRes),
-                                    style = MaterialTheme.typography.labelSmall,
-                                )
+                        )
+                    }
+                }
+            } else {
+                Column {
+                    HorizontalDivider(color = hairline)
+                    NavigationBar(
+                        // `fill` (not `elevatedFill`) keeps the bar a surface: the
+                        // Expressive elevated fill is the primary container, and a
+                        // selected pill of the same colour on that bar is invisible.
+                        containerColor = panelLook(elevated = true).fill,
+                    ) {
+                        NavigationItems(
+                            currentRoute = currentRoute,
+                            onSelect = { destination ->
+                                if (currentRoute != destination.route) {
+                                    navController.navigate(destination.route) {
+                                        popUpTo("dashboard") { inclusive = false }
+                                        launchSingleTop = true
+                                    }
+                                }
                             },
                         )
                     }

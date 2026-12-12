@@ -37,6 +37,10 @@
 
     <!-- The two themed plates. Light values here; values-night overrides them. -->
     <color name="widget_expressive_card">#F2E8FF</color>
-    <color name="widget_glass_card">#99FFFFFF</color>
-    <color name="widget_glass_hairline">#B3FFFFFF</color>
+    <!-- Frosted rather than see-through: a home-screen tile sits on any wallpaper,
+         so the text needs a reliable backdrop. The gradient is the glass edge. -->
+    <color name="widget_glass_card">#E6FFFFFF</color>
+    <color name="widget_glass_top">#F2FFFFFF</color>
+    <color name="widget_glass_bottom">#D9FFFFFF</color>
+    <color name="widget_glass_hairline">#E6FFFFFF</color>
 </resources>

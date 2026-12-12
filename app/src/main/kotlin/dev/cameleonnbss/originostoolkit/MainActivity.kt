@@ -4,9 +4,12 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
@@ -63,16 +66,29 @@ class MainActivity : ComponentActivity() {
             return
         }
 
-        enableEdgeToEdge()
-
         val container = (application as OriginOsApp).container
+        // The app can be forced light or dark independently of the phone. Bar
+        // icons must follow the app's own mode, not the system's: a forced-light
+        // app on a dark phone was drawing white status icons on a pale aura.
+        val prefs = container.prefs
+        val appDark = when (ThemeMode.fromId(prefs.themeMode)) {
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+            ThemeMode.SYSTEM ->
+                (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+        }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { appDark },
+            navigationBarStyle = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { appDark },
+        )
+
         askForNotificationPermissionIfNeeded()
         requestedRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
 
         setContent {
             // The look is resolved once, from the preferences, and can be changed
             // in Settings → Appearance (which recreates this activity).
-            val prefs = container.prefs
             ToolkitTheme(
                 style = ThemeStyle.fromId(prefs.themeStyle),
                 mode = ThemeMode.fromId(prefs.themeMode),

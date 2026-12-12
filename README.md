@@ -82,9 +82,10 @@ tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same
 the same revert journal as the app, and all five follow the theme you picked.
 
 ### Three looks, and an icon you can change
-**Settings → Appearance** switches between *OriginOS* (the original G2 shapes and hairline
-plates), *Material 3 Expressive* (tonal surfaces, very round corners, heavy type) and
-*Liquid Glass* (panes that refract the aura behind them). A look changes the
+**Settings → Appearance** switches between *OriginOS* (G2 tiles, hairline plates, large
+titles and a vivid blue accent), *Material 3 Expressive* (big tonal shapes, heavy type,
+press motion) and *Liquid Glass* (translucent panes that refract the aura behind them).
+Each row shows a miniature panel in that look, not three colour dots. A look changes the
 colour scheme, the shapes, the panel treatment and the type scale together — not just the
 accent. Light, dark and system follow separately, and the launcher icon switches between
 *Gauge*, *Prism* and *Hairline* through `activity-alias` components, so the home screen
@@ -92,9 +93,19 @@ updates without a reinstall.
 
 *Liquid Glass* is drawn, not faked with a grey fill: each card samples the same light field
 the background paints and resamples it through a 1.35× lens, so the glow behind it visibly
-bends; a hairline of the brand sweep runs along the rim for dispersion, and a soft specular
-band drifts across the pane on a nine-second loop. It is all brushes — no offscreen buffer,
-no blur pass, no extra dependency — so it costs the same as the flat plate it replaces.
+bends; a second wider pass is the soft bloom; a hairline of the brand sweep runs along the
+rim for dispersion, and a soft specular band drifts across the pane on an eleven-second
+loop. It is all brushes — no offscreen buffer, no blur pass, no extra dependency — so it
+costs the same as the flat plate it replaces. Home gets a floating glass dock, while
+OriginOS and Expressive keep a painted bar.
+
+The three looks reach every screen, not only the dashboard: one shared panel draws the
+section plates, the hero and the Tweak/Awesome entries, and Home's four-tile quick panel
+follows the same shapes. Text roles, the glass fill over every brand hue plus white and
+black, and each semantic badge colour are pinned at WCAG AA by JVM tests, so a palette
+change that drops a caption to 4.2:1 fails the build instead of shipping. Every row and
+tile answers a press with a small spring scale; dialogs scroll and badges wrap on narrow
+screens.
 
 ### Read at launch, then suggested
 Opening the app re-reads the phone and puts what it found in one card at the top of Home:

@@ -1,19 +1,29 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Memory
+import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
@@ -25,11 +35,16 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
@@ -46,6 +61,9 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.HeroCard
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.pressable
+import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
+import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
 @Composable
 fun DashboardScreen(
@@ -68,6 +86,11 @@ fun DashboardScreen(
         // The lockup from the icon mock-up, where the words can actually be read:
         // a launcher icon is cropped to its 66dp safe circle and would lose them.
         HeroCard()
+
+        // OriginOS's home screen is a grid of atomic components, and its quick
+        // panel is the row of tiles people reach for. The same four doors sit
+        // here in every look: square G2 tiles, tonal pebbles, or glass wafers.
+        QuickPanel(onNavigate)
 
         // What the app read about this phone at launch. Shown above the device
         // table on purpose: an advice card nobody scrolls to is not advice.
@@ -151,7 +174,7 @@ fun DashboardScreen(
                 leading = { RowIcon(Icons.Filled.Tune) },
                 trailing = {
                     if (state.writeSettingsGranted) {
-                        Badge(stringResource(R.string.dash_badge_on), Color(0xFF2E9E5B))
+                        Badge(stringResource(R.string.dash_badge_on), stateColor(true))
                     } else {
                         TextButton(onClick = { viewModel.requestWriteSettings() }) {
                             Text(stringResource(R.string.dash_grant))
@@ -182,7 +205,7 @@ fun DashboardScreen(
                             TextButton(onClick = { viewModel.requestShizukuPermission() }) {
                                 Text(stringResource(R.string.dash_grant))
                             }
-                        else -> Badge(stringResource(R.string.dash_badge_ready), Color(0xFF2E9E5B))
+                        else -> Badge(stringResource(R.string.dash_badge_ready), stateColor(true))
                     }
                 },
             )
@@ -332,6 +355,90 @@ fun DashboardScreen(
 }
 
 /**
+ * The OriginOS quick panel, on the home page.
+ *
+ * Four atomic tiles, one per daily tab. The shape, fill and edge come from the
+ * active look, so the same four doors read as G2 squares in OriginOS, tonal
+ * pebbles in Expressive and glass wafers in Liquid Glass. A tile label is two
+ * lines at most: at 320dp the four columns are narrow, and the short labels in
+ * `strings_dashboard.xml` are written for that width.
+ */
+@Composable
+private fun QuickPanel(onNavigate: (String) -> Unit) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            stringResource(R.string.dash_quick_title).uppercase(),
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.8.sp,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+        )
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            QuickTile(R.string.dash_tile_tweaks, Icons.Filled.Tune, "tweaks", onNavigate)
+            QuickTile(R.string.dash_tile_refresh, Icons.Filled.Speed, "refresh", onNavigate)
+            QuickTile(R.string.dash_tile_debloat, Icons.Filled.DeleteSweep, "debloat", onNavigate)
+            QuickTile(
+                R.string.dash_tile_island,
+                Icons.Filled.NotificationImportant,
+                "originisland",
+                onNavigate,
+            )
+        }
+    }
+}
+
+@Composable
+private fun RowScope.QuickTile(
+    @StringRes labelRes: Int,
+    icon: ImageVector,
+    route: String,
+    onNavigate: (String) -> Unit,
+) {
+    val look = panelLook(elevated = true)
+    val shape = MaterialTheme.shapes.medium
+    val fill = if (look.sheen) look.fill else look.elevatedFill
+    val edge = when {
+        look.sheen -> Color.White.copy(alpha = 0.55f)
+        look.borderWidth > 0.dp -> look.border
+        else -> Color.Transparent
+    }
+    val accent = MaterialTheme.colorScheme.primary
+    Column(
+        Modifier
+            .weight(1f)
+            .background(fill, shape)
+            .border(1.dp, edge, shape)
+            // After the fill and the border, so the press ripple is not painted
+            // underneath the tile it belongs to.
+            .pressable { onNavigate(route) }
+            .padding(horizontal = 4.dp, vertical = 12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(
+            Modifier
+                .size(34.dp)
+                .background(accent.copy(alpha = 0.14f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(icon, contentDescription = null, tint = accent, modifier = Modifier.size(18.dp))
+        }
+        Spacer(Modifier.height(6.dp))
+        Text(
+            stringResource(labelRes),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
  * The advice card.
  *
  * One row per suggestion, each dismissible on its own, and nothing is applied
@@ -372,60 +479,54 @@ private fun SuggestionsCard(
                 SuggestionKind.OTHER_VENDOR -> stringResource(R.string.dash_suggest_vendor_desc)
                 SuggestionKind.TWEAK -> stringResource(R.string.dash_suggest_tweak_desc)
             }
-            val row: @Composable () -> Unit = {
-                GroupRow(
-                    title = title,
-                    description = description,
-                    divider = index != suggestions.lastIndex,
-                    leading = {
-                        RowIcon(
-                            when (suggestion.kind) {
-                                SuggestionKind.NO_ACCESS -> Icons.Filled.Build
-                                SuggestionKind.REFRESH_HEADROOM -> Icons.Filled.Speed
-                                SuggestionKind.ORIGINOS_UNREADABLE -> Icons.Filled.Memory
-                                SuggestionKind.OTHER_VENDOR -> Icons.Filled.Explore
-                                SuggestionKind.TWEAK -> Icons.Filled.Tune
-                            },
-                        )
-                    },
-                    trailing = {
-                        if (tweak != null) {
-                            TextButton(onClick = { onPreview(tweak) }) {
-                                Text(stringResource(R.string.dash_suggest_review))
-                            }
-                        } else if (
-                            suggestion.kind == SuggestionKind.NO_ACCESS ||
-                            suggestion.kind == SuggestionKind.ORIGINOS_UNREADABLE
-                        ) {
-                            TextButton(
-                                onClick = if (suggestion.kind == SuggestionKind.NO_ACCESS) {
-                                    onGrantSettings
-                                } else {
-                                    onGrantShizuku
-                                },
-                            ) { Text(stringResource(R.string.dash_grant)) }
-                        }
-                    },
-                )
-            }
-            androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth()) {
-                row()
-                // Pinned to the row's own top-right corner rather than given its
-                // own trailing slot, so a row with an Apply button still has an
-                // obvious way to say "not this one".
-                IconButton(
-                    onClick = { onDismiss(suggestion.id) },
-                    modifier = Modifier
-                        .align(androidx.compose.ui.Alignment.TopEnd)
-                        .padding(top = 2.dp),
-                ) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.dash_suggest_dismiss),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+            // The action sits under the description and the close button owns
+            // the trailing slot. They used to share the top-right corner — the
+            // close button was drawn on top of the action — which put two
+            // controls at the same coordinates on a narrow phone.
+            val action: (@Composable () -> Unit)? = when {
+                tweak != null -> {
+                    { TextButton(onClick = { onPreview(tweak) }) { Text(stringResource(R.string.dash_suggest_review)) } }
                 }
+                suggestion.kind == SuggestionKind.NO_ACCESS ||
+                    suggestion.kind == SuggestionKind.ORIGINOS_UNREADABLE -> {
+                    {
+                        TextButton(
+                            onClick = if (suggestion.kind == SuggestionKind.NO_ACCESS) {
+                                onGrantSettings
+                            } else {
+                                onGrantShizuku
+                            },
+                        ) { Text(stringResource(R.string.dash_grant)) }
+                    }
+                }
+                else -> null
             }
+            GroupRow(
+                title = title,
+                description = description,
+                divider = index != suggestions.lastIndex,
+                leading = {
+                    RowIcon(
+                        when (suggestion.kind) {
+                            SuggestionKind.NO_ACCESS -> Icons.Filled.Build
+                            SuggestionKind.REFRESH_HEADROOM -> Icons.Filled.Speed
+                            SuggestionKind.ORIGINOS_UNREADABLE -> Icons.Filled.Memory
+                            SuggestionKind.OTHER_VENDOR -> Icons.Filled.Explore
+                            SuggestionKind.TWEAK -> Icons.Filled.Tune
+                        },
+                    )
+                },
+                trailing = {
+                    IconButton(onClick = { onDismiss(suggestion.id) }) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.dash_suggest_dismiss),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                },
+                content = action,
+            )
         }
     }
 }

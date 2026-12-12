@@ -20,6 +20,8 @@
     <!-- The themed plates, inverted: a dark violet tonal surface, and glass that
          stays translucent so the launcher's wallpaper still shows through it. -->
     <color name="widget_expressive_card">#F2251C41</color>
-    <color name="widget_glass_card">#9910161F</color>
-    <color name="widget_glass_hairline">#33FFFFFF</color>
+    <color name="widget_glass_card">#E610161F</color>
+    <color name="widget_glass_top">#F210161F</color>
+    <color name="widget_glass_bottom">#B310161F</color>
+    <color name="widget_glass_hairline">#66FFFFFF</color>
 </resources>

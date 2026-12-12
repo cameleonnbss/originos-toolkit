@@ -79,4 +79,12 @@
     <string name="dash_suggest_vendor_title">Not a Vivo build</string>
     <string name="dash_suggest_vendor_desc">The OriginOS-only tweaks will not apply here. Everything else still works.</string>
     <string name="dash_suggest_tweak_desc">Verified, low risk and reversible. Review shows the exact commands first.</string>
+
+    <!-- The OriginOS quick-panel tiles. Short labels on purpose: four tiles
+         share one row, even on a 320dp screen. -->
+    <string name="dash_quick_title">Quick panel</string>
+    <string name="dash_tile_tweaks">Tweaks</string>
+    <string name="dash_tile_refresh">Refresh</string>
+    <string name="dash_tile_debloat">Debloat</string>
+    <string name="dash_tile_island">Island</string>
 </resources>

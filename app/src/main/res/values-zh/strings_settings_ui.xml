@@ -41,7 +41,7 @@
 
     <!-- 外观 -->
     <string name="prefs_group_look">风格</string>
-    <string name="prefs_group_look_caption">每种风格都会同时改变配色、圆角、面板与字体。</string>
+    <string name="prefs_group_look_caption">每种风格都会同时改变配色、圆角、面板、字体与动效。</string>
     <string name="prefs_group_mode">显示模式</string>
     <string name="prefs_group_mode_caption">“跟随系统”使用 Android 的深色模式开关。</string>
     <string name="prefs_group_icon">启动图标</string>
@@ -55,11 +55,11 @@
     <string name="prefs_animation_reset">恢复为 1×</string>
 
     <string name="prefs_style_origin">OriginOS</string>
-    <string name="prefs_style_origin_desc">G2 圆角、细线面板、单一强调色。</string>
+    <string name="prefs_style_origin_desc">G2 磁贴、细线面板、鲜亮蓝色强调色与大标题。OriginOS 首页磁贴语言。</string>
     <string name="prefs_style_expressive">Expression</string>
-    <string name="prefs_style_expressive_desc">色调化配色、粗体字重、极圆润。</string>
+    <string name="prefs_style_expressive_desc">大面积色调化形状、粗体字重与按压动效。Material 3 Expressive。</string>
     <string name="prefs_style_glass">液态玻璃</string>
-    <string name="prefs_style_glass_desc">半透明面板配明亮描边。</string>
+    <string name="prefs_style_glass_desc">半透明面板、柔和折射与发光描边。浅色或彩色背景上的文字依然清晰。</string>
 
     <string name="prefs_mode_system">跟随系统</string>
     <string name="prefs_mode_light">浅色</string>

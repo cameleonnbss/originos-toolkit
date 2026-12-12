@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -25,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.AwesomeEntry
@@ -34,7 +36,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.AppearIn
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 // ToolkitViewModel is kept in the signature so the screen can grow actions later.
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
+import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
+import dev.cameleonnbss.originostoolkit.ui.components.pressable
+import dev.cameleonnbss.originostoolkit.ui.theme.accessColor
 
 /**
  * The curated index, shipped inside the app.
@@ -110,21 +115,18 @@ fun AwesomeScreen(
 
 @Composable
 private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
-    Card(
-        Modifier
-            .fillMaxWidth()
-            .clickable { onOpenUrl(entry.url) },
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-    ) {
+    PanelCard(modifier = Modifier.pressable { onOpenUrl(entry.url) }) {
         Column(Modifier.padding(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     entry.name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
+                Spacer(Modifier.width(8.dp))
                 Badge(entry.access.uppercase(), accessColor(entry.access))
             }
             Spacer(Modifier.height(4.dp))
@@ -138,15 +140,9 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
                 entry.repo.ifBlank { entry.url.removePrefix("https://github.com/") },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
-}
-
-private fun accessColor(access: String): Color = when (access) {
-    "no-root" -> Color(0xFF4CAF7D)
-    "adb" -> Color(0xFF4CC2FF)
-    "shizuku" -> Color(0xFF9C7BFF)
-    "root" -> Color(0xFFE05C5C)
-    else -> Color(0xFF8A8F98)
 }

@@ -4,7 +4,8 @@
 
     <string name="nav_dashboard">Tableau de bord</string>
     <string name="nav_tweaks">Réglages</string>
-    <string name="nav_refresh">Rafraîchissement</string>
+    <!-- One short word: five tabs at 320 dp leave about 60 dp per label. -->
+    <string name="nav_refresh">Fréquence</string>
     <string name="nav_debloat">Débloat</string>
     <string name="nav_awesome">Découvrir</string>
     <string name="nav_settings">Paramètres</string>

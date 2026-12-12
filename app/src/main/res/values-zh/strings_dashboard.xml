@@ -79,4 +79,11 @@
     <string name="dash_suggest_vendor_title">非 vivo 机型</string>
     <string name="dash_suggest_vendor_desc">仅适用于 OriginOS 的调整在此无效，其余功能照常可用。</string>
     <string name="dash_suggest_tweak_desc">已验证、低风险且可回滚。“查看”会先显示具体命令。</string>
+
+    <!-- 快捷面板磁贴。使用短标签：即使 320dp 屏幕也要一行放下四块。 -->
+    <string name="dash_quick_title">快捷面板</string>
+    <string name="dash_tile_tweaks">调校</string>
+    <string name="dash_tile_refresh">刷新率</string>
+    <string name="dash_tile_debloat">精简</string>
+    <string name="dash_tile_island">灵动岛</string>
 </resources>

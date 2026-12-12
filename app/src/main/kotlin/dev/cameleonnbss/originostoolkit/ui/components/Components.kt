@@ -1,6 +1,8 @@
 package dev.cameleonnbss.originostoolkit.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -9,12 +11,18 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -27,6 +35,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -52,23 +61,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.model.Risk
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
 import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
+import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
+import dev.cameleonnbss.originostoolkit.ui.theme.okColor
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
 import kotlinx.coroutines.delay
@@ -130,39 +146,12 @@ fun SectionGroup(
         // The panel treatment comes from the active look: a hairline plate in
         // OriginOS, a tonal plate in Expressive, a translucent pane with a bright
         // rim in Glass. One place decides, so every screen follows.
-        val look = panelLook()
-        Card(
+        PanelCard(
             // Rows appear and disappear inside these panels all the time (a
             // device property that only resolves after a refresh, a details
             // block opening), so the height has to be animated or it snaps.
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(tween(220)),
-            shape = look.shape,
-            colors = CardDefaults.cardColors(
-                // Glass draws its own pane (transmission + refraction + rim), so
-                // the card must not paint a flat fill underneath it.
-                containerColor = if (look.sheen) Color.Transparent else look.fill,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ),
-            elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-            border = if (look.borderWidth > 0.dp) {
-                BorderStroke(look.borderWidth, look.border)
-            } else {
-                null
-            },
-        ) {
-            // Glass gets the real pane treatment: the aura behind the card is
-            // resampled through a lens, the rim carries the brand sweep, and a
-            // specular band drifts across it. Every other look keeps the flat
-            // plate, which is the whole point of having three looks.
-            val pane = if (look.sheen) {
-                Modifier.fillMaxWidth().glassPanel(look)
-            } else {
-                Modifier.fillMaxWidth()
-            }
-            Box(pane) { content() }
-        }
+            modifier = Modifier.animateContentSize(tween(220)),
+        ) { content() }
         if (caption != null) {
             Text(
                 caption,
@@ -172,6 +161,78 @@ fun SectionGroup(
             )
         }
     }
+}
+
+/**
+ * One plate in the active look, used by every card that is not a plain row.
+ *
+ * It exists so the two screens that still drew a raw `surface` card (a tweak
+ * card and an entry in the curated index) follow the chosen theme instead of
+ * looking like OriginOS while the rest of the app is glass or expressive. The
+ * content is always laid out in a column: several callers emit more than one
+ * row, and rows are never allowed to share coordinates.
+ */
+@Composable
+fun PanelCard(
+    modifier: Modifier = Modifier,
+    elevated: Boolean = false,
+    content: @Composable () -> Unit,
+) {
+    val look = panelLook(elevated)
+    // The pane is drawn *outside* the Card's own clip. A rim painted inside the
+    // Card would lose its outer half and read as a faint outline; here the lit
+    // edge and its shadow sit on the silhouette, the way a bevelled pane does.
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (look.sheen) Modifier.glassPanel(look) else Modifier),
+        shape = look.shape,
+        colors = CardDefaults.cardColors(
+            containerColor = when {
+                look.sheen -> Color.Transparent
+                elevated -> look.elevatedFill
+                else -> look.fill
+            },
+            contentColor = MaterialTheme.colorScheme.onSurface,
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        border = if (look.borderWidth > 0.dp) {
+            BorderStroke(look.borderWidth, look.border)
+        } else {
+            null
+        },
+    ) {
+        Column(Modifier.fillMaxWidth()) { content() }
+    }
+}
+
+/**
+ * A click that answers the finger.
+ *
+ * A ripple is enough feedback for a mouse, but a phone has no hover: a 2% press
+ * scale is what makes a large touch target feel attached to the tap. The spring
+ * is stiff and quick so a fast scroll does not leave a trail of shrinking rows.
+ */
+@Composable
+fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val scale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+        label = "press-scale",
+    )
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .clickable(
+            enabled = enabled,
+            interactionSource = interaction,
+            indication = LocalIndication.current,
+            onClick = onClick,
+        )
 }
 
 /**
@@ -193,7 +254,7 @@ fun GroupRow(
     onClick: (() -> Unit)? = null,
     content: @Composable (() -> Unit)? = null,
 ) {
-    val clickable = if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier
+    val clickable = if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier
     Column(modifier.fillMaxWidth().then(clickable)) {
         Row(
             Modifier
@@ -269,10 +330,15 @@ fun RowIcon(
     tint: Color = MaterialTheme.colorScheme.primary,
     background: Color = tint.copy(alpha = 0.12f),
 ) {
+    val shape = when (LocalThemeStyle.current) {
+        ThemeStyle.ORIGIN -> G2CornerShape(12.dp)
+        ThemeStyle.EXPRESSIVE -> CircleShape
+        ThemeStyle.GLASS -> RoundedCornerShape(50)
+    }
     Box(
         modifier = Modifier
             .size(38.dp)
-            .background(background, RoundedCornerShape(12.dp)),
+            .background(background, shape),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(20.dp))
@@ -285,18 +351,24 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
         Modifier
             .fillMaxWidth()
             .padding(vertical = 3.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top,
     ) {
         Text(
             label,
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.weight(1f),
         )
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium,
             fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
             fontWeight = FontWeight.Medium,
+            textAlign = TextAlign.End,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
     }
 }
@@ -308,15 +380,27 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
  * catalog's `requires` field, so a wrong declaration can never make the app
  * promise something the engine will then refuse.
  */
+/**
+ * The badges wrap instead of running off the card.
+ *
+ * A high-risk, unverified, one-shot tweak can carry four badges; in French at
+ * 320dp that row used to end underneath the card's own edge. A [FlowRow] gives
+ * every badge its width and starts a second line when the first is full.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TweakBadges(tweak: Tweak) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
         Badge(tweak.risk.id.uppercase(), riskColor(tweak.risk))
-        if (!tweak.verified) Badge(stringResource(R.string.comp_badge_unverified), Color(0xFF8A8F98))
-        if (tweak.isOneShot) Badge(stringResource(R.string.comp_badge_one_shot), Color(0xFF8A8F98))
-        if (!tweak.reversible) Badge(stringResource(R.string.comp_badge_no_undo), Color(0xFF8A8F98))
+        if (!tweak.verified) Badge(stringResource(R.string.comp_badge_unverified), neutralColor())
+        if (tweak.isOneShot) Badge(stringResource(R.string.comp_badge_one_shot), neutralColor())
+        if (!tweak.reversible) Badge(stringResource(R.string.comp_badge_no_undo), neutralColor())
         if (Access.runsWithoutShizuku(tweak)) {
-            Badge(stringResource(R.string.comp_badge_no_shizuku), Color(0xFF2E9E5B))
+            Badge(stringResource(R.string.comp_badge_no_shizuku), okColor())
         } else {
             Badge(stringResource(R.string.comp_badge_shell), MaterialTheme.colorScheme.primary)
         }
@@ -332,14 +416,22 @@ fun TweakBadges(tweak: Tweak) {
  */
 @Composable
 fun Badge(text: String, color: Color) {
+    // OriginOS cuts a small G2 chip; the two rounded looks use a capsule, which
+    // is what makes the same badge read as part of each design language.
+    val shape = when (LocalThemeStyle.current) {
+        ThemeStyle.ORIGIN -> G2CornerShape(8.dp)
+        else -> RoundedCornerShape(50)
+    }
     Text(
         text,
         style = MaterialTheme.typography.labelSmall,
         color = color,
         fontWeight = FontWeight.SemiBold,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
-            .background(color.copy(alpha = 0.14f), G2CornerShape(8.dp))
-            .padding(horizontal = 7.dp, vertical = 3.dp),
+            .background(color.copy(alpha = 0.14f), shape)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
     )
 }
 
@@ -504,11 +596,15 @@ fun BrandLockup(modifier: Modifier = Modifier) {
                     stringResource(R.string.app_name),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
                 Text(
                     stringResource(R.string.app_tagline),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -530,28 +626,8 @@ fun BrandLockup(modifier: Modifier = Modifier) {
  */
 @Composable
 fun HeroCard(modifier: Modifier = Modifier) {
-    val look = panelLook(elevated = true)
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = look.shape,
-        colors = CardDefaults.cardColors(
-            containerColor = if (look.sheen) Color.Transparent else look.elevatedFill,
-            contentColor = MaterialTheme.colorScheme.onSurface,
-        ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        border = if (look.borderWidth > 0.dp) {
-            BorderStroke(look.borderWidth, look.border)
-        } else {
-            null
-        },
-    ) {
-        if (look.sheen) {
-            Box(Modifier.fillMaxWidth().glassPanel(look)) {
-                BrandLockup(Modifier.padding(18.dp))
-            }
-        } else {
-            BrandLockup(Modifier.padding(18.dp))
-        }
+    PanelCard(modifier = modifier, elevated = true) {
+        BrandLockup(Modifier.padding(18.dp))
     }
 }
 
@@ -583,7 +659,11 @@ fun PreviewDialog(preview: PreviewState, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.comp_preview_title, preview.title)) },
         text = {
-            Column(Modifier.horizontalScroll(rememberScrollState())) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .horizontalScroll(rememberScrollState()),
+            ) {
                 preview.commands.forEach { command ->
                     Text(
                         command,
@@ -614,7 +694,11 @@ fun CommandOutputDialog(output: String, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.comp_raw_output)) },
         text = {
-            Column(Modifier.horizontalScroll(rememberScrollState())) {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .horizontalScroll(rememberScrollState()),
+            ) {
                 Text(
                     output.take(4000),
                     style = MaterialTheme.typography.bodySmall,
@@ -659,7 +743,7 @@ fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
             )
         },
         text = {
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 result.skipped.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
                 result.steps.forEach { step ->
                     Text(

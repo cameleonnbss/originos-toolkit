@@ -8,6 +8,59 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.11.0] — 2026-12-11
+
+Three complete looks — and a contrast budget that is measured, not eyeballed.
+
+### Added
+
+- **Liquid Glass, rebuilt as a pane instead of a grey card.** The fill is translucent
+  (76% light, 84% dark), the aura behind it is resampled through a 1.35× lens, a second
+  wider pass is the soft out-of-focus bloom, the rim is a brand-sweep hairline with a
+  top highlight, and a specular band drifts across the surface. A light/dark legibility
+  wash and a faint inner shadow keep captions readable over a saturated glow.
+- **An OriginOS quick panel on Home:** four tiles (Tweaks, Refresh, Debloat, Island) on
+  the G2 plate in OriginOS, tonal pebbles in Expressive and wafers in Glass. The labels
+  are short on purpose so four columns fit a 320 dp screen without a second line.
+- **A floating glass dock** for the five daily tabs in Liquid Glass; the other looks keep
+  the painted bar, so the glass effect is not spent on a surface that has nothing behind it.
+- **A miniature panel preview** next to each look in Settings, cut with that look's own
+  corner and palette, instead of three colour dots that said nothing about the surface.
+- **Press feedback that can be felt:** rows, entries and quick tiles scale by 1.5% on a
+  stiff spring, and every one keeps the system ripple for mouse and keyboard input.
+- `ThemeContrastTest`: three JVM tests that pin WCAG AA for every text role on every
+  surface, the composited glass fill over each brand hue plus pure white and black, and
+  every semantic badge colour in both modes.
+
+### Changed
+
+- One `PanelCard` now draws the section plates, the hero and the Tweak/Awesome entries,
+  so all three looks reach every screen instead of only the dashboard. The glass pane is
+  drawn outside the card's clip, so its lit rim keeps its full width.
+- Badge and state colours are semantic (`riskColor`, `stateColor`, `accessColor`) and are
+  tuned per mode; the old mid-greens and greys measured 2.0–3.6:1 and are gone.
+- The primary accent is darker (OriginOS `#0F5ED9`, Glass `#075FBF`) so it still passes
+  4.5:1 as text on its own 14% badge tint, not only as a button fill with white on it.
+- Outlines are 3:1 against their surface, including the dark OriginOS and Glass schemes.
+- Tweak badges wrap on a `FlowRow`; animation and debloat button rows wrap; dialogs and
+  the preview scroll instead of pushing their buttons off a short screen; key/value rows
+  ellipsize their value instead of squeezing the label.
+- The Glass widget tile is frosted (about 90% at the top, fading to 82%) with a brighter
+  hairline. `RemoteViews` cannot blur the wallpaper, so the text gets a reliable backdrop
+  rather than a see-through rectangle that fails on a busy home screen.
+- French refresh tab is now "Fréquence": "Rafraîchissement" was ellipsized in five tabs
+  at 320 dp, and the page itself still says what the rate is.
+- Look descriptions in Settings now say what each style actually changes, in English,
+  French and Chinese.
+
+### Fixed
+
+- A suggestion's action and dismiss buttons could overlap its description on a narrow
+  screen; the action is now a separate row below the text.
+- Settings still painted two "on/ready" badges with the old green; they follow the
+  scheme now.
+- Settings' old `swatches()` colour dots are replaced by the panel preview.
+
 ## [1.10.0] — 2026-12-11
 
 One button that says what this phone is, what it can do, and what you changed — with

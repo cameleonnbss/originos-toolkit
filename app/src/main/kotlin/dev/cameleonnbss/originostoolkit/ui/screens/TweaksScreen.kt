@@ -13,6 +13,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +28,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.material.icons.filled.RadioButtonChecked
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -53,9 +57,11 @@ import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
+import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
+import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
 @Composable
@@ -173,6 +179,7 @@ private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
@@ -187,14 +194,9 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
     val markerScale by animateFloatAsState(if (applied) 1.15f else 1f, tween(320), label = "markerScale")
     val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "chevron")
 
-    Card(
-        Modifier
-            .fillMaxWidth()
-            .animateContentSize(tween(220)),
-        shape = MaterialTheme.shapes.small,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f)),
-    ) {
+    // The tweak card is a panel like every other one, so a glass or an
+    // expressive build no longer shows a flat OriginOS plate here.
+    PanelCard(modifier = Modifier.animateContentSize(tween(220))) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             // The header is the whole affordance: tapping anywhere on it opens
             // the row. Ninety rows each carrying three buttons made the list
@@ -202,17 +204,23 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .clickable { expanded = !expanded },
+                    .pressable { expanded = !expanded },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    if (applied) "●" else "○",
-                    color = markerColor,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = markerScale
-                        scaleY = markerScale
+                Icon(
+                    if (applied) {
+                        Icons.Filled.RadioButtonChecked
+                    } else {
+                        Icons.Filled.RadioButtonUnchecked
                     },
+                    contentDescription = null,
+                    tint = markerColor,
+                    modifier = Modifier
+                        .size(15.dp)
+                        .graphicsLayer {
+                            scaleX = markerScale
+                            scaleY = markerScale
+                        },
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
@@ -276,7 +284,10 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                     }
 
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         if (applied) {
                             Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
                                 Text(stringResource(R.string.action_revert))

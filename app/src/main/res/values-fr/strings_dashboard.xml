@@ -79,4 +79,12 @@
     <string name="dash_suggest_vendor_title">Pas une build Vivo</string>
     <string name="dash_suggest_vendor_desc">Les réglages propres à OriginOS ne s\'appliqueront pas ici. Tout le reste fonctionne.</string>
     <string name="dash_suggest_tweak_desc">Vérifié, risque faible et réversible. « Voir » affiche d\'abord les commandes exactes.</string>
+
+    <!-- Les tuiles du panneau rapide. Libellés courts : quatre tuiles
+         partagent une ligne, même sur un écran de 320 dp. -->
+    <string name="dash_quick_title">Panneau rapide</string>
+    <string name="dash_tile_tweaks">Réglages</string>
+    <string name="dash_tile_refresh">Fréquence</string>
+    <string name="dash_tile_debloat">Débloat</string>
+    <string name="dash_tile_island">Île</string>
 </resources>

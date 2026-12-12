@@ -15,6 +15,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -64,6 +66,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -91,7 +94,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.BrandSweep
+import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
+import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -441,6 +447,7 @@ private fun accessSummary(state: ToolkitUiState): String = stringResource(
 // Appearance
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AppearancePane(
     state: ToolkitUiState,
@@ -614,7 +621,10 @@ private fun AppearancePane(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     Button(
                         onClick = { viewModel.setAnimationScale(scale) },
                         enabled = state.shizuku.ready,
@@ -643,19 +653,11 @@ private fun ThemeOptionRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .pressable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-            swatches(style).forEach { colour ->
-                Box(
-                    Modifier
-                        .size(16.dp)
-                        .background(colour, CircleShape),
-                )
-            }
-        }
+        ThemeSwatch(style)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
@@ -699,11 +701,77 @@ private fun iconForeground(icon: LauncherIcon): Int = when (icon) {
     LauncherIcon.HAIRLINE -> R.drawable.ic_launcher_minimal_foreground
 }
 
-/** The three colours each look is recognised by, for the swatch. */
-private fun swatches(style: ThemeStyle): List<Color> = when (style) {
-    ThemeStyle.ORIGIN -> listOf(Color(0xFF0F1116), BrandSweep[1], BrandSweep[4])
-    ThemeStyle.EXPRESSIVE -> listOf(Color(0xFF6236D9), BrandSweep[1], Color(0xFFFFD24B))
-    ThemeStyle.GLASS -> listOf(Color(0xFF0A6CD6), Color(0xFF7CC4FF), Color(0xFFEAF1F9))
+/**
+ * A small plate in the style's own geometry and palette.
+ *
+ * Three dots of colour said which hues a look uses, not what it looks like. The
+ * swatch is a miniature panel: a title bar, a caption line and a tonal pill, cut
+ * with the corner that style actually uses. It is still a preview, not a render
+ * of the screens, and it says so by being obviously a diagram.
+ */
+@Composable
+private fun ThemeSwatch(style: ThemeStyle) {
+    val fill = when (style) {
+        ThemeStyle.ORIGIN -> Brush.linearGradient(listOf(Color(0xFFFCFDFE), Color(0xFFFCFDFE)))
+        ThemeStyle.EXPRESSIVE ->
+            Brush.linearGradient(listOf(Color(0xFFF2E8FF), Color(0xFFE7DEFF)))
+        ThemeStyle.GLASS ->
+            Brush.linearGradient(listOf(Color(0xFFEAF4FF), Color(0xFFE6D9FF)))
+    }
+    val ink = when (style) {
+        ThemeStyle.ORIGIN -> Color(0xFF101418)
+        ThemeStyle.EXPRESSIVE -> Color(0xFF1B1530)
+        ThemeStyle.GLASS -> Color(0xFF0B1220)
+    }
+    val accent = when (style) {
+        ThemeStyle.ORIGIN -> Color(0xFF0F5ED9)
+        ThemeStyle.EXPRESSIVE -> Color(0xFF6236D9)
+        ThemeStyle.GLASS -> Color(0xFF075FBF)
+    }
+    val edge = when (style) {
+        ThemeStyle.ORIGIN -> Color(0xFFD7DEE7)
+        ThemeStyle.EXPRESSIVE -> Color.Transparent
+        ThemeStyle.GLASS -> Color.White
+    }
+    val shape = when (style) {
+        ThemeStyle.ORIGIN -> G2CornerShape(11.dp)
+        ThemeStyle.EXPRESSIVE -> RoundedCornerShape(15.dp)
+        ThemeStyle.GLASS -> RoundedCornerShape(13.dp)
+    }
+    Box(
+        Modifier
+            .size(width = 64.dp, height = 42.dp)
+            .clip(shape)
+            .background(fill, shape)
+            .border(1.dp, edge, shape),
+    ) {
+        Column(
+            Modifier
+                .fillMaxSize()
+                .padding(7.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxWidth(0.72f)
+                    .height(5.dp)
+                    .background(accent, RoundedCornerShape(3.dp)),
+            )
+            Box(
+                Modifier
+                    .fillMaxWidth(0.52f)
+                    .height(4.dp)
+                    .background(ink.copy(alpha = 0.50f), RoundedCornerShape(2.dp)),
+            )
+            Spacer(Modifier.weight(1f))
+            Box(
+                Modifier
+                    .fillMaxWidth(0.42f)
+                    .height(10.dp)
+                    .background(accent.copy(alpha = 0.18f), RoundedCornerShape(5.dp)),
+            )
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -754,7 +822,7 @@ private fun AccessPane(
             leading = { RowIcon(Icons.Filled.Tune) },
             trailing = {
                 if (state.writeSettingsGranted) {
-                    Badge(stringResource(R.string.prefs_badge_on), Color(0xFF2E9E5B))
+                    Badge(stringResource(R.string.prefs_badge_on), stateColor(true))
                 } else {
                     TextButton(onClick = { viewModel.requestWriteSettings() }) {
                         Text(stringResource(R.string.prefs_action_grant))
@@ -782,7 +850,7 @@ private fun AccessPane(
                         TextButton(onClick = { viewModel.requestShizukuPermission() }) {
                             Text(stringResource(R.string.prefs_action_grant))
                         }
-                    else -> Badge(stringResource(R.string.prefs_badge_ready), Color(0xFF2E9E5B))
+                    else -> Badge(stringResource(R.string.prefs_badge_ready), stateColor(true))
                 }
             },
         )
@@ -815,7 +883,7 @@ private fun PermissionRow(
 ) {
     val content: @Composable () -> Unit = {
         if (granted) {
-            Badge(stringResource(R.string.prefs_badge_on), Color(0xFF2E9E5B))
+            Badge(stringResource(R.string.prefs_badge_on), stateColor(true))
         } else {
             TextButton(onClick = onGrant) { Text(stringResource(R.string.prefs_action_grant)) }
         }
