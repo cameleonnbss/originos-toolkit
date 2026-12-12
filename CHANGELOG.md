@@ -25,6 +25,10 @@ look selector survives a restart.
 - **Search hints wrapped inside a single-line field.** At 2× font the placeholder became a
   three-line paragraph inside a one-line `OutlinedTextField`. It is now one ellipsised line
   on every screen that uses `SearchField`.
+- **"Works without Shizuku" was black on the dark page.** The label is on the page, not on
+  a panel, so it inherited Compose's default content colour (black). It was unreadable in
+  dark mode and fine in light, which is why the earlier light-only renders missed it. The
+  row now names `onSurface` instead of relying on the default.
 
 ### Changed
 

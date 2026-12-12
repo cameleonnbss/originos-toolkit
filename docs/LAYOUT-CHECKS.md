@@ -134,7 +134,10 @@ same 16 dp inset as every other tab. See
 
 **The search hint wrapped inside a single-line field.** At 2× font, "Search tweaks, ids and
 summaries" became a three-line paragraph inside a one-line field. `SearchField` now draws
-one ellipsised line. See [before](screenshots/audit-before/tweaks-dark.png) and
+one ellipsised line. The same pair of images shows a fourth dark-only fault: the "Works
+without Shizuku" label was black, because it sits on the page and inherited Compose's
+default content colour. It now names `onSurface`. See
+[before](screenshots/audit-before/tweaks-dark.png) and
 [after](screenshots/audit-after/tweaks-dark.png).
 
 **Small type was below the Material 3 floor.** `labelSmall` was 10 sp, `labelMedium` 11 sp

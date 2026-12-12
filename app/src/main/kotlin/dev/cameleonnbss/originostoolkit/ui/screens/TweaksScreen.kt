@@ -168,6 +168,10 @@ private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count
             Text(
                 stringResource(R.string.tweaks_no_shizuku_title),
                 style = MaterialTheme.typography.bodyMedium,
+                // This row sits on the page, not on a card, so it has no
+                // Surface to inherit a content colour from. The default is
+                // black, which is invisible on the dark page. Name the colour.
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 stringResource(R.string.tweaks_no_shizuku_summary, count),
