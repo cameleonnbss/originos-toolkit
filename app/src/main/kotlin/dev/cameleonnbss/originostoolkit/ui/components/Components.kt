@@ -841,7 +841,12 @@ fun ConfirmDialog(
 
 /** What just happened: every command, its output, and anything that failed. */
 @Composable
-fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
+fun ResultDialog(
+    result: TweakResult,
+    onDismiss: () -> Unit,
+    /** Present only when this exact change is reversible and still in the journal. */
+    onRevert: (() -> Unit)? = null,
+) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -891,7 +896,14 @@ fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) } },
+        confirmButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (onRevert != null) {
+                    TextButton(onClick = onRevert) { Text(stringResource(R.string.action_revert)) }
+                }
+                TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            }
+        },
     )
 }
 

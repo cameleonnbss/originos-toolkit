@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No resource is fetched with getIdentifier(). Strict shrinking may remove
+     anything that no layout, manifest or Kotlin reference uses. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:shrinkMode="strict" />

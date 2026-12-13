@@ -23,13 +23,16 @@ import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
 import dev.cameleonnbss.originostoolkit.core.RestoreReport
+import dev.cameleonnbss.originostoolkit.core.RestoreSummary
 import dev.cameleonnbss.originostoolkit.core.RootCheck
 import dev.cameleonnbss.originostoolkit.core.SelectionReport
 import dev.cameleonnbss.originostoolkit.core.SelectionTransfer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.Suggestions
+import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.TweakResult
+import dev.cameleonnbss.originostoolkit.core.TweakSearch
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
@@ -76,6 +79,8 @@ data class ToolkitUiState(
     val packagesLoaded: Boolean = false,
     val experimentalEnabled: Boolean = false,
     val verifiedOnly: Boolean = false,
+    /** Starred tweak ids, highest in the list and kept across restarts. */
+    val favorites: Set<String> = emptySet(),
     val currentRefreshRate: Float? = null,
     val supportedRates: List<Float> = emptyList(),
     val defaultRefreshRate: Int = 0,
@@ -144,12 +149,32 @@ data class ToolkitUiState(
 
     fun isApplied(tweakId: String): Boolean = journal.any { it.tweakId == tweakId }
 
-    /** Tweaks matching the current filters, in catalog order. */
-    fun visibleTweaks(category: String?): List<Tweak> = catalog.tweaks.filter { tweak ->
-        (category == null || tweak.category == category) &&
-            (!verifiedOnly || tweak.verified) &&
-            (experimentalEnabled || tweak.category != EXPERIMENTAL_CATEGORY)
-    }
+    /** Tweaks that pass the catalog visibility rules. Favorites come first. */
+    fun visibleTweaks(category: String?): List<Tweak> = catalog.tweaks
+        .filter { tweak ->
+            (category == null || tweak.category == category) &&
+                (!verifiedOnly || tweak.verified) &&
+                (experimentalEnabled || tweak.category != EXPERIMENTAL_CATEGORY)
+        }
+        // sortedBy is stable: inside the two groups the catalog order stays.
+        .sortedBy { if (it.id in favorites) 0 else 1 }
+
+    /** The list after search and the selected one-tap filter. */
+    fun filteredTweaks(
+        category: String?,
+        query: String,
+        filter: TweakFilter?,
+    ): List<Tweak> = TweakSearch.filter(
+        visibleTweaks(category).filter { tweak ->
+            when (filter) {
+                TweakFilter.NO_SHIZUKU -> Access.runsWithoutShizuku(tweak)
+                TweakFilter.FAVORITES -> tweak.id in favorites
+                TweakFilter.APPLIED -> isApplied(tweak.id)
+                null -> true
+            }
+        },
+        query,
+    )
 
     companion object {
         const val EXPERIMENTAL_CATEGORY = "experimental"
@@ -167,6 +192,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             catalogError = container.catalogError,
             experimentalEnabled = container.prefs.experimentalEnabled,
             verifiedOnly = container.prefs.verifiedOnly,
+            favorites = container.prefs.favoriteTweaks,
             advancedMode = container.prefs.advancedMode,
             defaultRefreshRate = container.prefs.defaultRefreshRate,
             perAppRates = container.prefs.perAppRates(),
@@ -219,6 +245,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 supportedRates = container.supportedRefreshRates(),
                 experimentalEnabled = container.prefs.experimentalEnabled,
                 verifiedOnly = container.prefs.verifiedOnly,
+                favorites = container.prefs.favoriteTweaks,
                 advancedMode = container.prefs.advancedMode,
                 defaultRefreshRate = container.prefs.defaultRefreshRate,
                 perAppRates = container.prefs.perAppRates(),
@@ -264,6 +291,15 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         _state.update { current ->
             current.copy(suggestions = current.suggestions.filterNot { it.id == id })
         }
+    }
+
+    /** Stars or unstars one tweak; the write is synchronous so a quick restart keeps it. */
+    fun toggleFavorite(tweakId: String) {
+        val next = _state.value.favorites.toMutableSet().apply {
+            if (!add(tweakId)) remove(tweakId)
+        }.toSet()
+        container.prefs.favoriteTweaks = next
+        _state.update { it.copy(favorites = next) }
     }
 
     fun refreshShizuku() = ShizukuBridge.refresh()
@@ -417,10 +453,32 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun revertTweak(tweakId: String) = exclusive {
+        // Read the inverse before revert() deletes the journal entry. These are
+        // the exact values that go back to the phone, not a guess from the catalog.
+        val restored = container.engine.journal
+            .firstOrNull { it.tweakId == tweakId }
+            ?.let { RestoreSummary.describe(it.inverse) }
+            .orEmpty()
         try {
             val result = container.engine.revert(container.catalog.tweak(tweakId), tweakId)
             recordFailure(tweakId, result)
-            _state.update { it.copy(lastResult = result) }
+            _state.update {
+                it.copy(
+                    // A successful undo is a short sentence, not a modal command log.
+                    lastResult = if (result.ok) null else result,
+                    message = if (result.ok) {
+                        container.appContext.getString(
+                            R.string.vm_revert_restored,
+                            result.name,
+                            restored.ifBlank {
+                                container.appContext.getString(R.string.vm_revert_default)
+                            },
+                        )
+                    } else {
+                        result.errors.firstOrNull()
+                    },
+                )
+            }
             refreshJournal()
         } catch (error: EngineException) {
             container.failureStore.record(tweakId, error.message ?: error::class.java.simpleName)

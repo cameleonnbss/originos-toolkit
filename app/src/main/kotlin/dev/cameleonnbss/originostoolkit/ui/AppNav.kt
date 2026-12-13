@@ -533,7 +533,23 @@ fun AppNav(
     }
 
     state.preview?.let { preview -> PreviewDialog(preview) { viewModel.dismissPreview() } }
-    state.lastResult?.let { result -> ResultDialog(result) { viewModel.dismissResult() } }
+    state.lastResult?.let { result ->
+        val undoable = result.ok && !result.reverted &&
+            state.catalog.tweak(result.tweakId)?.reversible == true &&
+            state.journal.any { it.tweakId == result.tweakId }
+        ResultDialog(
+            result = result,
+            onDismiss = viewModel::dismissResult,
+            onRevert = if (undoable) {
+                {
+                    viewModel.dismissResult()
+                    viewModel.revertTweak(result.tweakId)
+                }
+            } else {
+                null
+            },
+        )
+    }
     state.commandOutput?.let { output -> CommandOutputDialog(output) { viewModel.dismissCommandOutput() } }
 }
 

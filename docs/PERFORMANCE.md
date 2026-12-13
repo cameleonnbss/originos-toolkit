@@ -1,6 +1,24 @@
-# Tweaks list render time
+# Performance
 
-## What was measured
+## Cold start on a phone
+
+`benchmark/src/main/kotlin/.../ColdStartBenchmark.kt` measures the real launch with
+Macrobenchmark: `StartupTimingMetric` and `StartupMode.COLD`, ten iterations, each one after
+a force-stop. It targets `app`'s release-like `benchmark` variant (minified, resources
+shrunk, debug signature), not the debug build and not an activity kept in memory by the test
+runner.
+
+```sh
+./gradlew :benchmark:connectedBenchmarkAndroidTest
+```
+
+**This was not run for 1.22.0:** the build machine has no phone and no KVM, so the test APK
+was compiled but no millisecond value is reported. Do not read the render numbers below as
+startup times.
+
+## Tweaks list render time
+
+### What was measured
 
 `TweaksRenderBenchmarkTest` builds a catalog of **150 tweaks** from the real
 catalog, then renders `TweaksScreen` twice:
@@ -16,7 +34,7 @@ the time around `paparazzi.snapshot` after a warm-up render. No phone and no
 emulator are available in this environment, so this is not a frame-time
 measurement on a device.
 
-## Result
+### Result
 
 | Render | Before | After |
 | --- | ---: | ---: |
@@ -26,7 +44,7 @@ measurement on a device.
 The full-list render went down about 19 %. Single renders vary by a few hundred
 milliseconds on this machine, so treat the number as a scale, not a guarantee.
 
-## What changed
+### What changed
 
 - The filtered tweak list is memoised with `remember`; it used to run on every
   recomposition of the page, including every journal update.

@@ -24,13 +24,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.RadioButtonChecked
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +51,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
-import dev.cameleonnbss.originostoolkit.core.TweakSearch
+import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -80,7 +82,7 @@ fun TweaksScreen(
 ) {
     var category by remember { mutableStateOf(initialCategory) }
     var query by remember { mutableStateOf(initialQuery) }
-    var noShizukuOnly by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf<TweakFilter?>(null) }
     var confirmDanger by remember { mutableStateOf<Tweak?>(null) }
 
     val categories = state.catalog.categories.filter {
@@ -93,14 +95,13 @@ fun TweaksScreen(
         state.catalog,
         category,
         query,
-        noShizukuOnly,
+        filter,
         state.experimentalEnabled,
         state.verifiedOnly,
+        state.favorites,
+        state.journal,
     ) {
-        TweakSearch.filter(
-            state.visibleTweaks(category).filter { !noShizukuOnly || Access.runsWithoutShizuku(it) },
-            query,
-        )
+        state.filteredTweaks(category, query, filter)
     }
 
     val selectedBlurb = state.catalog.categories.firstOrNull { it.id == category }?.blurb
@@ -156,10 +157,15 @@ fun TweaksScreen(
         }
 
         item {
-            NoShizukuToggle(
-                checked = noShizukuOnly,
-                onChange = { noShizukuOnly = it },
-                count = state.catalog.tweaks.count { Access.runsWithoutShizuku(it) },
+            PillRow(
+                options = listOf(
+                    TweakFilter.NO_SHIZUKU.name to stringResource(R.string.tweaks_filter_no_shizuku),
+                    TweakFilter.FAVORITES.name to stringResource(R.string.tweaks_filter_favorites),
+                    TweakFilter.APPLIED.name to stringResource(R.string.tweaks_filter_applied),
+                ),
+                selected = filter?.name,
+                onSelect = { id -> filter = id?.let(TweakFilter::valueOf) },
+                allLabel = stringResource(R.string.tweaks_filter_all),
             )
         }
 
@@ -206,6 +212,17 @@ fun TweaksScreen(
                             onClick = { query = "" },
                         )
                     }
+                } else if (filter != null) {
+                    EmptyHint(
+                        stringResource(
+                            when (filter) {
+                                TweakFilter.NO_SHIZUKU -> R.string.tweaks_filter_empty_no_shizuku
+                                TweakFilter.FAVORITES -> R.string.tweaks_filter_empty_favorites
+                                TweakFilter.APPLIED -> R.string.tweaks_filter_empty_applied
+                                null -> R.string.tweaks_no_match
+                            },
+                        ),
+                    )
                 } else {
                     EmptyHint(stringResource(R.string.tweaks_no_match))
                 }
@@ -227,35 +244,6 @@ fun TweaksScreen(
     }
 }
 
-/**
- * Filters the list down to what works with no Shizuku and no root.
- *
- * These tweaks only touch the `system` namespace, so one special-access toggle
- * is the entire setup. The filter exists because "do I have to install Shizuku
- * for this?" is the first question anyone asks.
- */
-@Composable
-private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count: Int) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.tweaks_no_shizuku_title),
-                style = MaterialTheme.typography.bodyMedium,
-                // This row sits on the page, not on a card, so it has no
-                // Surface to inherit a content colour from. The default is
-                // black, which is invisible on the dark page. Name the colour.
-                color = MaterialTheme.colorScheme.onSurface,
-            )
-            Text(
-                stringResource(R.string.tweaks_no_shizuku_summary, count),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
-
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TweakCard(
@@ -268,6 +256,7 @@ private fun TweakCard(
 ) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
+    val favorite = tweak.id in state.favorites
     val hintRes = state.accessHintRes(tweak)
     val runnable = hintRes == null
 
@@ -330,7 +319,25 @@ private fun TweakCard(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
-                Spacer(Modifier.width(10.dp))
+                Spacer(Modifier.width(4.dp))
+                IconButton(
+                    onClick = { viewModel.toggleFavorite(tweak.id) },
+                    modifier = Modifier.testTag("tweak.favorite." + tweak.id),
+                ) {
+                    Icon(
+                        if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                        contentDescription = stringResource(
+                            if (favorite) R.string.tweaks_favorite_remove else R.string.tweaks_favorite_add,
+                        ),
+                        tint = if (favorite) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                        modifier = Modifier.size(20.dp),
+                    )
+                }
+                Spacer(Modifier.width(2.dp))
                 Icon(
                     Icons.Filled.ExpandMore,
                     contentDescription = if (expanded) {

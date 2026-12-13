@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 rootProject.name = "originos-toolkit"
 
 include(":app")
+include(":benchmark")

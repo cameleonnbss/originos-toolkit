@@ -8,6 +8,55 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.22.0] — 2026-12-13
+
+A reversible tweak can now be undone from its own result, the list is searchable and
+filterable, favorites survive a restart, and the release APK is smaller.
+
+### Added
+
+- **Annuler on a successful apply.** `ResultDialog` offers **Annuler** only when the tweak
+  is reversible and still has a journal entry. The button restores the exact inverse the
+  journal recorded, then a snackbar names the values that went back — including keys that
+  did not exist before. `RestoreThreeTweaksTest` proves it on `show-touches`,
+  `show-battery-percentage` and `clock-24-hour`; `ResultDialogUndoTest` proves the action is
+  present only when it can work.
+- **Search and three filters.** The existing accent-folding search still matches names and
+  descriptions; one row adds **Sans Shizuku**, **Favoris** and **Déjà appliqués**. Each
+  filter has a unit test, a Robolectric Compose test, and its own empty sentence instead of
+  showing the whole catalog.
+- **Persistent favorites.** The star in each card writes the id to `Prefs`, favorites are
+  restored at launch and sorted above the rest without breaking catalog order inside each
+  group. `FavoritesPersistenceTest` reads the value back through a new `Prefs` instance.
+- **A real cold-start benchmark, not a fake one.** `:benchmark` is a separate
+  macrobenchmark APK using `StartupTimingMetric` with `StartupMode.COLD`, targeting a
+  release-like `benchmark` variant. It force-stops the app between the ten iterations.
+- **Smaller release APK.** Same local release configuration: **2,964,381 → 2,932,945
+  octets** (−31,436). Resource shrinking is now strict (`res/raw/keep.xml`), and the APK no
+  longer carries the catalog README (2,583 bytes), Kotlin metadata used only by
+  kotlin-reflect (29,886 bytes uncompressed) or the x86/x86_64 copies of
+  `libandroidx.graphics.path.so` (20,044 bytes uncompressed). The 32-bit and 64-bit ARM
+  copies stay.
+
+### Changed
+
+- Version `1.22.0`, version code 35.
+- The README documents the filter row, the undo message and the `:benchmark` command.
+
+### Verified
+
+- **338 JVM tests, 0 failure**; `lintDebug` and `assembleRelease` are green.
+- `:benchmark:assembleBenchmark` builds the benchmark APK.
+- The regenerated Paparazzi renders show the filter pills at 320 dp / 2× font; the updated
+  proofs are in `docs/screenshots/`.
+
+### Not verified
+
+- **The cold-start benchmark was not executed**: no phone and no KVM in the build VM. The
+  test exists and compiles, but this release claims no startup time.
+- Undo, filters and favorites were not touched on a phone, and installing 1.22.0 over
+  1.21.0 was not performed. Export a backup in Settings → About before updating.
+
 ## [1.21.0] — 2026-12-13
 
 Shizuku failures now have a way forward, the applied selection travels as a JSON file,

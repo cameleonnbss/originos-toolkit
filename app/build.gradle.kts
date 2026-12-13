@@ -16,12 +16,19 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 34
-        versionName = "1.21.0"
+        versionCode = 35
+        versionName = "1.22.0"
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+
+        // OriginOS phones are ARM. The only native library in the APK is
+        // androidx.graphics.path, and its x86/x86_64 copies are dead weight on
+        // every device this app supports; 64-bit ARM and 32-bit ARM stay.
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
     }
 
     // Release signing comes from the environment, never from a committed file.
@@ -54,9 +61,21 @@ android {
             applicationIdSuffix = ".debug"
             isMinifyEnabled = false
         }
+        // Only the macrobenchmark module uses this variant. It keeps release
+        // shrinking and signs with the debug key so a phone can install it
+        // without the release secrets.
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+        }
         release {
             isMinifyEnabled = true
+            // Safe resource shrinking is on for every release. Strict mode is
+            // opted in from res/raw/keep.xml; no screen looks a resource up by
+            // name at runtime.
             isShrinkResources = true
+            isCrunchPngs = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.findByName("release")
         }
@@ -87,11 +106,21 @@ android {
         // aidl binary and its non-ASCII-path failures on Windows.
     }
 
+    androidResources {
+        // catalog/ is mounted as assets so the app and CLI share one JSON. The
+        // README beside it is for GitHub, not for the phone: keep it out of the
+        // APK instead of paying for documentation twice.
+        ignoreAssetsPattern = "README.md"
+    }
+
     packaging {
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
             "META-INF/DEPENDENCIES",
             "META-INF/LICENSE*",
+            // Kotlin metadata resources are read by kotlin-reflect only. No
+            // screen in this app reflects over Kotlin declarations.
+            "kotlin/**",
         )
     }
 

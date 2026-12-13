@@ -76,6 +76,17 @@ the watcher if Android stopped it.
 
 Full command-level reference: **[docs/TWEAKS.md](docs/TWEAKS.md)** (generated from the catalog).
 
+### Find, favorite, undo
+
+Search folds accents, so `haptique` finds *Retour haptique* and `blur` finds a tweak whose
+summary mentions it. One row of filters narrows the list to **Sans Shizuku**, **Favoris**
+or **Déjà appliqués**; each filter has its own empty message instead of showing the full
+catalog. The star on a row marks a **favori**, kept in `SharedPreferences` and restored at
+the next launch, and starred tweaks sort above the rest without losing catalog order inside
+each group. After a reversible tweak succeeds, its result dialog offers **Annuler**: the
+journal restores the exact previous values and a message names them, including keys that
+did not exist before.
+
 ### Home-screen components
 Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions* row — cap at
 60 Hz, pin at the panel maximum, undo the last change — a 4×2 status tile, a 4×2 shortcuts
@@ -311,9 +322,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.20.0
+### Updating from 1.15.0 through 1.21.0
 
-1.21.0 installs over the earlier builds. Android accepts the update because every APK
+1.22.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -326,6 +337,7 @@ carries the same signing key and the version code goes up:
 | 1.19.0 | 32 | 1.19.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.20.0 | 33 | 1.20.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.21.0 | 34 | 1.21.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.22.0 | 35 | 1.22.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -548,6 +560,15 @@ Run everything CI runs:
 $ python scripts/generate_docs.py --check
 $ cd cli && python -m unittest discover -s tests -t . -v
 $ cd .. && ./gradlew testDebugUnitTest lint assembleDebug
+```
+
+The cold-start number needs a real phone, not an emulator: `:benchmark` is a separate
+macrobenchmark APK with `StartupTimingMetric` and `StartupMode.COLD`. It force-stops the
+app between iterations and prints the first-frame time for the release-like `benchmark`
+variant (release shrinking, debug signature).
+
+```console
+$ ./gradlew :benchmark:connectedBenchmarkAndroidTest   # phone attached, API 29+
 ```
 
 ---

@@ -167,6 +167,14 @@ class Prefs(context: Context) {
         set(value) = prefs.edit().putStringSet(KEY_DISMISSED_SUGGESTIONS, value).apply()
 
     /**
+     * Tweaks the user starred. Kept as a set of ids, so a catalog update that
+     * renames a label does not lose the choice.
+     */
+    var favoriteTweaks: Set<String>
+        get() = strings(KEY_FAVORITES)
+        set(value) = prefs.edit().putStringSet(KEY_FAVORITES, value).apply()
+
+    /**
      * The frame rate the user pinned, or 0 when nothing is pinned. The value
      * itself lives on the device (`peak_refresh_rate`); this only lets the UI
      * say which choice is currently in force without a shell round trip.
@@ -277,6 +285,7 @@ class Prefs(context: Context) {
         const val KEY_ICON_STYLE = "launcher_icon"
         const val KEY_FRAME_LOCK = "frame_rate_lock"
         const val KEY_DISMISSED_SUGGESTIONS = "dismissed_suggestions"
+        const val KEY_FAVORITES = "favorite_tweaks"
         const val KEY_ISLAND_RECAST = "island_recast_enabled"
         const val KEY_ISLAND_APPS = "island_apps"
         const val KEY_ISLAND_TEMPLATES = "island_app_templates"

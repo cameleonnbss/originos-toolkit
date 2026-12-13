@@ -173,6 +173,8 @@
     <string name="tweaks_hint_shell">Needs Shizuku (or the generated script over adb): this one uses the shell user.</string>
     <string name="tweaks_hint_settings">Grant \"modify system settings\" to this app, or start Shizuku.</string>
     <string name="vm_profile_failed">%1$d of %2$d tweaks could not run. Open the result for the reason.</string>
+    <string name="vm_revert_restored">%1$s undone. Restored: %2$s.</string>
+    <string name="vm_revert_default">the catalog\'s off value</string>
     <string name="vm_needs_shell">This needs Shizuku (shell access). Open Help to set it up.</string>
     <string name="vm_preview_failed">The command preview could not be built.</string>
     <string name="console_needs_shell">No shell user: this command needs Shizuku. Open Help to set it up.</string>

@@ -247,6 +247,20 @@ The three new tweaks (`show-touches`, `show-battery-percentage`, `clock-24-hour`
 new controls of their own: they appear in Tweaks and each has a Help entry from the same
 generated model. `TweakHelpTest` now covers all 42 sections.
 
+## 1.22.0: filters, favorites and undo
+
+The tweak page now has one row of filter pills instead of the old *Works without Shizuku*
+switch. At 320 dp / 2× font the pills wrap: **All** and **No Shizuku** share the first line,
+then **Favorites** and **Already applied** take their own lines. No label is clipped and each
+pill keeps a full-height touch target. The star sits in the card header beside the expand
+chevron; it has its own content description and does not take the header press.
+
+![The filter row at 320 dp / 2x](screenshots/tweaks-320-2x.png)
+
+The result dialog keeps **Annuler** and **Fermer** in one row while a long command log still
+scrolls above it. `ResultDialogUndoTest` checks that Annuler is present only when a reversible
+journal entry exists, and that its callback is the one the screen passes.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -254,6 +268,13 @@ generated model. `TweakHelpTest` now covers all 42 sections.
   device.
 - Touch, scrolling, the actual theme switch and the icon alias switch were not exercised.
   The screenshot tests render the screens; they do not click them.
+- **The cold-start benchmark was not run.** `:benchmark` compiles and its test APK is built,
+  but `StartupMode.COLD` needs a phone (the VM has no KVM and no device). No millisecond
+  number is claimed in this release.
+- **Undo, filters and favorites were not exercised on a phone.** The JVM tests drive the real
+  engine with a three-key settings store (`RestoreThreeTweaksTest`) and the real Compose tree
+  in French (`TweaksFilterUiTest`), but the touch targets, the snackbar and a real process
+  restart were not seen on hardware.
 - The look choice is written to `SharedPreferences` and read again through
   `Appearance.read` on every launch and recreation. `ThemePersistenceTest` now performs the
   write against a **real preferences file** and a **real activity recreation** under
