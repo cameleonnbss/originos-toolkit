@@ -6,10 +6,16 @@
   .github/workflows/android.yml fails the build if a new <uses-permission>
   appears without a matching entry in docs/PERMISSIONS.md.
 
-  There is deliberately no INTERNET permission. The app cannot phone home.
+  INTERNET exists for one thing: the manual update check in Settings → About.
+  It runs only when the user taps the button, reads the latest GitHub release
+  and sends no device data. There is no analytics, no account and no background
+  request.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- The manual update check. Nothing else uses the network. -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Draw the FPS / refresh-rate overlay on top of other apps. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />

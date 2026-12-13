@@ -70,8 +70,9 @@ promoted.
 
 ### Does the app send anything anywhere?
 
-There is no `INTERNET` permission in the manifest, so it physically cannot. No analytics, no
-crash reporting, no update check. Licences and links open in your browser instead.
+Only when you ask it to. **Settings → About → Check for updates** reads the latest GitHub
+release tag, and that is the only network call in the app. No analytics, no crash reporting,
+no background request. Licences and links open in your browser instead.
 
 ### Does it work on FuntouchOS or on a non-Vivo phone?
 

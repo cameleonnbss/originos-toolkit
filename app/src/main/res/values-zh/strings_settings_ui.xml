@@ -176,4 +176,17 @@
     <string name="prefs_row_source">源代码</string>
     <string name="prefs_row_bug">报告问题</string>
     <string name="prefs_row_bug_desc">问题模板会要求提供命令的完整输出。</string>
+
+    <!-- 更新 -->
+    <string name="update_group_title">更新</string>
+    <string name="update_group_caption">读取 GitHub 上最新的发布版本。按下按钮前不会发送任何内容。</string>
+    <string name="update_row_title">检查更新</string>
+    <string name="update_row_desc">已安装版本 %1$s。检查只读取发布标签，不读取其他内容。</string>
+    <string name="update_action_check">检查</string>
+    <string name="update_action_open">打开</string>
+    <string name="update_checking">正在检查…</string>
+    <string name="update_available">版本 %1$s 可用。</string>
+    <string name="update_uptodate">已是最新版本（%1$s）。</string>
+    <string name="update_no_network">没有网络。请检查连接后重试。</string>
+    <string name="update_failed">GitHub 没有响应。请稍后重试。</string>
 </resources>

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Check the bundled debloat package IDs against the maintained upstream list.
 
-The app has no INTERNET permission, so its package data is bundled (a fact, not
-a choice). This script is how the bundled IDs stay honest without pulling
+The app only reaches the network for the manual update check, so its package
+data is bundled (a fact, not a choice). This script is how the bundled IDs stay honest without pulling
 upstream descriptions into the app: it reads the catalog, downloads UAD-ng's
 public list, and reports which IDs the upstream list knows.
 

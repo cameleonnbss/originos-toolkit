@@ -8,6 +8,27 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.15.0] — 2026-12-13
+
+The release APK is now signed and installable, and Settings can check for a newer release.
+
+### Added
+
+- **A signed release APK.** CI signs `assembleRelease` with a project RSA-4096 key held in
+  four GitHub Actions secrets. A missing secret stops the workflow before the build and names
+  it; `apksigner verify` runs before the artifact is uploaded and again before the release is
+  created. The asset is `originos-toolkit-<version>-release.apk`, not `-unsigned-release.apk`.
+- **Check for updates** in Settings → About. It reads the latest GitHub release tag, compares
+  it with the installed version, and offers to open the release page. It runs only on tap and
+  reports "no network" as a sentence.
+- `INTERNET`, for that one call. No analytics, no account, no background request.
+
+### Changed
+
+- README documents the four signing secrets and how to sign a release locally.
+- The permission table, FAQ, security policy and data-source page now say what the one
+  network call does instead of claiming the app has no network permission.
+
 ## [1.14.0] — 2026-12-12
 
 A new launcher mark, a themed-icon layer that follows the wallpaper, and a dark splash

@@ -13,6 +13,7 @@ release/
 .externalNativeBuild/
 .cxx/
 *.keystore
+*.jks
 !debug.keystore
 keystore.properties
 

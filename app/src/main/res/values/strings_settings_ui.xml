@@ -181,4 +181,17 @@
     <string name="prefs_row_source">Source code</string>
     <string name="prefs_row_bug">Report a bug</string>
     <string name="prefs_row_bug_desc">The issue template asks for the exact command output.</string>
+
+    <!-- Updates -->
+    <string name="update_group_title">Updates</string>
+    <string name="update_group_caption">Reads the latest GitHub release. Nothing is sent until you tap the button.</string>
+    <string name="update_row_title">Check for updates</string>
+    <string name="update_row_desc">Installed version %1$s. The check reads the release tag and nothing else.</string>
+    <string name="update_action_check">Check</string>
+    <string name="update_action_open">Open</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_available">Version %1$s is available.</string>
+    <string name="update_uptodate">You have the latest version (%1$s).</string>
+    <string name="update_no_network">No network. Check your connection and try again.</string>
+    <string name="update_failed">GitHub did not answer. Try again later.</string>
 </resources>

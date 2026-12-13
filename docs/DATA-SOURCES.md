@@ -1,8 +1,9 @@
 # Data sources and licences
 
-OriginOS Toolkit has **no network permission**. Everything it shows is either
-read from the phone or bundled in the APK. That is a deliberate security choice,
-and it means an online source is used at **build time**, not at runtime.
+OriginOS Toolkit has **one network call**: the update check the user starts in
+Settings → About. Everything it shows is either read from the phone or bundled
+in the APK. That is a deliberate security choice, and it means an online source
+is used at **build time**, not at runtime.
 
 This page records every outside source the data comes from, the exact revision
 that was checked, and what was and was not copied.

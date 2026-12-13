@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Terminal
@@ -83,6 +84,7 @@ import dev.cameleonnbss.originostoolkit.core.LauncherIcon
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
+import dev.cameleonnbss.originostoolkit.core.UpdateChecker
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -1288,6 +1290,8 @@ private fun AboutPane(onOpenUrl: (String) -> Unit) {
         )
     }
 
+    UpdateSection(onOpenUrl)
+
     SectionGroup(title = stringResource(R.string.prefs_group_links)) {
         GroupRow(
             title = stringResource(R.string.prefs_row_source),
@@ -1302,6 +1306,74 @@ private fun AboutPane(onOpenUrl: (String) -> Unit) {
             leading = { RowIcon(Icons.Filled.Info) },
             trailing = { Chevron() },
             onClick = { onOpenUrl("https://github.com/cameleonnbss/originos-toolkit/issues/new") },
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Updates
+// ---------------------------------------------------------------------------
+
+/**
+ * The manual update check. It is a button, not a background job: the app has no
+ * other network call, and this one runs only after a tap. The row keeps the
+ * outcome on screen so "no network" is a sentence, not a spinner that stops.
+ */
+@Composable
+private fun UpdateSection(onOpenUrl: (String) -> Unit) {
+    var checking by remember { mutableStateOf(false) }
+    var outcome by remember { mutableStateOf<UpdateChecker.Outcome?>(null) }
+    val scope = rememberCoroutineScope()
+
+    SectionGroup(
+        title = stringResource(R.string.update_group_title),
+        caption = stringResource(R.string.update_group_caption),
+    ) {
+        GroupRowLast(
+            title = stringResource(R.string.update_row_title),
+            description = if (checking) {
+                stringResource(R.string.update_checking)
+            } else {
+                when (val current = outcome) {
+                    null -> stringResource(R.string.update_row_desc, BuildConfig.VERSION_NAME)
+                    is UpdateChecker.Outcome.Available ->
+                        stringResource(R.string.update_available, current.version)
+                    UpdateChecker.Outcome.UpToDate ->
+                        stringResource(R.string.update_uptodate, BuildConfig.VERSION_NAME)
+                    UpdateChecker.Outcome.NoNetwork -> stringResource(R.string.update_no_network)
+                    UpdateChecker.Outcome.Failed -> stringResource(R.string.update_failed)
+                }
+            },
+            leading = { RowIcon(Icons.Filled.Refresh) },
+            trailing = {
+                when (val current = outcome) {
+                    is UpdateChecker.Outcome.Available -> TextButton(
+                        onClick = { onOpenUrl(current.url) },
+                    ) { Text(stringResource(R.string.update_action_open)) }
+
+                    else -> TextButton(
+                        enabled = !checking,
+                        onClick = {
+                            checking = true
+                            outcome = null
+                            scope.launch {
+                                outcome = UpdateChecker.check(BuildConfig.VERSION_NAME)
+                                checking = false
+                            }
+                        },
+                    ) {
+                        Text(
+                            stringResource(
+                                if (checking) {
+                                    R.string.update_checking
+                                } else {
+                                    R.string.update_action_check
+                                },
+                            ),
+                        )
+                    }
+                }
+            },
         )
     }
 }

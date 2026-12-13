@@ -42,8 +42,9 @@ Three things make it more than a wrapper around `settings put`:
 2. **The catalog is data, not code.** 39 tweaks, 6 profiles and 35 curated tools live in
    [`catalog/*.json`](catalog/), shared verbatim by the Android app and the CLI, and linted
    in CI. A tweak without a documented inverse fails the build.
-3. **There is no network permission.** The app cannot phone home, because it cannot reach
-   the network at all.
+3. **There is no telemetry.** The app has one network permission, `INTERNET`, and one call
+   that uses it: the update check you start in Settings → About. It reads the latest GitHub
+   release tag. No analytics, no account, no background request.
 
 > **You do not need a computer after setup.** Shizuku can be started from Android's own
 > wireless debugging — no ADB, no cable, no root.
@@ -281,6 +282,12 @@ reported, in the per-app rates and the journaled steps; the row says to review t
 before pasting it. The report itself is English on purpose, so every report in the issue
 tracker reads the same.
 
+### An update check you start yourself
+**Settings → About → Check for updates** reads the latest GitHub release and compares its tag
+with the installed version. If a newer one exists, it offers to open the release page. It is
+the only network call in the app: it runs only after a tap, sends no device data, and says
+"no network" when the phone is offline instead of spinning forever.
+
 ### Built to be poked at
 Every list is searchable, and every search box clears in one tap. Tabs cross-fade rather than
 cut, results arrive as snackbars you can ignore instead of dialogs you must dismiss, and an
@@ -294,7 +301,7 @@ the same shell.
 ### The app
 
 1. Grab the APK from [Releases](https://github.com/cameleonnbss/originos-toolkit/releases)
-   (`originos-toolkit-*-debug.apk` installs directly).
+   (`originos-toolkit-*-release.apk` is signed and installs directly).
 2. On **Home → Access**, tap **Grant modify system settings**. That is the whole setup for the
    8 Shizuku-free tweaks, including forcing the maximum refresh rate.
 3. Optional, for everything else: install and start [Shizuku](https://github.com/RikkaApps/Shizuku),
@@ -388,7 +395,7 @@ $ ./gradlew testDebugUnitTest                            # the same invariants i
 | No over-broad settings access | `WRITE_SETTINGS` reaches the `system` namespace only. `Settings.Secure` and `Settings.Global` — the ones that matter for device state — remain out of reach and go through Shizuku instead. `WRITE_SECURE_SETTINGS` is not requested at all |
 | No lying numbers | The FPS overlay reads SurfaceFlinger present timestamps, and falls back to reporting the refresh rate by name when it cannot see frames |
 | No silent privilege growth | CI fails if a new `uses-permission` appears that is not listed in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) |
-| No telemetry | The manifest has no `INTERNET` permission. None. |
+| No telemetry | No analytics, no account, no background request. `INTERNET` exists only for the update check you tap. |
 | No fake tweaks | Tweaks that are not verified on real hardware are marked `UNVERIFIED` and kept in an opt-in category |
 | No data loss | Debloat disables packages; it never uninstalls them |
 | No permanent modification | Nothing writes to `/system`, `/vendor` or the boot image |
@@ -513,6 +520,43 @@ $ python scripts/generate_docs.py --check
 $ cd cli && python -m unittest discover -s tests -t . -v
 $ cd .. && ./gradlew testDebugUnitTest lint assembleDebug
 ```
+
+---
+
+## Release signing
+
+The release APK is signed in CI with a project key. The keystore and its passwords are
+GitHub Actions secrets; they are never in the repository, and `.gitignore` refuses `*.jks`
+and `*.keystore`.
+
+| Secret | What it holds |
+| --- | --- |
+| `RELEASE_KEYSTORE_BASE64` | the PKCS#12 keystore, base64-encoded: `base64 -w0 release.jks` |
+| `RELEASE_KEYSTORE_PASSWORD` | the store password |
+| `RELEASE_KEY_ALIAS` | `originos` |
+| `RELEASE_KEY_PASSWORD` | the key password (the store password, for PKCS#12) |
+
+If one is missing, the workflow stops before the build and names it. It never publishes an
+unsigned APK: `apksigner verify` runs on the release APK before the artifact is uploaded and
+again before the release is created.
+
+### Sign a release locally
+
+```console
+$ keytool -genkeypair -keystore release.jks -alias originos \
+    -keyalg RSA -keysize 4096 -validity 10000 -storetype PKCS12
+$ export RELEASE_KEYSTORE_PATH="$PWD/release.jks"
+$ export RELEASE_KEYSTORE_PASSWORD='…'
+$ export RELEASE_KEY_ALIAS=originos
+$ export RELEASE_KEY_PASSWORD='…'
+$ ./gradlew assembleRelease
+$ "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs \
+    app/build/outputs/apk/release/app-release.apk
+```
+
+Keep an offline backup of the keystore and its passwords. GitHub secrets cannot be read
+back. If the key is lost, a new key is a new app identity: Android refuses to update an
+installed app with an APK signed by a different key, so users must uninstall first.
 
 ---
 

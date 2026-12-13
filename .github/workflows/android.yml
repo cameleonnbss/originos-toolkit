@@ -64,7 +64,7 @@ jobs:
       - name: Manifest guard
         run: |
           set -eu
-          allowed='SYSTEM_ALERT_WINDOW|WRITE_SETTINGS|PACKAGE_USAGE_STATS|QUERY_ALL_PACKAGES|FOREGROUND_SERVICE|FOREGROUND_SERVICE_SPECIAL_USE|POST_NOTIFICATIONS|ACCESS_NOTIFICATION_POLICY|ACCESS_WIFI_STATE|EXPAND_STATUS_BAR|API_V23'
+          allowed='INTERNET|SYSTEM_ALERT_WINDOW|WRITE_SETTINGS|PACKAGE_USAGE_STATS|QUERY_ALL_PACKAGES|FOREGROUND_SERVICE|FOREGROUND_SERVICE_SPECIAL_USE|POST_NOTIFICATIONS|ACCESS_NOTIFICATION_POLICY|ACCESS_WIFI_STATE|EXPAND_STATUS_BAR|API_V23'
           found=$(grep -o 'android:name="[^"]*"' app/src/main/AndroidManifest.xml \
             | sed 's/android:name="//;s/"//' \
             | grep -E '^android\.permission\.|^moe\.shizuku' || true)
@@ -77,6 +77,30 @@ jobs:
           echo "Permission set unchanged:"
           echo "$found"
 
+      # A release APK that is not signed cannot be installed. A missing secret
+      # must stop the build here, with the names of what is missing, rather than
+      # let Gradle produce an unsigned artifact that looks fine in the logs.
+      - name: Check the release signing secrets
+        env:
+          KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          missing=""
+          [ -n "${KEYSTORE_BASE64:-}" ] || missing="$missing RELEASE_KEYSTORE_BASE64"
+          [ -n "${STORE_PASSWORD:-}" ] || missing="$missing RELEASE_KEYSTORE_PASSWORD"
+          [ -n "${KEY_ALIAS:-}" ] || missing="$missing RELEASE_KEY_ALIAS"
+          [ -n "${KEY_PASSWORD:-}" ] || missing="$missing RELEASE_KEY_PASSWORD"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing release signing secrets:$missing"
+            echo "Add them in Settings → Secrets and variables → Actions. See README → Release signing."
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.keystore"
+          echo "Release keystore written to $RUNNER_TEMP/release.keystore"
+
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
 
@@ -84,7 +108,20 @@ jobs:
         run: ./gradlew --no-daemon lint
 
       - name: Assemble
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
         run: ./gradlew --no-daemon assembleDebug assembleRelease
+
+      # The build must prove the APK is signed before it is uploaded. apksigner
+      # exits non-zero on an unsigned or broken APK.
+      - name: Verify the release signature
+        run: |
+          set -eu
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
 
       - name: Upload test reports
         if: always()
@@ -145,10 +182,16 @@ jobs:
           version="${{ steps.version.outputs.version }}"
           mkdir -p dist
           cp apks/debug/*.apk "dist/originos-toolkit-${version}-debug.apk"
-          if ls apks/release/*.apk >/dev/null 2>&1; then
-            cp apks/release/*.apk "dist/originos-toolkit-${version}-unsigned-release.apk"
-          fi
+          cp apks/release/*.apk "dist/originos-toolkit-${version}-release.apk"
           ls -lh dist
+
+      # The artifact that is about to be published must carry the release key.
+      - name: Verify the signed release
+        run: |
+          set -eu
+          apk=$(ls apks/release/*.apk | head -1)
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}"
+          "$sdk/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
 
       - name: Create the GitHub release
         uses: softprops/action-gh-release@v3
@@ -168,8 +211,8 @@ jobs:
 
             | File | Use it when |
             | --- | --- |
-            | `originos-toolkit-*-debug.apk` | **Install this one.** Debug-signed, so Android will install it directly. |
-            | `originos-toolkit-*-unsigned-release.apk` | You want to sign it with your own key (`apksigner sign --ks your.keystore ...`). |
+            | `originos-toolkit-*-release.apk` | **Install this one.** Signed with the project release key, so Android installs it directly. |
+            | `originos-toolkit-*-debug.apk` | A debug build for testing. It has a different package id (`.debug`) and can be installed next to the release. |
 
             ### Before you start
 
@@ -188,7 +231,8 @@ jobs:
 
             Everything you apply is journalled and reversible from the app.
 
-            No root, no telemetry, no network permission. Read
+            No root, no telemetry. The only network call is the update check you start
+            yourself in Settings → About. Read
             [`docs/NO-ROOT-SETUP.md`](https://github.com/${{ github.repository }}/blob/main/docs/NO-ROOT-SETUP.md)
             for the setup walkthrough and
             [`SECURITY.md`](https://github.com/${{ github.repository }}/blob/main/SECURITY.md)

@@ -176,4 +176,17 @@
     <string name="prefs_row_source">Code source</string>
     <string name="prefs_row_bug">Signaler un bug</string>
     <string name="prefs_row_bug_desc">Le modèle de ticket demande la sortie exacte de la commande.</string>
+
+    <!-- Mises à jour -->
+    <string name="update_group_title">Mises à jour</string>
+    <string name="update_group_caption">Lit la dernière release GitHub. Rien n\'est envoyé avant que vous appuyiez sur le bouton.</string>
+    <string name="update_row_title">Vérifier les mises à jour</string>
+    <string name="update_row_desc">Version installée : %1$s. La vérification lit le tag de la release, rien d\'autre.</string>
+    <string name="update_action_check">Vérifier</string>
+    <string name="update_action_open">Ouvrir</string>
+    <string name="update_checking">Vérification…</string>
+    <string name="update_available">La version %1$s est disponible.</string>
+    <string name="update_uptodate">Vous avez la dernière version (%1$s).</string>
+    <string name="update_no_network">Pas de réseau. Vérifiez la connexion et réessayez.</string>
+    <string name="update_failed">GitHub n\'a pas répondu. Réessayez plus tard.</string>
 </resources>
