@@ -39,8 +39,8 @@ Dans la carte **CE TÉLÉPHONE**, appuie sur **Aide**.
 Ouvre **Tweaks**, puis choisis la catégorie **Debloat**.
 
 **Attendu :** chaque carte montre `REQUIRES SHIZUKU` et `UNAVAILABLE`. Une phrase dit
-« Nécessite Shizuku… ». Le lien **Comment activer Shizuku** est visible. Les boutons
-**Appliquer**, **Désactiver** et **Reapply** sont grisés.
+« Nécessite Shizuku… ». Le lien **Comment activer Shizuku** est visible. Ouvre une carte :
+les boutons **Appliquer**, **Désactiver** et **Reapply** sont grisés.
 
 ## 5. Essayer une action sans Shizuku
 
