@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
+import androidx.compose.material.icons.filled.FileUpload
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
@@ -314,6 +316,39 @@ fun DashboardScreen(
             )
         }
 
+        // One tap for the daily question "put back what I just changed". The
+        // journal already lists every entry, but the last one should not need a
+        // scroll to the bottom of the page.
+        val lastEntry = state.journal.lastOrNull()
+        if (lastEntry != null) {
+            val lastTweak = state.catalog.tweak(lastEntry.tweakId)
+            val undoReady = lastTweak?.let { state.canRun(it) } ?: state.canWrite
+            SectionGroup(title = stringResource(R.string.dash_last_change_title)) {
+                GroupRowLast(
+                    title = lastEntry.name,
+                    description = stringResource(R.string.dash_last_change_desc),
+                    leading = { RowIcon(Icons.Filled.History) },
+                    trailing = {
+                        FilledTonalButton(
+                            onClick = { viewModel.revertTweak(lastEntry.tweakId) },
+                            enabled = undoReady,
+                        ) { Text(stringResource(R.string.dash_undo)) }
+                    },
+                    content = if (undoReady) {
+                        null
+                    } else {
+                        {
+                            Text(
+                                stringResource(R.string.dash_last_change_unavailable),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                        }
+                    },
+                )
+            }
+        }
+
         SectionGroup(
             title = stringResource(R.string.dash_section_profiles),
             caption = stringResource(R.string.dash_profiles_caption),
@@ -367,6 +402,19 @@ fun DashboardScreen(
                     },
                 )
             }
+            GroupRowLast(
+                title = stringResource(R.string.profiles_entry_title),
+                description = stringResource(R.string.profiles_entry_desc),
+                leading = { RowIcon(Icons.Filled.FileUpload) },
+                trailing = {
+                    Icon(
+                        Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                },
+                onClick = { onNavigate("profiles") },
+            )
         }
 
         SectionGroup(title = stringResource(R.string.dash_section_discover)) {

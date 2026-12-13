@@ -47,6 +47,10 @@
     <string name="dash_timings_desc">Samples the last surface latencies, for checking a rate by hand.</string>
     <string name="dash_sample">Sample</string>
 
+    <string name="dash_last_change_title">Last change</string>
+    <string name="dash_last_change_desc">The previous values were read and saved before the write. Undo puts them back.</string>
+    <string name="dash_last_change_unavailable">This change needs access this phone does not have. Grant it, then undo.</string>
+
     <string name="dash_section_profiles">Profiles</string>
     <string name="dash_profiles_caption">Curated bundles. Tapping one previews every command before anything runs.</string>
     <string name="dash_profile_meta">%1$s · %2$d tweak(s)</string>

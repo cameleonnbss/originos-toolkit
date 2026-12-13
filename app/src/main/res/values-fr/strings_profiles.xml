@@ -1,0 +1,34 @@
+<resources>
+    <!-- Fichiers de profil -->
+    <string name="profiles_title">Fichiers de profil</string>
+    <string name="profiles_back">Retour</string>
+    <string name="profiles_intro">Un fichier de profil est une petite liste JSON d’identifiants de réglages. Il ne contient aucune valeur de l’appareil : le même fichier marche sur un autre téléphone OriginOS.</string>
+    <string name="profiles_section_export">Exporter</string>
+    <string name="profiles_export">Exporter</string>
+    <string name="profiles_export_meta">%1$s · %2$d réglage(s) · %3$d bloqué(s) ici</string>
+    <string name="profiles_export_title">Exporter « %1$s »</string>
+    <string name="profiles_export_body">%1$d réglage(s) seront écrits.</string>
+    <string name="profiles_export_note">Le fichier garde tous les réglages. La liste bloquée dit seulement ce que ce téléphone ne peut pas exécuter maintenant.</string>
+    <string name="profiles_save_file">Choisir le fichier</string>
+    <string name="profiles_exported">Profil écrit : %1$s</string>
+    <string name="profiles_section_import">Importer</string>
+    <string name="profiles_import">Importer un profil JSON</string>
+    <string name="profiles_import_desc">Lit un fichier, montre ce qu’il contient et ce qui sera ignoré, puis applique le reste.</string>
+    <string name="profiles_choose">Choisir</string>
+    <string name="profiles_import_title">Importer « %1$s »</string>
+    <string name="profiles_import_body">%1$d réglage(s) peuvent s’exécuter sur ce téléphone.</string>
+    <string name="profiles_import_none">Aucun réglage de ce fichier ne peut s’exécuter sur ce téléphone.</string>
+    <string name="profiles_import_apply">Appliquer (%1$d)</string>
+    <string name="profiles_included">Contenu (%1$d)</string>
+    <string name="profiles_skipped">Ignoré (%1$d)</string>
+    <string name="profiles_reason_not_in_catalog">absent de ce catalogue</string>
+    <string name="profiles_reason_needs_access">demande un accès que ce téléphone n’a pas</string>
+    <string name="profiles_error_not_json">Ce fichier n’est pas du JSON.</string>
+    <string name="profiles_error_not_profile">Ce n’est pas un profil OriginOS Toolkit.</string>
+    <string name="profiles_error_too_new">Ce profil vient d’une version plus récente.</string>
+    <string name="profiles_error_no_tweaks">Ce profil ne contient aucun réglage.</string>
+    <string name="profiles_read_failed">Le fichier n’a pas pu être lu.</string>
+    <string name="profiles_write_failed">Le fichier n’a pas pu être écrit.</string>
+    <string name="profiles_entry_title">Fichiers de profil (JSON)</string>
+    <string name="profiles_entry_desc">Exporter un profil, ou en importer un et voir ce qui est ignoré.</string>
+</resources>

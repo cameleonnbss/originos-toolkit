@@ -414,6 +414,60 @@ class TweakEngineTest {
     }
 
     @Test
+    fun `undo restores the previous values and clears the journal`() {
+        val (shell, engine, _) = setup(
+            mapOf(
+                "settings get system peak_refresh_rate" to "60.0\n",
+                "settings get system min_refresh_rate" to "null\n",
+            ),
+        )
+        engine.apply(refreshTweak)
+        assertTrue(engine.journal.any { it.tweakId == refreshTweak.id })
+
+        val result = engine.revert(refreshTweak, refreshTweak.id)
+
+        assertTrue(result.ok)
+        assertTrue(result.reverted)
+        assertTrue(
+            "the old peak value must be written back",
+            shell.calls.contains("settings put system peak_refresh_rate 60.0"),
+        )
+        assertTrue(engine.journal.isEmpty())
+    }
+
+    @Test
+    fun `undo without a recorded previous state says so`() {
+        val oneShot = parseTweak(
+            """
+            {
+              "id": "kill-background-apps",
+              "name": "Kill background apps",
+              "category": "experimental",
+              "summary": "Frees RAM.",
+              "details": "One shot.",
+              "risk": "medium",
+              "requires": "shizuku",
+              "reversible": false,
+              "originOs": ["originos4"],
+              "actions": [{"op": "shell", "command": "am kill-all"}]
+            }
+            """,
+        )
+        val (_, engine, _) = setup()
+        engine.apply(oneShot)
+        assertTrue("an irreversible tweak is not journalled", engine.journal.isEmpty())
+
+        val error = try {
+            engine.revert(oneShot, oneShot.id)
+            null
+        } catch (caught: EngineException) {
+            caught
+        }
+        assertNotNull("reverting without a previous state must be refused", error)
+        assertTrue(error!!.message.orEmpty().contains("nothing to revert"))
+    }
+
+    @Test
     fun `a failed write is reported and the journal is kept`() {
         val (shell, engine, _) = setup(
             mapOf(

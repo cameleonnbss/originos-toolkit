@@ -8,6 +8,9 @@
     <string name="tweaks_no_shizuku_summary">%1$d réglage(s) n\'ont besoin que de l\'autorisation « modifier les réglages système ».</string>
     <string name="tweaks_count">%1$d réglage(s)</string>
     <string name="tweaks_no_match">Aucun résultat. Effacez la recherche ou choisissez une autre catégorie.</string>
+    <string name="tweaks_search_empty">Aucun réglage ne correspond à « %1$s ».</string>
+    <string name="tweaks_search_clear">Effacer la recherche</string>
+    <string name="tweaks_no_undo_note">Pas d’annulation : ce réglage ne lit pas d’état précédent, l’appli ne peut donc pas le restaurer.</string>
     <string name="tweaks_details_hide">Masquer les détails</string>
     <string name="tweaks_details_show">Afficher les détails</string>
     <string name="tweaks_originos_line">OriginOS : %1$s</string>

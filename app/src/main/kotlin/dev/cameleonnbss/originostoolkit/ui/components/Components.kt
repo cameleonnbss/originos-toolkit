@@ -198,7 +198,7 @@ fun PanelCard(
             },
             contentColor = MaterialTheme.colorScheme.onSurface,
         ),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
+        elevation = CardDefaults.cardElevation(defaultElevation = look.elevation),
         border = if (look.borderWidth > 0.dp) {
             BorderStroke(look.borderWidth, look.border)
         } else {

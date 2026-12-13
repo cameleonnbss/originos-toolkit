@@ -1,0 +1,34 @@
+<resources>
+    <!-- Profile files -->
+    <string name="profiles_title">Profile files</string>
+    <string name="profiles_back">Back</string>
+    <string name="profiles_intro">A profile file is a small JSON list of tweak ids. It carries no device values, so the same file works on another OriginOS phone.</string>
+    <string name="profiles_section_export">Export</string>
+    <string name="profiles_export">Export</string>
+    <string name="profiles_export_meta">%1$s · %2$d tweak(s) · %3$d blocked here</string>
+    <string name="profiles_export_title">Export “%1$s”</string>
+    <string name="profiles_export_body">%1$d tweak(s) will be written.</string>
+    <string name="profiles_export_note">The file keeps every tweak. The blocked list only says what this phone cannot run now.</string>
+    <string name="profiles_save_file">Choose the file</string>
+    <string name="profiles_exported">Profile written: %1$s</string>
+    <string name="profiles_section_import">Import</string>
+    <string name="profiles_import">Import a JSON profile</string>
+    <string name="profiles_import_desc">Reads a file, shows what it contains and what will be ignored, then applies the rest.</string>
+    <string name="profiles_choose">Choose</string>
+    <string name="profiles_import_title">Import “%1$s”</string>
+    <string name="profiles_import_body">%1$d tweak(s) will run on this phone.</string>
+    <string name="profiles_import_none">No tweak in this file can run on this phone.</string>
+    <string name="profiles_import_apply">Apply (%1$d)</string>
+    <string name="profiles_included">Included (%1$d)</string>
+    <string name="profiles_skipped">Ignored (%1$d)</string>
+    <string name="profiles_reason_not_in_catalog">not in this catalog</string>
+    <string name="profiles_reason_needs_access">requires access this phone does not have</string>
+    <string name="profiles_error_not_json">This file is not JSON.</string>
+    <string name="profiles_error_not_profile">This is not an OriginOS Toolkit profile.</string>
+    <string name="profiles_error_too_new">This profile was made by a newer version.</string>
+    <string name="profiles_error_no_tweaks">This profile contains no tweak.</string>
+    <string name="profiles_read_failed">The file could not be read.</string>
+    <string name="profiles_write_failed">The file could not be written.</string>
+    <string name="profiles_entry_title">Profile files (JSON)</string>
+    <string name="profiles_entry_desc">Export a profile, or import one and see what is ignored.</string>
+</resources>

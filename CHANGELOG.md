@@ -8,6 +8,42 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.17.0] — 2026-12-13
+
+The three looks become three designs, and the daily tools become honest about what
+they can do.
+
+### Changed
+
+- **OriginOS, Liquid Glass and Material 3 Expressive are now different surfaces, not three
+  palettes.** Each look has its own panel elevation (0 dp flat, 4 dp glass, 6 dp tonal), its
+  own corner geometry (the glass pane has one tighter corner), and its own type weight. The
+  choice is still written to `Prefs` and survives a restart.
+- **Tweak search filters names, summaries, details and ids, without accents.** `TweakSearch`
+  normalises NFD and strips combining marks, so `frequence` finds `Fréquence`. An empty
+  result says what was searched and offers _Clear the search_.
+- **The Dashboard offers Undo for the last change**, above Profiles, with the same journal
+  that the list already used. When the route that recorded it is no longer available the
+  button is disabled and says so; a tweak that never read a previous state carries a visible
+  _No undo_ note, and the engine refuses the revert instead of pretending.
+
+### Added
+
+- **Profile files as JSON.** Export writes `originos-<profile>.json` with every tweak id and
+  the blocked ones listed; import reads the file, resolves it against this catalog and shows
+  what will apply and what will be ignored, with the reason, before enabling Apply.
+- `TweakSearchTest`, `ProfileFileTest` (a real file written, read back, decoded and resolved),
+  undo tests in `TweakEngineTest`, and `ProfileFilesPreviewTest` renders.
+- Screenshots: six look renders at 320 dp and 2x font in `docs/screenshots/themes/`, the
+  search result and empty state in `docs/screenshots/search/`, the profile list and import
+  report in `docs/screenshots/profiles/`, and the last-change row in
+  `docs/screenshots/undo/`.
+
+### Verified
+
+- 259 unit tests, `lintDebug`, and the release build are green. The emulator is still not
+  available in this environment, so no tap-through on a device is claimed.
+
 ## [1.16.1] — 2026-12-13
 
 A patch for the large-font pass over the access screens, plus a guide that a person can

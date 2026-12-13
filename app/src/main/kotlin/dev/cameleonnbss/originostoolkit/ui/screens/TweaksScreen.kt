@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.TweakSearch
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -73,22 +74,19 @@ fun TweaksScreen(
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
     initialCategory: String? = null,
+    initialQuery: String = "",
 ) {
     var category by remember { mutableStateOf(initialCategory) }
-    var query by remember { mutableStateOf("") }
+    var query by remember { mutableStateOf(initialQuery) }
     var noShizukuOnly by remember { mutableStateOf(false) }
 
     val categories = state.catalog.categories.filter {
         it.id != ToolkitUiState.EXPERIMENTAL_CATEGORY || state.experimentalEnabled
     }
-    val tweaks = state.visibleTweaks(category)
-        .filter { !noShizukuOnly || Access.runsWithoutShizuku(it) }
-        .filter {
-            query.isBlank() ||
-                it.name.contains(query, ignoreCase = true) ||
-                it.id.contains(query, ignoreCase = true) ||
-                it.summary.contains(query, ignoreCase = true)
-        }
+    val tweaks = TweakSearch.filter(
+        state.visibleTweaks(category).filter { !noShizukuOnly || Access.runsWithoutShizuku(it) },
+        query,
+    )
 
     val selectedBlurb = state.catalog.categories.firstOrNull { it.id == category }?.blurb
 
@@ -105,6 +103,12 @@ fun TweaksScreen(
                 )
             }
             return@LazyColumn
+        }
+
+        // Search first: the field is the fastest way through the catalog, so it
+        // sits above the category pills rather than two rows below them.
+        item {
+            SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
         }
 
         item {
@@ -124,10 +128,6 @@ fun TweaksScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-        }
-
-        item {
-            SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
         }
 
         item {
@@ -155,7 +155,23 @@ fun TweaksScreen(
         }
 
         if (tweaks.isEmpty()) {
-            item { EmptyHint(stringResource(R.string.tweaks_no_match)) }
+            item {
+                if (query.isNotBlank()) {
+                    Column {
+                        Text(
+                            stringResource(R.string.tweaks_search_empty, query),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        TextButton(
+                            onClick = { query = "" },
+                            contentPadding = PaddingValues(0.dp),
+                        ) { Text(stringResource(R.string.tweaks_search_clear)) }
+                    }
+                } else {
+                    EmptyHint(stringResource(R.string.tweaks_no_match))
+                }
+            }
         }
 
         item { Spacer(Modifier.height(8.dp)) }
@@ -285,6 +301,15 @@ private fun TweakCard(
             // making the user expand it first. The old hint lived inside the
             // details, so a row that could not run looked identical to one that
             // could until you opened it.
+            if (!tweak.reversible) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.tweaks_no_undo_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
             hintRes?.let { hint ->
                 Spacer(Modifier.height(6.dp))
                 Text(

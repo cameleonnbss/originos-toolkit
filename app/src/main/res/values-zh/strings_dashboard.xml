@@ -47,6 +47,10 @@
     <string name="dash_timings_desc">采样最近的 surface 延迟，便于手动核对刷新率。</string>
     <string name="dash_sample">采样</string>
 
+    <string name="dash_last_change_title">最近更改</string>
+    <string name="dash_last_change_desc">写入前已读取并保存原值。撤销即可恢复。</string>
+    <string name="dash_last_change_unavailable">此更改需要本机没有的权限。授予权限后再撤销。</string>
+
     <string name="dash_section_profiles">方案</string>
     <string name="dash_profiles_caption">精选组合。点按后会先显示全部命令，确认后才执行。</string>
     <string name="dash_profile_meta">%1$s · %2$d 项调整</string>

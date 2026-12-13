@@ -8,6 +8,9 @@
     <string name="tweaks_no_shizuku_summary">%1$d tweak(s) only need the "modify system settings" grant.</string>
     <string name="tweaks_count">%1$d tweak(s)</string>
     <string name="tweaks_no_match">Nothing matches. Clear the search or pick another category.</string>
+    <string name="tweaks_search_empty">No tweak matches “%1$s”.</string>
+    <string name="tweaks_search_clear">Clear the search</string>
+    <string name="tweaks_no_undo_note">No undo: this change does not read a previous state, so the app cannot restore it.</string>
     <string name="tweaks_details_hide">Hide details</string>
     <string name="tweaks_details_show">Show details</string>
     <string name="tweaks_originos_line">OriginOS: %1$s</string>

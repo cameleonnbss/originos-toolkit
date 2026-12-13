@@ -401,13 +401,32 @@ private val ExpressiveShapes = Shapes(
     extraLarge = RoundedCornerShape(44.dp),
 )
 
-/** Glass is one silhouette at every size: a big, soft, optical corner. */
+/**
+ * Glass is one optical silhouette, with a tighter return corner at the bottom
+ * end. A repeated circle at every corner reads as "rounded Material"; the small
+ * fourth corner is what makes a pane read as a poured piece of glass.
+ */
 private val GlassShapes = Shapes(
     extraSmall = RoundedCornerShape(14.dp),
     small = RoundedCornerShape(20.dp),
-    medium = RoundedCornerShape(28.dp),
-    large = RoundedCornerShape(34.dp),
-    extraLarge = RoundedCornerShape(42.dp),
+    medium = RoundedCornerShape(
+        topStart = 28.dp,
+        topEnd = 28.dp,
+        bottomEnd = 10.dp,
+        bottomStart = 28.dp,
+    ),
+    large = RoundedCornerShape(
+        topStart = 34.dp,
+        topEnd = 34.dp,
+        bottomEnd = 12.dp,
+        bottomStart = 34.dp,
+    ),
+    extraLarge = RoundedCornerShape(
+        topStart = 42.dp,
+        topEnd = 42.dp,
+        bottomEnd = 14.dp,
+        bottomStart = 42.dp,
+    ),
 )
 
 // ---------------------------------------------------------------------------
@@ -542,6 +561,8 @@ data class PanelLook(
     val shape: Shape,
     /** True when a bright inner rim should be drawn (glass). */
     val sheen: Boolean,
+    /** A real drop shadow, in dp. Expressive floats; OriginOS stays flat. */
+    val elevation: Dp,
 )
 
 /** The panel treatment for the active look. */
@@ -557,6 +578,7 @@ fun panelLook(elevated: Boolean = false): PanelLook {
             borderWidth = 1.dp,
             shape = MaterialTheme.shapes.large,
             sheen = false,
+            elevation = 0.dp,
         )
         ThemeStyle.EXPRESSIVE -> PanelLook(
             fill = if (elevated) scheme.surfaceContainerHighest else scheme.surfaceContainerLow,
@@ -565,6 +587,9 @@ fun panelLook(elevated: Boolean = false): PanelLook {
             borderWidth = 0.dp,
             shape = MaterialTheme.shapes.large,
             sheen = false,
+            // Material 3 Expressive is tonal *and* lifted; a flat tonal card is
+            // indistinguishable from a tinted OriginOS plate at a glance.
+            elevation = 6.dp,
         )
         ThemeStyle.GLASS -> PanelLook(
             fill = scheme.surface.copy(
@@ -579,6 +604,7 @@ fun panelLook(elevated: Boolean = false): PanelLook {
             borderWidth = 0.dp,
             shape = MaterialTheme.shapes.large,
             sheen = true,
+            elevation = 4.dp,
         )
     }
 }
