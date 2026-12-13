@@ -34,6 +34,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +85,7 @@ fun OriginIslandScreen() {
         listenerGranted = listenerEnabled(context)
         onPauseOrDispose { }
     }
-    var filter by remember { mutableStateOf<String?>(null) }
+    var filter by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Read once, off the main thread. Blocking the first frame on
     // queryIntentActivities across every launcher app was a visible stall.

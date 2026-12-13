@@ -8,6 +8,67 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.24.0] — 2026-12-13
+
+The app is now checked for the way it is used on a phone: TalkBack labels that name
+the control, three font scales with no truncation, AA contrast over the aura, state
+that survives recreation, and one deliberately improved surface per look.
+
+### Added
+
+- **TalkBack names, not technical ids.** The search field exposes its full description,
+  the star says **Ajouter/Retirer <nom> aux favoris**, Apply/Revert/Re-apply/Commands
+  include the tweak name, the details chevron names the tweak, filters expose
+  `selected`, and the four quick tiles keep a button role with their visible label.
+  `InteractiveLabelsTest` reads the same semantics tree TalkBack uses.
+- **Three font scales.** `FontScaleProofTest` renders the real Tweaks page at 100, 130
+  and 200 %; `FontScaleAccessibilityTest` lays it out at each scale and fails on an
+  ellipsised last line, a clipped height, or two intersecting buttons. The page header
+  is now a wrapping row, so “Retour d’urgence” is complete at every scale. The search
+  hint switches to the complete short word instead of ellipsising a sentence; the
+  content description keeps the full text.
+- **Aura-aware contrast.** `ThemeContrastTest` now composites each real aura glow and
+  checks the outline there. Four borders were below 3:1 and are fixed: OriginOS light
+  `#7F8B99` → `#6B7785`, OriginOS dark `#606B79` → `#74808F`, Liquid Glass light
+  `#7C8EA3` → `#66798E`, Liquid Glass dark `#5A6D80` → `#78899D`. All text and icon
+  pairs are at or above 4.5:1 / 3:1; the full before/after table is in
+  `docs/ACCESSIBILITY.md`.
+- **State that survives recreation.** `TweaksScreen` keeps `query`, `category` and
+  `filter` in `rememberSaveable`; Debloat keeps its mode/query and OriginIsland its app
+  filter. `ConfigurationChangeTest` replays saved instance state and asserts the list,
+  filter, category, query and starred row are still there. `InFlightApplyTest` blocks a
+  write in a fake shell, asks the same `ViewModelStore` for the ViewModel a recreated
+  Activity receives, and asserts it is the same instance with `busy=true`; releasing
+  the write completes the apply. Favorites are read back from `Prefs` after a new
+  `ViewModelStore`.
+- **Liquid Glass search field.** The last flat, outlined control on the Glass page is
+  now a capsule drawn with the same pane as the cards: refracted aura, prismatic rim,
+  transparent input. Before/after pairs are in `docs/ACCESSIBILITY.md`.
+- **Expressive filter pills.** The stock outlined buttons became tonal Material 3
+  Expressive blocks: `secondaryContainer` plus a check and 2 dp lift for the selected
+  choice, `surfaceContainerHigh` with no outline for the rest.
+
+### Changed
+
+- Version `1.24.0`, version code 37.
+- The README upgrade table gains the 1.24.0 row; `verify-install.sh` now expects
+  37 / 1.24.0 and uses 1.23.0 as its baseline.
+
+### Verified
+
+- **364 JVM tests, 0 failures** (341 in 1.23.0, 23 added); `verifyPaparazziDebug` and the
+  full golden set are green.
+- Local release metrics, contrast table and the signed APK facts are recorded in
+  `docs/RELEASE-METRICS.md` after the CI release.
+
+### Not verified
+
+- **No phone and no KVM.** Real TalkBack speech, a hardware rotation, a system locale
+  change, an in-flight Shizuku helper across recreation, and installing 1.24.0 over
+  1.23.0 still need the test phone. `./scripts/verify-install.sh --apk
+  ~/Downloads/originos-toolkit-1.24.0-release.apk` is the install check.
+- **No cold-start number.** The benchmark needs a phone and was not run.
+
 ## [1.23.0] — 2026-12-13
 
 The behavior that needed a phone is now proven in the JVM, the phone install has one

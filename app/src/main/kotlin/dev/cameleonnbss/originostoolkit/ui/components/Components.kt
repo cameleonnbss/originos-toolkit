@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.foundation.rememberScrollState
@@ -40,15 +41,18 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SnackbarHostState
@@ -67,10 +71,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -515,16 +522,35 @@ fun SearchField(
     placeholder: String,
     modifier: Modifier = Modifier,
 ) {
+    val glass = LocalThemeStyle.current == ThemeStyle.GLASS
+    val shape = if (glass) CircleShape else MaterialTheme.shapes.small
+    // A single-line field cannot show the full hint at 200 %. The short hint
+    // is not an ellipsis: it is a different, complete label, and TalkBack still
+    // receives the full description below.
+    val narrowScreen = LocalConfiguration.current.screenWidthDp < 360
+    val hint = if (LocalDensity.current.fontScale >= 1.3f || narrowScreen) {
+        stringResource(R.string.comp_search_short)
+    } else {
+        placeholder
+    }
+    val glassLook = if (glass) panelLook(elevated = true).copy(shape = shape) else null
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (glassLook != null) Modifier.glassPanel(glassLook) else Modifier)
+            .testTag("search.field")
+            .semantics { contentDescription = placeholder },
         singleLine = true,
-        // One line, ellipsised. The field is singleLine, and at 2x font the
-        // placeholder used to wrap onto three lines inside it, so the hint read
-        // as a paragraph and pushed the glyph down against the border.
-        placeholder = { Text(placeholder, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+        placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        leadingIcon = {
+            Icon(
+                Icons.Filled.Search,
+                contentDescription = null,
+                tint = if (glass) MaterialTheme.colorScheme.primary else LocalContentColor.current,
+            )
+        },
         trailingIcon = {
             // AnimatedVisibility keeps the field from twitching as it appears.
             AnimatedVisibility(visible = value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
@@ -536,7 +562,22 @@ fun SearchField(
                 }
             }
         },
-        shape = MaterialTheme.shapes.small,
+        shape = shape,
+        colors = if (glass) {
+            OutlinedTextFieldDefaults.colors(
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                focusedBorderColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                unfocusedPlaceholderColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                cursorColor = MaterialTheme.colorScheme.primary,
+            )
+        } else {
+            OutlinedTextFieldDefaults.colors()
+        },
     )
 }
 
@@ -597,12 +638,20 @@ fun PillRow(
         // A blank `allLabel` means the screen has no "any" choice (the theme mode
         // and icon pickers always have one selected), so no empty pill is drawn.
         if (allLabel.isNotBlank()) {
-            PillItem(label = allLabel, selected = selected == null, enabled = enabled) {
-                onSelect(null)
-            }
+            PillItem(
+                label = allLabel,
+                tag = "all",
+                selected = selected == null,
+                enabled = enabled,
+            ) { onSelect(null) }
         }
         options.forEach { (id, label) ->
-            PillItem(label = label, selected = selected == id, enabled = enabled) { onSelect(id) }
+            PillItem(
+                label = label,
+                tag = id,
+                selected = selected == id,
+                enabled = enabled,
+            ) { onSelect(id) }
         }
     }
 }
@@ -611,15 +660,60 @@ fun PillRow(
 @Composable
 private fun PillItem(
     label: String,
+    tag: String,
     selected: Boolean,
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
-    val shape = MaterialTheme.shapes.small
-    if (selected) {
+    val expressive = LocalThemeStyle.current == ThemeStyle.EXPRESSIVE
+    val shape = if (expressive) CircleShape else MaterialTheme.shapes.small
+    val selectedState = Modifier
+        .testTag("filter.$tag")
+        .semantics { this.selected = selected }
+    if (expressive) {
+        // Material 3 Expressive treats a choice as a tonal block, not an
+        // outlined stock button: the selected pill carries the secondary
+        // container and a check, the rest sit on the high surface.
+        val container = if (selected) {
+            MaterialTheme.colorScheme.secondaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        }
+        val content = if (selected) {
+            MaterialTheme.colorScheme.onSecondaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        }
         Button(
             onClick = onClick,
             enabled = enabled,
+            modifier = selectedState,
+            shape = shape,
+            colors = ButtonDefaults.buttonColors(
+                containerColor = container,
+                contentColor = content,
+            ),
+            elevation = ButtonDefaults.buttonElevation(
+                defaultElevation = if (selected) 2.dp else 0.dp,
+                pressedElevation = 0.dp,
+            ),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            if (selected) {
+                Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(6.dp))
+            }
+            Text(
+                label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+            )
+        }
+    } else if (selected) {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            modifier = selectedState,
             shape = shape,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         ) {
@@ -629,6 +723,7 @@ private fun PillItem(
         OutlinedButton(
             onClick = onClick,
             enabled = enabled,
+            modifier = selectedState,
             shape = shape,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         ) {

@@ -3,8 +3,11 @@ package dev.cameleonnbss.originostoolkit
 import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.model.Risk
+import dev.cameleonnbss.originostoolkit.ui.theme.BrandCoral
 import dev.cameleonnbss.originostoolkit.ui.theme.BrandSweep
+import dev.cameleonnbss.originostoolkit.ui.theme.BrandViolet
 import dev.cameleonnbss.originostoolkit.ui.theme.DarkColors
 import dev.cameleonnbss.originostoolkit.ui.theme.ExpressiveDark
 import dev.cameleonnbss.originostoolkit.ui.theme.ExpressiveLight
@@ -32,15 +35,20 @@ import kotlin.math.min
  */
 class ThemeContrastTest {
 
-    private data class Look(val name: String, val scheme: ColorScheme, val dark: Boolean)
+    private data class Look(
+        val name: String,
+        val scheme: ColorScheme,
+        val dark: Boolean,
+        val style: ThemeStyle,
+    )
 
     private val looks = listOf(
-        Look("OriginOS light", LightColors, false),
-        Look("OriginOS dark", DarkColors, true),
-        Look("Expressive light", ExpressiveLight, false),
-        Look("Expressive dark", ExpressiveDark, true),
-        Look("Liquid Glass light", GlassLight, false),
-        Look("Liquid Glass dark", GlassDark, true),
+        Look("OriginOS light", LightColors, false, ThemeStyle.ORIGIN),
+        Look("OriginOS dark", DarkColors, true, ThemeStyle.ORIGIN),
+        Look("Expressive light", ExpressiveLight, false, ThemeStyle.EXPRESSIVE),
+        Look("Expressive dark", ExpressiveDark, true, ThemeStyle.EXPRESSIVE),
+        Look("Liquid Glass light", GlassLight, false, ThemeStyle.GLASS),
+        Look("Liquid Glass dark", GlassDark, true, ThemeStyle.GLASS),
     )
 
     private fun contrast(foreground: Color, background: Color): Double {
@@ -135,6 +143,50 @@ class ThemeContrastTest {
             // The outline is the only boundary of a text field or an outlined
             // button. Dividers (outlineVariant) are decorative and stay faint.
             requireGraphic("${look.name} outline on surface", s.outline, s.surface)
+        }
+    }
+
+    /**
+     * A field is not always on a card: the search bar sits directly on the aura,
+     * where a glow is at its strongest. Testing `outline` only against `surface`
+     * let four borders pass at 2.4–2.9:1 on the screen the user actually sees.
+     */
+    @Test
+    fun controlsAndCaptionsStayReadableOverTheAura() {
+        looks.forEach { look ->
+            val s = look.scheme
+            val glows = when (look.style) {
+                ThemeStyle.ORIGIN -> listOf(
+                    BrandCoral to if (look.dark) 0.20f else 0.13f,
+                    BrandViolet to if (look.dark) 0.18f else 0.10f,
+                )
+                ThemeStyle.EXPRESSIVE -> listOf(
+                    BrandCoral to if (look.dark) 0.28f else 0.20f,
+                    BrandViolet to if (look.dark) 0.28f else 0.18f,
+                    Color(0xFFFFC24B) to if (look.dark) 0.14f else 0.12f,
+                )
+                ThemeStyle.GLASS -> listOf(
+                    Color(0xFF7CC4FF) to if (look.dark) 0.22f else 0.30f,
+                    Color(0xFFB79BFF) to if (look.dark) 0.20f else 0.24f,
+                    Color.White to if (look.dark) 0.06f else 0.30f,
+                )
+            }
+            glows.forEach { (glow, alpha) ->
+                val backdrop = composite(glow, alpha, s.background)
+                requireGraphic("${look.name} field border over ${glow.hex()}", s.outline, backdrop)
+                requireText(
+                    "${look.name} caption over ${glow.hex()}",
+                    s.onSurfaceVariant,
+                    backdrop,
+                )
+            }
+            // The inactive favourite star and the quick-tile glyph are icons on
+            // a card, not text: 3:1 is the floor, and they clear it by a margin.
+            requireGraphic(
+                "${look.name} inactive star on surface",
+                s.onSurfaceVariant,
+                s.surface,
+            )
         }
     }
 

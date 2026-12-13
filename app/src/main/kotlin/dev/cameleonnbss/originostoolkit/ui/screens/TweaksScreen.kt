@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
@@ -80,9 +82,16 @@ fun TweaksScreen(
     // (previews, restored screens) keep compiling; the app always passes it.
     onOpenTweakHelp: (String) -> Unit = {},
 ) {
-    var category by remember { mutableStateOf(initialCategory) }
-    var query by remember { mutableStateOf(initialQuery) }
-    var filter by remember { mutableStateOf<TweakFilter?>(null) }
+    // These three survive a rotation, a theme switch and a language switch.
+    // The filter is stored by enum name because Compose can save a String and
+    // not an arbitrary enum; an unknown name falls back to "no filter" rather
+    // than crashing on a restored state from an older build.
+    var category by rememberSaveable { mutableStateOf(initialCategory) }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
+    var filterName by rememberSaveable { mutableStateOf<String?>(null) }
+    val filter = filterName?.let { name ->
+        runCatching { TweakFilter.valueOf(name) }.getOrNull()
+    }
     var confirmDanger by remember { mutableStateOf<Tweak?>(null) }
 
     val categories = state.catalog.categories.filter {
@@ -164,7 +173,7 @@ fun TweaksScreen(
                     TweakFilter.APPLIED.name to stringResource(R.string.tweaks_filter_applied),
                 ),
                 selected = filter?.name,
-                onSelect = { id -> filter = id?.let(TweakFilter::valueOf) },
+                onSelect = { id -> filterName = id },
                 allLabel = stringResource(R.string.tweaks_filter_all),
             )
         }
@@ -259,6 +268,10 @@ private fun TweakCard(
     val favorite = tweak.id in state.favorites
     val hintRes = state.accessHintRes(tweak)
     val runnable = hintRes == null
+    val applyLabel = stringResource(R.string.tweaks_apply_named, tweak.name)
+    val revertLabel = stringResource(R.string.tweaks_revert_named, tweak.name)
+    val reapplyLabel = stringResource(R.string.tweaks_reapply_named, tweak.name)
+    val commandsLabel = stringResource(R.string.tweaks_commands_named, tweak.name)
 
     // The marker is the only feedback that an apply landed, and it used to swap
     // instantly. Crossfading plus a small scale pop makes the change register
@@ -277,6 +290,7 @@ private fun TweakCard(
             Row(
                 Modifier
                     .fillMaxWidth()
+                    .testTag("tweak.header." + tweak.id)
                     .pressable { expanded = !expanded },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -327,7 +341,8 @@ private fun TweakCard(
                     Icon(
                         if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
                         contentDescription = stringResource(
-                            if (favorite) R.string.tweaks_favorite_remove else R.string.tweaks_favorite_add,
+                            if (favorite) R.string.tweaks_favorite_remove_named else R.string.tweaks_favorite_add_named,
+                            tweak.name,
                         ),
                         tint = if (favorite) {
                             MaterialTheme.colorScheme.primary
@@ -341,13 +356,14 @@ private fun TweakCard(
                 Icon(
                     Icons.Filled.ExpandMore,
                     contentDescription = if (expanded) {
-                        stringResource(R.string.tweaks_details_hide)
+                        stringResource(R.string.tweaks_details_hide_named, tweak.name)
                     } else {
-                        stringResource(R.string.tweaks_details_show)
+                        stringResource(R.string.tweaks_details_show_named, tweak.name)
                     },
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .size(20.dp)
+                        .testTag("tweak.details." + tweak.id)
                         .graphicsLayer { rotationZ = chevron },
                 )
             }
@@ -434,7 +450,13 @@ private fun TweakCard(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         if (applied) {
-                            Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
+                            Button(
+                                onClick = { viewModel.revertTweak(tweak.id) },
+                                enabled = runnable,
+                                modifier = Modifier
+                                    .testTag("tweak.revert." + tweak.id)
+                                    .semantics { contentDescription = revertLabel },
+                            ) {
                                 Text(stringResource(R.string.action_revert))
                             }
                             OutlinedButton(
@@ -442,6 +464,9 @@ private fun TweakCard(
                                     if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak, force = true)
                                 },
                                 enabled = runnable,
+                                modifier = Modifier
+                                    .testTag("tweak.reapply." + tweak.id)
+                                    .semantics { contentDescription = reapplyLabel },
                             ) {
                                 Text(stringResource(R.string.tweaks_reapply))
                             }
@@ -451,12 +476,20 @@ private fun TweakCard(
                                     if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak)
                                 },
                                 enabled = runnable,
+                                modifier = Modifier
+                                    .testTag("tweak.apply." + tweak.id)
+                                    .semantics { contentDescription = applyLabel },
                             ) {
                                 Text(stringResource(R.string.action_apply))
                             }
                             // Previewing stays enabled: the commands are worth seeing
                             // even when this build cannot run them yet.
-                            OutlinedButton(onClick = { viewModel.previewTweak(tweak) }) {
+                            OutlinedButton(
+                                onClick = { viewModel.previewTweak(tweak) },
+                                modifier = Modifier
+                                    .testTag("tweak.commands." + tweak.id)
+                                    .semantics { contentDescription = commandsLabel },
+                            ) {
                                 Text(stringResource(R.string.tweaks_commands))
                             }
                         }

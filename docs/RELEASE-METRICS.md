@@ -40,7 +40,24 @@ Source: the signed asset published on GitHub.
 | Dex classes | 3,275 |
 | APK entries | 111 |
 
-### 1.23.0 — this release
+### 1.24.0 — this release
+
+Source: a clean local `:app:assembleRelease :app:verifyReleaseApkSize` run on
+the build machine. The local APK is unsigned because the release key lives in
+CI; the signed bytes and SHA-256 are added after the GitHub release publishes.
+
+| Metric | 1.23.0 signed | 1.24.0 local unsigned | 1.24.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,941,141 | 2,917,497 | pending CI |
+| APK MiB | 2.80 | 2.78 | pending CI |
+| Dex classes | 3,277 | 3,267 | pending CI |
+| APK entries | 111 | 111 | pending CI |
+
+Local headroom under the 3,050,000-byte gate: **132,503 bytes**. The 10 fewer
+dex classes come from R8 after the new accessibility code; no dependency was
+added.
+
+### 1.23.0
 
 Source: a clean `:app:assembleRelease :app:verifyReleaseApkSize --no-build-cache`
 on the build machine, then `scripts/release-metrics.sh`. The 168 seconds are

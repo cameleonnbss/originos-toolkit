@@ -13,6 +13,14 @@
     <string name="tweaks_filter_empty_applied">No tweak is applied yet.</string>
     <string name="tweaks_favorite_add">Add to favorites</string>
     <string name="tweaks_favorite_remove">Remove from favorites</string>
+    <string name="tweaks_favorite_add_named">Add %1$s to favorites</string>
+    <string name="tweaks_favorite_remove_named">Remove %1$s from favorites</string>
+    <string name="tweaks_apply_named">Apply %1$s</string>
+    <string name="tweaks_revert_named">Revert %1$s</string>
+    <string name="tweaks_reapply_named">Re-apply %1$s</string>
+    <string name="tweaks_commands_named">Show the commands for %1$s</string>
+    <string name="tweaks_details_show_named">Show the details for %1$s</string>
+    <string name="tweaks_details_hide_named">Hide the details for %1$s</string>
     <string name="tweaks_count">%1$d tweak(s)</string>
     <string name="tweaks_no_match">Nothing matches. Clear the search or pick another category.</string>
     <string name="tweaks_search_empty">No tweak matches “%1$s”.</string>

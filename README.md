@@ -16,7 +16,7 @@ for Vivo / iQOO phones running OriginOS (FuntouchOS works too).**
 [Features](#features) · [Quick start](#quick-start) · [No-root setup](#no-root-setup-in-5-minutes) ·
 [The revert guarantee](#the-revert-guarantee) · [CLI](#command-line) · [Catalog format](#catalog-format) ·
 [Build](#build-from-source) · [FAQ](docs/FAQ.md) · [Awesome list](docs/AWESOME-ORIGINOS.md) ·
-[The look](docs/ORIGINOS-LOOK.md) · [Icon and splash](docs/BRAND.md) · [Data sources](docs/DATA-SOURCES.md) · [Layout checks](docs/LAYOUT-CHECKS.md) · [Proven without a phone](docs/PROVEN-WITHOUT-A-PHONE.md)
+[The look](docs/ORIGINOS-LOOK.md) · [Icon and splash](docs/BRAND.md) · [Data sources](docs/DATA-SOURCES.md) · [Accessibility](docs/ACCESSIBILITY.md) · [Layout checks](docs/LAYOUT-CHECKS.md) · [Proven without a phone](docs/PROVEN-WITHOUT-A-PHONE.md)
 
 </div>
 
@@ -322,9 +322,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.22.0
+### Updating from 1.15.0 through 1.23.0
 
-1.23.0 installs over the earlier builds. Android accepts the update because every APK
+1.24.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -339,6 +339,7 @@ carries the same signing key and the version code goes up:
 | 1.21.0 | 34 | 1.21.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.22.0 | 35 | 1.22.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.23.0 | 36 | 1.23.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.24.0 | 37 | 1.24.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -348,10 +349,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.23.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.24.0-release.apk
 ```
 
-The script installs 1.22.0, then 1.23.0 over it with `adb install -r`, and checks the version
+The script installs 1.23.0, then 1.24.0 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

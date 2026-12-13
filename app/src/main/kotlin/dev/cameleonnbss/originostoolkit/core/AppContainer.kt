@@ -28,7 +28,14 @@ data class PackageEntry(
  * is worth, and holding the object graph in one readable class is a feature when
  * you are auditing something that has shell privileges.
  */
-class AppContainer(val appContext: Context) {
+class AppContainer(
+    val appContext: Context,
+    /**
+     * Test seam only: a test can pass an engine with a blocking runner. In the
+     * app this is `null`, so production always builds the real engine below.
+     */
+    engineOverride: TweakEngine? = null,
+) {
 
     val prefs: Prefs = Prefs(appContext)
 
@@ -42,7 +49,7 @@ class AppContainer(val appContext: Context) {
 
     val shellProvider = ShellProvider(appContext)
 
-    val engine = TweakEngine(shellProvider, journalStore)
+    val engine = engineOverride ?: TweakEngine(shellProvider, journalStore)
 
     /** The shell we currently talk to; re-resolved on every call. */
     val shell: ShellRunner get() = shellProvider.active

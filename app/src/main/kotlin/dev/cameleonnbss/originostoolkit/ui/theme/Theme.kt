@@ -119,7 +119,9 @@ internal val DarkColors = darkColorScheme(
     surfaceBright = Color(0xFF2B333D),
     surfaceDim = Color(0xFF07090C),
 
-    outline = Color(0xFF606B79),
+    // 3.4:1 against the darkest aura, not only against the page. The old
+    // #606B79 fell to 2.65:1 where the coral glow is strongest.
+    outline = Color(0xFF74808F),
     outlineVariant = Color(0xFF262D36),
     inverseSurface = Color(0xFFE8ECF1),
     inverseOnSurface = Color(0xFF11151A),
@@ -164,7 +166,9 @@ internal val LightColors = lightColorScheme(
     surfaceBright = Color(0xFFFFFFFF),
     surfaceDim = Color(0xFFE4E8EE),
 
-    outline = Color(0xFF7F8B99),
+    // The field border is a control boundary: 3:1 over the aura, not only
+    // over the page. #7F8B99 measured 2.65:1 over the strongest tint.
+    outline = Color(0xFF6B7785),
     outlineVariant = Color(0xFFD7DEE7),
     inverseSurface = Color(0xFF2B3138),
     inverseOnSurface = Color(0xFFF1F3F6),
@@ -311,7 +315,8 @@ internal val GlassLight = lightColorScheme(
     surfaceBright = Color(0xFFFFFFFF),
     surfaceDim = Color(0xFFE0E9F3),
 
-    outline = Color(0xFF7C8EA3),
+    // Glass fields sit on the blue aura: #7C8EA3 measured 2.73:1 there.
+    outline = Color(0xFF66798E),
     outlineVariant = Color(0xFFC6D5E4),
     inverseSurface = Color(0xFF16202C),
     inverseOnSurface = Color(0xFFEAF2FA),
@@ -354,7 +359,9 @@ internal val GlassDark = darkColorScheme(
     surfaceBright = Color(0xFF2A3949),
     surfaceDim = Color(0xFF070B12),
 
-    outline = Color(0xFF5A6D80),
+    // On the dark blue glow #5A6D80 measured 2.39:1; this keeps the rim
+    // visible without turning it into a white line.
+    outline = Color(0xFF78899D),
     outlineVariant = Color(0xFF243140),
     inverseSurface = Color(0xFFE7EEF6),
     inverseOnSurface = Color(0xFF121A24),

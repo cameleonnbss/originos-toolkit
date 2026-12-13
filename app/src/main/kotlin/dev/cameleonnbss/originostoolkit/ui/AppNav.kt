@@ -9,10 +9,15 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Dashboard
@@ -24,7 +29,6 @@ import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,14 +40,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -198,6 +201,78 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
 }
 
 /**
+ * The page bar.
+ *
+ * A fixed-height bar cannot hold a translated page name at 130 % text or more,
+ * and “Retour d’urgence” already needed two lines at 100 % on a 360 dp phone.
+ * The row grows to three lines instead of ellipsising the title; the arrow and
+ * the two actions keep their 48 dp targets, centred on the row.
+ */
+@Composable
+internal fun PageHeader(
+    page: String,
+    themeStyle: ThemeStyle,
+    denseText: Boolean,
+    backVisible: Boolean,
+    onBack: () -> Unit,
+    onAwesome: () -> Unit,
+    onSettings: () -> Unit,
+) {
+    // Not a fixed-height TopAppBar: a page name such as "Retour d’urgence"
+    // wraps at normal size on a 360 dp phone, and a single ellipsised line is
+    // exactly the truncation this release removes. The row grows, while the
+    // three 48 dp targets stay centred and the transparent header keeps the
+    // aura continuous.
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .windowInsetsPadding(WindowInsets.statusBars)
+            .heightIn(min = if (denseText) 72.dp else 64.dp)
+            .padding(horizontal = 4.dp, vertical = if (denseText) 8.dp else 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (backVisible) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = stringResource(R.string.nav_back),
+                    tint = MaterialTheme.colorScheme.onSurface,
+                )
+            }
+        }
+        Text(
+            stringResource(titleRes(page)),
+            modifier = Modifier
+                .weight(1f)
+                .padding(horizontal = 12.dp)
+                .semantics { heading() },
+            style = when {
+                denseText -> MaterialTheme.typography.titleMedium
+                themeStyle == ThemeStyle.ORIGIN -> MaterialTheme.typography.headlineSmall
+                else -> MaterialTheme.typography.titleLarge
+            },
+            color = MaterialTheme.colorScheme.onBackground,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 3,
+        )
+        IconButton(onClick = onAwesome) {
+            Icon(
+                Icons.Filled.Explore,
+                contentDescription = stringResource(R.string.nav_awesome),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        IconButton(onClick = onSettings) {
+            Icon(
+                Icons.Filled.Settings,
+                contentDescription = stringResource(R.string.nav_settings),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
  * The navigation surface: five daily-use tabs, plus Discover, which is a
  * reference list rather than something you open every day.
  *
@@ -206,7 +281,6 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
  * against the real destinations, so nothing outside this file can name a route
  * that does not exist.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppNav(
     viewModel: ToolkitViewModel,
@@ -266,87 +340,33 @@ fun AppNav(
         snackbarHost = { SnackbarHost(snackbarHostState) },
         topBar = {
             Column {
-                TopAppBar(
-                    title = {
-                        // One label, never two. A cross-fade drew the old and the
-                        // new title on top of each other for 180 ms, which is
-                        // exactly the doubled text this app kept being reported
-                        // for. The swap is instant and reads as a page change.
-                        Text(
-                            stringResource(titleRes(currentPage)),
-                            // OriginOS sets its page titles large; Expressive
-                            // and Glass keep the slightly tighter scale that
-                            // their own type ramp already defines.
-                            style = if (themeStyle == ThemeStyle.ORIGIN && !denseText) {
-                                MaterialTheme.typography.headlineSmall
-                            } else {
-                                MaterialTheme.typography.titleLarge
-                            },
-                            fontWeight = FontWeight.SemiBold,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.semantics { heading() },
-                        )
+                PageHeader(
+                    page = currentPage,
+                    themeStyle = themeStyle,
+                    denseText = denseText,
+                    backVisible = AppRoutes.showsBackArrow(currentRoute),
+                    onBack = {
+                        if (backDispatcher != null) {
+                            backDispatcher.onBackPressed()
+                        } else if (!navController.popBackStack() && backTarget != null) {
+                            navController.navigate(backTarget) { launchSingleTop = true }
+                        }
                     },
-                    navigationIcon = {
-                        // A page reached from another tab gets the same arrow in
-                        // every look, with a 48 dp target. Settings keeps its own
-                        // pane arrow: a global one would skip the pane.
-                        if (AppRoutes.showsBackArrow(currentRoute)) {
-                            IconButton(
-                                onClick = {
-                                    if (backDispatcher != null) {
-                                        backDispatcher.onBackPressed()
-                                    } else if (!navController.popBackStack() && backTarget != null) {
-                                        navController.navigate(backTarget) { launchSingleTop = true }
-                                    }
-                                },
-                            ) {
-                                Icon(
-                                    Icons.AutoMirrored.Filled.ArrowBack,
-                                    contentDescription = stringResource(R.string.nav_back),
-                                    tint = MaterialTheme.colorScheme.onSurface,
-                                )
+                    onAwesome = {
+                        if (currentPage != "awesome") {
+                            navController.navigate("awesome") { launchSingleTop = true }
+                        }
+                    },
+                    onSettings = {
+                        if (currentPage != AppRoutes.SETTINGS) {
+                            // No `popUpTo`: Settings must return to the tab
+                            // it was opened from, not always to Home. The
+                            // stack is what makes that back route honest.
+                            navController.navigate(AppRoutes.SETTINGS) {
+                                launchSingleTop = true
                             }
                         }
                     },
-                    actions = {
-                        IconButton(
-                            onClick = {
-                                if (currentPage != "awesome") {
-                                    navController.navigate("awesome") { launchSingleTop = true }
-                                }
-                            },
-                        ) {
-                            Icon(
-                                Icons.Filled.Explore,
-                                contentDescription = stringResource(R.string.nav_awesome),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        IconButton(
-                            onClick = {
-                                if (currentPage != AppRoutes.SETTINGS) {
-                                    // No `popUpTo`: Settings must return to the tab
-                                    // it was opened from, not always to Home. The
-                                    // stack is what makes that back route honest.
-                                    navController.navigate(AppRoutes.SETTINGS) {
-                                        launchSingleTop = true
-                                    }
-                                }
-                            },
-                        ) {
-                            Icon(
-                                Icons.Filled.Settings,
-                                contentDescription = stringResource(R.string.nav_settings),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = Color.Transparent,
-                        titleContentColor = MaterialTheme.colorScheme.onBackground,
-                    ),
                 )
                 HorizontalDivider(color = hairline)
                 BusyIndicator(state.busy)

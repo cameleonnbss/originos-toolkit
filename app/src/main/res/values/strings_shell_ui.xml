@@ -12,6 +12,7 @@
     <string name="comp_badge_needs_shizuku">REQUIRES SHIZUKU</string>
     <string name="comp_badge_unavailable">UNAVAILABLE</string>
     <string name="comp_clear_search">Clear search</string>
+    <string name="comp_search_short">Search</string>
     <string name="comp_filter_all">All</string>
     <string name="comp_preview_title">Commands for %1$s</string>
     <string name="comp_ok">OK</string>

@@ -19,6 +19,15 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | The star is one action | `TweaksFilterUiTest` | Clicks the real star and verifies `toggleFavorite(id)` is called once. |
 | The three filters select the right rows | `TweaksFilterTest` | **Sans Shizuku** keeps settings-only rows, **Favoris** keeps starred rows, **Déjà appliqués** reads the journal. Search and filter compose. |
 | Each filter has a clear empty state | `TweaksFilterUiTest` | In French at 400 dp, clicks each filter and asserts its own sentence instead of an empty list or the full catalog. |
+| A control says what it does | `InteractiveLabelsTest` | Reads the Compose semantics of the search field, star, apply/revert/commands buttons, details chevron and four quick tiles. The star and the buttons include the tweak name; the raw id is never the label. |
+| Filters announce their state | `InteractiveLabelsTest`, `ConfigurationChangeTest` | Clicks **Favoris** and asserts the `selected` semantics, not only the colour. |
+| No text is truncated at 1.0 / 1.3 / 2.0× | `FontScaleAccessibilityTest` | Lays out the real tweaks screen at 320 dp, expands a long card, and fails on an ellipsised last line or a clipped height at each scale. The apply and commands buttons must not intersect. |
+| The page title wraps | `FontScaleAccessibilityTest.headerAt*` | “Retour d’urgence” at 1.0, 1.3 and 2.0×, with the back and action targets still present. |
+| The quick panel does not collide | `FontScaleAccessibilityTest.quickPanelAt200` | At 2×, checks every tile pair's bounds and all text. |
+| Borders clear 3:1 over the aura | `ThemeContrastTest.controlsAndCaptionsStayReadableOverTheAura` | Composites each real aura glow peak (coral, violet, gold or blue) over the page and checks the outline, caption and inactive star. |
+| Query, category and filter survive recreation | `ConfigurationChangeTest` | `StateRestorationTester` replays saved instance state after a query, **Affichage** and **Favoris** are selected; all three and the fixture are still there. |
+| Favorites survive a new ViewModel | `InFlightApplyTest.favoritesSurviveANewViewModel` | Toggles a star, clears the `ViewModelStore`, creates a new ViewModel, and reads the star back through the real `Prefs`. |
+| An apply in flight survives recreation | `InFlightApplyTest.anInFlightApplyKeepsTheSameViewModelAndTheBusyState` | A fake shell blocks inside `settings put`; the same `ViewModelStore` returns the same ViewModel and `busy=true`; releasing the write completes the apply. |
 
 ## Measured in CI, no phone
 
@@ -35,6 +44,14 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
   Compose tree; its animation and duration on a phone are not.
 - **A real process restart.** `FavoritesPersistenceTest` uses a new `Prefs`
   instance on the same file, not a killed process.
+- **Real TalkBack, a hardware rotation or a system locale change.**
+  `InteractiveLabelsTest` reads the same semantics tree TalkBack reads, and
+  `ConfigurationChangeTest` replays the saved state a recreation receives. The
+  screen reader's speech, the physical sensor and the system language list are
+  not available here.
+- **An in-flight write through a real Shizuku helper.** `InFlightApplyTest`
+  proves the app half: the same ViewModel and the busy flag. Whether the helper
+  process stays alive across the recreation still needs the phone.
 - **Real Shizuku.** The JVM fake runner has no binder, no permission dialog and
   no `app_process`.
 - **Installing over the previous release.** `scripts/verify-install.sh` is ready
@@ -43,8 +60,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 ## The phone checks, in one command each
 
 ```console
-# Install 1.23.0 over 1.22.0, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.23.0-release.apk
+# Install 1.24.0 over 1.23.0, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.24.0-release.apk
 
 # Optional cold-start number, after the install.
 $ ./gradlew :benchmark:connectedBenchmarkAndroidTest

@@ -285,6 +285,48 @@ the same empty state; the only difference between the before and after images is
 surface. The full dashboard goldens for Liquid Glass were re-recorded too. OriginOS and
 Expressive did not change: their snapshots are byte-identical.
 
+## 1.24.0: 100 / 130 / 200 % and the two look surfaces
+
+The full accessibility pass has its own page: **[ACCESSIBILITY.md](ACCESSIBILITY.md)**.
+The three font renders and the header are below; the search-field and filter pairs are in
+that page with the contrast table.
+
+![The tweaks page at 100 %](screenshots/accessibility/font-scale-100.png)
+
+![The tweaks page at 130 %](screenshots/accessibility/font-scale-130.png)
+
+![The tweaks page at 200 %](screenshots/accessibility/font-scale-200.png)
+
+At 200 % the section heading, the long summary, the star, the two filters and the help link
+all keep their own space. The page bar grew from a fixed 64 dp `TopAppBar` to a wrapping
+row specifically because “Retour d’urgence” was ellipsised at normal size on a 360 dp
+phone:
+
+![The page header at 200 %](screenshots/accessibility/font-header-200.png)
+
+`FontScaleProofTest` records the pictures; `FontScaleAccessibilityTest` fails the build on
+an ellipsised last line, a clipped height or two intersecting buttons at each scale. It
+also covers the quick panel at 2×. The old `hasVisualOverflow` flag is not used alone: it
+can be true for a fractional-pixel width that no one can see.
+
+### Liquid Glass search field
+
+| Liquid Glass, light | Liquid Glass, dark |
+| --- | --- |
+| **Before** ![Search field before, light](screenshots/accessibility/glass-search-light-before.png) | **Before** ![Search field before, dark](screenshots/accessibility/glass-search-dark-before.png) |
+| **After** ![Search field after, light](screenshots/accessibility/glass-search-light-after.png) | **After** ![Search field after, dark](screenshots/accessibility/glass-search-dark-after.png) |
+
+### Expressive filter pills
+
+| Expressive, light | Expressive, dark |
+| --- | --- |
+| **Before** ![Filters before, light](screenshots/accessibility/expressive-filters-light-before.png) | **Before** ![Filters before, dark](screenshots/accessibility/expressive-filters-dark-before.png) |
+| **After** ![Filters after, light](screenshots/accessibility/expressive-filters-light-after.png) | **After** ![Filters after, dark](screenshots/accessibility/expressive-filters-dark-after.png) |
+
+The four pairs come from `SurfaceProofTest` at 420 × 420 dp / 1×. The two surface
+goldens join the existing set, and every settings/tweaks golden was re-recorded because
+the field border colour and the Expressive pills changed on several screens.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -319,10 +361,12 @@ Expressive did not change: their snapshots are byte-identical.
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
-`ScreenPreviewTest.kt`, `NewScreensProofTest.kt` and `LookProofTest.kt`; the Shizuku recovery and selection
+`ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `LookProofTest.kt`,
+`FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
-`ThemePersistenceTest` and `NewScreensAccessibilityTest`.
+`ThemePersistenceTest`, `NewScreensAccessibilityTest`, `InteractiveLabelsTest`,
+`ConfigurationChangeTest`, `InFlightApplyTest` and `FontScaleAccessibilityTest`.
 
 ```sh
 # verify (also runs in CI's testDebugUnitTest)

@@ -272,11 +272,11 @@ jobs:
 
             ### Proven in CI, without a phone
 
-            - `RestoreThreeTweaksTest`: three reversible tweaks restore their exact old values and the French message names `key=old`.
-            - `SnackbarUndoTest`: the real snackbar mounts and shows the restored value.
-            - `FavoritesPersistenceTest`: favorites survive a new `Prefs` instance on the same file.
-            - `TweaksFilterTest` and `TweaksFilterUiTest`: the three filters, search composition and each French empty state.
-            - `ResultDialogUndoTest`: **Annuler** exists only when a working callback exists.
+            - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
+            - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide.
+            - `ConfigurationChangeTest`: query, category and filter survive the saved-state restore used by rotation, theme and language changes.
+            - `InFlightApplyTest`: a blocked write keeps the same `ViewModel` and `busy=true` after recreation; favorites come back from `Prefs`.
+            - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow.
             - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget; `release-metrics.txt` records bytes, classes, SHA-256 and CI build seconds.
 
             The full map, including what a JVM cannot prove, is
@@ -284,9 +284,10 @@ jobs:
 
             ### Still needs a phone
 
-            Installing this APK over 1.22.0 or 1.21.0, Shizuku, the real touch targets and a real
-            process restart were **not** run here. On the test phone, one command installs the
-            previous release, then this one over it, and checks the version code and name:
+            Installing this APK over 1.23.0 or 1.22.0, real TalkBack, a hardware rotation or
+            language change, the in-flight Shizuku helper and a real process restart were
+            **not** run here. On the test phone, one command installs 1.23.0, then this one over
+            it, and checks the version code and name:
 
             ```console
             ./scripts/verify-install.sh --apk originos-toolkit-${{ steps.version.outputs.version }}-release.apk
@@ -295,10 +296,13 @@ jobs:
             The cold-start Macrobenchmark was **not executed**; no startup time is claimed. The
             measurable release facts are in [`docs/RELEASE-METRICS.md`](https://github.com/${{ github.repository }}/blob/main/docs/RELEASE-METRICS.md).
 
-            ### Liquid Glass quick panel
+            ### Accessibility and the two surfaces
 
-            The four dashboard tiles now use the same translucent pane, prismatic rim and shadow as
-            the cards. Before/after renders: [`docs/LAYOUT-CHECKS.md`](https://github.com/${{ github.repository }}/blob/main/docs/LAYOUT-CHECKS.md#1230-the-quick-panel-joins-liquid-glass).
+            Field borders now clear 3:1 over the strongest aura glow, filters announce their
+            selected state, and the page title wraps instead of ellipsising. Liquid Glass gets a
+            glass capsule search field; Expressive gets tonal, checked filter pills. The contrast
+            table and before/after renders are in
+            [`docs/ACCESSIBILITY.md`](https://github.com/${{ github.repository }}/blob/main/docs/ACCESSIBILITY.md).
 
             ### Which APK?
 

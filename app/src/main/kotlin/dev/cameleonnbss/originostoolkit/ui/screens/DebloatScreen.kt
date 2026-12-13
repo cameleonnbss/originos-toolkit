@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -63,8 +64,8 @@ fun DebloatScreen(
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
 ) {
-    var mode by remember { mutableStateOf("catalog") }
-    var query by remember { mutableStateOf("") }
+    var mode by rememberSaveable { mutableStateOf("catalog") }
+    var query by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         // The list itself comes from PackageManager, so it reads fine without
