@@ -1,9 +1,10 @@
 package dev.cameleonnbss.originostoolkit
 
+import android.content.Context
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.JournalStore
-import dev.cameleonnbss.originostoolkit.core.RestoreSummary
 import dev.cameleonnbss.originostoolkit.core.TweakEngine
+import dev.cameleonnbss.originostoolkit.core.TweakUndo
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.CatalogParser
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
@@ -18,9 +19,13 @@ import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 
 /** A system-settings store with a real previous value for each key. */
-private class ThreeKeySettings(initial: Map<String, String>) : ShellRunner {
+internal class ThreeKeySettings(initial: Map<String, String>) : ShellRunner {
     val values = initial.toMutableMap()
     override val label = "three-key settings"
     override val level = AccessLevel.SETTINGS
@@ -51,12 +56,12 @@ private class ThreeKeySettings(initial: Map<String, String>) : ShellRunner {
     }
 }
 
-private class ThreeKeyProvider(private val runner: ThreeKeySettings) : RunnerProvider {
+internal class ThreeKeyProvider(private val runner: ThreeKeySettings) : RunnerProvider {
     override val active: ShellRunner get() = runner
     override val state = ShizukuState(binderAlive = true, permissionGranted = true)
 }
 
-private class ThreeKeyJournal : JournalStore {
+internal class ThreeKeyJournal : JournalStore {
     private var entries: List<JournalEntry> = emptyList()
     override fun load(): List<JournalEntry> = entries
     override fun save(entries: List<JournalEntry>) {
@@ -68,7 +73,11 @@ private class ThreeKeyJournal : JournalStore {
  * The undo proof uses three real settings-only tweaks from the shipped catalog.
  * Each one must put its own old value back, and the summary must name it.
  */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "fr-rFR-w400dp")
 class RestoreThreeTweaksTest {
+
+    private val context: Context get() = RuntimeEnvironment.getApplication()
 
     private val catalog: Catalog = run {
         val dir = requireNotNull(System.getProperty("originos.catalog.dir"))
@@ -96,23 +105,26 @@ class RestoreThreeTweaksTest {
     fun `three reversible tweaks restore their exact previous values`() {
         val settings = ThreeKeySettings(cases.associate { it.key to it.old })
         val engine = TweakEngine(ThreeKeyProvider(settings), ThreeKeyJournal())
+        val undo = TweakUndo(engine, catalog, context)
 
         cases.forEach { case ->
             val tweak = requireNotNull(catalog.tweak(case.id))
             assertTrue("${case.id} should apply", engine.apply(tweak).ok)
             assertEquals(case.new, settings.values[case.key])
-
-            val entry = requireNotNull(engine.journal.firstOrNull { it.tweakId == case.id })
-            val summary = RestoreSummary.describe(entry.inverse)
-            assertTrue("$case.id summary was '$summary'", summary.contains("${case.key}=${case.old}"))
         }
 
         cases.forEach { case ->
-            val tweak: Tweak = requireNotNull(catalog.tweak(case.id))
-            val result = engine.revert(tweak, case.id)
-            assertTrue("${case.id} should revert", result.ok)
-            assertTrue(result.reverted)
-            assertEquals("${case.id} did not restore its old value", case.old, settings.values[case.key])
+            val outcome = undo.perform(case.id)
+            assertTrue("${case.id} should revert: ${outcome.message}", outcome.result.ok)
+            assertTrue(outcome.result.reverted)
+            assertEquals(
+                "${case.id} did not restore its old value",
+                case.old,
+                settings.values[case.key],
+            )
+            val message = requireNotNull(outcome.message)
+            assertTrue("$case.id message was '$message'", message.contains("Valeurs remises"))
+            assertTrue("$case.id message was '$message'", message.contains("${case.key}=${case.old}"))
         }
         assertTrue(engine.journal.isEmpty())
     }

@@ -12,9 +12,13 @@ runner.
 ./gradlew :benchmark:connectedBenchmarkAndroidTest
 ```
 
-**This was not run for 1.22.0:** the build machine has no phone and no KVM, so the test APK
+**This was not run for 1.23.0:** the build machine has no phone and no KVM, so the test APK
 was compiled but no millisecond value is reported. Do not read the render numbers below as
 startup times.
+
+What CI can measure without a phone — APK bytes, dex classes, entry count and release build
+seconds — is in [RELEASE-METRICS.md](RELEASE-METRICS.md). The release APK has a hard budget
+of 3,050,000 bytes enforced by `:app:verifyReleaseApkSize`.
 
 ## Tweaks list render time
 

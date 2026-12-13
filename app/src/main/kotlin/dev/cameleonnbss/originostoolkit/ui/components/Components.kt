@@ -51,7 +51,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -837,6 +839,20 @@ fun ConfirmDialog(
         confirmButton = { TextButton(onClick = onConfirm) { Text(confirmLabel) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.comp_cancel)) } },
     )
+}
+
+/** Springs one transient message in the app's snackbar, then acknowledges it. */
+@Composable
+fun MessageSnackbarEffect(
+    message: String?,
+    hostState: SnackbarHostState,
+    onShown: () -> Unit,
+) {
+    LaunchedEffect(message) {
+        val text = message ?: return@LaunchedEffect
+        onShown()
+        hostState.showSnackbar(text, withDismissAction = text.length > 60)
+    }
 }
 
 /** What just happened: every command, its output, and anything that failed. */

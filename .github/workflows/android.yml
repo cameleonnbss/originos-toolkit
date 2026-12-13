@@ -107,13 +107,35 @@ jobs:
       - name: Android lint
         run: ./gradlew --no-daemon lint
 
-      - name: Assemble
+      - name: Release build (timed)
         env:
           RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
           RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: ./gradlew --no-daemon assembleDebug assembleRelease :benchmark:assembleBenchmark
+        run: |
+          set -eu
+          start=$(date +%s)
+          ./gradlew --no-daemon assembleRelease
+          seconds=$(( $(date +%s) - start ))
+          echo "RELEASE_BUILD_SECONDS=$seconds" >> "$GITHUB_ENV"
+          echo "Release build: ${seconds}s"
+
+      # The APK itself is the measurement. No device is involved.
+      - name: Release metrics and APK size gate
+        env:
+          RELEASE_KEYSTORE_PATH: ${{ runner.temp }}/release.keystore
+          RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          RELEASE_KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -eu
+          ./gradlew --no-daemon :app:verifyReleaseApkSize
+          ./scripts/release-metrics.sh --build-seconds "$RELEASE_BUILD_SECONDS" \
+            | tee release-metrics.txt
+
+      - name: Assemble debug and benchmark
+        run: ./gradlew --no-daemon assembleDebug :benchmark:assembleBenchmark
 
       # The build must prove the APK is signed before it is uploaded. apksigner
       # exits non-zero on an unsigned or broken APK.
@@ -122,6 +144,27 @@ jobs:
           set -eu
           apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$apk"
+
+      # A release tag must describe the APK that is inside it. Without this a
+      # forgotten version bump would publish 1.22.0 under the v1.23.0 name.
+      - name: Check the APK version matches the release
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release != '')
+        run: |
+          set -eu
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            expected="${{ inputs.release }}"
+          else
+            expected="${GITHUB_REF_NAME#v}"
+          fi
+          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          badging=$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$apk")
+          name=$(echo "$badging" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p" | awk 'NR == 1')
+          code=$(echo "$badging" | sed -n "s/.*versionCode='\([0-9]*\)'.*/\1/p" | awk 'NR == 1')
+          echo "APK: versionName=$name versionCode=$code; expected=$expected"
+          [ "$name" = "$expected" ] || {
+            echo "::error::The release tag is $expected but the APK is $name"
+            exit 1
+          }
 
       - name: Upload test reports
         if: always()
@@ -138,6 +181,13 @@ jobs:
           path: |
             app/build/outputs/apk/debug/*.apk
             app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload release metrics
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-metrics
+          path: release-metrics.txt
           if-no-files-found: error
 
   release:
@@ -185,6 +235,14 @@ jobs:
           cp apks/release/*.apk "dist/originos-toolkit-${version}-release.apk"
           ls -lh dist
 
+      - name: Read the published APK facts
+        id: facts
+        run: |
+          set -eu
+          apk="dist/originos-toolkit-${{ steps.version.outputs.version }}-release.apk"
+          echo "sha256=$(sha256sum "$apk" | awk '{ print $1 }')" >> "$GITHUB_OUTPUT"
+          echo "bytes=$(wc -c < "$apk" | tr -d ' ')" >> "$GITHUB_OUTPUT"
+
       # The artifact that is about to be published must carry the release key.
       - name: Verify the signed release
         run: |
@@ -206,6 +264,41 @@ jobs:
             ## OriginOS Toolkit ${{ steps.version.outputs.tag }}
 
             No-root tweak toolkit for Vivo / iQOO devices on OriginOS (FuntouchOS works too).
+
+            | Release APK fact | Value |
+            | --- | --- |
+            | SHA-256 | `${{ steps.facts.outputs.sha256 }}` |
+            | Size | ${{ steps.facts.outputs.bytes }} bytes |
+
+            ### Proven in CI, without a phone
+
+            - `RestoreThreeTweaksTest`: three reversible tweaks restore their exact old values and the French message names `key=old`.
+            - `SnackbarUndoTest`: the real snackbar mounts and shows the restored value.
+            - `FavoritesPersistenceTest`: favorites survive a new `Prefs` instance on the same file.
+            - `TweaksFilterTest` and `TweaksFilterUiTest`: the three filters, search composition and each French empty state.
+            - `ResultDialogUndoTest`: **Annuler** exists only when a working callback exists.
+            - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget; `release-metrics.txt` records bytes, classes, SHA-256 and CI build seconds.
+
+            The full map, including what a JVM cannot prove, is
+            [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
+
+            ### Still needs a phone
+
+            Installing this APK over 1.22.0 or 1.21.0, Shizuku, the real touch targets and a real
+            process restart were **not** run here. On the test phone, one command installs the
+            previous release, then this one over it, and checks the version code and name:
+
+            ```console
+            ./scripts/verify-install.sh --apk originos-toolkit-${{ steps.version.outputs.version }}-release.apk
+            ```
+
+            The cold-start Macrobenchmark was **not executed**; no startup time is claimed. The
+            measurable release facts are in [`docs/RELEASE-METRICS.md`](https://github.com/${{ github.repository }}/blob/main/docs/RELEASE-METRICS.md).
+
+            ### Liquid Glass quick panel
+
+            The four dashboard tiles now use the same translucent pane, prismatic rim and shadow as
+            the cards. Before/after renders: [`docs/LAYOUT-CHECKS.md`](https://github.com/${{ github.repository }}/blob/main/docs/LAYOUT-CHECKS.md#1230-the-quick-panel-joins-liquid-glass).
 
             ### Which APK?
 

@@ -23,7 +23,6 @@ import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
 import dev.cameleonnbss.originostoolkit.core.RestoreReport
-import dev.cameleonnbss.originostoolkit.core.RestoreSummary
 import dev.cameleonnbss.originostoolkit.core.RootCheck
 import dev.cameleonnbss.originostoolkit.core.SelectionReport
 import dev.cameleonnbss.originostoolkit.core.SelectionTransfer
@@ -453,30 +452,14 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun revertTweak(tweakId: String) = exclusive {
-        // Read the inverse before revert() deletes the journal entry. These are
-        // the exact values that go back to the phone, not a guess from the catalog.
-        val restored = container.engine.journal
-            .firstOrNull { it.tweakId == tweakId }
-            ?.let { RestoreSummary.describe(it.inverse) }
-            .orEmpty()
         try {
-            val result = container.engine.revert(container.catalog.tweak(tweakId), tweakId)
-            recordFailure(tweakId, result)
+            val outcome = container.undo.perform(tweakId)
+            recordFailure(tweakId, outcome.result)
             _state.update {
                 it.copy(
                     // A successful undo is a short sentence, not a modal command log.
-                    lastResult = if (result.ok) null else result,
-                    message = if (result.ok) {
-                        container.appContext.getString(
-                            R.string.vm_revert_restored,
-                            result.name,
-                            restored.ifBlank {
-                                container.appContext.getString(R.string.vm_revert_default)
-                            },
-                        )
-                    } else {
-                        result.errors.firstOrNull()
-                    },
+                    lastResult = if (outcome.result.ok) null else outcome.result,
+                    message = outcome.message,
                 )
             }
             refreshJournal()

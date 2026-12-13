@@ -68,9 +68,11 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
+import dev.cameleonnbss.originostoolkit.core.isUndoable
 import dev.cameleonnbss.originostoolkit.ui.components.BrandMark
 import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
+import dev.cameleonnbss.originostoolkit.ui.components.MessageSnackbarEffect
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
@@ -244,11 +246,11 @@ fun AppNav(
     // now arrive as a snackbar: same words, one less tap, and the page stays
     // visible behind them.
     val snackbarHostState = remember { SnackbarHostState() }
-    LaunchedEffect(state.message) {
-        val message = state.message ?: return@LaunchedEffect
-        viewModel.clearMessage()
-        snackbarHostState.showSnackbar(message, withDismissAction = message.length > 60)
-    }
+    MessageSnackbarEffect(
+        message = state.message,
+        hostState = snackbarHostState,
+        onShown = viewModel::clearMessage,
+    )
 
     val openUrl: (String) -> Unit = { url -> context.openUrl(url) }
     val overlayAccess: () -> Unit = { context.startActivity(SpecialAccess.overlaySettingsIntent(context)) }
@@ -535,8 +537,7 @@ fun AppNav(
     state.preview?.let { preview -> PreviewDialog(preview) { viewModel.dismissPreview() } }
     state.lastResult?.let { result ->
         val undoable = result.ok && !result.reverted &&
-            state.catalog.tweak(result.tweakId)?.reversible == true &&
-            state.journal.any { it.tweakId == result.tweakId }
+            state.catalog.tweak(result.tweakId)?.isUndoable(state.journal) == true
         ResultDialog(
             result = result,
             onDismiss = viewModel::dismissResult,

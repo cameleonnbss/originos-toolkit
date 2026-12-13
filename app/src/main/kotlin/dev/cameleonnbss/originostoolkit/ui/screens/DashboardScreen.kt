@@ -76,6 +76,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
+import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
@@ -604,13 +605,21 @@ private fun RowScope.QuickTile(
         else -> Color.Transparent
     }
     val accent = MaterialTheme.colorScheme.primary
+    // Liquid Glass used to stop at the large panels: these four tiles were flat
+    // white wafers with a plain border. They now use the same drawn pane as a
+    // card — refracted aura, prismatic rim, drifting specular — so the first
+    // screen reads as one material. The other two looks keep their own tile.
+    val tileSurface = if (look.sheen) {
+        Modifier.glassPanel(look.copy(shape = shape))
+    } else {
+        Modifier.background(fill, shape).border(1.dp, edge, shape)
+    }
     Column(
         Modifier
             .weight(1f)
-            .background(fill, shape)
-            .border(1.dp, edge, shape)
-            // After the fill and the border, so the press ripple is not painted
-            // underneath the tile it belongs to.
+            .then(tileSurface)
+            // After the surface, so the press ripple is not painted underneath
+            // the tile it belongs to.
             .pressable { onNavigate(route) }
             .padding(horizontal = 4.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

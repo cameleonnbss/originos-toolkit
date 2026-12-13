@@ -68,6 +68,9 @@ class AppContainer(val appContext: Context) {
             )
         }
 
+    /** The same undo path the UI calls, with its message built here. */
+    val undo = TweakUndo(engine, catalog, appContext)
+
     fun currentRefreshRate(): Float? = DeviceInfo.currentRefreshRate(appContext)
 
     fun supportedRefreshRates(): List<Float> = DeviceInfo.supportedRefreshRates(appContext)

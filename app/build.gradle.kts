@@ -16,8 +16,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 35
-        versionName = "1.22.0"
+        versionCode = 36
+        versionName = "1.23.0"
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -143,6 +143,42 @@ kotlin {
         jvmTarget.set(JvmTarget.JVM_17)
         freeCompilerArgs.addAll("-opt-in=kotlin.RequiresOptIn")
     }
+}
+
+/** 3.05 MB is the release budget; 1.22.0 shipped at 2,941,137 bytes. */
+val releaseApkSizeLimitBytes = 3_050_000L
+
+// A gate, not a screenshot: the APK itself must stay under the budget. CI runs
+// this after the signed release build, so a dependency or an asset cannot make
+// the download grow silently.
+abstract class VerifyReleaseApkSize : DefaultTask() {
+    @get:InputDirectory
+    abstract val apkDir: DirectoryProperty
+
+    @get:Input
+    abstract val limit: Property<Long>
+
+    @TaskAction
+    fun verify() {
+        val apk = apkDir.get().asFile
+            .listFiles { file -> file.isFile && file.extension == "apk" }
+            .orEmpty()
+            .maxByOrNull { it.lastModified() }
+            ?: throw GradleException("no release APK under ${apkDir.get().asFile}")
+        val bytes = apk.length()
+        logger.lifecycle("Release APK: ${apk.name}, $bytes bytes (limit ${limit.get()})")
+        if (bytes > limit.get()) {
+            throw GradleException("release APK is $bytes bytes; the budget is ${limit.get()} bytes")
+        }
+    }
+}
+
+tasks.register<VerifyReleaseApkSize>("verifyReleaseApkSize") {
+    group = "verification"
+    description = "Fails when the release APK is larger than $releaseApkSizeLimitBytes bytes."
+    dependsOn("assembleRelease")
+    apkDir.set(layout.buildDirectory.dir("outputs/apk/release"))
+    limit.set(releaseApkSizeLimitBytes)
 }
 
 // JVM unit tests read the very same JSON the device build ships in its assets.

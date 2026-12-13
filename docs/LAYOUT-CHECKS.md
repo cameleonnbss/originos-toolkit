@@ -261,6 +261,30 @@ The result dialog keeps **Annuler** and **Fermer** in one row while a long comma
 scrolls above it. `ResultDialogUndoTest` checks that Annuler is present only when a reversible
 journal entry exists, and that its callback is the one the screen passes.
 
+## 1.23.0: the quick panel joins Liquid Glass
+
+Before, the four quick tiles were the only flat surfaces left in Liquid Glass: a solid
+white (or near-black) fill with a plain hairline. They sat next to cards that had a drawn
+pane, so the first screen read as two materials. The tiles now use the same `glassPanel`
+as the cards, with the same 18 dp shape.
+
+| Liquid Glass, light | Liquid Glass, dark |
+| --- | --- |
+| **Before** ![Quick panel before, light](screenshots/themes/quick-panel-glass-light-before.png) | **Before** ![Quick panel before, dark](screenshots/themes/quick-panel-glass-dark-before.png) |
+| **After** ![Quick panel after, light](screenshots/themes/quick-panel-glass-light-after.png) | **After** ![Quick panel after, dark](screenshots/themes/quick-panel-glass-dark-after.png) |
+
+What changes on screen:
+
+- the flat white fill becomes a translucent pane with a cool-to-warm vertical shift;
+- a prismatic 1 dp rim replaces the plain border, visible on all four sides;
+- a soft outer shadow lifts each tile off the backdrop instead of pasting it on;
+- the icon disc and labels are unchanged, so only the material moved.
+
+`LookProofTest` renders these two pairs at 400 × 460 dp / 1× from the same composable and
+the same empty state; the only difference between the before and after images is the tile
+surface. The full dashboard goldens for Liquid Glass were re-recorded too. OriginOS and
+Expressive did not change: their snapshots are byte-identical.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -271,10 +295,10 @@ journal entry exists, and that its callback is the one the screen passes.
 - **The cold-start benchmark was not run.** `:benchmark` compiles and its test APK is built,
   but `StartupMode.COLD` needs a phone (the VM has no KVM and no device). No millisecond
   number is claimed in this release.
-- **Undo, filters and favorites were not exercised on a phone.** The JVM tests drive the real
-  engine with a three-key settings store (`RestoreThreeTweaksTest`) and the real Compose tree
-  in French (`TweaksFilterUiTest`), but the touch targets, the snackbar and a real process
-  restart were not seen on hardware.
+- **Undo, filters and favorites were not exercised on a phone.** They are proven in the
+  JVM now: `RestoreThreeTweaksTest`, `SnackbarUndoTest`, `FavoritesPersistenceTest`,
+  `TweaksFilterTest` and `TweaksFilterUiTest`. Touch targets, snackbar animation and a real
+  process restart still need a phone. See [PROVEN-WITHOUT-A-PHONE.md](PROVEN-WITHOUT-A-PHONE.md).
 - The look choice is written to `SharedPreferences` and read again through
   `Appearance.read` on every launch and recreation. `ThemePersistenceTest` now performs the
   write against a **real preferences file** and a **real activity recreation** under
@@ -295,7 +319,7 @@ journal entry exists, and that its callback is the one the screen passes.
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
-`ScreenPreviewTest.kt` and `NewScreensProofTest.kt`; the Shizuku recovery and selection
+`ScreenPreviewTest.kt`, `NewScreensProofTest.kt` and `LookProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
 `ThemePersistenceTest` and `NewScreensAccessibilityTest`.

@@ -8,6 +8,67 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.23.0] — 2026-12-13
+
+The behavior that needed a phone is now proven in the JVM, the phone install has one
+command, the release has a size budget and real metrics, and the Liquid Glass quick panel
+matches the cards around it.
+
+### Added
+
+- **Undo as a unit, not as a screen.** The inverse write moved out of the ViewModel into
+  `core/TweakUndo.kt`, so `RestoreThreeTweaksTest` exercises the real catalog on
+  `show-touches`, `show-battery-percentage` and `clock-24-hour`: each old value comes back,
+  the French message names `key=old`, and the fake journal is empty after the three
+  undos. The message path is also mounted as Compose: `SnackbarUndoTest` renders the real
+  `MessageSnackbarEffect` and `SnackbarHost` and waits for the restored value to appear.
+- **Favorites, filters and empty states are covered by named tests.**
+  `FavoritesPersistenceTest` reads the starred ids through a new `Prefs` on the same file;
+  `TweaksFilterTest` checks **Sans Shizuku**, **Favoris** and **Déjà appliqués** plus search
+  composition; `TweaksFilterUiTest` clicks each filter in French at 400 dp and asserts its
+  own empty sentence. `ResultDialogUndoTest` still pins the undo button to a working
+  callback. The mapping is in `docs/PROVEN-WITHOUT-A-PHONE.md`, including what a JVM cannot
+  prove.
+- **One-command install check.** `scripts/verify-install.sh` installs the previous release
+  with `adb install -r -d`, reads `versionCode` and `versionName` from `dumpsys package`,
+  installs the new release over it with `adb install -r`, then fails unless the package is
+  still present with code 36 and name 1.23.0. `docs/VERIFY-INSTALL.md` has the exact command
+  and the failure table.
+- **A real APK budget.** `:app:verifyReleaseApkSize` fails above **3,050,000 bytes**; CI runs
+  it after the signed release build. `scripts/release-metrics.sh` prints APK bytes, SHA-256,
+  dex class count and entry count, and CI adds its own release build seconds. The real
+  numbers and the cold-start limit are in `docs/RELEASE-METRICS.md`.
+- **Liquid Glass quick panel.** The four dashboard tiles used flat fills while every card
+  around them used the drawn pane. They now use the same `glassPanel` shape: translucent
+  cool-to-warm fill, prismatic rim and a soft outer shadow. Only Liquid Glass changes;
+  OriginOS and Expressive snapshots are byte-identical. `LookProofTest` renders the same
+  four tiles before and after at 400 × 460 dp; the pairs are in `docs/LAYOUT-CHECKS.md`.
+
+### Changed
+
+- Version `1.23.0`, version code 36.
+- README links the proof map, the install script and the metrics page; the upgrade table
+  gains the 1.23.0 row.
+
+### Verified
+
+- **341 JVM tests, 0 failure**; `lintDebug`, `assembleRelease` and
+  `:app:verifyReleaseApkSize` are green.
+- Local unsigned release: **2,932,949 bytes**, **3,277 dex classes**, **111 entries**, and
+  **168 s** for a clean, no-build-cache build. The gate passes with 117,051 bytes to spare.
+- The signed release APK SHA-256 and byte count are in the GitHub release notes and in
+  `docs/RELEASE-METRICS.md`; the CI artifact `release-metrics.txt` carries the same fields.
+- `ThemeAuditPreviewTest`: only the two Liquid Glass dashboard goldens changed after the
+  tile update. `LookProofTest` produced the before/after pairs from the same state.
+
+### Not verified
+
+- **No phone and no KVM in the build VM.** Installing 1.23.0 over 1.22.0 or 1.21.0,
+  Shizuku, touch targets, snackbar animation and a real process restart were not performed.
+  `scripts/verify-install.sh` is ready for the test phone; no result is claimed here.
+- **The cold-start Macrobenchmark was not executed.** It compiles, but no startup time is
+  measured or announced. Size, class count and build seconds are the only new measurements.
+
 ## [1.22.0] — 2026-12-13
 
 A reversible tweak can now be undone from its own result, the list is searchable and
