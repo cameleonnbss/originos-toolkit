@@ -59,9 +59,14 @@ fun HelpScreen(
         }
 
         SectionCard(title = stringResource(R.string.help_enable_title)) {
+            // Separate steps by a small gap. At 2x they ran together into one
+            // paragraph, which read as a wall of text rather than a sequence.
             Text(stringResource(R.string.help_enable_1), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.help_enable_2), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.help_enable_3), style = MaterialTheme.typography.bodyMedium)
+            Spacer(Modifier.height(4.dp))
             Text(stringResource(R.string.help_enable_4), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(10.dp))
             Button(

@@ -110,16 +110,22 @@ fun ConsoleScreen(
                 // the link sit above it so a failed write is explained before
                 // the command, not only after it.
                 if (!state.shizuku.ready) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Badge(
-                            stringResource(R.string.comp_badge_needs_shizuku),
-                            MaterialTheme.colorScheme.primary,
+                    // Stack the badge and the link. Side by side at 2x, the
+                    // button had no weight and its label was squeezed into a
+                    // one-character column that ran over the header.
+                    Badge(
+                        stringResource(R.string.comp_badge_needs_shizuku),
+                        MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    TextButton(
+                        onClick = onOpenHelp,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) {
+                        Text(
+                            stringResource(R.string.access_help_shizuku),
+                            style = MaterialTheme.typography.labelMedium,
                         )
-                        Spacer(Modifier.width(4.dp))
-                        TextButton(
-                            onClick = onOpenHelp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) { Text(stringResource(R.string.access_help_shizuku)) }
                     }
                     Spacer(Modifier.height(6.dp))
                 }

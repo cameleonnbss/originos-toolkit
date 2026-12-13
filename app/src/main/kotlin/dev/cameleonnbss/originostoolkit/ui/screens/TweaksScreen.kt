@@ -50,6 +50,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
@@ -239,15 +241,25 @@ private fun TweakCard(
                 )
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
+                    // At 2x the title column is ~200 dp wide, narrower than a
+                    // long token such as "background-network". Paragraph breaks
+                    // plus hyphens keep that token readable instead of cutting
+                    // it mid-syllable; the same rule the grouped rows use.
                     Text(
                         tweak.name,
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            lineBreak = LineBreak.Paragraph,
+                            hyphens = Hyphens.Auto,
+                        ),
                         fontWeight = FontWeight.Medium,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         tweak.summary,
-                        style = MaterialTheme.typography.bodySmall,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            lineBreak = LineBreak.Paragraph,
+                            hyphens = Hyphens.Auto,
+                        ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
@@ -277,7 +289,10 @@ private fun TweakCard(
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(hint),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = MaterialTheme.typography.labelSmall.copy(
+                        lineBreak = LineBreak.Paragraph,
+                        hyphens = Hyphens.Auto,
+                    ),
                     color = MaterialTheme.colorScheme.error,
                 )
                 TextButton(

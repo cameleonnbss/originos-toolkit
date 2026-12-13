@@ -8,6 +8,29 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.16.1] — 2026-12-13
+
+A patch for the large-font pass over the access screens, plus a guide that a person can
+follow on a real phone.
+
+### Fixed
+
+- **The console's Shizuku line no longer collapses at 2x.** The badge and the
+  "How to enable Shizuku" link were side by side; the button had no weight and its label was
+  squeezed into a one-character column that ran over the header. They are now stacked.
+- **Long tweak names and descriptions hyphenate** instead of splitting a word such as
+  "background-network" mid-syllable at a 320 dp width and 2x font.
+- The steps on the help page have a small gap, so they no longer read as one paragraph.
+
+### Added
+
+- Eight Paparazzi renders of the four access screens at 320 dp, 2x font, light and dark:
+  `docs/screenshots/access/large-font/`.
+- `docs/VERIFIER.md`: eight steps a person can follow on a phone, each with the expected
+  result. The README links to it.
+- README proof that 1.16.1 installs over 1.15.0 and 1.16.0: version codes 27 → 28 → 29 and
+  one signing certificate across all three APKs.
+
 ## [1.16.0] — 2026-12-13
 
 The app now says what the phone allows before it asks for it.

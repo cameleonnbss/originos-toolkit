@@ -311,6 +311,28 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
+### Updating from 1.15.0 or 1.16.0
+
+1.16.1 installs over 1.15.0 and 1.16.0. Android accepts the update because all three APKs
+carry the same signing key and the version code goes up:
+
+| APK | versionCode | versionName | Certificate SHA-256 |
+| --- | --- | --- | --- |
+| 1.15.0 | 27 | 1.15.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.16.0 | 28 | 1.16.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.16.1 | 29 | 1.16.1 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+
+This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
+published release APKs. The version code is higher and the certificate is identical, so the
+package manager will replace the old app instead of refusing the install. Settings and the
+tweak journal are kept.
+
+On a phone, follow **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French): eight steps, each
+with the expected result.
+
+If Android refuses anyway, it is not the key: report the exact message. Do not uninstall the
+old app first, because that deletes its data.
+
 ### The command line
 
 ```console
