@@ -8,6 +8,59 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.19.0] — 2026-12-13
+
+Every risky action asks first, every page knows the way back, and no Shizuku is a
+screen with a next step instead of a dead end.
+
+### Changed
+
+- **Nine tweaks now ask before they write.** Density, Private DNS, wireless debugging,
+  developer options and fixed performance mode each show a confirmation, and so do the
+  four one-shots that cannot be undone (cache trim, kill-all, Doze, frame sample). The
+  dialog names the tweak, the risk, the way back and an **Annuler** button. Nothing runs
+  until the confirm button is tapped. A profile that contains a risky tweak now shows the
+  same warning before it runs from Home.
+- **The danger text follows the interface language.** The catalogue keeps the English
+  notice for the CLI and docs; the app resolves French and Chinese sentences for every
+  guarded tweak. The 2x French renders are in `docs/screenshots/safety/`.
+
+### Added
+
+- **An explicit Shizuku empty state on every dependent screen:** Home, Tweaks, Refresh,
+  Debloat, Profiles, Settings, Console and Emergency rollback. It names the state (stopped
+  or not authorised), the three setup steps, and has **Ouvrir Shizuku** and **Voir les
+  étapes**. The open button falls back to the Play Store page and then the setup guide, so
+  it always has a next step. The rest of each screen stays usable.
+- **A tested back policy** (`AppRoutes`) for all eleven routes, with six JVM tests covering
+  the five tabs, Settings, Profiles, Help, Console and the two maintenance pages. Settings
+  now returns to the tab it was opened from instead of always Home, and its arrow closes
+  the current pane before it leaves Settings. The chosen pane survives the activity
+  recreation that a look change performs.
+- **Accessibility renders** for the new empty state in all three looks, Profiles at 320 dp /
+  2x, both danger dialogs, and French danger/Shizuku screens (`AccessibilityPreviewTest`,
+  `FrenchSafetyPreviewTest`).
+
+### Fixed
+
+- **Inline help links no longer lose their first letter at 2x.** `InlineLink` lays the
+  sentence out in a full-width 48 dp target instead of a centred `TextButton`; this also
+  fixes "How to grant settings access" on Refresh.
+- **Long badges wrap to a second line** instead of ellipsising, and key/value values get
+  four lines at 200 % font.
+- **TalkBack reads one label per bottom tab.** The icon no longer repeats the visible label
+  as a second content description; labels stay available when the icons are shown alone at
+  large font. Section captions and page titles are headings, and row links expose a button
+  role.
+- The Help back button says **Retour**, not "Back to Settings": the page can be opened from
+  more than Settings.
+
+### Verified
+
+- 290 unit tests, `lintDebug` and the signed release build. TalkBack itself and a real
+  200 % font setting were **not** run: no phone or emulator is available here. The
+  320 dp / 2x renders and the semantics changes are the checks that could run.
+
 ## [1.18.0] — 2026-12-13
 
 The failure paths get a screen, a file, and a way out.

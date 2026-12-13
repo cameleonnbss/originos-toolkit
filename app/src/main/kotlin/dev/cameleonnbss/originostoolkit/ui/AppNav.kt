@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
@@ -21,6 +22,7 @@ import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Tune
+import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
 import androidx.annotation.StringRes
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -49,6 +51,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -163,7 +167,14 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
             icon = {
                 Icon(
                     destination.icon,
-                    contentDescription = stringResource(destination.labelRes),
+                    // The label is already in the same merged node. A description
+                    // too made TalkBack say "Home, Home, tab". At 2x the labels
+                    // are hidden, so the icon carries the name there.
+                    contentDescription = if (showLabels) {
+                        null
+                    } else {
+                        stringResource(destination.labelRes)
+                    },
                 )
             },
             label = if (showLabels) {
@@ -205,7 +216,12 @@ fun AppNav(
     val denseText = LocalDensity.current.fontScale >= 1.3f
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
-    val currentRoute = backStackEntry?.destination?.route ?: "dashboard"
+    val currentRoute = backStackEntry?.destination?.route ?: AppRoutes.DASHBOARD
+    val previousRoute = navController.previousBackStackEntry?.destination?.route
+    val backTarget = AppRoutes.backTarget(currentRoute, previousRoute)
+    // Dispatch instead of popping directly: Settings' pane handler is closer to
+    // the top than the navigation handler, so the arrow closes Appearance first.
+    val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
     LaunchedEffect(startRoute) {
         val route = startRoute?.takeIf { candidate -> DESTINATIONS.any { it.route == candidate } }
@@ -261,7 +277,30 @@ fun AppNav(
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.semantics { heading() },
                         )
+                    },
+                    navigationIcon = {
+                        // A page reached from another tab gets the same arrow in
+                        // every look, with a 48 dp target. Settings keeps its own
+                        // pane arrow: a global one would skip the pane.
+                        if (AppRoutes.showsBackArrow(currentRoute)) {
+                            IconButton(
+                                onClick = {
+                                    if (backDispatcher != null) {
+                                        backDispatcher.onBackPressed()
+                                    } else if (!navController.popBackStack() && backTarget != null) {
+                                        navController.navigate(backTarget) { launchSingleTop = true }
+                                    }
+                                },
+                            ) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.nav_back),
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
+                        }
                     },
                     actions = {
                         IconButton(
@@ -279,9 +318,11 @@ fun AppNav(
                         }
                         IconButton(
                             onClick = {
-                                if (currentRoute != "settings") {
-                                    navController.navigate("settings") {
-                                        popUpTo("dashboard") { inclusive = false }
+                                if (currentRoute != AppRoutes.SETTINGS) {
+                                    // No `popUpTo`: Settings must return to the tab
+                                    // it was opened from, not always to Home. The
+                                    // stack is what makes that back route honest.
+                                    navController.navigate(AppRoutes.SETTINGS) {
                                         launchSingleTop = true
                                     }
                                 }
@@ -412,6 +453,7 @@ fun AppNav(
                     state = state,
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
+                    onOpenHelp = help,
                 )
             }
             composable("emergency") {

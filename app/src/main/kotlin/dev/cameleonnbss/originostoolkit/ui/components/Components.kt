@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +67,10 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
@@ -143,7 +148,9 @@ fun SectionGroup(
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.8.sp,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp),
+            modifier = Modifier
+                .padding(start = 8.dp, bottom = 8.dp)
+                .semantics { heading() },
         )
         // The panel treatment comes from the active look: a hairline plate in
         // OriginOS, a tonal plate in Expressive, a translucent pane with a bright
@@ -232,6 +239,7 @@ fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
         }
         .clickable(
             enabled = enabled,
+            role = Role.Button,
             interactionSource = interaction,
             indication = LocalIndication.current,
             onClick = onClick,
@@ -408,7 +416,9 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
             fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.End,
-            maxLines = 2,
+            // At 200 % a package name or a long numeric value needs more than
+            // two lines; cutting it hides the value the row exists to show.
+            maxLines = 4,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
@@ -478,7 +488,9 @@ fun Badge(text: String, color: Color) {
         style = MaterialTheme.typography.labelSmall,
         color = color,
         fontWeight = FontWeight.SemiBold,
-        maxLines = 1,
+        // At 200 % a longer label such as "needs Shizuku" is wider than the
+        // card. Let it take a second line instead of cutting the end off.
+        maxLines = 2,
         overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .background(color.copy(alpha = 0.14f), shape)
@@ -524,6 +536,38 @@ fun SearchField(
         },
         shape = MaterialTheme.shapes.small,
     )
+}
+
+/**
+ * A sentence-long button that wraps instead of clipping.
+ *
+ * Material's TextButton centres a label that is wider than the button, so at
+ * 2x font "How to grant settings access" lost its first and last letters on a
+ * 320 dp screen. This keeps the same button role and touch target but gives the
+ * label the full row, left aligned, where it can wrap.
+ */
+@Composable
+fun InlineLink(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    style: TextStyle = MaterialTheme.typography.labelMedium,
+) {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(role = Role.Button, onClick = onClick),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Text(
+            text,
+            style = style,
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Start,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
 }
 
 /** A wrapping row of single-choice pills. */

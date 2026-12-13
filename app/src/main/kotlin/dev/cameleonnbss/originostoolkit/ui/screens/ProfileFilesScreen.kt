@@ -36,10 +36,12 @@ import dev.cameleonnbss.originostoolkit.core.ProfileSkip
 import dev.cameleonnbss.originostoolkit.core.ProfileSkipReason
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -57,6 +59,7 @@ fun ProfileFilesScreen(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onBack: () -> Unit,
+    onOpenHelp: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -139,6 +142,10 @@ fun ProfileFilesScreen(
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+
+        // An import keeps the tweaks this phone can run and lists the rest. Say
+        // that up front when the missing piece is Shizuku.
+        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
 
         SectionGroup(title = stringResource(R.string.profiles_section_export)) {
             state.catalog.profiles.forEachIndexed { index, profile ->
@@ -231,7 +238,10 @@ fun ProfileFilesScreen(
             included = imported.accepted.map { it.name },
             skipped = imported.skipped,
             danger = imported.accepted.mapNotNull { tweak ->
-                tweak.danger?.let { "${tweak.name}: ${it.warning}" }
+                if (!DangerCopy.requiresConfirmation(tweak)) return@mapNotNull null
+                val warning = DangerCopy.warningRes(tweak.id)?.let(context::getString)
+                    ?: tweak.danger?.warning.orEmpty()
+                "${tweak.name}: $warning"
             },
             note = null,
             confirmLabel = stringResource(R.string.profiles_import_apply, imported.accepted.size),

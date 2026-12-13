@@ -55,8 +55,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 
 /**
  * The in-app console.
@@ -95,6 +97,8 @@ fun ConsoleScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+
         SectionGroup(
             title = stringResource(R.string.console_section_shell),
             caption = stringResource(
@@ -118,15 +122,10 @@ fun ConsoleScreen(
                         MaterialTheme.colorScheme.primary,
                     )
                     Spacer(Modifier.height(2.dp))
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.access_help_shizuku),
                         onClick = onOpenHelp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) {
-                        Text(
-                            stringResource(R.string.access_help_shizuku),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
+                    )
                     Spacer(Modifier.height(6.dp))
                 }
                 // The field takes its own line and the button sits below it. A

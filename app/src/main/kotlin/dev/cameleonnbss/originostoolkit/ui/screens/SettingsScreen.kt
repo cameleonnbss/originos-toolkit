@@ -63,6 +63,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,9 +95,11 @@ import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.BrandSweep
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
@@ -135,7 +138,10 @@ fun SettingsScreen(
     onRequestUsageAccess: () -> Unit,
     permissions: PermissionsState,
 ) {
-    var pane by remember { mutableStateOf(Pane.ROOT) }
+    // Saved across the activity recreation that a look change performs. Without
+    // this, choosing a look from Appearance landed the user back on the Settings
+    // index and the back route no longer matched where they were.
+    var pane by rememberSaveable { mutableStateOf(Pane.ROOT) }
     var iconOutcome by remember { mutableStateOf<IconOutcome?>(null) }
 
     val context = LocalContext.current
@@ -308,6 +314,7 @@ private fun SettingsIndex(
     // opened on a theme picker and only mentioned access two rows down; a user
     // without Shizuku had to scroll to find out why half the app refused.
     CapabilityCard(state = state, onOpenHelp = { onNavigate("help") })
+    ShizukuEmptyState(state = state, onOpenHelp = { onNavigate("help") })
 
     // The three looks, at the top of Settings rather than one screen deeper.
     // A vertical preview row still explains each one under Appearance; this is
@@ -875,10 +882,10 @@ private fun AccessPane(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                 )
-                TextButton(
+                InlineLink(
+                    text = stringResource(R.string.prefs_restart_helper),
                     onClick = { viewModel.retryHelper() },
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                ) { Text(stringResource(R.string.prefs_restart_helper)) }
+                )
             }
         }
     }
@@ -1290,10 +1297,10 @@ private fun MaintenancePane(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.access_help_settings),
                         onClick = onOpenHelp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) { Text(stringResource(R.string.access_help_settings)) }
+                    )
                 }
             },
         )

@@ -98,6 +98,43 @@ tints, the notification silhouette and the splash composition.
 
 ![The gauge in three masks](screenshots/brand/icon-masks.png)
 
+## 1.19.0: help links, Shizuku states and the 200 % font pass
+
+The new screens were rendered at 320 dp / 2× font and inspected one by one. Two old
+clippings were reproduced and fixed in the same pass:
+
+- An `InlineLink` was a centred `TextButton`. A long label inside a weighted row was
+  measured at its narrowest and its first letter was cut (`Help` drew as `elp`). It is now a
+  full-width clickable box with a 48 dp target, so the sentence wraps on the full row.
+- The Help back button said "Back to Settings" although the page opens from more screens.
+  It now says "Retour" / "Back".
+
+### French danger screens
+
+![Confirm a risky tweak in French](screenshots/safety/danger-confirm-fr-2x.png)
+
+![A profile with a risky tweak, in French at 320 dp / 2x](screenshots/safety/danger-profile-320-2x.png)
+
+### Shizuku empty state
+
+![Shizuku stopped, in French at 320 dp / 2x](screenshots/safety/shizuku-empty-fr-2x.png)
+
+### Other screens refreshed in this pass
+
+![Dashboard at 320 dp / 2x](screenshots/dashboard-320-2x.png)
+
+![Tweaks at 320 dp / 2x](screenshots/tweaks-320-2x.png)
+
+![Profiles at 320 dp / 2x](screenshots/profiles-320-2x.png)
+
+![Refresh at 320 dp / 2x](screenshots/refresh-320-2x.png)
+
+![Settings at 320 dp / 2x](screenshots/settings-320-2x.png)
+
+TalkBack was not run and the Android font setting was not changed on a device: neither is
+available in this environment. The checks here are the golden renders and the semantics
+changes (headings, button roles, one label per tab).
+
 ## Audit: light, dark and the three looks (1.13.0)
 
 `ThemeAuditPreviewTest` renders every screen again in **dark mode**, and the dashboard in

@@ -42,9 +42,11 @@ import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 
 /**
  * The flagship screen: pick a refresh rate per app.
@@ -89,6 +91,14 @@ fun RefreshScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        // Refresh writes live settings. Without a write route, say so before
+        // the read-only values, rather than after three disabled rows. The
+        // settings grant alone is enough here, so Shizuku being off is not a
+        // blocker when that grant is present.
+        if (!state.canWrite) {
+            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        }
+
         // The one number worth reading from across the room.
         SectionGroup(
             title = stringResource(R.string.refresh_section_panel),
@@ -152,10 +162,10 @@ fun RefreshScreen(
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.error,
                         )
-                        TextButton(
+                        InlineLink(
+                            text = stringResource(R.string.access_help_settings),
                             onClick = onOpenHelp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) { Text(stringResource(R.string.access_help_settings)) }
+                        )
                     }
                 },
             )
@@ -207,10 +217,10 @@ fun RefreshScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.access_help_settings),
                         onClick = onOpenHelp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) { Text(stringResource(R.string.access_help_settings)) }
+                    )
                 }
             }
         }
@@ -260,10 +270,10 @@ fun RefreshScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.access_help_settings),
                         onClick = onOpenHelp,
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) { Text(stringResource(R.string.access_help_settings)) }
+                    )
                 }
                 if (state.perAppRates.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))

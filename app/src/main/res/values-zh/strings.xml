@@ -17,6 +17,7 @@
     <string name="nav_debloat">精简</string>
     <string name="nav_awesome">发现</string>
     <string name="nav_settings">设置</string>
+    <string name="nav_back">返回</string>
 
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_running">运行中 — 命令将以 shell 用户身份执行。</string>

@@ -1,14 +1,39 @@
 <resources>
     <string name="danger_title">Ce réglage peut casser ce téléphone</string>
     <string name="danger_caption">Les valeurs précédentes sont lues et enregistrées avant l’écriture. Annuler peut donc les remettre.</string>
+    <string name="danger_caption_irreversible">Cette action ne peut pas être annulée. Lisez ce qu’elle fait avant de confirmer.</string>
     <string name="danger_warning_label">Ce qui peut arriver</string>
     <string name="danger_recovery_label">Comment revenir en arrière</string>
     <string name="danger_apply">Appliquer quand même</string>
+    <string name="danger_profile_title">« %1$s » contient un réglage risqué</string>
+    <string name="danger_profile_body">Ce profil exécute %1$d modification(s) risquée(s). Lisez chaque risque et son retour avant d’appliquer.</string>
+    <string name="danger_default_warning">%1$s change une valeur système sans annulation automatique. Lisez les commandes avant d’appliquer.</string>
+    <string name="danger_default_recovery">Le changement reste dans le journal sur l’accueil. Si le résultat ne vous convient pas, utilisez Retour arrière d’urgence dans Réglages → Maintenance.</string>
+
+    <!-- Textes de danger traduits. Le catalogue garde un texte anglais de secours. -->
+    <string name="danger_density_warning">Ce réglage change la densité d’affichage de toutes les applis. Le texte et les boutons peuvent se chevaucher, ou une partie de l’écran peut sortir de la zone visible. Les applis à mise en page fixe peuvent devenir difficiles à utiliser.</string>
+    <string name="danger_density_recovery">Annuler sur l’accueil restaure la densité lue avant le changement. Si l’écran est difficile à utiliser, ouvrez Réglages → Maintenance → Retour arrière d’urgence : il restaure d’abord la taille et la densité d’affichage.</string>
+    <string name="danger_private_dns_warning">Ce réglage envoie tout le DNS par AdGuard. Certains portails captifs, le Wi-Fi d’hôtel et quelques réseaux peuvent cesser de charger les pages tant que le DNS privé n’est pas changé ou désactivé.</string>
+    <string name="danger_private_dns_recovery">Annuler sur l’accueil remet le DNS privé précédent. Vous pouvez aussi le remettre sur Automatique dans les réglages réseau d’Android. Reconnectez le Wi-Fi ou les données mobiles.</string>
+    <string name="danger_wireless_warning">Le débogage sans fil reste actif jusqu’à son annulation. Un ordinateur déjà associé à ce téléphone peut s’y connecter pendant ce temps. Le port change après un redémarrage.</string>
+    <string name="danger_wireless_recovery">Annuler sur l’accueil le désactive. Vous pouvez aussi désactiver le débogage sans fil dans Options pour les développeurs.</string>
+    <string name="danger_fixed_performance_warning">Ce réglage fixe le processeur à son état le plus rapide. Le téléphone peut chauffer, vider la batterie vite et ralentir en cas de surchauffe. Beaucoup de builds ignorent la commande.</string>
+    <string name="danger_fixed_performance_recovery">Un redémarrage l’efface toujours. Annulez sur l’accueil si la commande a marché ; le retour arrière d’urgence restaure aussi l’affichage si l’écran est difficile à utiliser.</string>
+    <string name="danger_trim_caches_warning">Cette action ponctuelle vide les caches des applis. Elle ne peut pas être annulée ; les applis reconstruisent leurs caches au prochain usage.</string>
+    <string name="danger_trim_caches_recovery">Aucune annulation n’est nécessaire. Le téléphone reconstruit les caches quand les applis tournent ; un redémarrage ne les restaure pas.</string>
+    <string name="danger_kill_apps_warning">Cette action ponctuelle ferme les processus en arrière-plan. Les applis redémarrent quand vous les ouvrez, et une appli avec un état non enregistré peut le perdre.</string>
+    <string name="danger_kill_apps_recovery">Il n’y a pas d’annulation. Rouvrez les applis dont vous avez besoin.</string>
+    <string name="danger_doze_warning">Le téléphone entre tout de suite en veille profonde. Les notifications et les tâches de fond sont retardées jusqu’au réveil.</string>
+    <string name="danger_doze_recovery">Il n’y a rien à annuler : le téléphone sort de veille dès que vous le reprenez ou allumez l’écran.</string>
+    <string name="danger_fps_sample_warning">Cette mesure lit une fois les timings d’image. Elle ne change aucun réglage et ne peut pas être annulée.</string>
+    <string name="danger_fps_sample_recovery">Il n’y a rien à annuler. Relancez la mesure pour obtenir une nouvelle valeur.</string>
+    <string name="danger_developer_warning">Les options pour les développeurs restent visibles. Une personne qui a le téléphone peut alors activer le débogage USB ou sans fil et connecter un ordinateur.</string>
+    <string name="danger_developer_recovery">Annuler sur l’accueil remasque le menu. Vous pouvez aussi désactiver les options pour les développeurs dans les réglages Android.</string>
 
     <string name="reboot_card_note">Redémarrage requis. La valeur est enregistrée, mais Android l’applique au prochain démarrage.</string>
     <string name="reboot_result_note">Redémarrage requis. La valeur est enregistrée ; elle prend effet après le prochain démarrage.</string>
 
-    <string name="emergency_title">Retour arrière d’urgence</string>
+    <string name="emergency_title">Retour d’urgence</string>
     <string name="emergency_back">Retour</string>
     <string name="emergency_intro">Cette page remet chaque réglage appliqué dans l’état lu avant son application. Elle restaure aussi la taille et la densité d’écran d’abord, pour qu’une mauvaise densité ne bloque pas l’écran.</string>
     <string name="emergency_display_title">Restaurer la taille et la densité d’écran</string>

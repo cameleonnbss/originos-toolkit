@@ -1,9 +1,34 @@
 <resources>
     <string name="danger_title">此调校可能使手机无法正常使用</string>
     <string name="danger_caption">应用前会先读取并保存原值，因此“撤销”可以恢复。</string>
+    <string name="danger_caption_irreversible">此操作无法撤销。确认前请阅读它的作用。</string>
     <string name="danger_warning_label">可能发生的情况</string>
     <string name="danger_recovery_label">如何恢复</string>
     <string name="danger_apply">仍然应用</string>
+    <string name="danger_profile_title">“%1$s”包含有风险的调整</string>
+    <string name="danger_profile_body">此方案会执行 %1$d 项有风险的更改。应用前请阅读每项风险及恢复方法。</string>
+    <string name="danger_default_warning">%1$s 会更改系统数值，且无法自动撤销。应用前请阅读命令。</string>
+    <string name="danger_default_recovery">更改会保留在首页的记录中。如果结果不符合预期，请使用“设置 → 维护 → 紧急回滚”。</string>
+
+    <!-- 已翻译的危险提示。目录中保留英文备用文本。 -->
+    <string name="danger_density_warning">这会改变所有应用的显示密度。文字和按钮可能重叠，部分屏幕可能移出可见区域。固定布局的应用会变得难以使用。</string>
+    <string name="danger_density_recovery">在首页点“还原”可恢复更改前的密度。如果屏幕难以使用，请打开“设置 → 维护 → 紧急回滚”：它会先恢复显示尺寸和密度。</string>
+    <string name="danger_private_dns_warning">所有 DNS 都会经过 AdGuard。某些强制门户、酒店 Wi-Fi 和少数网络可能无法加载网页，直到修改或关闭私人 DNS。</string>
+    <string name="danger_private_dns_recovery">在首页点“还原”可恢复私人 DNS。也可以在 Android 网络设置中改回“自动”。请重新连接 Wi-Fi 或移动数据。</string>
+    <string name="danger_wireless_warning">无线调试会一直开启，直到你撤销。已与这台手机配对的电脑可以在此期间连接。重启后端口会改变。</string>
+    <string name="danger_wireless_recovery">在首页点“还原”可关闭。也可以在开发者选项中关闭无线调试。</string>
+    <string name="danger_fixed_performance_warning">这会把处理器固定在最高性能状态。手机可能发热、快速耗电，并在过热时降频。许多系统版本会忽略此命令。</string>
+    <string name="danger_fixed_performance_recovery">重启总会清除它。如果命令生效，请在首页还原；如果屏幕难以使用，紧急回滚也会恢复显示参数。</string>
+    <string name="danger_trim_caches_warning">此一次性操作会清除应用缓存，无法撤销；应用下次使用时会重建缓存。</string>
+    <string name="danger_trim_caches_recovery">无需撤销。应用重新运行时会重建缓存；重启不会恢复它们。</string>
+    <string name="danger_kill_apps_warning">此一次性操作会关闭后台进程。应用重新打开时会重启，未保存的状态可能丢失。</string>
+    <string name="danger_kill_apps_recovery">无法撤销。请重新打开需要的应用。</string>
+    <string name="danger_doze_warning">手机会立即进入深度休眠。通知和后台任务会延迟到手机唤醒。</string>
+    <string name="danger_doze_recovery">无需撤销：拿起手机或点亮屏幕后就会退出休眠。</string>
+    <string name="danger_fps_sample_warning">此操作只读取一次帧时间，不更改任何设置，也无法撤销。</string>
+    <string name="danger_fps_sample_recovery">无需撤销。再次运行即可获得新数据。</string>
+    <string name="danger_developer_warning">开发者选项会保持可见。拿到手机的人可以开启 USB 或无线调试并连接电脑。</string>
+    <string name="danger_developer_recovery">在首页点“还原”可重新隐藏菜单。也可以在 Android 设置中关闭开发者选项。</string>
 
     <string name="reboot_card_note">需要重启。数值已保存，但 Android 会在下次开机时应用。</string>
     <string name="reboot_result_note">需要重启。数值已保存，下次开机后生效。</string>

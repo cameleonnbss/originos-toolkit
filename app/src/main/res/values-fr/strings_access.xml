@@ -22,6 +22,16 @@
     <string name="cap_action_setup">Configurer</string>
     <string name="cap_action_help">Aide</string>
 
+    <!-- État vide explicite quand Shizuku est arrêté ou non autorisé -->
+    <string name="shizuku_empty_section">Shizuku est nécessaire</string>
+    <string name="shizuku_empty_title">Shizuku n’est pas lancé</string>
+    <string name="shizuku_empty_permission_title">Shizuku attend votre autorisation</string>
+    <string name="shizuku_empty_body">Cette page a besoin de Shizuku pour ses actions système. Le reste marche encore, mais ces actions restent en lecture seule tant qu’il ne tourne pas.</string>
+    <string name="shizuku_empty_permission_body">Shizuku tourne, mais cette appli n’est pas encore autorisée. Ouvrez Shizuku et autorisez OriginOS Toolkit.</string>
+    <string name="shizuku_empty_steps">1. Ouvrez Shizuku.\n2. Démarrez-le avec le débogage sans fil.\n3. Revenez et autorisez cette appli.</string>
+    <string name="shizuku_empty_open">Ouvrir Shizuku</string>
+    <string name="shizuku_empty_help">Voir les étapes</string>
+
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">Comment activer Shizuku</string>
     <string name="access_help_settings">Comment accorder l\'accès aux réglages</string>
@@ -45,5 +55,5 @@
     <string name="help_root_title">Root</string>
     <string name="help_root_body">L\'app vérifie root pour le signaler, et ne s\'en sert jamais. Aucune fonction ne demande root.</string>
     <string name="help_network_note">La vérification des mises à jour est le seul appel réseau. Elle ne part que si vous appuyez.</string>
-    <string name="help_back">Retour aux réglages</string>
+    <string name="help_back">Retour</string>
 </resources>

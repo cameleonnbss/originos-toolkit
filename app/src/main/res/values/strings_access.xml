@@ -22,6 +22,16 @@
     <string name="cap_action_setup">Set up</string>
     <string name="cap_action_help">Help</string>
 
+    <!-- Explicit empty state when Shizuku is off or not authorised -->
+    <string name="shizuku_empty_section">Shizuku is needed</string>
+    <string name="shizuku_empty_title">Shizuku is not running</string>
+    <string name="shizuku_empty_permission_title">Shizuku needs your permission</string>
+    <string name="shizuku_empty_body">This page needs Shizuku for its system actions. Other features stay available, but these actions stay read-only until it runs.</string>
+    <string name="shizuku_empty_permission_body">Shizuku is running, but this app is not authorised yet. Open Shizuku and allow OriginOS Toolkit.</string>
+    <string name="shizuku_empty_steps">1. Open Shizuku.\n2. Start it with Wireless debugging.\n3. Come back and allow this app.</string>
+    <string name="shizuku_empty_open">Open Shizuku</string>
+    <string name="shizuku_empty_help">See the steps</string>
+
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">How to enable Shizuku</string>
     <string name="access_help_settings">How to grant settings access</string>
@@ -45,5 +55,5 @@
     <string name="help_root_title">Root</string>
     <string name="help_root_body">The app checks for root so it can report it, and never uses it. No feature asks for root.</string>
     <string name="help_network_note">The update check is the only network call. It runs only when you tap it.</string>
-    <string name="help_back">Back to Settings</string>
+    <string name="help_back">Back</string>
 </resources>

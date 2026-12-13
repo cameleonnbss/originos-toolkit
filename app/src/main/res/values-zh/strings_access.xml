@@ -22,6 +22,16 @@
     <string name="cap_action_setup">设置</string>
     <string name="cap_action_help">帮助</string>
 
+    <!-- Shizuku 未运行或未授权时的空状态 -->
+    <string name="shizuku_empty_section">需要 Shizuku</string>
+    <string name="shizuku_empty_title">Shizuku 未运行</string>
+    <string name="shizuku_empty_permission_title">Shizuku 等待你的授权</string>
+    <string name="shizuku_empty_body">此页面的系统操作需要 Shizuku。其他功能仍可使用，但在 Shizuku 运行前，这些操作只能读取。</string>
+    <string name="shizuku_empty_permission_body">Shizuku 正在运行，但尚未授权此应用。请打开 Shizuku 并允许 OriginOS Toolkit。</string>
+    <string name="shizuku_empty_steps">1. 打开 Shizuku。\n2. 通过无线调试启动。\n3. 返回并允许此应用。</string>
+    <string name="shizuku_empty_open">打开 Shizuku</string>
+    <string name="shizuku_empty_help">查看步骤</string>
+
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">如何启用 Shizuku</string>
     <string name="access_help_settings">如何授予设置权限</string>
@@ -45,5 +55,5 @@
     <string name="help_root_title">Root</string>
     <string name="help_root_body">应用检查 root 只是为了报告，从不使用。没有任何功能需要 root。</string>
     <string name="help_network_note">更新检查是唯一的网络请求，只有你点击时才会发出。</string>
-    <string name="help_back">返回设置</string>
+    <string name="help_back">返回</string>
 </resources>

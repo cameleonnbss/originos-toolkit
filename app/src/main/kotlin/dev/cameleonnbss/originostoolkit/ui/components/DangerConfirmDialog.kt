@@ -33,7 +33,13 @@ fun DangerConfirmDialog(
     onConfirm: () -> Unit,
     onDismiss: () -> Unit,
 ) {
-    val danger = tweak.danger ?: return
+    if (!DangerCopy.requiresConfirmation(tweak)) return
+    val warning = DangerCopy.warningRes(tweak.id)?.let { stringResource(it) }
+        ?: tweak.danger?.warning
+        ?: stringResource(R.string.danger_default_warning, tweak.name)
+    val recovery = DangerCopy.recoveryRes(tweak.id)?.let { stringResource(it) }
+        ?: tweak.danger?.recovery
+        ?: stringResource(R.string.danger_default_recovery)
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = {
@@ -47,9 +53,15 @@ fun DangerConfirmDialog(
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(tweak.name, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(
-                    stringResource(R.string.danger_caption),
+                    stringResource(
+                        if (tweak.reversible) {
+                            R.string.danger_caption
+                        } else {
+                            R.string.danger_caption_irreversible
+                        },
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -59,13 +71,13 @@ fun DangerConfirmDialog(
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.error,
                 )
-                Text(danger.warning, style = MaterialTheme.typography.bodyMedium)
+                Text(warning, style = MaterialTheme.typography.bodyMedium)
                 Spacer(Modifier.height(10.dp))
                 Text(
                     stringResource(R.string.danger_recovery_label),
                     style = MaterialTheme.typography.labelLarge,
                 )
-                Text(danger.recovery, style = MaterialTheme.typography.bodyMedium)
+                Text(recovery, style = MaterialTheme.typography.bodyMedium)
             }
         },
         confirmButton = {

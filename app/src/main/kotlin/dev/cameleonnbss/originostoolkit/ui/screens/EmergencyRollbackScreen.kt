@@ -33,8 +33,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 
 /**
  * Emergency rollback: the list comes before the button.
@@ -70,6 +72,10 @@ fun EmergencyRollbackScreen(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        if (!state.canWrite) {
+            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        }
+
         SectionGroup(title = stringResource(R.string.emergency_display_title)) {
             GroupRowLast(
                 title = stringResource(R.string.emergency_display_title),
@@ -98,12 +104,10 @@ fun EmergencyRollbackScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
-            TextButton(
+            InlineLink(
+                text = stringResource(R.string.emergency_help),
                 onClick = onOpenHelp,
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-            ) {
-                Text(stringResource(R.string.emergency_help))
-            }
+            )
         }
 
         Button(

@@ -1,9 +1,34 @@
 <resources>
     <string name="danger_title">This tweak can break this phone</string>
     <string name="danger_caption">The previous values are read and saved first, so Undo can put them back.</string>
+    <string name="danger_caption_irreversible">This action cannot be undone. Read what it does before you confirm.</string>
     <string name="danger_warning_label">What can happen</string>
     <string name="danger_recovery_label">How to go back</string>
     <string name="danger_apply">Apply anyway</string>
+    <string name="danger_profile_title">“%1$s” contains a risky tweak</string>
+    <string name="danger_profile_body">The profile runs %1$d risky change(s). Read each risk and its way back before you apply it.</string>
+    <string name="danger_default_warning">%1$s changes a system value and has no automatic undo. Read the commands before you apply it.</string>
+    <string name="danger_default_recovery">The change stays in the journal on Home. If the result is not what you want, use Emergency rollback in Settings → Maintenance.</string>
+
+    <!-- Localised danger notices. The catalog carries an English fallback. -->
+    <string name="danger_density_warning">This changes display density for every app. Text and buttons can overlap, or part of the screen can move off-screen. Apps with fixed layouts can become hard to use.</string>
+    <string name="danger_density_recovery">Undo on Home restores the density read before the change. If the screen is hard to use, open Settings → Maintenance → Emergency rollback: it restores display size and density first.</string>
+    <string name="danger_private_dns_warning">This sends all DNS through AdGuard. Some captive portals, hotel Wi-Fi and a few networks can stop loading pages until Private DNS is changed or turned off.</string>
+    <string name="danger_private_dns_recovery">Undo on Home puts Private DNS back. You can also set it to Automatic in Android network settings. Reconnect Wi-Fi or mobile data.</string>
+    <string name="danger_wireless_warning">Wireless debugging stays on until you undo it. A computer already paired with this phone can connect while it is on. The port changes after a reboot.</string>
+    <string name="danger_wireless_recovery">Undo on Home turns it off. You can also turn Wireless debugging off in Developer options.</string>
+    <string name="danger_fixed_performance_warning">This pins the processor to its fastest state. The phone can get hot, drain the battery fast, and throttle down when it overheats. Many builds ignore the command.</string>
+    <string name="danger_fixed_performance_recovery">A reboot always clears it. Revert on Home if the command worked; Emergency rollback also resets display metrics if the screen is hard to use.</string>
+    <string name="danger_trim_caches_warning">This one-shot clears app caches. It cannot be undone; apps rebuild their caches on the next use.</string>
+    <string name="danger_trim_caches_recovery">No undo is needed. The phone rebuilds caches as apps run again; a reboot does not restore them.</string>
+    <string name="danger_kill_apps_warning">This one-shot closes background processes. Apps restart when you open them again, and an app with unsaved state can lose it.</string>
+    <string name="danger_kill_apps_recovery">There is no undo. Open the apps you need again.</string>
+    <string name="danger_doze_warning">This puts the phone into deep idle now. Notifications and background work are delayed until the phone wakes.</string>
+    <string name="danger_doze_recovery">There is nothing to undo: the phone leaves idle as soon as you pick it up or turn the screen on.</string>
+    <string name="danger_fps_sample_warning">This reads frame timings once. It changes no setting and cannot be undone.</string>
+    <string name="danger_fps_sample_recovery">There is nothing to undo. Run the sample again for a new reading.</string>
+    <string name="danger_developer_warning">Developer options stay visible. Anyone with the phone can then turn on USB or wireless debugging and connect a computer.</string>
+    <string name="danger_developer_recovery">Undo on Home hides the menu again. You can also turn Developer options off in Android settings.</string>
 
     <string name="reboot_card_note">Restart required. The value is saved, but Android applies it on the next boot.</string>
     <string name="reboot_result_note">Restart required. The value is saved; it takes effect after the next boot.</string>

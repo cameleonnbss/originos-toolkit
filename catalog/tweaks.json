@@ -520,6 +520,10 @@
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Unlocks Developer options without the seven-taps-on-build-number ritual.",
       "details": "Sets `development_settings_enabled=1`. Revert removes the menu again. Nothing else is enabled by this — USB debugging stays off until you turn it on.",
+      "danger": {
+        "warning": "Developer options stay visible. Anyone with the phone can then turn on USB or wireless debugging and connect a computer.",
+        "recovery": "Undo on Home hides the menu again. You can also turn Developer options off in Android settings."
+      },
       "actions": [
         { "op": "settings_put", "ns": "global", "key": "development_settings_enabled", "value": "1" }
       ]
@@ -578,6 +582,10 @@
       "requires": "shizuku",
       "verified": true,
       "reversible": false,
+      "danger": {
+        "warning": "This one-shot clears app caches. It cannot be undone; apps rebuild their caches on next use.",
+        "recovery": "No undo is needed. The phone rebuilds caches as apps run again; a reboot does not restore them."
+      },
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6"],
       "summary": "Asks PackageManager to drop app caches. Frees space instantly; apps simply rebuild their caches.",
       "details": "One-shot maintenance action, not a state change, so it has no revert. `pm trim-caches` takes a free-space target; we pass 999G to mean \"trim everything you safely can\".",
@@ -593,6 +601,10 @@
       "requires": "shizuku",
       "verified": true,
       "reversible": false,
+      "danger": {
+        "warning": "This one-shot closes background processes. Apps restart when you open them again, and an app with unsaved state can lose it.",
+        "recovery": "There is no undo. Open the apps you need again."
+      },
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6"],
       "summary": "Frees RAM right before you launch a heavy game.",
       "details": "Runs `am kill-all` — it only kills processes Android considers killable, so no foreground app is harmed. One-shot, no revert needed. OriginOS's own game launcher does the same thing.",
@@ -630,6 +642,10 @@
       "requires": "shizuku",
       "verified": false,
       "reversible": false,
+      "danger": {
+        "warning": "This one-shot puts the phone into deep idle now. Notifications and background work are delayed until the phone wakes.",
+        "recovery": "There is nothing to undo: the phone leaves idle as soon as you pick it up or turn the screen on."
+      },
       "originOs": ["originos3", "originos4", "originos5", "originos6"],
       "summary": "Puts the device into deep idle immediately instead of waiting for the motion sensors to agree.",
       "details": "Runs `dumpsys deviceidle force-idle`. All background network activity stops within seconds, including notifications, until the screen is touched. Great for measuring true idle drain overnight. Not a persistent change.",
@@ -645,6 +661,10 @@
       "requires": "shizuku",
       "verified": false,
       "reversible": false,
+      "danger": {
+        "warning": "This one-shot reads frame timings once. It changes no setting and cannot be undone.",
+        "recovery": "There is nothing to undo. Run the sample again for a new reading."
+      },
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6"],
       "summary": "Dumps the SurfaceFlinger frame timeline so you can verify whether a game is really running at 144 Hz.",
       "details": "Runs `dumpsys SurfaceFlinger --latency` — the raw latency buffer for the system compositor layer. Output format differs between OriginOS builds and some builds restrict it without root, which is why this is flagged experimental. The app's own FPS overlay uses a Choreographer-based fallback when this returns nothing.",

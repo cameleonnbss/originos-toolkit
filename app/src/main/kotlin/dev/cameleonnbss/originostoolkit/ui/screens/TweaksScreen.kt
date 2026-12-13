@@ -55,10 +55,13 @@ import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.DangerConfirmDialog
+import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
@@ -111,6 +114,12 @@ fun TweaksScreen(
                 )
             }
             return@LazyColumn
+        }
+
+        // The list still shows every tweak; this says why the shell ones are
+        // disabled and gives the only next step that matters.
+        item {
+            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
         }
 
         // Search first: the field is the fastest way through the catalog, so it
@@ -177,10 +186,10 @@ fun TweaksScreen(
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
-                        TextButton(
+                        InlineLink(
+                            text = stringResource(R.string.tweaks_search_clear),
                             onClick = { query = "" },
-                            contentPadding = PaddingValues(0.dp),
-                        ) { Text(stringResource(R.string.tweaks_search_clear)) }
+                        )
                     }
                 } else {
                     EmptyHint(stringResource(R.string.tweaks_no_match))
@@ -355,21 +364,16 @@ private fun TweakCard(
                     ),
                     color = MaterialTheme.colorScheme.error,
                 )
-                TextButton(
+                InlineLink(
+                    text = stringResource(
+                        if (Access.of(tweak) == AccessLevel.SHELL) {
+                            R.string.access_help_shizuku
+                        } else {
+                            R.string.access_help_settings
+                        },
+                    ),
                     onClick = onOpenHelp,
-                    contentPadding = PaddingValues(0.dp),
-                ) {
-                    Text(
-                        stringResource(
-                            if (Access.of(tweak) == AccessLevel.SHELL) {
-                                R.string.access_help_shizuku
-                            } else {
-                                R.string.access_help_settings
-                            },
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
+                )
             }
 
             // Compose the hidden details only after a tap. An AnimatedVisibility
@@ -402,7 +406,7 @@ private fun TweakCard(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    if (tweak.danger != null) onDanger(tweak) else viewModel.applyTweak(tweak, force = true)
+                                    if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak, force = true)
                                 },
                                 enabled = runnable,
                             ) {
@@ -411,7 +415,7 @@ private fun TweakCard(
                         } else {
                             Button(
                                 onClick = {
-                                    if (tweak.danger != null) onDanger(tweak) else viewModel.applyTweak(tweak)
+                                    if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak)
                                 },
                                 enabled = runnable,
                             ) {

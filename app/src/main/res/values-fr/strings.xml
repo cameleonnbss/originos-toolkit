@@ -9,6 +9,7 @@
     <string name="nav_debloat">Débloat</string>
     <string name="nav_awesome">Découvrir</string>
     <string name="nav_settings">Paramètres</string>
+    <string name="nav_back">Retour</string>
 
     <string name="shizuku_title">Shizuku</string>
     <string name="shizuku_running">Actif — les commandes s\'exécutent en tant que shell.</string>

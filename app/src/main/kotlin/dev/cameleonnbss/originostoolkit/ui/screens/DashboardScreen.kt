@@ -39,6 +39,10 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -55,17 +59,22 @@ import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.SuggestionKind
+import dev.cameleonnbss.originostoolkit.core.model.Profile
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
+import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
+import dev.cameleonnbss.originostoolkit.ui.components.DangerProfileDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.HeroCard
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
@@ -80,6 +89,8 @@ fun DashboardScreen(
     onRequestUsageAccess: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
+    var pendingDanger by remember { mutableStateOf<Pair<Profile, List<Tweak>>?>(null) }
+
     Column(
         Modifier
             .fillMaxWidth()
@@ -92,6 +103,11 @@ fun DashboardScreen(
         // The lockup from the icon mock-up, where the words can actually be read:
         // a launcher icon is cropped to its 66dp safe circle and would lose them.
         HeroCard()
+
+        // The one sentence that explains why half of the catalogue is grey when
+        // Shizuku is off, with the button that opens it. It sits above the
+        // advice and the device table so it cannot be missed.
+        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
 
         // OriginOS's home screen is a grid of atomic components, and its quick
         // panel is the row of tiles people reach for. The same four doors sit
@@ -234,10 +250,10 @@ fun DashboardScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.dash_restart_helper),
                         onClick = { viewModel.retryHelper() },
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                    ) { Text(stringResource(R.string.dash_restart_helper)) }
+                    )
                 }
             }
         }
@@ -277,10 +293,10 @@ fun DashboardScreen(
                     null
                 } else {
                     {
-                        TextButton(
+                        InlineLink(
+                            text = stringResource(R.string.access_help_settings),
                             onClick = onOpenHelp,
-                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                        ) { Text(stringResource(R.string.access_help_settings)) }
+                        )
                     }
                 },
             )
@@ -306,10 +322,11 @@ fun DashboardScreen(
                                 MaterialTheme.colorScheme.primary,
                             )
                             Spacer(Modifier.width(2.dp))
-                            TextButton(
+                            InlineLink(
+                                text = stringResource(R.string.access_help_shizuku),
                                 onClick = onOpenHelp,
-                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                            ) { Text(stringResource(R.string.access_help_shizuku)) }
+                                modifier = Modifier.weight(1f),
+                            )
                         }
                     }
                 },
@@ -375,7 +392,14 @@ fun DashboardScreen(
                     onClick = { viewModel.previewIds(listOf(profile.id)) },
                     trailing = {
                         FilledTonalButton(
-                            onClick = { viewModel.applyIds(listOf(profile.id)) },
+                            onClick = {
+                                val unsafe = resolved.filter(DangerCopy::requiresConfirmation)
+                                if (unsafe.isEmpty()) {
+                                    viewModel.applyIds(listOf(profile.id))
+                                } else {
+                                    pendingDanger = profile to unsafe
+                                }
+                            },
                             enabled = runnable,
                         ) {
                             Text(stringResource(R.string.dash_apply))
@@ -392,10 +416,11 @@ fun DashboardScreen(
                                 )
                                 if (!runnable) {
                                     Spacer(Modifier.width(2.dp))
-                                    TextButton(
+                                    InlineLink(
+                                        text = stringResource(R.string.access_help_shizuku),
                                         onClick = onOpenHelp,
-                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
-                                    ) { Text(stringResource(R.string.access_help_shizuku)) }
+                                        modifier = Modifier.weight(1f),
+                                    )
                                 }
                             }
                         }
@@ -485,6 +510,18 @@ fun DashboardScreen(
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+
+    pendingDanger?.let { (profile, unsafe) ->
+        DangerProfileDialog(
+            profileName = profile.name,
+            tweaks = unsafe,
+            onConfirm = {
+                pendingDanger = null
+                viewModel.applyIds(listOf(profile.id))
+            },
+            onDismiss = { pendingDanger = null },
+        )
     }
 }
 

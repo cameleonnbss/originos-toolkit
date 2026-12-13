@@ -34,9 +34,11 @@ import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
+import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
@@ -100,6 +102,8 @@ fun DebloatScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
+        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+
         SectionGroup(
             title = stringResource(R.string.debloat_section_packages),
             caption = stringResource(R.string.debloat_packages_caption),
@@ -137,10 +141,10 @@ fun DebloatScreen(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
-                    TextButton(
+                    InlineLink(
+                        text = stringResource(R.string.access_help_shizuku),
                         onClick = onOpenHelp,
-                        contentPadding = PaddingValues(0.dp),
-                    ) { Text(stringResource(R.string.access_help_shizuku)) }
+                    )
                 }
                 Spacer(Modifier.height(12.dp))
                 // Two long French labels do not fit one 320dp row side by side;
@@ -206,10 +210,10 @@ fun DebloatScreen(
                         content = {
                             TweakBadges(tweak, runnable)
                             if (!runnable) {
-                                TextButton(
+                                InlineLink(
+                                    text = stringResource(R.string.access_help_shizuku),
                                     onClick = onOpenHelp,
-                                    contentPadding = PaddingValues(0.dp),
-                                ) { Text(stringResource(R.string.access_help_shizuku)) }
+                                )
                             }
                         },
                     )
