@@ -155,6 +155,11 @@
     <!-- 诊断 -->
     <string name="diag_group_title">诊断</string>
     <string name="diag_group_caption">手机、权限、设置和日志合为一段文本，可直接粘贴到 GitHub issue。不含账户、序列号、IP 地址或通知内容。</string>
+    <string name="diag_row_export">导出诊断文件</string>
+    <string name="diag_row_export_desc">将同一份报告写成 .txt 文件。屏幕或调校出现问题时请发送此文件。</string>
+    <string name="diag_action_export">导出</string>
+    <string name="diag_export_ok">诊断文件已写入。请随报告一起发送。</string>
+    <string name="diag_export_failed">无法写入诊断文件。</string>
     <string name="diag_row_report">复制诊断报告</string>
     <string name="diag_row_report_desc">点一下即可复制纯文本报告。粘贴前请先查看：报告中会列出你设置过刷新率的应用包名。</string>
     <string name="diag_copy_ok">诊断报告已复制，可粘贴到 GitHub issue。</string>

@@ -17,6 +17,8 @@
     <string name="profiles_choose">Choose</string>
     <string name="profiles_import_title">Import “%1$s”</string>
     <string name="profiles_import_body">%1$d tweak(s) will run on this phone.</string>
+    <string name="profiles_danger_title">Dangerous tweaks in this profile</string>
+    <string name="profiles_danger_recovery">Undo is on Home. If the screen becomes hard to use, Settings → Maintenance → Emergency rollback resets display metrics first.</string>
     <string name="profiles_import_none">No tweak in this file can run on this phone.</string>
     <string name="profiles_import_apply">Apply (%1$d)</string>
     <string name="profiles_included">Included (%1$d)</string>

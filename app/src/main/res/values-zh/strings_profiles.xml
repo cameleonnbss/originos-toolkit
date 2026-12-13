@@ -17,6 +17,8 @@
     <string name="profiles_choose">选择</string>
     <string name="profiles_import_title">导入“%1$s”</string>
     <string name="profiles_import_body">本机可运行 %1$d 个调校项。</string>
+    <string name="profiles_danger_title">此方案包含危险调校</string>
+    <string name="profiles_danger_recovery">可在主页撤销。若屏幕难以使用，请打开 设置 → 维护 → 紧急回滚，它会先恢复显示参数。</string>
     <string name="profiles_import_none">此文件中的调校项都无法在本机运行。</string>
     <string name="profiles_import_apply">应用（%1$d）</string>
     <string name="profiles_included">包含（%1$d）</string>

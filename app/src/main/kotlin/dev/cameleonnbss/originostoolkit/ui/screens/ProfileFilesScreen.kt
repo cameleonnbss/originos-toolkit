@@ -230,6 +230,9 @@ fun ProfileFilesScreen(
             },
             included = imported.accepted.map { it.name },
             skipped = imported.skipped,
+            danger = imported.accepted.mapNotNull { tweak ->
+                tweak.danger?.let { "${tweak.name}: ${it.warning}" }
+            },
             note = null,
             confirmLabel = stringResource(R.string.profiles_import_apply, imported.accepted.size),
             confirmEnabled = imported.accepted.isNotEmpty(),
@@ -255,6 +258,7 @@ fun ProfileReportDialog(
     body: String,
     included: List<String>,
     skipped: List<ProfileSkip>,
+    danger: List<String> = emptyList(),
     note: String?,
     confirmLabel: String,
     confirmEnabled: Boolean,
@@ -280,6 +284,26 @@ fun ProfileReportDialog(
                     included.forEach { name ->
                         Text("• $name", style = MaterialTheme.typography.bodySmall)
                     }
+                }
+                if (danger.isNotEmpty()) {
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        stringResource(R.string.profiles_danger_title),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    danger.forEach { warning ->
+                        Text(
+                            "• $warning",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.profiles_danger_recovery),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
                 if (skipped.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))

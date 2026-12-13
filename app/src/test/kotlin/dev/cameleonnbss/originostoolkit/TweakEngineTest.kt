@@ -468,6 +468,35 @@ class TweakEngineTest {
     }
 
     @Test
+    fun `an applied tweak that needs a reboot says so`() {
+        val (_, engine, _) = setup(
+            mapOf(
+                "settings get system peak_refresh_rate" to "60.0\n",
+                "settings get system min_refresh_rate" to "null\n",
+            ),
+        )
+        val result = engine.apply(refreshTweak.copy(requiresReboot = true))
+
+        assertTrue(result.ok)
+        assertTrue("a successful apply must carry the reboot flag", result.rebootRequired)
+    }
+
+    @Test
+    fun `a failed write does not claim a reboot will apply it`() {
+        val (shell, engine, _) = setup(
+            mapOf(
+                "settings get system peak_refresh_rate" to "60.0\n",
+                "settings get system min_refresh_rate" to "null\n",
+            ),
+        )
+        shell.failures += "settings put"
+        val result = engine.apply(refreshTweak.copy(requiresReboot = true))
+
+        assertFalse(result.ok)
+        assertFalse("only a clean write earns the reboot note", result.rebootRequired)
+    }
+
+    @Test
     fun `a failed write is reported and the journal is kept`() {
         val (shell, engine, _) = setup(
             mapOf(

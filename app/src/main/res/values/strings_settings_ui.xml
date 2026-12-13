@@ -160,6 +160,11 @@
     <!-- Diagnostics -->
     <string name="diag_group_title">Diagnostics</string>
     <string name="diag_group_caption">The phone, the access, the settings and the journal in one text, ready to paste into a GitHub issue. It has no account, serial number, IP address or notification content.</string>
+    <string name="diag_row_export">Export a diagnostic file</string>
+    <string name="diag_row_export_desc">Writes the same report as a .txt file. Send the file when a screen or a tweak misbehaves.</string>
+    <string name="diag_action_export">Export</string>
+    <string name="diag_export_ok">Diagnostic file written. Send it with your report.</string>
+    <string name="diag_export_failed">The diagnostic file could not be written.</string>
     <string name="diag_row_report">Copy a diagnostic report</string>
     <string name="diag_row_report_desc">One tap copies a plain-text report. Review it before you paste it: it lists the app package names you set a refresh rate for.</string>
     <string name="diag_copy_ok">Diagnostic report copied. Paste it into a GitHub issue.</string>

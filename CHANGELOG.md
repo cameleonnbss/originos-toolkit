@@ -8,6 +8,40 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.18.0] — 2026-12-13
+
+The failure paths get a screen, a file, and a way out.
+
+### Added
+
+- **A danger confirmation before a risky tweak.** Density, Private DNS, wireless
+  debugging and fixed performance mode now carry a warning and a recovery route in the
+  catalog. Apply opens a dialog that names what can happen and how to go back; the import
+  report repeats the warning for a profile that contains one.
+- **Emergency rollback** is its own page: it lists `wm density reset` / `wm size reset`, then
+  every applied tweak newest first with its undo commands. The button only appears after
+  that list. Reachable from Home's journal and from Settings → Maintenance.
+- **Diagnostic file export.** Settings writes the same report as a `.txt`, next to the
+  existing copy action. The report now has a **Recent failures** section fed by a small,
+  capped log of failed commands.
+- **Restart-required notes.** A tweak can be marked `requiresReboot` in the catalog; the
+  card, the result dialog and the profile result say the value is stored, not active, until
+  the next boot. `max-cached-processes` is the first entry.
+- `docs/PERFORMANCE.md`: the 150-row render benchmark and its numbers.
+
+### Changed
+
+- **Tweaks list:** the filtered list is memoised, the lazy rows share one content type, and
+  hidden details are composed only after a tap. The 150-row worst-case render fell from
+  **3,147 ms to 2,535 ms** in Paparazzi; a 150-item 1200 dp viewport renders in **630 ms**.
+  No device is available, so this is a JVM software render, not a phone frame time.
+
+### Verified
+
+- 269 unit tests, `lintDebug` and a signed release build. The diagnostic test writes a real
+  file, reads it back, and checks the version, phone, failure and applied tweaks.
+- The emulator is still unavailable; no tap-through on a phone is claimed.
+
 ## [1.17.0] — 2026-12-13
 
 The three looks become three designs, and the daily tools become honest about what

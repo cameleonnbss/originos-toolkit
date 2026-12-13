@@ -362,9 +362,11 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     fun applyTweak(tweak: Tweak, force: Boolean = false) = exclusive {
         try {
             val result = container.engine.apply(tweak, force = force)
+            recordFailure(tweak.id, result)
             _state.update { it.copy(lastResult = result) }
             refreshJournal()
         } catch (error: EngineException) {
+            container.failureStore.record(tweak.id, error.message ?: error::class.java.simpleName)
             _state.update { it.copy(message = error.message) }
         }
     }
@@ -378,17 +380,25 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             // throw. Keep every result and count the failures, so a profile run
             // with no Shizuku says so instead of looking half successful.
             val result = runCatching { container.engine.apply(tweak) }.getOrElse { error ->
+                container.failureStore.record(
+                    tweak.id,
+                    error.message ?: error::class.java.simpleName,
+                )
                 TweakResult(
                     tweakId = tweak.id,
                     name = tweak.name,
                     errors = listOf(error.message ?: error::class.java.simpleName),
                 )
             }
-            if (result.errors.isNotEmpty()) failed++
+            if (result.errors.isNotEmpty()) {
+                failed++
+                recordFailure(tweak.id, result)
+            }
             combined = combined.copy(
                 steps = combined.steps + result.steps,
                 skipped = combined.skipped + result.skipped,
                 errors = combined.errors + result.errors,
+                rebootRequired = combined.rebootRequired || result.rebootRequired,
             )
         }
         _state.update {
@@ -407,15 +417,18 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     fun revertTweak(tweakId: String) = exclusive {
         try {
             val result = container.engine.revert(container.catalog.tweak(tweakId), tweakId)
+            recordFailure(tweakId, result)
             _state.update { it.copy(lastResult = result) }
             refreshJournal()
         } catch (error: EngineException) {
+            container.failureStore.record(tweakId, error.message ?: error::class.java.simpleName)
             _state.update { it.copy(message = error.message) }
         }
     }
 
     fun revertAll() = exclusive {
         val results = container.engine.revertAll()
+        results.filter { !it.ok }.forEach { recordFailure(it.tweakId, it) }
         val failed = results.count { !it.ok }
         _state.update {
             it.copy(
@@ -561,6 +574,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      */
     fun panicReset() = exclusive {
         val results = container.engine.panicReset()
+        results.filter { !it.ok }.forEach { recordFailure(it.tweakId, it) }
         val reverted = results.drop(1).count { it.ok }
         val failed = results.count { !it.ok }
         _state.update {
@@ -917,8 +931,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             frameLockHz = container.prefs.frameLockHz,
             perAppRates = container.prefs.perAppRates(),
             journal = container.engine.journal,
+            failures = container.failureStore.load(),
         ),
     )
+
+    private fun recordFailure(tweakId: String, result: TweakResult) {
+        result.errors.firstOrNull()?.let { container.failureStore.record(tweakId, it) }
+    }
 
     /** Shows one localised sentence in the snackbar. */
     fun note(@StringRes id: Int) {

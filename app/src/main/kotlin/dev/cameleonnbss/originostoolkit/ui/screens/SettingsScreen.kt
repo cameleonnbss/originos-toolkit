@@ -136,8 +136,6 @@ fun SettingsScreen(
     permissions: PermissionsState,
 ) {
     var pane by remember { mutableStateOf(Pane.ROOT) }
-    var confirmPanic by remember { mutableStateOf(false) }
-    var confirmRevertAll by remember { mutableStateOf(false) }
     var iconOutcome by remember { mutableStateOf<IconOutcome?>(null) }
 
     val context = LocalContext.current
@@ -214,8 +212,8 @@ fun SettingsScreen(
             Pane.MAINTENANCE -> MaintenancePane(
                 state = state,
                 viewModel = viewModel,
-                onRevertAll = { confirmRevertAll = true },
-                onPanic = { confirmPanic = true },
+                onRevertAll = { onNavigate("emergency") },
+                onPanic = { onNavigate("emergency") },
                 onOpenHelp = { onNavigate("help") },
             )
 
@@ -225,30 +223,6 @@ fun SettingsScreen(
         Spacer(Modifier.height(8.dp))
     }
 
-    if (confirmPanic) {
-        ConfirmDialog(
-            title = stringResource(R.string.panic_reset),
-            body = stringResource(R.string.panic_reset_summary),
-            confirmLabel = stringResource(R.string.prefs_reset),
-            onConfirm = {
-                confirmPanic = false
-                viewModel.panicReset()
-            },
-            onDismiss = { confirmPanic = false },
-        )
-    }
-    if (confirmRevertAll) {
-        ConfirmDialog(
-            title = stringResource(R.string.action_revert_all),
-            body = stringResource(R.string.prefs_revert_all_body),
-            confirmLabel = stringResource(R.string.action_revert_all),
-            onConfirm = {
-                confirmRevertAll = false
-                viewModel.revertAll()
-            },
-            onDismiss = { confirmRevertAll = false },
-        )
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1149,6 +1123,21 @@ private fun MaintenancePane(
         }
     }
 
+    val diagnosticLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain"),
+    ) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        val report = runCatching { viewModel.diagnosticReport() }.getOrNull()
+        if (report == null) {
+            viewModel.note(R.string.diag_export_failed)
+            return@rememberLauncherForActivityResult
+        }
+        scope.launch {
+            val written = withContext(Dispatchers.IO) { writeBackupFile(context, uri, report) }
+            viewModel.note(if (written) R.string.diag_export_ok else R.string.diag_export_failed)
+        }
+    }
+
     val restoreLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.OpenDocument(),
     ) { uri ->
@@ -1189,6 +1178,18 @@ private fun MaintenancePane(
         title = stringResource(R.string.diag_group_title),
         caption = stringResource(R.string.diag_group_caption),
     ) {
+        GroupRow(
+            title = stringResource(R.string.diag_row_export),
+            description = stringResource(R.string.diag_row_export_desc),
+            leading = { RowIcon(Icons.Filled.Description) },
+            trailing = {
+                TextButton(
+                    onClick = {
+                        diagnosticLauncher.launch(suggestedDiagnosticName(System.currentTimeMillis()))
+                    },
+                ) { Text(stringResource(R.string.diag_action_export)) }
+            },
+        )
         GroupRowLast(
             title = stringResource(R.string.diag_row_report),
             description = stringResource(R.string.diag_row_report_desc),
@@ -1431,6 +1432,13 @@ private fun suggestedBackupName(now: Long): String {
     val stamp = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
         .format(java.util.Date(now))
     return "originos-toolkit-backup-$stamp.json"
+}
+
+/** `originos-diagnostics-20261213-1452.txt`, offered in the save dialog. */
+private fun suggestedDiagnosticName(now: Long): String {
+    val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
+        .format(java.util.Date(now))
+    return "originos-diagnostics-$stamp.txt"
 }
 
 /** Writes the backup through the document the user picked. */

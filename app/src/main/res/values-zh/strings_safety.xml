@@ -1,0 +1,25 @@
+<resources>
+    <string name="danger_title">此调校可能使手机无法正常使用</string>
+    <string name="danger_caption">应用前会先读取并保存原值，因此“撤销”可以恢复。</string>
+    <string name="danger_warning_label">可能发生的情况</string>
+    <string name="danger_recovery_label">如何恢复</string>
+    <string name="danger_apply">仍然应用</string>
+
+    <string name="reboot_card_note">需要重启。数值已保存，但 Android 会在下次开机时应用。</string>
+    <string name="reboot_result_note">需要重启。数值已保存，下次开机后生效。</string>
+
+    <string name="emergency_title">紧急回滚</string>
+    <string name="emergency_back">返回</string>
+    <string name="emergency_intro">此页会将每个已应用的调校恢复到应用前读取的值，并先恢复屏幕尺寸与密度，避免错误密度锁住屏幕。</string>
+    <string name="emergency_display_title">恢复屏幕尺寸与密度</string>
+    <string name="emergency_display_desc">在回滚记录之前执行 wm density reset 和 wm size reset。</string>
+    <string name="emergency_list_title">已应用的更改（%1$d）</string>
+    <string name="emergency_row_meta">%1$s · %2$d 个撤销步骤</string>
+    <string name="emergency_empty">没有已应用的更改，无需回滚。</string>
+    <string name="emergency_action">立即全部回滚</string>
+    <string name="emergency_action_note">失败的项会保留在记录中并显示。部分值可能需要重启才能完全清除。</string>
+    <string name="emergency_confirm_title">全部回滚？</string>
+    <string name="emergency_confirm_body">这会恢复显示参数，并按从新到旧的顺序回滚 %1$d 项更改。失败的项会保留在记录中。</string>
+    <string name="emergency_no_access">此操作需要写入权限。请授予“修改系统设置”，或启动 Shizuku。</string>
+    <string name="emergency_help">如何授予权限</string>
+</resources>

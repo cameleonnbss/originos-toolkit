@@ -474,7 +474,7 @@ fun DashboardScreen(
                     description = stringResource(R.string.dash_revert_all_desc, state.journal.size),
                     trailing = {
                         TextButton(
-                            onClick = { viewModel.revertAll() },
+                            onClick = { onNavigate("emergency") },
                             enabled = state.canWrite,
                         ) {
                             Text(stringResource(R.string.dash_revert))

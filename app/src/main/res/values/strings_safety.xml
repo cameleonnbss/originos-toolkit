@@ -1,0 +1,25 @@
+<resources>
+    <string name="danger_title">This tweak can break this phone</string>
+    <string name="danger_caption">The previous values are read and saved first, so Undo can put them back.</string>
+    <string name="danger_warning_label">What can happen</string>
+    <string name="danger_recovery_label">How to go back</string>
+    <string name="danger_apply">Apply anyway</string>
+
+    <string name="reboot_card_note">Restart required. The value is saved, but Android applies it on the next boot.</string>
+    <string name="reboot_result_note">Restart required. The value is saved; it takes effect after the next boot.</string>
+
+    <string name="emergency_title">Emergency rollback</string>
+    <string name="emergency_back">Back</string>
+    <string name="emergency_intro">This puts every applied tweak back to the value read before it was applied. It also resets display size and density first, so a bad density cannot lock the screen.</string>
+    <string name="emergency_display_title">Reset display size and density</string>
+    <string name="emergency_display_desc">Runs wm density reset and wm size reset before the journal.</string>
+    <string name="emergency_list_title">Applied changes (%1$d)</string>
+    <string name="emergency_row_meta">%1$s · %2$d undo step(s)</string>
+    <string name="emergency_empty">Nothing is applied. There is nothing to roll back.</string>
+    <string name="emergency_action">Roll back now</string>
+    <string name="emergency_action_note">A change that fails stays in the journal and is reported. Some values may need a restart to clear completely.</string>
+    <string name="emergency_confirm_title">Roll back everything?</string>
+    <string name="emergency_confirm_body">This resets display metrics and reverts %1$d change(s), newest first. A failure stays in the journal.</string>
+    <string name="emergency_no_access">This needs a write route. Grant modify system settings or start Shizuku.</string>
+    <string name="emergency_help">How to grant access</string>
+</resources>

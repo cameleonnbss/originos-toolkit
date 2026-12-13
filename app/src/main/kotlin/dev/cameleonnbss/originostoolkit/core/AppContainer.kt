@@ -34,6 +34,9 @@ class AppContainer(val appContext: Context) {
 
     val journalStore: JournalStore = SharedPrefsJournalStore(appContext)
 
+    /** Last failed commands, for the diagnostic report only. */
+    val failureStore: FailureStore = SharedPrefsFailureStore(appContext)
+
     /** Export and restore of the choices above; see `Backup.kt`. */
     val backup: BackupManager = BackupManager(prefs, journalStore)
 

@@ -155,6 +155,11 @@
     <!-- Diagnostic -->
     <string name="diag_group_title">Diagnostic</string>
     <string name="diag_group_caption">Le téléphone, les accès, les réglages et le journal en un seul texte, prêt à coller dans une issue GitHub. Il ne contient ni compte, ni numéro de série, ni adresse IP, ni contenu de notification.</string>
+    <string name="diag_row_export">Exporter un fichier de diagnostic</string>
+    <string name="diag_row_export_desc">Écrit le même rapport dans un fichier .txt. Envoyez le fichier quand un écran ou un réglage ne se comporte pas comme prévu.</string>
+    <string name="diag_action_export">Exporter</string>
+    <string name="diag_export_ok">Fichier de diagnostic écrit. Joignez-le à votre rapport.</string>
+    <string name="diag_export_failed">Le fichier de diagnostic n’a pas pu être écrit.</string>
     <string name="diag_row_report">Copier un rapport de diagnostic</string>
     <string name="diag_row_report_desc">Un appui copie un rapport en texte brut. Relisez-le avant de le coller : il liste les noms de paquets des applis pour lesquelles vous avez fixé une fréquence.</string>
     <string name="diag_copy_ok">Rapport de diagnostic copié. Collez-le dans une issue GitHub.</string>

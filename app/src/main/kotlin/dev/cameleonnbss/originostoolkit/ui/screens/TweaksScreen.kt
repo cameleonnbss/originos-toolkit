@@ -1,14 +1,8 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -60,6 +54,7 @@ import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.DangerConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
@@ -79,14 +74,27 @@ fun TweaksScreen(
     var category by remember { mutableStateOf(initialCategory) }
     var query by remember { mutableStateOf(initialQuery) }
     var noShizukuOnly by remember { mutableStateOf(false) }
+    var confirmDanger by remember { mutableStateOf<Tweak?>(null) }
 
     val categories = state.catalog.categories.filter {
         it.id != ToolkitUiState.EXPERIMENTAL_CATEGORY || state.experimentalEnabled
     }
-    val tweaks = TweakSearch.filter(
-        state.visibleTweaks(category).filter { !noShizukuOnly || Access.runsWithoutShizuku(it) },
+    // This used to run on every recomposition of the page. With a 100+ entry
+    // catalog that is wasted work for every journal update; the result only
+    // changes when a filter changes or the catalog itself is replaced.
+    val tweaks = remember(
+        state.catalog,
+        category,
         query,
-    )
+        noShizukuOnly,
+        state.experimentalEnabled,
+        state.verifiedOnly,
+    ) {
+        TweakSearch.filter(
+            state.visibleTweaks(category).filter { !noShizukuOnly || Access.runsWithoutShizuku(it) },
+            query,
+        )
+    }
 
     val selectedBlurb = state.catalog.categories.firstOrNull { it.id == category }?.blurb
 
@@ -150,8 +158,14 @@ fun TweaksScreen(
         // with animated markers, so composing every one at once made this the
         // heaviest page in the app. Now only the rows on screen are composed and
         // kept; the rest are built when they scroll in.
-        items(tweaks, key = { it.id }) { tweak ->
-            TweakCard(tweak, state, viewModel, onOpenHelp)
+        items(
+            items = tweaks,
+            key = { it.id },
+            // Every row is the same kind of card. Telling LazyColumn so lets it
+            // reuse a composition slot when a row scrolls out and another in.
+            contentType = { "tweak" },
+        ) { tweak ->
+            TweakCard(tweak, state, viewModel, onOpenHelp, onDanger = { confirmDanger = it })
         }
 
         if (tweaks.isEmpty()) {
@@ -175,6 +189,17 @@ fun TweaksScreen(
         }
 
         item { Spacer(Modifier.height(8.dp)) }
+    }
+
+    confirmDanger?.let { tweak ->
+        DangerConfirmDialog(
+            tweak = tweak,
+            onConfirm = {
+                confirmDanger = null
+                viewModel.applyTweak(tweak)
+            },
+            onDismiss = { confirmDanger = null },
+        )
     }
 }
 
@@ -214,6 +239,7 @@ private fun TweakCard(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
+    onDanger: (Tweak) -> Unit,
 ) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
@@ -310,6 +336,15 @@ private fun TweakCard(
                 )
             }
 
+            if (applied && tweak.requiresReboot) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(R.string.reboot_card_note),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
+
             hintRes?.let { hint ->
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -337,11 +372,11 @@ private fun TweakCard(
                 }
             }
 
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically(tween(200)) + fadeIn(tween(200)),
-                exit = shrinkVertically(tween(180)) + fadeOut(tween(120)),
-            ) {
+            // Compose the hidden details only after a tap. An AnimatedVisibility
+            // was created for every row even while it was closed; with 100+
+            // rows that is one transition machinery per card. The chevron still
+            // rotates, and the row opens in one frame instead of 200 ms.
+            if (expanded) {
                 Column {
                     Spacer(Modifier.height(10.dp))
                     Text(tweak.details, style = MaterialTheme.typography.bodySmall)
@@ -366,13 +401,20 @@ private fun TweakCard(
                                 Text(stringResource(R.string.action_revert))
                             }
                             OutlinedButton(
-                                onClick = { viewModel.applyTweak(tweak, force = true) },
+                                onClick = {
+                                    if (tweak.danger != null) onDanger(tweak) else viewModel.applyTweak(tweak, force = true)
+                                },
                                 enabled = runnable,
                             ) {
                                 Text(stringResource(R.string.tweaks_reapply))
                             }
                         } else {
-                            Button(onClick = { viewModel.applyTweak(tweak) }, enabled = runnable) {
+                            Button(
+                                onClick = {
+                                    if (tweak.danger != null) onDanger(tweak) else viewModel.applyTweak(tweak)
+                                },
+                                enabled = runnable,
+                            ) {
                                 Text(stringResource(R.string.action_apply))
                             }
                             // Previewing stays enabled: the commands are worth seeing

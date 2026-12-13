@@ -36,6 +36,7 @@ data class DiagnosticInput(
     val frameLockHz: Int = 0,
     val perAppRates: Map<String, Int> = emptyMap(),
     val journal: List<JournalEntry> = emptyList(),
+    val failures: List<FailureRecord> = emptyList(),
 )
 
 /**
@@ -64,6 +65,9 @@ object Diagnostics {
 
     /** Inverse commands shown per row: enough to see a bad revert, not a dump. */
     const val MAX_INVERSE_STEPS = 4
+
+    /** A failure is one line; more than this is not a report, it is a log file. */
+    const val MAX_FAILURE_ROWS = 10
 
     /** Longest single value; keeps one fact on one line. */
     const val MAX_VALUE = 160
@@ -130,6 +134,19 @@ object Diagnostics {
         )
         appendLine("- Launcher icon: ${value(choices.iconStyle, "default")}")
         appendLine("- Dismissed suggestions: ${choices.dismissedSuggestions?.size ?: 0}")
+        appendLine()
+
+        appendLine("### Recent failures")
+        if (input.failures.isEmpty()) {
+            appendLine("- No failure recorded")
+        } else {
+            input.failures.takeLast(MAX_FAILURE_ROWS).forEach { failure ->
+                appendLine(
+                    "- ${value(failure.at)} · ${value(failure.tweakId)} · " +
+                        value(failure.message),
+                )
+            }
+        }
         appendLine()
 
         appendLine("### Journal")

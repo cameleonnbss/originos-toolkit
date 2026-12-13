@@ -74,6 +74,7 @@ import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.EmergencyRollbackScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.OriginIslandScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.PermissionsState
@@ -105,6 +106,7 @@ private fun titleRes(route: String): Int = when (route) {
     "console" -> R.string.nav_console
     "help" -> R.string.cap_action_help
     "profiles" -> R.string.profiles_title
+    "emergency" -> R.string.emergency_title
     "settings" -> R.string.nav_settings
     else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
 }
@@ -410,6 +412,14 @@ fun AppNav(
                     state = state,
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
+                )
+            }
+            composable("emergency") {
+                EmergencyRollbackScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onBack = { navController.popBackStack() },
+                    onOpenHelp = help,
                 )
             }
             composable("settings") {

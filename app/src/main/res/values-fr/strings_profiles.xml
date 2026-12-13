@@ -17,6 +17,8 @@
     <string name="profiles_choose">Choisir</string>
     <string name="profiles_import_title">Importer « %1$s »</string>
     <string name="profiles_import_body">%1$d réglage(s) peuvent s’exécuter sur ce téléphone.</string>
+    <string name="profiles_danger_title">Réglages dangereux dans ce profil</string>
+    <string name="profiles_danger_recovery">Annuler se trouve sur Accueil. Si l’écran devient difficile à utiliser, Réglages → Maintenance → Retour arrière d’urgence restaure d’abord la taille et la densité.</string>
     <string name="profiles_import_none">Aucun réglage de ce fichier ne peut s’exécuter sur ce téléphone.</string>
     <string name="profiles_import_apply">Appliquer (%1$d)</string>
     <string name="profiles_included">Contenu (%1$d)</string>

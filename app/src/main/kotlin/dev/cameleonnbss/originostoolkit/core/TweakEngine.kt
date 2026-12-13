@@ -25,6 +25,8 @@ data class TweakResult(
     val errors: List<String> = emptyList(),
     val reverted: Boolean = false,
     val dryRun: Boolean = false,
+    /** The write succeeded, but the effect starts on the next boot. */
+    val rebootRequired: Boolean = false,
 ) {
     val ok: Boolean get() = errors.isEmpty()
 
@@ -195,7 +197,15 @@ class TweakEngine(
             }
         }
 
-        return TweakResult(tweak.id, tweak.name, steps, skipped, errors, dryRun = dryRun)
+        return TweakResult(
+            tweak.id,
+            tweak.name,
+            steps,
+            skipped,
+            errors,
+            dryRun = dryRun,
+            rebootRequired = tweak.requiresReboot && errors.isEmpty(),
+        )
     }
 
     fun revert(tweak: Tweak?, tweakId: String): TweakResult {

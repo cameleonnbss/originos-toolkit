@@ -110,6 +110,11 @@ data class Action(
     }
 }
 
+data class Danger(
+    val warning: String,
+    val recovery: String,
+)
+
 data class Tweak(
     val id: String,
     val name: String,
@@ -125,6 +130,10 @@ data class Tweak(
     val actions: List<Action>,
     val revert: List<Action>,
     val verify: List<Action>,
+    /** Set only for a tweak that can make the phone hard to use. */
+    val danger: Danger? = null,
+    /** True when the value is stored but Android applies it on the next boot. */
+    val requiresReboot: Boolean = false,
 ) {
     /** True when *something* can undo this tweak, either derived or explicit. */
     val reversible: Boolean
@@ -167,6 +176,13 @@ data class Tweak(
             actions = json.optJSONArray("actions").toActions(),
             revert = json.optJSONArray("revert").toActions(),
             verify = json.optJSONArray("verify").toActions(),
+            danger = json.optJSONObject("danger")?.let { notice ->
+                Danger(
+                    warning = notice.optString("warning"),
+                    recovery = notice.optString("recovery"),
+                )
+            }?.takeIf { it.warning.isNotBlank() && it.recovery.isNotBlank() },
+            requiresReboot = json.optBoolean("requiresReboot", false),
         )
 
         private fun JSONArray?.toActions(): List<Action> {

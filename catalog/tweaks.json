@@ -173,6 +173,10 @@
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6"],
       "summary": "Lowers display density by 10 % so every app shows more content. Computed from your current density, never hard-coded.",
       "details": "Uses a *relative* delta: the engine reads `wm density`, applies −10 %, and journals the original value, so it is safe on any panel.\n\nRisk: some apps with hard-coded layouts break at odd densities, and a wrong density used to be able to soft-lock the UI. That is why the revert journal is written **before** the change, and `Settings → Panic reset` always restores factory density with `wm density reset`.",
+      "danger": {
+        "warning": "A wrong density can make text and buttons overlap, or push part of the screen off-screen. Apps with fixed layouts can become hard to use.",
+        "recovery": "Undo on Home restores the density read before the change. If the screen is too hard to use, open Settings → Maintenance → Emergency rollback: it resets display size and density first."
+      },
       "actions": [
         { "op": "wm_density_delta", "percent": -10 }
       ]
@@ -229,6 +233,7 @@
       "originOs": ["originos3", "originos4", "originos5", "originos6"],
       "summary": "Raises the activity-manager cached-process allowance so apps relaunch instantly instead of cold-starting.",
       "details": "Writes the `activity_manager` device_config key. OriginOS's aggressive memory killer normally wins anyway on 8 GB devices; on 12 GB+ this measurably reduces relaunch cost.\n\nCosts RAM headroom — if you see more background kills than before, revert. Needs a reboot to take full effect.",
+      "requiresReboot": true,
       "actions": [
         { "op": "device_config_put", "ns": "activity_manager", "key": "max_cached_processes", "value": "64" }
       ]
@@ -355,6 +360,10 @@
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Routes all DNS through AdGuard's encrypted DNS-over-TLS resolver, killing most in-app ads network-wide — no VPN slot used, no root.",
       "details": "Writes the global `private_dns_mode=hostname` + `private_dns_specifier`. Because it runs in the network stack, it blocks ads inside every app including games, with zero battery cost from a local VPN.\n\nCaveats: some captive portals and a few Chinese CDNs misbehave. If your network breaks, revert or switch the specifier to `one.one.one.one`. Requires a Wi-Fi/cellular reconnect to take effect.",
+      "danger": {
+        "warning": "All DNS goes through AdGuard. Some captive portals, hotel Wi-Fi and a few networks can stop loading pages until Private DNS is changed or turned off.",
+        "recovery": "Revert on Home, or set Private DNS back to Automatic in Android network settings. Reconnect Wi-Fi or mobile data to apply it."
+      },
       "actions": [
         { "op": "settings_put", "ns": "global", "key": "private_dns_mode", "value": "hostname" },
         { "op": "settings_put", "ns": "global", "key": "private_dns_specifier", "value": "dns.adguard-dns.com" }
@@ -525,6 +534,10 @@
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Flips the wireless-debugging flag so a restarting Shizuku or a fresh ADB session can reconnect without a computer.",
       "details": "Writes `adb_wifi_enabled=1`. This is a convenience flag: Android still asks for a pairing code the first time, and the port changes on every reboot. Read `docs/NO-ROOT-SETUP.md` for the full wireless-debugging recipe.",
+      "danger": {
+        "warning": "Wireless debugging stays enabled until reverted. A computer already paired with this phone can connect while it is on. The port changes after a reboot.",
+        "recovery": "Revert on Home, or turn Wireless debugging off in Developer options."
+      },
       "actions": [
         { "op": "settings_put", "ns": "global", "key": "adb_wifi_enabled", "value": "1" }
       ]
@@ -598,6 +611,10 @@
       "originOs": ["originos4", "originos5", "originos6"],
       "summary": "Pins the SoC to its maximum frequency instead of scaling. Benchmarks scream; the phone gets hot and the battery melts.",
       "details": "Runs `cmd power set-fixed-performance-mode-enabled true`. **Not verified on every OriginOS build** — it is a no-op on most OEM kernels and the command may return \"Unknown command\". True reverting requires `cmd power set-fixed-performance-mode-enabled false`; a reboot always clears it.\n\nDo not leave it on for normal use. Thermal throttling still applies, so a long gaming session may end up *slower* than adaptive scaling.",
+      "danger": {
+        "warning": "This pins the processor to its fastest state. The phone can get hot, drain the battery fast, and throttle down when it overheats. Many builds ignore the command.",
+        "recovery": "Revert runs the off command. A full restart clears fixed performance mode on every build."
+      },
       "actions": [
         { "op": "shell", "command": "cmd power set-fixed-performance-mode-enabled true" }
       ],

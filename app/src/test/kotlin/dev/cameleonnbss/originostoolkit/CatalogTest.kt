@@ -104,6 +104,24 @@ class CatalogTest {
     }
 
     @Test
+    fun `every danger notice names a risk and a way back`() {
+        val notices = catalog.tweaks.mapNotNull { tweak -> tweak.danger?.let { tweak.id to it } }
+        assertTrue("expected dangerous tweaks to be marked", notices.size >= 4)
+        notices.forEach { (id, danger) ->
+            assertTrue("$id: empty warning", danger.warning.length > 30)
+            assertTrue("$id: empty recovery", danger.recovery.length > 20)
+        }
+        listOf("density-compact", "private-dns-adguard", "enable-wireless-debugging")
+            .forEach { id -> assertNotNull("$id has no danger notice", catalog.tweak(id)?.danger) }
+    }
+
+    @Test
+    fun `a reboot-only effect is marked in the catalog`() {
+        assertEquals(true, catalog.tweak("max-cached-processes")?.requiresReboot)
+        assertEquals(true, catalog.tweak("force-max-refresh-rate")?.requiresReboot == false)
+    }
+
+    @Test
     fun `density tweak uses a relative delta`() {
         val tweak = catalog.tweak("density-compact")
         assertNotNull(tweak)

@@ -829,6 +829,14 @@ fun ResultDialog(result: TweakResult, onDismiss: () -> Unit) {
                         )
                     }
                 }
+                if (result.rebootRequired) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.reboot_result_note),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
                 result.errors.forEach {
                     Text(
                         it,
