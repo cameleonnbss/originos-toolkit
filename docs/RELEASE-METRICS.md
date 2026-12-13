@@ -47,19 +47,25 @@ on the build machine, then `scripts/release-metrics.sh`. The 168 seconds are
 wall-clock for that run. The APK is unsigned locally because the release key
 exists only in CI.
 
-| Metric | 1.22.0 signed | 1.23.0 local unsigned |
-| --- | ---: | ---: |
-| APK bytes | 2,941,137 | 2,932,949 |
-| APK MiB | 2.80 | 2.80 |
-| Dex classes | 3,275 | 3,277 |
-| APK entries | 111 | 111 |
-| Clean build seconds | — | 168 |
+| Metric | 1.22.0 signed | 1.23.0 local unsigned | 1.23.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,941,137 | 2,932,949 | 2,941,141 |
+| APK MiB | 2.80 | 2.80 | 2.80 |
+| Dex classes | 3,275 | 3,277 | 3,277 |
+| APK entries | 111 | 111 | 111 |
+| Build seconds | — | 168 clean | 16 warm / 124 first run |
 
 The two extra classes are `TweakUndo` and `UndoOutcome`; the four-byte growth is
-the code for the extracted undo path. The signed artifact is measured by the
-same script in CI. Its exact SHA-256 and byte count are in the GitHub release
-body and in the `release-metrics` artifact. A build that fails the size gate
-never reaches a release.
+the code for the extracted undo path. The published APK was downloaded again and
+checked: SHA-256 `5c7eeaad…59a278`, version code 36, version name 1.23.0, and the
+same certificate as 1.22.0 (`DB:D2:98:E8:…:57:7D`). Its exact SHA-256 and byte
+count are in the GitHub release body and in the `release-metrics` artifact. A
+build that fails the size gate never reaches a release.
+
+The CI build step is wall-clock around `assembleRelease` only. Run 115 needed
+124 s; run 116 needed 16 s because the Gradle cache from the previous run was
+warm. The 168 s local figure is a clean build with `--no-build-cache`, so it is
+the closest one to a cold machine.
 
 ## Cold start
 

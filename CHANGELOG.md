@@ -56,8 +56,10 @@ matches the cards around it.
   `:app:verifyReleaseApkSize` are green.
 - Local unsigned release: **2,932,949 bytes**, **3,277 dex classes**, **111 entries**, and
   **168 s** for a clean, no-build-cache build. The gate passes with 117,051 bytes to spare.
-- The signed release APK SHA-256 and byte count are in the GitHub release notes and in
-  `docs/RELEASE-METRICS.md`; the CI artifact `release-metrics.txt` carries the same fields.
+- Published signed release: **2,941,141 bytes**, SHA-256
+  `5c7eeaade9fe9a6f15409f3ee09143c8835740ef8ae531ae4156f4941759a278`, versionCode **36**,
+  versionName **1.23.0**, same certificate as 1.22.0, **3,277** dex classes. The CI release
+  step took 16 s with a warm Gradle cache (124 s on the first run).
 - `ThemeAuditPreviewTest`: only the two Liquid Glass dashboard goldens changed after the
   tile update. `LookProofTest` produced the before/after pairs from the same state.
 
