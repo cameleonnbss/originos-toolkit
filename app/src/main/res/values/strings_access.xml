@@ -56,4 +56,27 @@
     <string name="help_root_body">The app checks for root so it can report it, and never uses it. No feature asks for root.</string>
     <string name="help_network_note">The update check is the only network call. It runs only when you tap it.</string>
     <string name="help_back">Back</string>
+
+    <!-- Per-tweak help reference -->
+    <string name="help_tweaks_title">Every tweak</string>
+    <string name="help_tweaks_caption">What each one changes, its risk, and the way back. The technical text comes from the same catalog the app runs.</string>
+    <string name="help_search_hint">Search help by name, summary or id</string>
+    <string name="help_count">%1$d tweak(s) documented</string>
+    <string name="help_no_match">No tweak matches “%1$s”. Clear the search to see all %2$d.</string>
+    <string name="help_empty">The catalog is empty, so there is nothing to document yet.</string>
+    <string name="help_focus_badge">Opened from this tweak</string>
+    <string name="help_what">What it changes</string>
+    <string name="help_risk">Risk</string>
+    <string name="help_risk_low">Low</string>
+    <string name="help_risk_medium">Medium</string>
+    <string name="help_risk_high">High</string>
+    <string name="help_risk_low_note">Low risk: reversible, and no known way to make the phone hard to use.</string>
+    <string name="help_risk_medium_note">Medium risk: it changes how the phone behaves. Check the result, and undo it if it does not suit you.</string>
+    <string name="help_risk_high_note">High risk: it can make the phone hard to use. Read the warning before you apply it.</string>
+    <string name="help_how_back">How to go back</string>
+    <string name="help_revert_commands">Commands that restore the previous state</string>
+    <string name="help_return_derived">Undo on Home restores the value read before the change.</string>
+    <string name="help_return_none">No undo: this is a one-shot action. The app cannot restore a previous state.</string>
+    <string name="help_requires_reboot">Restart required. The value is saved, but Android applies it on the next boot.</string>
+    <string name="tweaks_help_link">Help: what it changes, the risk, the way back</string>
 </resources>

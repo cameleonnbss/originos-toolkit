@@ -56,4 +56,27 @@
     <string name="help_root_body">L\'app vérifie root pour le signaler, et ne s\'en sert jamais. Aucune fonction ne demande root.</string>
     <string name="help_network_note">La vérification des mises à jour est le seul appel réseau. Elle ne part que si vous appuyez.</string>
     <string name="help_back">Retour</string>
+
+    <!-- Aide détaillée par réglage -->
+    <string name="help_tweaks_title">Chaque réglage</string>
+    <string name="help_tweaks_caption">Ce qu’il change, son risque et le retour. Le texte technique vient du même catalogue que celui exécuté par l’appli.</string>
+    <string name="help_search_hint">Rechercher dans l’aide (nom, résumé, identifiant)</string>
+    <string name="help_count">%1$d réglage(s) documenté(s)</string>
+    <string name="help_no_match">Aucun réglage ne correspond à « %1$s ». Effacez la recherche pour voir les %2$d.</string>
+    <string name="help_empty">Le catalogue est vide : il n’y a rien à documenter pour l’instant.</string>
+    <string name="help_focus_badge">Ouvert depuis ce réglage</string>
+    <string name="help_what">Ce qu’il change</string>
+    <string name="help_risk">Risque</string>
+    <string name="help_risk_low">Faible</string>
+    <string name="help_risk_medium">Moyen</string>
+    <string name="help_risk_high">Élevé</string>
+    <string name="help_risk_low_note">Risque faible : réversible, et rien de connu ne peut rendre le téléphone difficile à utiliser.</string>
+    <string name="help_risk_medium_note">Risque moyen : le comportement du téléphone change. Vérifiez le résultat et annulez s’il ne vous convient pas.</string>
+    <string name="help_risk_high_note">Risque élevé : le téléphone peut devenir difficile à utiliser. Lisez l’avertissement avant d’appliquer.</string>
+    <string name="help_how_back">Comment revenir</string>
+    <string name="help_revert_commands">Commandes qui restaurent l’état précédent</string>
+    <string name="help_return_derived">Annuler depuis l’accueil remet la valeur lue avant le changement.</string>
+    <string name="help_return_none">Pas d’annulation : cette action est unique. L’appli ne peut pas restaurer un état précédent.</string>
+    <string name="help_requires_reboot">Redémarrage requis. La valeur est enregistrée, mais Android l’applique au prochain démarrage.</string>
+    <string name="tweaks_help_link">Aide : ce qu’il change, le risque, le retour</string>
 </resources>

@@ -58,10 +58,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
@@ -216,7 +218,11 @@ fun AppNav(
     val denseText = LocalDensity.current.fontScale >= 1.3f
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
+    // The destination route can carry a `?tweak=` argument, so the page name
+    // and the selected tab are decided on its base. Back keeps the full route
+    // so a help entry still returns to the page that opened it.
     val currentRoute = backStackEntry?.destination?.route ?: AppRoutes.DASHBOARD
+    val currentPage = AppRoutes.baseRoute(currentRoute)
     val previousRoute = navController.previousBackStackEntry?.destination?.route
     val backTarget = AppRoutes.backTarget(currentRoute, previousRoute)
     // Dispatch instead of popping directly: Settings' pane handler is closer to
@@ -265,7 +271,7 @@ fun AppNav(
                         // exactly the doubled text this app kept being reported
                         // for. The swap is instant and reads as a page change.
                         Text(
-                            stringResource(titleRes(currentRoute)),
+                            stringResource(titleRes(currentPage)),
                             // OriginOS sets its page titles large; Expressive
                             // and Glass keep the slightly tighter scale that
                             // their own type ramp already defines.
@@ -305,7 +311,7 @@ fun AppNav(
                     actions = {
                         IconButton(
                             onClick = {
-                                if (currentRoute != "awesome") {
+                                if (currentPage != "awesome") {
                                     navController.navigate("awesome") { launchSingleTop = true }
                                 }
                             },
@@ -318,7 +324,7 @@ fun AppNav(
                         }
                         IconButton(
                             onClick = {
-                                if (currentRoute != AppRoutes.SETTINGS) {
+                                if (currentPage != AppRoutes.SETTINGS) {
                                     // No `popUpTo`: Settings must return to the tab
                                     // it was opened from, not always to Home. The
                                     // stack is what makes that back route honest.
@@ -363,9 +369,9 @@ fun AppNav(
                         modifier = Modifier.clip(look.shape),
                     ) {
                         NavigationItems(
-                            currentRoute = currentRoute,
+                            currentRoute = currentPage,
                             onSelect = { destination ->
-                                if (currentRoute != destination.route) {
+                                if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
@@ -385,9 +391,9 @@ fun AppNav(
                         containerColor = panelLook(elevated = true).fill,
                     ) {
                         NavigationItems(
-                            currentRoute = currentRoute,
+                            currentRoute = currentPage,
                             onSelect = { destination ->
-                                if (currentRoute != destination.route) {
+                                if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
@@ -416,9 +422,12 @@ fun AppNav(
             popEnterTransition = { slideInHorizontally(tween(220)) { width -> -width } },
             popExitTransition = { slideOutHorizontally(tween(220)) { width -> width } },
         ) {
-            val help: () -> Unit = {
-                navController.navigate("help") { launchSingleTop = true }
+            // One entry point for both shapes of the page. `null` is the
+            // general access guide; an id aims at that tweak's reference entry.
+            val openHelp: (String?) -> Unit = { tweakId ->
+                navController.navigate(AppRoutes.helpRoute(tweakId)) { launchSingleTop = true }
             }
+            val help: () -> Unit = { openHelp(null) }
             composable("dashboard") {
                 DashboardScreen(
                     state = state,
@@ -430,7 +439,14 @@ fun AppNav(
                     onOpenHelp = help,
                 )
             }
-            composable("tweaks") { TweaksScreen(state, viewModel, onOpenHelp = help) }
+            composable("tweaks") {
+                TweaksScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenHelp = help,
+                    onOpenTweakHelp = { tweakId -> openHelp(tweakId) },
+                )
+            }
             composable("refresh") { RefreshScreen(state, viewModel, usageAccess, onOpenHelp = help) }
             composable("debloat") { DebloatScreen(state, viewModel, onOpenHelp = help) }
             composable("originisland") { OriginIslandScreen() }
@@ -446,6 +462,23 @@ fun AppNav(
                     viewModel = viewModel,
                     onOpenUrl = openUrl,
                     onBack = { navController.popBackStack() },
+                )
+            }
+            composable(
+                route = "help?tweak={tweakId}",
+                arguments = listOf(
+                    navArgument("tweakId") {
+                        type = NavType.StringType
+                        defaultValue = ""
+                    },
+                ),
+            ) { entry ->
+                HelpScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenUrl = openUrl,
+                    onBack = { navController.popBackStack() },
+                    focusTweakId = entry.arguments?.getString("tweakId")?.takeIf(String::isNotBlank),
                 )
             }
             composable("profiles") {

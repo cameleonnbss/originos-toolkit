@@ -8,6 +8,64 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.20.0] — 2026-12-13
+
+The console tells you what happened, Help answers for every tweak, and the look you
+picked is still there after the app restarts.
+
+### Changed
+
+- **The look is a saved choice with a test behind it.** The picker writes the choice to
+  `SharedPreferences`, and `MainActivity` resolves it through `Appearance.read` on every
+  launch and recreation. A new Robolectric test uses a real preferences file and a real
+  activity recreation: the saved look is read back after a recreation and after the
+  previous activity is destroyed. The three choices are one `selectableGroup` of radio
+  buttons, so TalkBack says which one is selected.
+- **Console rows are complete.** Every run shows its command, exit code, duration and
+  time; stdout and stderr are shown as separate blocks, and a failure always shows the
+  real error text instead of an empty box. A blank failure falls back to the exit code.
+- **The console history survives a restart.** The last 40 runs are stored as JSON and
+  restored on launch; tapping a stored command puts it back in the field. Clear removes
+  both the screen and the stored history.
+- **Help is now a reference for every tweak.** Each catalog entry answers what it changes,
+  its risk and how to return: the localized warning and recovery for guarded tweaks, the
+  exact revert commands when the catalog names them, or the undo-journal route. The page
+  has a search field, and the list is built from the running catalog, so a new tweak
+  cannot ship without a section.
+- **Each tweak has a link to its help section.** `help?tweak=<id>` opens the page at that
+  entry and marks it. Back still returns to the screen that opened Help.
+
+### Added
+
+- **Accessibility tests for the three surfaces.** Robolectric mounts the real console,
+  Help page and look selector and queries Compose's merged semantics tree: the console
+  reads input → run → history and names every run with its code and duration; the help
+  entry reads title → what → risk → return and uses the localized warning; the look
+  selector is one radio group with three named, selected/unselected choices.
+- **Renders of the new screens at 320 dp / 2× font, in French:**
+  `docs/screenshots/console/console-proof-fr-320-2x.png`,
+  `docs/screenshots/help/help-tweak-fr-320-2x.png` and
+  `docs/screenshots/themes/look-selector-fr-320-2x.png`.
+- `ThemeChoiceTest` stays as the id round-trip test; `ThemePersistenceTest`,
+  `ConsoleLogTest`, `TweakHelpTest` and `NewScreensAccessibilityTest` cover the new rules.
+
+### Fixed
+
+- **A long console command wraps at its separators**, not in the middle of a token at
+  200 % font; the stored command is unchanged.
+- **The console field keeps a name after typing.** It has a persistent label, so TalkBack
+  does not announce an unnamed edit box once the placeholder disappears.
+- **A guarded tweak in Help no longer repeats the same undo sentence twice.** When the
+  localized recovery already names the route, the generic sentence is omitted.
+
+### Verified
+
+- 314 JVM tests, `lintDebug` (0 errors) and the signed release build. The renders above
+  were opened and checked one by one.
+- **Not verified on a device:** real TalkBack, the Android 200 % font setting, a process
+  kill and cold start, Shizuku, and installing the APK over 1.19.0. The JVM tests use a
+  real preferences file and a real activity recreation, but not a real phone process.
+
 ## [1.19.0] — 2026-12-13
 
 Every risky action asks first, every page knows the way back, and no Shizuku is a

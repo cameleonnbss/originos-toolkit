@@ -16,8 +16,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 32
-        versionName = "1.19.0"
+        versionCode = 33
+        versionName = "1.20.0"
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -103,6 +103,9 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        // Robolectric needs the merged resources, and the accessibility tests
+        // need a real Android context for Compose's semantics tree.
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -144,4 +147,13 @@ dependencies {
     // The layout renders pass a no-op ViewModel into the real screens.
     testImplementation(libs.mockito.core)
     testImplementation(libs.json)
+
+    // JVM Android runtime for the persistence and TalkBack order tests. The
+    // layout proofs stay on Paparazzi; these two ask questions a screenshot
+    // cannot answer (was the choice written, and in what order does TalkBack
+    // read the page).
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
+    testImplementation(libs.compose.ui.test.junit4)
+    debugImplementation(libs.compose.ui.test.manifest)
 }

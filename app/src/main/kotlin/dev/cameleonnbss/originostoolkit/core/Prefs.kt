@@ -119,6 +119,26 @@ class Prefs(context: Context) {
         get() = text(KEY_LANGUAGE, AppLanguage.SYSTEM).orEmpty()
         set(value) = prefs.edit().putString(KEY_LANGUAGE, value).apply()
 
+    /**
+     * The console transcript, oldest first, kept across a restart.
+     *
+     * Stored as JSON rather than as a growing preference per entry: the whole
+     * list is replaced in one write, so a crash cannot leave half a command.
+     */
+    var consoleHistory: List<ConsoleRun>
+        get() = ConsoleLog.decode(text(KEY_CONSOLE_HISTORY, null))
+        set(value) {
+            if (value.isEmpty()) {
+                clearConsoleHistory()
+            } else {
+                prefs.edit()
+                    .putString(KEY_CONSOLE_HISTORY, ConsoleLog.encode(value))
+                    .apply()
+            }
+        }
+
+    fun clearConsoleHistory() = prefs.edit().remove(KEY_CONSOLE_HISTORY).apply()
+
     /** Which of the three looks is active; see `ThemeStyle`. */
     var themeStyle: String
         get() = text(KEY_THEME_STYLE, ThemeStyle.ORIGIN.id).orEmpty()
@@ -251,6 +271,7 @@ class Prefs(context: Context) {
         const val KEY_WATCHER_PEAK = "watcher_original_peak"
         const val KEY_WATCHER_MIN = "watcher_original_min"
         const val KEY_LANGUAGE = "interface_language"
+        const val KEY_CONSOLE_HISTORY = "console_history"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_MODE = "theme_mode"
         const val KEY_ICON_STYLE = "launcher_icon"

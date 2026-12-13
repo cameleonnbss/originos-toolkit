@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,14 +42,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
-import dev.cameleonnbss.originostoolkit.ui.ConsoleEntry
+import dev.cameleonnbss.originostoolkit.core.ConsoleRun
+import dev.cameleonnbss.originostoolkit.core.formatDuration
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -59,6 +63,9 @@ import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The in-app console.
@@ -134,8 +141,13 @@ fun ConsoleScreen(
                 OutlinedTextField(
                     value = command,
                     onValueChange = { command = it },
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("console.command"),
                     singleLine = true,
+                    // A placeholder disappears once the field has text, which
+                    // leaves TalkBack with an unnamed edit box. The label stays.
+                    label = { Text(stringResource(R.string.console_command_label)) },
                     placeholder = {
                         Text(
                             stringResource(R.string.console_placeholder),
@@ -175,6 +187,7 @@ fun ConsoleScreen(
                             command = ""
                         },
                         enabled = command.isNotBlank() && !state.busy,
+                        modifier = Modifier.testTag("console.run"),
                     ) { Text(stringResource(R.string.console_run)) }
                 }
 
@@ -211,6 +224,7 @@ fun ConsoleScreen(
         SectionGroup(
             title = stringResource(R.string.console_transcript),
             caption = stringResource(R.string.console_transcript_caption),
+            modifier = Modifier.testTag("console.history"),
         ) {
             if (state.console.isEmpty()) {
                 Column(Modifier.padding(16.dp)) {
@@ -219,7 +233,13 @@ fun ConsoleScreen(
             } else {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     state.console.forEachIndexed { index, entry ->
-                        ConsoleBlock(entry, index != state.console.lastIndex)
+                        ConsoleBlock(
+                            entry = entry,
+                            index = index,
+                            divider = index != state.console.lastIndex,
+                            canUseShell = state.shizuku.ready,
+                            onReuse = { command = it },
+                        )
                     }
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
@@ -306,9 +326,44 @@ fun ConsoleScreen(
 }
 
 @Composable
-private fun ConsoleBlock(entry: ConsoleEntry, divider: Boolean) {
-    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+private fun ConsoleBlock(
+    entry: ConsoleRun,
+    index: Int,
+    divider: Boolean,
+    canUseShell: Boolean,
+    onReuse: (String) -> Unit,
+) {
+    val time = remember(entry.atMillis) {
+        if (entry.atMillis <= 0L) {
+            ""
+        } else {
+            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(entry.atMillis))
+        }
+    }
+    // Each part is resolved before it is joined: `stringResource` is a
+    // composable call, and building the line inside a plain lambda hid that.
+    val codeLabel = stringResource(R.string.console_exit_code, entry.exitCode)
+    val durationLabel = stringResource(R.string.console_duration, formatDuration(entry.durationMs))
+    val timeLabel = if (time.isEmpty()) null else stringResource(R.string.console_time, time)
+    val status = listOfNotNull(codeLabel, durationLabel, timeLabel).joinToString(" · ")
+    val reuseLabel = stringResource(R.string.console_reuse)
+
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag("console.entry.$index")
+            .padding(vertical = 8.dp),
+    ) {
+        // Tapping the command puts it back in the field. A console history is
+        // only consultable if a past command can be run again without retyping.
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = reuseLabel) {
+                    onReuse(entry.command)
+                },
+            verticalAlignment = Alignment.Top,
+        ) {
             Text(
                 if (entry.ok) "✓" else "✗",
                 style = MaterialTheme.typography.bodySmall,
@@ -321,30 +376,68 @@ private fun ConsoleBlock(entry: ConsoleEntry, divider: Boolean) {
             )
             Spacer(Modifier.width(8.dp))
             Text(
-                entry.command,
+                // The stored command is byte-identical; only its rendering gets
+                // break opportunities, so a long token wraps instead of being
+                // cut in the middle at 2x.
+                breakableCommand(entry.command),
                 style = MaterialTheme.typography.bodySmall,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f),
             )
         }
-        if (entry.output.isNotBlank()) {
+        Spacer(Modifier.height(4.dp))
+        Text(
+            status,
+            style = MaterialTheme.typography.labelSmall,
+            color = if (entry.ok) {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            } else {
+                MaterialTheme.colorScheme.error
+            },
+            modifier = Modifier.testTag("console.entry.status.$index"),
+        )
+
+        if (entry.stdout.isNotBlank()) {
             Spacer(Modifier.height(6.dp))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .background(
-                        MaterialTheme.colorScheme.surfaceContainerHigh,
-                        RoundedCornerShape(10.dp),
-                    )
-                    .padding(10.dp),
-            ) {
-                Text(
-                    entry.output.take(4000),
-                    style = MaterialTheme.typography.bodySmall,
-                    fontFamily = FontFamily.Monospace,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            ConsoleOutput(entry.stdout)
+        }
+        if (entry.stderr.isNotBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                stringResource(R.string.console_error_label),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            ConsoleOutput(entry.stderr, error = true)
+        }
+        if (entry.stdout.isBlank() && entry.stderr.isBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                if (entry.ok) {
+                    stringResource(R.string.console_no_output)
+                } else {
+                    stringResource(R.string.console_failure_no_output, entry.exitCode)
+                },
+                style = MaterialTheme.typography.bodySmall,
+                color = if (entry.ok) {
+                    MaterialTheme.colorScheme.onSurfaceVariant
+                } else {
+                    MaterialTheme.colorScheme.error
+                },
+            )
+        }
+        // The command failed for lack of a shell user. Say so next to this
+        // result instead of prefixing every stored output with an English line.
+        if (!entry.ok && !canUseShell) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                stringResource(R.string.console_needs_shell),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.error,
+            )
         }
         if (divider) {
             Spacer(Modifier.height(10.dp))
@@ -352,6 +445,35 @@ private fun ConsoleBlock(entry: ConsoleEntry, divider: Boolean) {
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
             )
         }
+    }
+}
+
+/** One stream, in the monospace block that makes spaces and IDs readable. */
+@Composable
+private fun ConsoleOutput(text: String, error: Boolean = false) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .background(
+                if (error) {
+                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                } else {
+                    MaterialTheme.colorScheme.surfaceContainerHigh
+                },
+                RoundedCornerShape(10.dp),
+            )
+            .padding(10.dp),
+    ) {
+        Text(
+            text.take(6000),
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            color = if (error) {
+                MaterialTheme.colorScheme.onErrorContainer
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+        )
     }
 }
 

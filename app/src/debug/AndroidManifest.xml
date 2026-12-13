@@ -1,0 +1,10 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Debug builds only. Used by ThemePersistenceTest to perform a real
+             activity recreation without the app's infinite aura animation. -->
+        <activity
+            android:name=".ThemeProbeActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+    </application>
+</manifest>

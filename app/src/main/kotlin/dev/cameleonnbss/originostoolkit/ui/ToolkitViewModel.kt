@@ -11,6 +11,8 @@ import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
+import dev.cameleonnbss.originostoolkit.core.ConsoleLog
+import dev.cameleonnbss.originostoolkit.core.ConsoleRun
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.DiagnosticInput
@@ -31,6 +33,7 @@ import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuState
+import dev.cameleonnbss.originostoolkit.core.shell.ShellResult
 import dev.cameleonnbss.originostoolkit.service.FpsOverlayService
 import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
 import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
@@ -48,13 +51,6 @@ import java.util.Locale
 
 /** The command preview shown before anything runs. */
 data class PreviewState(val title: String, val commands: List<String>)
-
-/** One command run from the console, with its output. */
-data class ConsoleEntry(
-    val command: String,
-    val output: String,
-    val ok: Boolean,
-)
 
 data class ToolkitUiState(
     val catalog: Catalog,
@@ -92,8 +88,8 @@ data class ToolkitUiState(
     val helperError: String? = null,
     /** The window / transition / animator scale in use right now, when readable. */
     val animationScale: Float? = null,
-    /** Command console transcript, oldest first. */
-    val console: List<ConsoleEntry> = emptyList(),
+    /** Command console transcript, oldest first, restored from preferences. */
+    val console: List<ConsoleRun> = emptyList(),
     /** The frame rate the user pinned, or 0 when nothing is pinned. */
     val frameLockHz: Int = 0,
     /** True when the engineering surfaces (console, developer rows) are shown. */
@@ -174,6 +170,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             animationScale = AnimationScale.read(container.appContext),
             frameLockHz = container.prefs.frameLockHz,
             rootAvailable = RootCheck.isRooted(),
+            console = container.prefs.consoleHistory,
         ),
     )
     val state: StateFlow<ToolkitUiState> = _state.asStateFlow()
@@ -513,7 +510,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     /**
      * Runs one command through the same runner the tweaks use and keeps the
-     * transcript in memory.
+     * transcript, including after a restart.
      *
      * `adb shell ` is stripped because half the commands people copy out of a
      * guide start with it, and pasting one into the field should just work.
@@ -525,23 +522,37 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             .trim()
         if (command.isEmpty()) return@background
 
-        val result = container.shell.exec(command)
-        val output = result.output.ifBlank {
-            if (result.ok) "(no output)" else "(exited with code ${result.code})"
+        val started = System.nanoTime()
+        val result = runCatching { container.shell.exec(command) }.getOrElse { error ->
+            // A runner that throws still has to leave a row behind, with the
+            // real exception and a failure code, instead of an empty screen.
+            ShellResult(
+                command = command,
+                stderr = error.message ?: error::class.java.simpleName,
+                code = 127,
+            )
         }
-        val entry = ConsoleEntry(
+        val durationMs = ((System.nanoTime() - started) / 1_000_000L).coerceAtLeast(0L)
+        val entry = ConsoleRun(
             command = command,
-            output = if (!result.ok && !_state.value.shizuku.ready) {
-                container.appContext.getString(R.string.console_needs_shell) + "\n" + output
-            } else {
-                output
-            },
-            ok = result.ok,
+            stdout = result.stdout.trim(),
+            stderr = result.stderr.trim(),
+            exitCode = result.code,
+            durationMs = durationMs,
+            atMillis = System.currentTimeMillis(),
         )
-        _state.update { it.copy(console = (it.console + entry).takeLast(40)) }
+        // Compute and persist once, outside `update`: its block can run more
+        // than once under contention, and a side effect there is a bug waiting
+        // to happen. Commands are serialised anyway, so nothing is lost.
+        val history = (_state.value.console + entry).takeLast(ConsoleLog.MAX_ENTRIES)
+        container.prefs.consoleHistory = history
+        _state.update { it.copy(console = history) }
     }
 
-    fun clearConsole() = _state.update { it.copy(console = emptyList()) }
+    fun clearConsole() {
+        container.prefs.clearConsoleHistory()
+        _state.update { it.copy(console = emptyList()) }
+    }
 
     /**
      * Drops a stuck shell helper and starts a fresh one.

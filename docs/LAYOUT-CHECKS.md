@@ -203,6 +203,33 @@ on this page; the images above and below are the re-recorded set.
 
 ![Console, dark](screenshots/audit-after/dark-console.png)
 
+## 1.20.0: console, help and the look selector
+
+Three new surfaces were rendered at 320 dp / 2× font in French and inspected. The
+accessibility tests next to them query the same composables' semantics tree, not a picture.
+
+### Console: output, code and duration
+
+![Console with a successful and a failed command, in French at 320 dp / 2x](screenshots/console/console-proof-fr-320-2x.png)
+
+Both runs show `Code de retour`, `Durée` and the time. The failure keeps its stderr visible
+in an **Erreur** block; the command wraps at its underscores instead of being cut.
+
+### Help: one complete tweak entry
+
+![The wireless-debugging help entry, in French at 320 dp / 2x](screenshots/help/help-tweak-fr-320-2x.png)
+
+The entry answers the three questions in order: what it changes, the risk (with the
+localized warning), and how to return. Every catalog tweak has the same entry; `TweakHelpTest`
+checks the coverage.
+
+### Look selector: three named choices
+
+![The three looks at 320 dp / 2x, Liquid Glass selected](screenshots/themes/look-selector-fr-320-2x.png)
+
+All three names and descriptions fit at 2× font. The selected row is a checked radio
+choice; `NewScreensAccessibilityTest` checks the group, the role and the reading order.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -210,10 +237,11 @@ on this page; the images above and below are the re-recorded set.
   device.
 - Touch, scrolling, the actual theme switch and the icon alias switch were not exercised.
   The screenshot tests render the screens; they do not click them.
-- The look choice is written to `SharedPreferences` and read again in
-  `MainActivity.onCreate`. That restart was **not** performed: no device or emulator was
-  available, and layoutlib's preference editor is a stub. `ThemeChoiceTest` checks the ids
-  and the fallback, not the write to disk.
+- The look choice is written to `SharedPreferences` and read again through
+  `Appearance.read` on every launch and recreation. `ThemePersistenceTest` now performs the
+  write against a **real preferences file** and a **real activity recreation** under
+  Robolectric. A cold process start on a phone was still **not** performed: no device or
+  emulator was available.
 - Dark mode was checked on renders, not on an OLED panel. Pure-black surroundings can make
   a dark grey caption harder to read than it looks in a screenshot.
 - The **onboarding card** from the report is not a screen in this build. The dashboard
@@ -221,8 +249,10 @@ on this page; the images above and below are the re-recorded set.
 
 ## Reproduce or update
 
-The tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt` and
-`ScreenPreviewTest.kt`; the goldens are in `app/src/test/snapshots/images/`.
+The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
+`ScreenPreviewTest.kt` and `NewScreensProofTest.kt`; the goldens are in
+`app/src/test/snapshots/images/`. The persistence and TalkBack tests are
+`ThemePersistenceTest` and `NewScreensAccessibilityTest`.
 
 ```sh
 # verify (also runs in CI's testDebugUnitTest)

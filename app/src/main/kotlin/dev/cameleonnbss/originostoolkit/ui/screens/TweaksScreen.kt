@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
@@ -73,6 +74,9 @@ fun TweaksScreen(
     onOpenHelp: () -> Unit,
     initialCategory: String? = null,
     initialQuery: String = "",
+    // Every card links to its own reference entry. Defaulted so older callers
+    // (previews, restored screens) keep compiling; the app always passes it.
+    onOpenTweakHelp: (String) -> Unit = {},
 ) {
     var category by remember { mutableStateOf(initialCategory) }
     var query by remember { mutableStateOf(initialQuery) }
@@ -174,7 +178,14 @@ fun TweaksScreen(
             // reuse a composition slot when a row scrolls out and another in.
             contentType = { "tweak" },
         ) { tweak ->
-            TweakCard(tweak, state, viewModel, onOpenHelp, onDanger = { confirmDanger = it })
+            TweakCard(
+                tweak = tweak,
+                state = state,
+                viewModel = viewModel,
+                onOpenHelp = onOpenHelp,
+                onOpenTweakHelp = onOpenTweakHelp,
+                onDanger = { confirmDanger = it },
+            )
         }
 
         if (tweaks.isEmpty()) {
@@ -248,6 +259,7 @@ private fun TweakCard(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
+    onOpenTweakHelp: (String) -> Unit,
     onDanger: (Tweak) -> Unit,
 ) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
@@ -331,6 +343,16 @@ private fun TweakCard(
 
             Spacer(Modifier.height(8.dp))
             TweakBadges(tweak, runnable)
+
+            // The reference entry is one tap away from the card it describes.
+            // It stays visible when the card is collapsed: "what does this do,
+            // and how do I undo it" is exactly the question asked before the
+            // details are opened.
+            InlineLink(
+                text = stringResource(R.string.tweaks_help_link),
+                onClick = { onOpenTweakHelp(tweak.id) },
+                modifier = Modifier.testTag("tweak.help." + tweak.id),
+            )
 
             // A disabled card must say why and offer the next step without
             // making the user expand it first. The old hint lived inside the

@@ -56,4 +56,27 @@
     <string name="help_root_body">应用检查 root 只是为了报告，从不使用。没有任何功能需要 root。</string>
     <string name="help_network_note">更新检查是唯一的网络请求，只有你点击时才会发出。</string>
     <string name="help_back">返回</string>
+
+    <!-- 每个调校的帮助 -->
+    <string name="help_tweaks_title">每个调校</string>
+    <string name="help_tweaks_caption">逐个说明改动内容、风险与恢复方式。技术文字来自应用实际执行的同一目录。</string>
+    <string name="help_search_hint">按名称、摘要或标识搜索帮助</string>
+    <string name="help_count">%1$d 个调校有说明</string>
+    <string name="help_no_match">没有调校匹配“%1$s”。清除搜索可查看全部 %2$d 个。</string>
+    <string name="help_empty">目录为空，暂时没有可说明的内容。</string>
+    <string name="help_focus_badge">从该调校打开</string>
+    <string name="help_what">改动内容</string>
+    <string name="help_risk">风险</string>
+    <string name="help_risk_low">低</string>
+    <string name="help_risk_medium">中</string>
+    <string name="help_risk_high">高</string>
+    <string name="help_risk_low_note">低风险：可恢复，目前没有会让手机难以使用的情况。</string>
+    <string name="help_risk_medium_note">中风险：手机的行为会改变。请检查结果，不合适就撤销。</string>
+    <string name="help_risk_high_note">高风险：可能让手机难以使用。应用前请阅读警告。</string>
+    <string name="help_how_back">如何恢复</string>
+    <string name="help_revert_commands">恢复此前状态的命令</string>
+    <string name="help_return_derived">在首页撤销会恢复更改前读取的值。</string>
+    <string name="help_return_none">无法撤销：这是一次性操作，应用无法恢复此前状态。</string>
+    <string name="help_requires_reboot">需要重启。值已保存，Android 会在下次启动时应用。</string>
+    <string name="tweaks_help_link">帮助：改动内容、风险与恢复方式</string>
 </resources>

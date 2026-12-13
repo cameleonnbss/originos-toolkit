@@ -17,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
+import dev.cameleonnbss.originostoolkit.core.Appearance
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
@@ -41,6 +42,19 @@ class MainActivity : ComponentActivity() {
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* best effort */ }
+
+    /**
+     * The look this activity resolved from preferences before the first frame.
+     *
+     * Held rather than read inline in `setContent` so the value that actually
+     * built the UI can be inspected: a recreation must re-read the saved choice,
+     * not keep the one the dead activity had in memory.
+     */
+    internal var activeThemeStyle: ThemeStyle = ThemeStyle.ORIGIN
+        private set
+
+    internal var activeThemeMode: ThemeMode = ThemeMode.SYSTEM
+        private set
 
     /**
      * Where the in-app language choice lands. Pinning the locale here rather than
@@ -71,7 +85,12 @@ class MainActivity : ComponentActivity() {
         // icons must follow the app's own mode, not the system's: a forced-light
         // app on a dark phone was drawing white status icons on a pale aura.
         val prefs = container.prefs
-        val appDark = when (ThemeMode.fromId(prefs.themeMode)) {
+        // Resolved once per launch. A restart and an activity recreation both
+        // come through here, so both read the value that was written to disk.
+        val appearance = Appearance.read(prefs)
+        activeThemeStyle = appearance.style
+        activeThemeMode = appearance.mode
+        val appDark = when (activeThemeMode) {
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
             ThemeMode.SYSTEM ->
@@ -90,8 +109,8 @@ class MainActivity : ComponentActivity() {
             // The look is resolved once, from the preferences, and can be changed
             // in Settings → Appearance (which recreates this activity).
             ToolkitTheme(
-                style = ThemeStyle.fromId(prefs.themeStyle),
-                mode = ThemeMode.fromId(prefs.themeMode),
+                style = activeThemeStyle,
+                mode = activeThemeMode,
             ) {
                 val viewModel: ToolkitViewModel = viewModel(factory = ToolkitViewModel.Factory(container))
                 // The aura sits behind everything and the navigation surface draws

@@ -34,9 +34,21 @@ object AppRoutes {
      */
     val ARROW_ROUTES = setOf(SETTINGS, AWESOME, CONSOLE, HELP, PROFILES, EMERGENCY)
 
-    fun isTopLevel(route: String): Boolean = route in TOP_LEVEL
+    /**
+     * The help page, optionally aimed at one tweak's reference entry.
+     *
+     * A query parameter rather than a second route constant: the page is still
+     * Help, and back must return to the screen that opened it.
+     */
+    fun helpRoute(tweakId: String? = null): String =
+        if (tweakId.isNullOrBlank()) HELP else "$HELP?tweak=$tweakId"
 
-    fun showsBackArrow(route: String): Boolean = route in ARROW_ROUTES
+    /** Route without its `?arguments`, for title and back decisions. */
+    fun baseRoute(route: String): String = route.substringBefore('?')
+
+    fun isTopLevel(route: String): Boolean = baseRoute(route) in TOP_LEVEL
+
+    fun showsBackArrow(route: String): Boolean = baseRoute(route) in ARROW_ROUTES
 
     /**
      * The page back should show, or null when back should leave the app.
@@ -47,6 +59,6 @@ object AppRoutes {
      */
     fun backTarget(current: String, previous: String?): String? {
         if (previous != null && previous != current) return previous
-        return if (current in TOP_LEVEL) null else DASHBOARD
+        return if (baseRoute(current) in TOP_LEVEL) null else DASHBOARD
     }
 }

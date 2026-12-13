@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -72,8 +74,10 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.BuildConfig
@@ -100,7 +104,6 @@ import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
-import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.BrandSweep
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
@@ -476,21 +479,12 @@ private fun AppearancePane(
     val mode = ThemeMode.fromId(prefs.themeMode)
     val icon = LauncherIcon.fromId(prefs.iconStyle)
 
-    SectionGroup(
-        title = stringResource(R.string.prefs_group_look),
-        caption = stringResource(R.string.prefs_group_look_caption),
-    ) {
-        ThemeStyle.values().forEachIndexed { index, option ->
-            ThemeOptionRow(
-                style = option,
-                selected = option == style,
-                divider = index != ThemeStyle.values().lastIndex,
-                onClick = {
-                    if (option != style) AppTheme.apply(context, prefs, style = option)
-                },
-            )
-        }
-    }
+    LookSelectorSection(
+        selected = style,
+        onSelect = { option ->
+            if (option != style) AppTheme.apply(context, prefs, style = option)
+        },
+    )
 
     SectionGroup(
         title = stringResource(R.string.prefs_group_mode),
@@ -657,6 +651,38 @@ private fun AppearancePane(
     }
 }
 
+/**
+ * The three looks, exactly as Settings renders them.
+ *
+ * Extracted rather than inlined so the screenshot proof and the TalkBack order
+ * test mount the real control, not a copy of it that can drift.
+ */
+@Composable
+internal fun LookSelectorSection(
+    selected: ThemeStyle,
+    onSelect: (ThemeStyle) -> Unit,
+) {
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_look),
+        caption = stringResource(R.string.prefs_group_look_caption),
+    ) {
+        Column(
+            Modifier
+                .selectableGroup()
+                .testTag("look.picker"),
+        ) {
+            ThemeStyle.values().forEachIndexed { index, option ->
+                ThemeOptionRow(
+                    style = option,
+                    selected = option == selected,
+                    divider = index != ThemeStyle.values().lastIndex,
+                    onClick = { onSelect(option) },
+                )
+            }
+        }
+    }
+}
+
 /** One row of the look picker: a colour swatch, the name, and the promise. */
 @Composable
 private fun ThemeOptionRow(
@@ -668,7 +694,12 @@ private fun ThemeOptionRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .pressable(onClick = onClick)
+            .selectable(
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = onClick,
+            )
+            .testTag("look.option." + style.id)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
