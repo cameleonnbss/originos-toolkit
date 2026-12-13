@@ -21,8 +21,11 @@ import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
+import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
 import dev.cameleonnbss.originostoolkit.core.RestoreReport
 import dev.cameleonnbss.originostoolkit.core.RootCheck
+import dev.cameleonnbss.originostoolkit.core.SelectionReport
+import dev.cameleonnbss.originostoolkit.core.SelectionTransfer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.Suggestions
@@ -90,6 +93,8 @@ data class ToolkitUiState(
     val animationScale: Float? = null,
     /** Command console transcript, oldest first, restored from preferences. */
     val console: List<ConsoleRun> = emptyList(),
+    /** The applied/ignored/refused report shown after a selection import. */
+    val selectionReport: SelectionReport? = null,
     /** The frame rate the user pinned, or 0 when nothing is pinned. */
     val frameLockHz: Int = 0,
     /** True when the engineering surfaces (console, developer rows) are shown. */
@@ -516,11 +521,44 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * guide start with it, and pasting one into the field should just work.
      */
     fun runConsoleCommand(raw: String) = background {
+        executeConsole(raw)
+    }
+
+    /**
+     * Reconnects Shizuku, then runs the failed command again.
+     *
+     * The reconnect is bounded by the shell's own helper timeout. If Shizuku is
+     * still off, the new run records that fact and leaves the recovery panel in
+     * place; nothing blocks the main thread and nothing throws.
+     */
+    fun retryConsoleCommand(raw: String) = background {
+        refreshShizukuConnection()
+        executeConsole(raw)
+    }
+
+    /** Refreshes the binder and asks for permission when Shizuku is alive. */
+    private fun refreshShizukuConnection() {
+        ShizukuBridge.refresh()
+        val current = ShizukuBridge.state.value
+        when {
+            current.ready -> container.shellProvider.connect()
+            current.binderAlive -> ShizukuBridge.requestPermission(REQUEST_CODE)
+        }
+        _state.update { it.copy(shizuku = ShizukuBridge.state.value) }
+    }
+
+    /** Retry for a screen that is only missing Shizuku, with no command to rerun. */
+    fun retryShizuku() {
+        refreshShizukuConnection()
+        _state.update { it.copy(runnerLabel = container.shell.label) }
+    }
+
+    private fun executeConsole(raw: String) {
         val command = raw.trim()
             .removePrefix("adb shell ")
             .removePrefix("adb ")
             .trim()
-        if (command.isEmpty()) return@background
+        if (command.isEmpty()) return
 
         val started = System.nanoTime()
         val result = runCatching { container.shell.exec(command) }.getOrElse { error ->
@@ -553,6 +591,33 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         container.prefs.clearConsoleHistory()
         _state.update { it.copy(console = emptyList()) }
     }
+
+    // -- selection files ---------------------------------------------------
+
+    /**
+     * Applies the ids from an imported selection and reports every one.
+     *
+     * Unlike a catalog profile, a selection is expected to match the exporting
+     * phone. Missing access and failed writes are kept as refusals, not hidden
+     * in one snackbar.
+     */
+    fun importSelection(ids: List<String>) = exclusive {
+        val report = SelectionTransfer.apply(
+            profile = ProfileFileCodec.selection(ids),
+            catalog = container.catalog,
+            canRun = { container.engine.canRun(it) },
+            isApplied = { container.engine.isApplied(it) },
+            run = { container.engine.apply(it) },
+        )
+        report.refused.forEach { item ->
+            container.failureStore.record(item.id, item.detail ?: item.note?.name.orEmpty())
+        }
+        _state.update { it.copy(selectionReport = report) }
+        refreshJournal()
+        readIntoState()
+    }
+
+    fun dismissSelectionReport() = _state.update { it.copy(selectionReport = null) }
 
     /**
      * Drops a stuck shell helper and starts a fresh one.

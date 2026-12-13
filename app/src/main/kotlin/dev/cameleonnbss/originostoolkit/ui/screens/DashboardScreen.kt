@@ -107,7 +107,11 @@ fun DashboardScreen(
         // The one sentence that explains why half of the catalogue is grey when
         // Shizuku is off, with the button that opens it. It sits above the
         // advice and the device table so it cannot be missed.
-        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        ShizukuEmptyState(
+            state = state,
+            onRetry = { viewModel.retryShizuku() },
+            onOpenHelp = onOpenHelp,
+        )
 
         // OriginOS's home screen is a grid of atomic components, and its quick
         // panel is the row of tiles people reach for. The same four doors sit

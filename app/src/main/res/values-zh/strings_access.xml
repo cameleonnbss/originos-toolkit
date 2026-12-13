@@ -29,8 +29,15 @@
     <string name="shizuku_empty_body">此页面的系统操作需要 Shizuku。其他功能仍可使用，但在 Shizuku 运行前，这些操作只能读取。</string>
     <string name="shizuku_empty_permission_body">Shizuku 正在运行，但尚未授权此应用。请打开 Shizuku 并允许 OriginOS Toolkit。</string>
     <string name="shizuku_empty_steps">1. 打开 Shizuku。\n2. 通过无线调试启动。\n3. 返回并允许此应用。</string>
-    <string name="shizuku_empty_open">打开 Shizuku</string>
     <string name="shizuku_empty_help">查看步骤</string>
+    <string name="shizuku_recovery_retry">重试</string>
+    <string name="shizuku_recovery_open_settings">打开 Shizuku 设置</string>
+    <string name="shizuku_recovery_not_running_title">Shizuku 未运行</string>
+    <string name="shizuku_recovery_not_running_body">请通过无线调试启动 Shizuku，然后点按“重试”。命令未发送。</string>
+    <string name="shizuku_recovery_lost_title">与 Shizuku 的连接已断开</string>
+    <string name="shizuku_recovery_lost_body">命令运行时 Shizuku 重启了。点按“重试”重新连接并再次运行命令。</string>
+    <string name="shizuku_recovery_refused_title">Shizuku 拒绝了命令</string>
+    <string name="shizuku_recovery_refused_body">此应用已没有 Shizuku 权限。请打开 Shizuku 设置并允许 OriginOS Toolkit，然后点按“重试”。</string>
 
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">如何启用 Shizuku</string>

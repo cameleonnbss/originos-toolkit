@@ -18,7 +18,7 @@ inferred from the Android source.
 | ROM | Status |
 | --- | --- |
 | OriginOS 6 (Android 16) | Expected to work as `originos6`; the generic Android tweaks are the same as 5 |
-| OriginOS 5 (Android 15) | Primary target — 36 of 39 tweaks are marked verified against this generation |
+| OriginOS 5 (Android 15) | Primary target — 36 of 42 tweaks are marked verified against this generation |
 | OriginOS 4 (Android 14) | Supported |
 | OriginOS 3 (Android 13) | Supported for most tweaks; `disable-window-blurs` and `max-cached-processes` need Android 13+ |
 | OriginOS 2 (Android 12) | Supported for the generic tweaks; some display entries are 13+ |

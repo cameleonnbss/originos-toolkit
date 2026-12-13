@@ -32,5 +32,26 @@
     <string name="profiles_read_failed">Le fichier n’a pas pu être lu.</string>
     <string name="profiles_write_failed">Le fichier n’a pas pu être écrit.</string>
     <string name="profiles_entry_title">Fichiers de profil (JSON)</string>
-    <string name="profiles_entry_desc">Exporter un profil, ou en importer un et voir ce qui est ignoré.</string>
+    <string name="profiles_entry_desc">Exportez un profil ou la sélection actuelle, puis importez-le et voyez ce qui est ignoré.</string>
+    <string name="profiles_section_selection">Sélection actuelle</string>
+    <string name="profiles_selection_caption">Les réglages appliqués sur ce téléphone, sans aucune valeur de l’appareil.</string>
+    <string name="profiles_selection_title">Exporter la sélection actuelle</string>
+    <string name="profiles_selection_meta">%1$d réglage(s) appliqué(s) seront écrits.</string>
+    <string name="profiles_selection_empty">Appliquez au moins un réglage d’abord.</string>
+    <string name="profiles_selection_export_title">Exporter la sélection actuelle</string>
+    <string name="profiles_selection_export_note">Une sélection, c’est le journal : tous les réglages appliqués maintenant. Importez-la sur un autre état pour retrouver exactement le même ensemble.</string>
+    <string name="profiles_selection_import_title">Importer la sélection actuelle</string>
+    <string name="profiles_selection_import_note">C’est une sélection. Le rapport après application indique ce qui a été appliqué, ignoré et refusé.</string>
+    <string name="profiles_selection_import_apply">Importer la sélection</string>
+    <string name="profiles_report_title">Rapport d’import de la sélection</string>
+    <string name="profiles_report_summary">%1$d appliqué(s) · %2$d ignoré(s) · %3$d refusé(s)</string>
+    <string name="profiles_report_applied">Appliqués (%1$d)</string>
+    <string name="profiles_report_ignored">Ignorés (%1$d)</string>
+    <string name="profiles_report_refused">Refusés (%1$d)</string>
+    <string name="profiles_report_note_already">déjà appliqué</string>
+    <string name="profiles_report_note_unknown">absent de ce catalogue</string>
+    <string name="profiles_report_note_access">demande un accès que ce téléphone n’a pas</string>
+    <string name="profiles_report_note_skipped">le moteur l’a ignoré</string>
+    <string name="profiles_report_note_failed">la commande a échoué</string>
+    <string name="profiles_report_close">Fermer</string>
 </resources>

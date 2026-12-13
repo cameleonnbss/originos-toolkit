@@ -32,5 +32,26 @@
     <string name="profiles_read_failed">无法读取文件。</string>
     <string name="profiles_write_failed">无法写入文件。</string>
     <string name="profiles_entry_title">配置文件（JSON）</string>
-    <string name="profiles_entry_desc">导出配置，或导入并查看哪些项目被忽略。</string>
+    <string name="profiles_entry_desc">导出配置或当前选择，然后导入并查看哪些项目被忽略。</string>
+    <string name="profiles_section_selection">当前选择</string>
+    <string name="profiles_selection_caption">本机已应用的调校项，不包含设备数值。</string>
+    <string name="profiles_selection_title">导出当前选择</string>
+    <string name="profiles_selection_meta">将写入 %1$d 个已应用的调校项。</string>
+    <string name="profiles_selection_empty">请先应用至少一个调校项。</string>
+    <string name="profiles_selection_export_title">导出当前选择</string>
+    <string name="profiles_selection_export_note">选择就是日志：当前已应用的全部调校项。在其他状态导入即可恢复同一组选择。</string>
+    <string name="profiles_selection_import_title">导入当前选择</string>
+    <string name="profiles_selection_import_note">这是一个选择文件。应用后的报告会说明已应用、已忽略和已拒绝的项目。</string>
+    <string name="profiles_selection_import_apply">导入选择</string>
+    <string name="profiles_report_title">选择导入报告</string>
+    <string name="profiles_report_summary">已应用 %1$d · 已忽略 %2$d · 已拒绝 %3$d</string>
+    <string name="profiles_report_applied">已应用（%1$d）</string>
+    <string name="profiles_report_ignored">已忽略（%1$d）</string>
+    <string name="profiles_report_refused">已拒绝（%1$d）</string>
+    <string name="profiles_report_note_already">已经应用</string>
+    <string name="profiles_report_note_unknown">不在当前目录中</string>
+    <string name="profiles_report_note_access">需要本机没有的权限</string>
+    <string name="profiles_report_note_skipped">引擎已跳过</string>
+    <string name="profiles_report_note_failed">命令失败</string>
+    <string name="profiles_report_close">关闭</string>
 </resources>

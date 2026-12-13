@@ -102,7 +102,11 @@ fun DebloatScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        ShizukuEmptyState(
+            state = state,
+            onRetry = { viewModel.retryShizuku() },
+            onOpenHelp = onOpenHelp,
+        )
 
         SectionGroup(
             title = stringResource(R.string.debloat_section_packages),

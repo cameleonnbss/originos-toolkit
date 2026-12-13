@@ -17,7 +17,7 @@ Settings app changes. Your device still reports as unmodified.
 
 Same problem, different approach. Those apps force the refresh rate globally; this one gives
 you a **per-app** choice with automatic restore, and wraps the whole thing in a catalog where
-every entry declares how it is undone. The 144 Hz unlock is one tweak of 39. Credit where it
+every entry declares how it is undone. The 144 Hz unlock is one tweak of 42. Credit where it
 is due: [VivoIQOO144FPSUnlocker](https://github.com/ewfawfasdf/VivoIQOO144FPSUnlocker) showed
 the community that the whitelist is reachable without root.
 

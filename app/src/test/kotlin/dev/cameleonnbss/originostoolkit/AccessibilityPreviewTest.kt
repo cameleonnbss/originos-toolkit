@@ -66,17 +66,17 @@ class AccessibilityPreviewTest {
 
     @Test
     fun emptyStateOrigin() = shot("shizuku-empty-origin-2x", ThemeStyle.ORIGIN) {
-        ShizukuEmptyState(state = state(), onOpenHelp = {}, modifier = Modifier.padding(16.dp))
+        ShizukuEmptyState(state = state(), onRetry = {}, onOpenHelp = {}, modifier = Modifier.padding(16.dp))
     }
 
     @Test
     fun emptyStateExpressive() = shot("shizuku-empty-expressive-2x", ThemeStyle.EXPRESSIVE) {
-        ShizukuEmptyState(state = state(), onOpenHelp = {}, modifier = Modifier.padding(16.dp))
+        ShizukuEmptyState(state = state(), onRetry = {}, onOpenHelp = {}, modifier = Modifier.padding(16.dp))
     }
 
     @Test
     fun emptyStateGlass() = shot("shizuku-empty-glass-2x", ThemeStyle.GLASS) {
-        ShizukuEmptyState(state = state(), onOpenHelp = {}, modifier = Modifier.padding(16.dp))
+        ShizukuEmptyState(state = state(), onRetry = {}, onOpenHelp = {}, modifier = Modifier.padding(16.dp))
     }
 
     @Test

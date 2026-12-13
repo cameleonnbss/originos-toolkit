@@ -123,7 +123,11 @@ fun TweaksScreen(
         // The list still shows every tweak; this says why the shell ones are
         // disabled and gives the only next step that matters.
         item {
-            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+            ShizukuEmptyState(
+                state = state,
+                onRetry = { viewModel.retryShizuku() },
+                onOpenHelp = onOpenHelp,
+            )
         }
 
         // Search first: the field is the fastest way through the catalog, so it

@@ -96,7 +96,11 @@ fun RefreshScreen(
         // settings grant alone is enough here, so Shizuku being off is not a
         // blocker when that grant is present.
         if (!state.canWrite) {
-            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+            ShizukuEmptyState(
+                state = state,
+                onRetry = { viewModel.retryShizuku() },
+                onOpenHelp = onOpenHelp,
+            )
         }
 
         // The one number worth reading from across the room.

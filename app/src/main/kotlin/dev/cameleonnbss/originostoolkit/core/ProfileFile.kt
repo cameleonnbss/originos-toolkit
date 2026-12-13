@@ -12,6 +12,9 @@ enum class ProfileSkipReason {
     NEEDS_ACCESS,
 }
 
+/** A catalog profile, or the list of tweaks currently applied on this phone. */
+enum class ProfileKind { PROFILE, SELECTION }
+
 data class ProfileSkip(
     val id: String,
     val name: String,
@@ -31,6 +34,7 @@ data class ProfileFile(
     val profileId: String,
     val tweakIds: List<String>,
     val skipped: List<ProfileSkip> = emptyList(),
+    val kind: ProfileKind = ProfileKind.PROFILE,
 )
 
 /** What an imported file would do on this phone, before anything is applied. */
@@ -38,6 +42,7 @@ data class ProfileImport(
     val name: String,
     val accepted: List<Tweak>,
     val skipped: List<ProfileSkip>,
+    val kind: ProfileKind = ProfileKind.PROFILE,
 )
 
 /**
@@ -77,6 +82,7 @@ object ProfileFileCodec {
         root.put("version", CURRENT_VERSION)
         root.put("name", profile.name)
         root.put("profileId", profile.profileId)
+        root.put("kind", profile.kind.name.lowercase())
         root.put("tweaks", JSONArray(profile.tweakIds))
         val skipped = JSONArray()
         profile.skipped.forEach { entry ->
@@ -101,6 +107,9 @@ object ProfileFileCodec {
             .filter { it.isNotBlank() }
             .distinct()
         if (ids.isEmpty()) return Result.Failed(Reason.NO_TWEAKS)
+        val kind = runCatching {
+            ProfileKind.valueOf(root.optString("kind", "profile").uppercase())
+        }.getOrDefault(ProfileKind.PROFILE)
         val skipped = root.optJSONArray("skipped")?.let { array ->
             List(array.length()) { index ->
                 val entry = array.optJSONObject(index) ?: return@List null
@@ -117,9 +126,18 @@ object ProfileFileCodec {
                 profileId = root.optString("profileId").ifBlank { "imported" },
                 tweakIds = ids,
                 skipped = skipped,
+                kind = kind,
             ),
         )
     }
+
+    /** The current applied selection, portable and independent of this phone. */
+    fun selection(tweakIds: List<String>): ProfileFile = ProfileFile(
+        name = "Current selection",
+        profileId = "current-selection",
+        tweakIds = tweakIds.distinct(),
+        kind = ProfileKind.SELECTION,
+    )
 
     fun resolve(
         profile: ProfileFile,
@@ -136,6 +154,6 @@ object ProfileFileCodec {
                 else -> accepted[tweak.id] = tweak
             }
         }
-        return ProfileImport(profile.name, accepted.values.toList(), skipped)
+        return ProfileImport(profile.name, accepted.values.toList(), skipped, profile.kind)
     }
 }

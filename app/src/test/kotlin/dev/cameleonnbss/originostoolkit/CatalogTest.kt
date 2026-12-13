@@ -2,6 +2,7 @@ package dev.cameleonnbss.originostoolkit
 
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.CatalogParser
+import dev.cameleonnbss.originostoolkit.core.model.Requirement
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -154,6 +155,26 @@ class CatalogTest {
             section.entries.forEach { entry ->
                 assertTrue(entry.name, entry.url.startsWith("https://"))
             }
+        }
+    }
+
+    @Test
+    fun `the three 1_21 tweaks are settings-only and reversible`() {
+        mapOf(
+            "show-touches" to "show_touches",
+            "show-battery-percentage" to "status_bar_show_battery_percent",
+            "clock-24-hour" to "time_12_24",
+        ).forEach { (id, key) ->
+            val tweak = requireNotNull(catalog.tweak(id)) { "$id is missing" }
+            assertEquals("$id must not need Shizuku", Requirement.SETTINGS, tweak.requires)
+            assertTrue("$id must be reversible", tweak.reversible)
+            assertFalse("$id must be marked unverified until tested on a phone", tweak.verified)
+            assertTrue(
+                "$id must write system/$key",
+                tweak.actions.any {
+                    it.op == "settings_put" && it.namespace == "system" && it.settingKey == key
+                },
+            )
         }
     }
 

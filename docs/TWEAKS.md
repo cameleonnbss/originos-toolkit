@@ -2,7 +2,7 @@
 
 # Tweak reference
 
-Every tweak shipped in [`catalog/tweaks.json`](../catalog/tweaks.json) (catalog v1, updated 2026-09-16).
+Every tweak shipped in [`catalog/tweaks.json`](../catalog/tweaks.json) (catalog v1, updated 2026-12-13).
 
 Each entry lists the exact commands it runs, what it needs, and how it is undone.
 Nothing here requires root.
@@ -11,16 +11,19 @@ Nothing here requires root.
 
 ## Works without Shizuku
 
-**8 of 39 tweaks never need the shell user.** They only touch the `system` namespace, which an ordinary app may write once you grant *Settings → Apps → Special access → Modify system settings*. That grant is a single toggle, so these work with no Shizuku, no root and no computer — this is the path to take if you would rather not install Shizuku at all.
+**11 of 42 tweaks never need the shell user.** They only touch the `system` namespace, which an ordinary app may write once you grant *Settings → Apps → Special access → Modify system settings*. That grant is a single toggle, so these work with no Shizuku, no root and no computer — this is the path to take if you would rather not install Shizuku at all.
 
 - `force-max-refresh-rate` — Pins Android's peak and minimum refresh rate to the panel maximum, so every app — not just the whitelisted ones — runs at 120/144/165 Hz.
 - `refresh-rate-overlay` — Enables the developer overlay that displays the current refresh rate in the corner of the screen — the honest way to check whether a tweak actually worked.
+- `show-battery-percentage` — Shows the exact battery percentage next to the battery icon in the status bar.
+- `clock-24-hour` — Switches the status-bar and lock-screen clocks from AM/PM to 24-hour time.
 - `lock-rotation-portrait` — Disables the accelerometer auto-rotate and pins the display portrait. Great for reading in bed.
 - `font-scale-compact` — Shrinks text 15 % to fit more rows of content on screen.
 - `screen-timeout-30s` — Shortens the display timeout to 30 seconds.
 - `disable-adaptive-brightness` — Stops the ambient-light-driven brightness hunting that keeps waking the sensor hub.
 - `disable-touch-sounds` — Kills key-click, touch and screen-lock audio feedback.
 - `disable-haptics` — Turns off UI vibration feedback. On iQOO's oversized linear motors this is a noticeable battery and comfort change.
+- `show-touches` — Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.
 
 ## Index
 
@@ -28,6 +31,8 @@ Nothing here requires root.
 | --- | --- | --- | --- | --- | --- |
 | [`force-max-refresh-rate`](#force-max-refresh-rate) | Display & Refresh rate | 🟢 low | settings | yes | automatic |
 | [`refresh-rate-overlay`](#refresh-rate-overlay) | Display & Refresh rate | 🟢 low | settings | yes | automatic |
+| [`show-battery-percentage`](#show-battery-percentage) | Display & Refresh rate | 🟢 low | settings | **no** | automatic |
+| [`clock-24-hour`](#clock-24-hour) | Display & Refresh rate | 🟢 low | settings | **no** | automatic |
 | [`dark-mode-always`](#dark-mode-always) | Display & Refresh rate | 🟢 low | shizuku | yes | explicit |
 | [`animation-speed-fast`](#animation-speed-fast) | Display & Refresh rate | 🟢 low | shizuku | yes | automatic |
 | [`animation-speed-off`](#animation-speed-off) | Display & Refresh rate | 🟡 medium | shizuku | yes | automatic |
@@ -56,6 +61,7 @@ Nothing here requires root.
 | [`confirm-immersive-mode`](#confirm-immersive-mode) | Navigation, Audio & Haptics | 🟢 low | shizuku | yes | automatic |
 | [`disable-touch-sounds`](#disable-touch-sounds) | Navigation, Audio & Haptics | 🟢 low | settings | yes | automatic |
 | [`disable-haptics`](#disable-haptics) | Navigation, Audio & Haptics | 🟢 low | settings | yes | automatic |
+| [`show-touches`](#show-touches) | System & Developer | 🟢 low | settings | **no** | automatic |
 | [`enable-developer-options`](#enable-developer-options) | System & Developer | 🟢 low | shizuku | yes | automatic |
 | [`enable-wireless-debugging`](#enable-wireless-debugging) | System & Developer | 🟡 medium | shizuku | yes | automatic |
 | [`stay-awake-charging`](#stay-awake-charging) | System & Developer | 🟢 low | shizuku | yes | automatic |
@@ -116,6 +122,44 @@ Toggles the same flag the hidden Developer options switch uses. Handy to prove t
 
 - _read first:_ `adb shell settings get system show_refresh_rate`
 - `adb shell settings put system show_refresh_rate 1`
+
+**Revert:** the previous value is captured before the change and restored by `originos-toolkit revert` (or *Revert* in the app).
+
+<sub>inverse=settings_put</sub>
+
+---
+
+### show-battery-percentage
+
+**Show battery percentage** — 🟢 low risk · needs `settings` *(no Shizuku)* · **community-submitted, unverified**
+
+Shows the exact battery percentage next to the battery icon in the status bar.
+
+Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, so it works without Shizuku. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.
+
+**OriginOS compatibility:** `originos2`, `originos3`, `originos4`, `originos5`, `originos6`, `funtouch13`, `funtouch14`, `funtouch15`
+
+- _read first:_ `adb shell settings get system status_bar_show_battery_percent`
+- `adb shell settings put system status_bar_show_battery_percent 1`
+
+**Revert:** the previous value is captured before the change and restored by `originos-toolkit revert` (or *Revert* in the app).
+
+<sub>inverse=settings_put</sub>
+
+---
+
+### clock-24-hour
+
+**Use a 24-hour clock** — 🟢 low risk · needs `settings` *(no Shizuku)* · **community-submitted, unverified**
+
+Switches the status-bar and lock-screen clocks from AM/PM to 24-hour time.
+
+Writes `time_12_24=24` in the `system` namespace. Apps that format their own timestamps can keep their own preference. This does not change the time zone or the clock's accuracy. Revert restores the previous format.
+
+**OriginOS compatibility:** `originos2`, `originos3`, `originos4`, `originos5`, `originos6`, `funtouch13`, `funtouch14`, `funtouch15`
+
+- _read first:_ `adb shell settings get system time_12_24`
+- `adb shell settings put system time_12_24 24`
 
 **Revert:** the previous value is captured before the change and restored by `originos-toolkit revert` (or *Revert* in the app).
 
@@ -670,6 +714,25 @@ Only affects system UI feedback and Android's own haptics API; in-game vibration
 
 - _read first:_ `adb shell settings get system haptic_feedback_enabled`
 - `adb shell settings put system haptic_feedback_enabled 0`
+
+**Revert:** the previous value is captured before the change and restored by `originos-toolkit revert` (or *Revert* in the app).
+
+<sub>inverse=settings_put</sub>
+
+---
+
+### show-touches
+
+**Show taps and swipes** — 🟢 low risk · needs `settings` *(no Shizuku)* · **community-submitted, unverified**
+
+Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.
+
+Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.
+
+**OriginOS compatibility:** `originos2`, `originos3`, `originos4`, `originos5`, `originos6`, `funtouch13`, `funtouch14`, `funtouch15`
+
+- _read first:_ `adb shell settings get system show_touches`
+- `adb shell settings put system show_touches 1`
 
 **Revert:** the previous value is captured before the change and restored by `originos-toolkit revert` (or *Revert* in the app).
 

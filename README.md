@@ -39,7 +39,7 @@ Three things make it more than a wrapper around `settings put`:
 
 1. **Nothing is written before its previous value is read and stored.** Reverting restores
    the exact state — including "this key did not exist before".
-2. **The catalog is data, not code.** 39 tweaks, 6 profiles and 35 curated tools live in
+2. **The catalog is data, not code.** 42 tweaks, 6 profiles and 35 curated tools live in
    [`catalog/*.json`](catalog/), shared verbatim by the Android app and the CLI, and linted
    in CI. A tweak without a documented inverse fails the build.
 3. **There is no telemetry.** The app has one network permission, `INTERNET`, and one call
@@ -62,7 +62,7 @@ whichever device you have. With the screen off the watcher rests and gives your 
 back, so the lock screen never inherits a rate picked for a game; opening the app restarts
 the watcher if Android stopped it.
 
-### 39 reversible tweaks across 8 categories
+### 42 reversible tweaks across 8 categories
 | Category | What is in it |
 | --- | --- |
 | **Display & refresh rate** | Force max refresh rate, refresh-rate overlay, dark mode, animation speed, rotation lock, font scale, density |
@@ -231,7 +231,7 @@ a shape drawable, never a path, so its corner is circular where the app's is G2)
 
 ### Works without Shizuku
 
-8 of the 39 tweaks never need the `shell` user. They write the `system` settings namespace,
+11 of the 42 tweaks never need the `shell` user. They write the `system` settings namespace,
 which an ordinary app may write as soon as you grant *modify system settings* — one switch in
 Android Settings, nothing else to install:
 *Force maximum refresh rate*, *Refresh-rate overlay*, *Lock rotation*, *Font scale*,
@@ -303,7 +303,7 @@ the same shell.
 1. Grab the APK from [Releases](https://github.com/cameleonnbss/originos-toolkit/releases)
    (`originos-toolkit-*-release.apk` is signed and installs directly).
 2. On **Home → Access**, tap **Grant modify system settings**. That is the whole setup for the
-   8 Shizuku-free tweaks, including forcing the maximum refresh rate.
+   11 Shizuku-free tweaks, including forcing the maximum refresh rate.
 3. Optional, for everything else: install and start [Shizuku](https://github.com/RikkaApps/Shizuku),
    then grant this app the Shizuku permission.
 4. Open the **Tweaks** tab, hit **Commands** on anything you are unsure about, then **Apply**.
@@ -311,9 +311,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.19.0
+### Updating from 1.15.0 through 1.20.0
 
-1.20.0 installs over the earlier builds. Android accepts the update because every APK
+1.21.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -325,11 +325,14 @@ carries the same signing key and the version code goes up:
 | 1.18.0 | 31 | 1.18.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.19.0 | 32 | 1.19.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.20.0 | 33 | 1.20.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.21.0 | 34 | 1.21.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
-package manager will replace the old app instead of refusing the install. Settings and the
-tweak journal are kept.
+package manager will replace the old app instead of refusing the install. Keeping the app's
+settings, console history and look across that replacement is expected from Android's normal
+upgrade behaviour, but it was **not tested on a phone** in this release. Export a backup in
+Settings → About before updating if the data matters.
 
 On a phone, follow **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French): eight steps, each
 with the expected result.
@@ -342,7 +345,7 @@ old app first, because that deletes its data.
 ```console
 $ pip install -e cli/          # or run it with PYTHONPATH=cli python -m originos_toolkit
 $ originos-toolkit doctor      # checks adb, device, Shizuku, shell access
-$ originos-toolkit catalog --no-shizuku   # what works without Shizuku: 8 of 39
+$ originos-toolkit catalog --no-shizuku   # what works without Shizuku: 11 of 42
 $ originos-toolkit apply force-max-refresh-rate --dry-run
 $ originos-toolkit apply gaming-max
 $ originos-toolkit revert --all

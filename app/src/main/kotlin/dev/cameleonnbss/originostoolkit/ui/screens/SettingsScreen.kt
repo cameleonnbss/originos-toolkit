@@ -175,6 +175,7 @@ fun SettingsScreen(
                 prefs = prefs,
                 onOpen = { pane = it },
                 onNavigate = onNavigate,
+                onRetryShizuku = { viewModel.retryShizuku() },
             )
 
             Pane.APPEARANCE -> AppearancePane(
@@ -310,6 +311,7 @@ private fun SettingsIndex(
     prefs: Prefs,
     onOpen: (Pane) -> Unit,
     onNavigate: (String) -> Unit,
+    onRetryShizuku: () -> Unit,
 ) {
     val context = LocalContext.current
     val currentStyle = ThemeStyle.fromId(prefs.themeStyle)
@@ -317,7 +319,11 @@ private fun SettingsIndex(
     // opened on a theme picker and only mentioned access two rows down; a user
     // without Shizuku had to scroll to find out why half the app refused.
     CapabilityCard(state = state, onOpenHelp = { onNavigate("help") })
-    ShizukuEmptyState(state = state, onOpenHelp = { onNavigate("help") })
+    ShizukuEmptyState(
+        state = state,
+        onRetry = onRetryShizuku,
+        onOpenHelp = { onNavigate("help") },
+    )
 
     // The three looks, at the top of Settings rather than one screen deeper.
     // A vertical preview row still explains each one under Appearance; this is

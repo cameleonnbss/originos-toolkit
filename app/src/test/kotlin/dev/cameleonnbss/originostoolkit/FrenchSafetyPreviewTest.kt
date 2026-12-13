@@ -67,6 +67,7 @@ class FrenchSafetyPreviewTest {
                 Box(Modifier.fillMaxSize().background(Color(0xFFEDF0F4))) {
                     ShizukuEmptyState(
                         state = state(),
+                        onRetry = {},
                         onOpenHelp = {},
                         modifier = Modifier.padding(16.dp),
                     )

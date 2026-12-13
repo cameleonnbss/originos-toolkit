@@ -29,8 +29,15 @@
     <string name="shizuku_empty_body">Cette page a besoin de Shizuku pour ses actions système. Le reste marche encore, mais ces actions restent en lecture seule tant qu’il ne tourne pas.</string>
     <string name="shizuku_empty_permission_body">Shizuku tourne, mais cette appli n’est pas encore autorisée. Ouvrez Shizuku et autorisez OriginOS Toolkit.</string>
     <string name="shizuku_empty_steps">1. Ouvrez Shizuku.\n2. Démarrez-le avec le débogage sans fil.\n3. Revenez et autorisez cette appli.</string>
-    <string name="shizuku_empty_open">Ouvrir Shizuku</string>
     <string name="shizuku_empty_help">Voir les étapes</string>
+    <string name="shizuku_recovery_retry">Réessayer</string>
+    <string name="shizuku_recovery_open_settings">Ouvrir les réglages Shizuku</string>
+    <string name="shizuku_recovery_not_running_title">Shizuku n’est pas lancé</string>
+    <string name="shizuku_recovery_not_running_body">Lancez Shizuku avec le débogage sans fil, puis appuyez sur Réessayer. La commande n’a pas été envoyée.</string>
+    <string name="shizuku_recovery_lost_title">La connexion à Shizuku a été perdue</string>
+    <string name="shizuku_recovery_lost_body">Shizuku a redémarré pendant la commande. Appuyez sur Réessayer pour vous reconnecter et relancer la commande.</string>
+    <string name="shizuku_recovery_refused_title">Shizuku a refusé la commande</string>
+    <string name="shizuku_recovery_refused_body">Cette appli n’a plus l’autorisation Shizuku. Ouvrez les réglages Shizuku pour autoriser OriginOS Toolkit, puis appuyez sur Réessayer.</string>
 
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">Comment activer Shizuku</string>

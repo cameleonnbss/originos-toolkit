@@ -230,6 +230,23 @@ checks the coverage.
 All three names and descriptions fit at 2× font. The selected row is a checked radio
 choice; `NewScreensAccessibilityTest` checks the group, the role and the reading order.
 
+## 1.21.0: Shizuku recovery, selection report and three more help entries
+
+The Shizuku panel gained **Réessayer** and **Ouvrir les réglages Shizuku** next to
+**Voir les étapes**. Three buttons must wrap instead of squeezing their labels, so the panel
+uses a `FlowRow`; at 320 dp / 2× font each action gets its own line. The same two recovery
+buttons sit on a failed console run, with the command kept above them.
+
+The Profiles page gained a **Sélection actuelle** card, an export dialog and a post-import
+report with three sections: applied, ignored and refused. Each line is one name plus one
+reason; the raw engine error appears under a failed write. The report uses the same
+vertical-scrolling dialog as the existing profile report, so a long selection stays usable
+at 2× font.
+
+The three new tweaks (`show-touches`, `show-battery-percentage`, `clock-24-hour`) have no
+new controls of their own: they appear in Tweaks and each has a Help entry from the same
+generated model. `TweakHelpTest` now covers all 42 sections.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,
@@ -242,6 +259,13 @@ choice; `NewScreensAccessibilityTest` checks the group, the role and the reading
   write against a **real preferences file** and a **real activity recreation** under
   Robolectric. A cold process start on a phone was still **not** performed: no device or
   emulator was available.
+- **Installing 1.21.0 over 1.20.0 was not performed.** The package name and signing key are
+  unchanged and the version code rises to 34, but keeping the settings, console history
+  and look through a real package-manager upgrade needs a phone. Do not read the upgrade
+  table in the README as a device test.
+- **The three new tweaks were not applied to an OriginOS phone.** Their commands are
+  settings-only and reversible by the journal, but the catalog marks them unverified so
+  the claim stays honest.
 - Dark mode was checked on renders, not on an OLED panel. Pure-black surroundings can make
   a dark grey caption harder to read than it looks in a screenshot.
 - The **onboarding card** from the report is not a screen in this build. The dashboard
@@ -250,7 +274,8 @@ choice; `NewScreensAccessibilityTest` checks the group, the role and the reading
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
-`ScreenPreviewTest.kt` and `NewScreensProofTest.kt`; the goldens are in
+`ScreenPreviewTest.kt` and `NewScreensProofTest.kt`; the Shizuku recovery and selection
+report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
 `ThemePersistenceTest` and `NewScreensAccessibilityTest`.
 

@@ -8,6 +8,49 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.21.0] — 2026-12-13
+
+Shizuku failures now have a way forward, the applied selection travels as a JSON file,
+and three settings-only tweaks join the catalog.
+
+### Added
+
+- **Three Shizuku recovery states on screen.** A stopped Shizuku, a connection lost while a
+  command runs, and a refused command each get a plain explanation plus **Réessayer** and
+  **Ouvrir les réglages Shizuku**. The empty state now offers Retry on every dependent
+  screen. A lost command is retried from its own panel, after a bounded reconnect attempt;
+  a refused one asks for the permission again. No path blocks the main thread or throws.
+- **Recovery tests for all three cases.** `ShizukuRecoveryTest` mounts the real console in
+  Robolectric, checks the localized title and body, and verifies that Retry calls the
+  view-model action for that state. The detector is also tested with the real runner text.
+- **Selection export and import.** The current journal is written as a small JSON file with
+  `kind: "selection"` and tweak ids only. Importing it applies the same set on a different
+  state, and a post-apply report separates **applied**, **ignored** and **refused** with the
+  real engine error for a refusal. The pre-flight dialog still shows what is blocked here.
+- **A real-file round-trip test.** `SelectionTransferTest` writes and reads the file, applies
+  the selection on a second state with opposite values, and asserts the journal ids and
+  the resulting settings are identical. Another test checks the three report buckets.
+- **Three new low-risk tweaks, all without Shizuku:** show taps and swipes
+  (`show_touches`), show the battery percentage (`status_bar_show_battery_percent`) and use
+  a 24-hour clock (`time_12_24`). Each has a Help section, an automatic journal inverse,
+  and a catalog test that keeps it settings-only, reversible and honestly unverified.
+- Catalog now has 42 tweaks; 11 of them need no Shizuku.
+
+### Changed
+
+- Version `1.21.0`, version code 34.
+- The generic release notes and README now say 11 of 42 Shizuku-free tweaks, and the
+  update table includes 1.21.0.
+
+### Verified
+
+- 324 JVM tests, 0 failure; `lintDebug` (0 errors) and the release build are green.
+- **Not verified on a device:** TalkBack speech, the Android 200 % font setting, a real
+  process kill, Shizuku's actual binder and permission dialog, and installing 1.21.0 over
+  1.20.0. The upgrade keeps the package and signing key and raises the version code, but
+  data retention across the install is an Android behaviour, not something this build can
+  prove without a phone. Export a backup before updating.
+
 ## [1.20.0] — 2026-12-13
 
 The console tells you what happened, Help answers for every tweak, and the look you

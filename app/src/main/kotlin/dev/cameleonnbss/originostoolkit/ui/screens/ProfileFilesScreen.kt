@@ -32,8 +32,13 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.ProfileFile
 import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
 import dev.cameleonnbss.originostoolkit.core.ProfileImport
+import dev.cameleonnbss.originostoolkit.core.ProfileKind
 import dev.cameleonnbss.originostoolkit.core.ProfileSkip
 import dev.cameleonnbss.originostoolkit.core.ProfileSkipReason
+import dev.cameleonnbss.originostoolkit.core.SelectionItem
+import dev.cameleonnbss.originostoolkit.core.SelectionNote
+import dev.cameleonnbss.originostoolkit.core.SelectionReport
+import dev.cameleonnbss.originostoolkit.core.SelectionTransfer
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
@@ -66,6 +71,7 @@ fun ProfileFilesScreen(
     var exportPreview by remember { mutableStateOf<ProfileFile?>(null) }
     var exportText by remember { mutableStateOf<String?>(null) }
     var importPreview by remember { mutableStateOf<ProfileImport?>(null) }
+    var importFile by remember { mutableStateOf<ProfileFile?>(null) }
     var error by remember { mutableStateOf<String?>(null) }
     var note by remember { mutableStateOf<String?>(null) }
     // The two document launchers are composed only after a tap. Registering
@@ -101,6 +107,7 @@ fun ProfileFilesScreen(
             }
             when (val decoded = ProfileFileCodec.decode(raw)) {
                 is ProfileFileCodec.Result.Ok -> {
+                    importFile = decoded.profile
                     importPreview = ProfileFileCodec.resolve(
                         decoded.profile,
                         state.catalog,
@@ -145,7 +152,38 @@ fun ProfileFilesScreen(
 
         // An import keeps the tweaks this phone can run and lists the rest. Say
         // that up front when the missing piece is Shizuku.
-        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        ShizukuEmptyState(
+            state = state,
+            onRetry = { viewModel.retryShizuku() },
+            onOpenHelp = onOpenHelp,
+        )
+
+        // The current selection is the journal, not a catalog profile. It is
+        // the thing a user wants to carry to a new phone after configuring one.
+        SectionGroup(
+            title = stringResource(R.string.profiles_section_selection),
+            caption = stringResource(R.string.profiles_selection_caption),
+        ) {
+            GroupRowLast(
+                title = stringResource(R.string.profiles_selection_title),
+                description = if (state.journal.isEmpty()) {
+                    stringResource(R.string.profiles_selection_empty)
+                } else {
+                    stringResource(R.string.profiles_selection_meta, state.journal.size)
+                },
+                leading = { RowIcon(Icons.Filled.FileUpload) },
+                trailing = {
+                    TextButton(
+                        enabled = state.journal.isNotEmpty(),
+                        onClick = {
+                            val file = SelectionTransfer.export(state.journal)
+                            exportPreview = file
+                            exportText = ProfileFileCodec.encode(file)
+                        },
+                    ) { Text(stringResource(R.string.profiles_export)) }
+                },
+            )
+        }
 
         SectionGroup(title = stringResource(R.string.profiles_section_export)) {
             state.catalog.profiles.forEachIndexed { index, profile ->
@@ -204,21 +242,32 @@ fun ProfileFilesScreen(
     }
 
     exportPreview?.let { file ->
+        val selection = file.kind == ProfileKind.SELECTION
         ProfileReportDialog(
-            title = stringResource(R.string.profiles_export_title, file.name),
+            title = if (selection) {
+                stringResource(R.string.profiles_selection_export_title)
+            } else {
+                stringResource(R.string.profiles_export_title, file.name)
+            },
             body = stringResource(R.string.profiles_export_body, file.tweakIds.size),
             included = file.tweakIds.map { state.catalog.tweak(it)?.name ?: it },
             skipped = file.skipped,
-            note = if (file.skipped.isEmpty()) {
+            note = if (selection) {
+                stringResource(R.string.profiles_selection_export_note)
+            } else if (file.skipped.isEmpty()) {
                 null
             } else {
                 stringResource(R.string.profiles_export_note)
             },
             confirmLabel = stringResource(R.string.profiles_save_file),
-            confirmEnabled = true,
+            confirmEnabled = file.tweakIds.isNotEmpty(),
             onConfirm = {
                 exportPreview = null
-                pendingCreate = "originos-${file.profileId}.json"
+                pendingCreate = if (selection) {
+                    "originos-selection.json"
+                } else {
+                    "originos-${file.profileId}.json"
+                }
             },
             onDismiss = {
                 exportPreview = null
@@ -229,7 +278,11 @@ fun ProfileFilesScreen(
 
     importPreview?.let { imported ->
         ProfileReportDialog(
-            title = stringResource(R.string.profiles_import_title, imported.name),
+            title = if (imported.kind == ProfileKind.SELECTION) {
+                stringResource(R.string.profiles_selection_import_title)
+            } else {
+                stringResource(R.string.profiles_import_title, imported.name)
+            },
             body = if (imported.accepted.isEmpty()) {
                 stringResource(R.string.profiles_import_none)
             } else {
@@ -243,16 +296,137 @@ fun ProfileFilesScreen(
                     ?: tweak.danger?.warning.orEmpty()
                 "${tweak.name}: $warning"
             },
-            note = null,
-            confirmLabel = stringResource(R.string.profiles_import_apply, imported.accepted.size),
-            confirmEnabled = imported.accepted.isNotEmpty(),
-            onConfirm = {
-                importPreview = null
-                viewModel.applyIds(imported.accepted.map { it.id })
+            note = if (imported.kind == ProfileKind.SELECTION) {
+                stringResource(R.string.profiles_selection_import_note)
+            } else {
+                null
             },
-            onDismiss = { importPreview = null },
+            confirmLabel = if (imported.kind == ProfileKind.SELECTION) {
+                stringResource(R.string.profiles_selection_import_apply)
+            } else {
+                stringResource(R.string.profiles_import_apply, imported.accepted.size)
+            },
+            confirmEnabled = importFile?.kind == ProfileKind.SELECTION || imported.accepted.isNotEmpty(),
+            onConfirm = {
+                val file = importFile
+                importPreview = null
+                importFile = null
+                if (file?.kind == ProfileKind.SELECTION) {
+                    // Every id is passed: the post-apply report must be able to
+                    // say "refused", which is exactly what the pre-check hides.
+                    viewModel.importSelection(file.tweakIds)
+                } else {
+                    viewModel.applyIds(imported.accepted.map { it.id })
+                }
+            },
+            onDismiss = {
+                importPreview = null
+                importFile = null
+            },
         )
     }
+
+    state.selectionReport?.let { report ->
+        SelectionReportDialog(
+            report = report,
+            onDismiss = viewModel::dismissSelectionReport,
+        )
+    }
+}
+
+/**
+ * The after-the-fact answer for an imported selection.
+ *
+ * It is a separate dialog from the pre-flight one because the important facts
+ * only exist after the writes: what actually ran, what was already there or
+ * unknown, and what the phone refused.
+ */
+@Composable
+fun SelectionReportDialog(
+    report: SelectionReport,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.profiles_report_title)) },
+        text = {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .padding(end = 4.dp),
+            ) {
+                Text(
+                    stringResource(
+                        R.string.profiles_report_summary,
+                        report.applied.size,
+                        report.ignored.size,
+                        report.refused.size,
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                SelectionReportSection(
+                    title = stringResource(R.string.profiles_report_applied, report.applied.size),
+                    items = report.applied,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                SelectionReportSection(
+                    title = stringResource(R.string.profiles_report_ignored, report.ignored.size),
+                    items = report.ignored,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                SelectionReportSection(
+                    title = stringResource(R.string.profiles_report_refused, report.refused.size),
+                    items = report.refused,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.profiles_report_close))
+            }
+        },
+    )
+}
+
+@Composable
+private fun SelectionReportSection(
+    title: String,
+    items: List<SelectionItem>,
+    color: androidx.compose.ui.graphics.Color,
+) {
+    if (items.isEmpty()) return
+    Spacer(Modifier.height(12.dp))
+    Text(
+        title,
+        style = MaterialTheme.typography.labelLarge,
+        color = color,
+    )
+    items.forEach { item ->
+        val note = selectionNoteText(item.note)
+        Text(
+            "• ${item.name}" + if (note != null) " — $note" else "",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        if (item.detail != null) {
+            Text(
+                item.detail,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+@Composable
+private fun selectionNoteText(note: SelectionNote?): String? = when (note) {
+    null -> null
+    SelectionNote.ALREADY_APPLIED -> stringResource(R.string.profiles_report_note_already)
+    SelectionNote.NOT_IN_CATALOG -> stringResource(R.string.profiles_report_note_unknown)
+    SelectionNote.NEEDS_ACCESS -> stringResource(R.string.profiles_report_note_access)
+    SelectionNote.SKIPPED -> stringResource(R.string.profiles_report_note_skipped)
+    SelectionNote.FAILED -> stringResource(R.string.profiles_report_note_failed)
 }
 
 /**

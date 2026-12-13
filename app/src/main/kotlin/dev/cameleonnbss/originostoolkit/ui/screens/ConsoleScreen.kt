@@ -62,7 +62,11 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuApp
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuFailure
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuFailureCard
+import dev.cameleonnbss.originostoolkit.ui.components.ShizukuFailureDetector
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -90,6 +94,11 @@ fun ConsoleScreen(
 ) {
     var command by remember { mutableStateOf("") }
     val context = LocalContext.current
+    val lastRun = state.console.lastOrNull()
+    // The empty state already explains a Shizuku that is simply off. This panel
+    // is for the two failures that happen while a command is in flight.
+    val lastFailure = lastRun?.let(ShizukuFailureDetector::detect)
+        ?.takeUnless { it == ShizukuFailure.NOT_RUNNING }
 
     val openSystem: (Intent) -> Unit = { intent ->
         runCatching {
@@ -104,7 +113,11 @@ fun ConsoleScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+        ShizukuEmptyState(
+            state = state,
+            onRetry = { viewModel.retryShizuku() },
+            onOpenHelp = onOpenHelp,
+        )
 
         SectionGroup(
             title = stringResource(R.string.console_section_shell),
@@ -241,6 +254,15 @@ fun ConsoleScreen(
                             onReuse = { command = it },
                         )
                     }
+                    if (lastFailure != null) {
+                        Spacer(Modifier.height(8.dp))
+                        ShizukuFailureCard(
+                            failure = lastFailure,
+                            command = lastRun.command,
+                            onRetry = { viewModel.retryConsoleCommand(lastRun.command) },
+                            enabled = !state.busy,
+                        )
+                    }
                     Spacer(Modifier.height(4.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -292,7 +314,7 @@ fun ConsoleScreen(
                     val opened = runCatching {
                         context.startActivity(
                             context.packageManager
-                                .getLaunchIntentForPackage("moe.shizuku.manager")
+                                .getLaunchIntentForPackage(ShizukuApp.PACKAGE)
                                 ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                                 ?: throw ActivityNotFoundException(),
                         )

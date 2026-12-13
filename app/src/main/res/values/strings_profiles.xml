@@ -32,5 +32,26 @@
     <string name="profiles_read_failed">The file could not be read.</string>
     <string name="profiles_write_failed">The file could not be written.</string>
     <string name="profiles_entry_title">Profile files (JSON)</string>
-    <string name="profiles_entry_desc">Export a profile, or import one and see what is ignored.</string>
+    <string name="profiles_entry_desc">Export a profile or the current selection, then import it and see what is ignored.</string>
+    <string name="profiles_section_selection">Current selection</string>
+    <string name="profiles_selection_caption">The tweaks applied on this phone, with no device values.</string>
+    <string name="profiles_selection_title">Export the current selection</string>
+    <string name="profiles_selection_meta">%1$d applied tweak(s) will be written.</string>
+    <string name="profiles_selection_empty">Apply at least one tweak first.</string>
+    <string name="profiles_selection_export_title">Export the current selection</string>
+    <string name="profiles_selection_export_note">A selection is the journal: every tweak currently applied. Import it on another state to recreate the same set.</string>
+    <string name="profiles_selection_import_title">Import the current selection</string>
+    <string name="profiles_selection_import_note">This is a selection. The report after applying says what ran, what was ignored and what was refused.</string>
+    <string name="profiles_selection_import_apply">Import the selection</string>
+    <string name="profiles_report_title">Selection import report</string>
+    <string name="profiles_report_summary">%1$d applied · %2$d ignored · %3$d refused</string>
+    <string name="profiles_report_applied">Applied (%1$d)</string>
+    <string name="profiles_report_ignored">Ignored (%1$d)</string>
+    <string name="profiles_report_refused">Refused (%1$d)</string>
+    <string name="profiles_report_note_already">already applied</string>
+    <string name="profiles_report_note_unknown">not in this catalog</string>
+    <string name="profiles_report_note_access">requires access this phone does not have</string>
+    <string name="profiles_report_note_skipped">the engine skipped it</string>
+    <string name="profiles_report_note_failed">the command failed</string>
+    <string name="profiles_report_close">Close</string>
 </resources>

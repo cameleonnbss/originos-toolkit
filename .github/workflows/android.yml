@@ -216,7 +216,7 @@ jobs:
 
             ### Before you start
 
-            **You do not need Shizuku for everything.** 8 of the 39 tweaks — including
+            **You do not need Shizuku for everything.** 11 of the 42 tweaks — including
             forcing the maximum refresh rate — write the `system` settings namespace, which
             an ordinary app may do once you grant *modify system settings*:
 

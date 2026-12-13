@@ -4,7 +4,7 @@ Three JSON files, and the single source of truth for the whole project.
 
 | File | Contents |
 | --- | --- |
-| `tweaks.json` | Categories and the 39 tweaks: what each one does, the exact ops it runs, how it is undone |
+| `tweaks.json` | Categories and the 42 tweaks: what each one does, the exact ops it runs, how it is undone |
 | `profiles.json` | One-click bundles of tweak ids |
 | `awesome.json` | The curated no-root tool index shown on the app's Discover screen |
 

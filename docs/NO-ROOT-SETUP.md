@@ -6,9 +6,9 @@ is on that list, you are done in about fifteen seconds.
 
 | Route | Setup | Covers |
 | --- | --- | --- |
-| **Option 0** — no Shizuku | One special-access switch | 8 of 39 tweaks, including forcing the max refresh rate |
-| **Option A** — Shizuku, on the phone | Wireless debugging, once per reboot | All 39 tweaks |
-| **Option B** — adb from a computer | USB cable, a few commands | All 39 tweaks, scriptable |
+| **Option 0** — no Shizuku | One special-access switch | 11 of 42 tweaks, including forcing the max refresh rate |
+| **Option A** — Shizuku, on the phone | Wireless debugging, once per reboot | All 42 tweaks |
+| **Option B** — adb from a computer | USB cable, a few commands | All 42 tweaks, scriptable |
 
 ---
 

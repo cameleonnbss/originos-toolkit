@@ -29,8 +29,15 @@
     <string name="shizuku_empty_body">This page needs Shizuku for its system actions. Other features stay available, but these actions stay read-only until it runs.</string>
     <string name="shizuku_empty_permission_body">Shizuku is running, but this app is not authorised yet. Open Shizuku and allow OriginOS Toolkit.</string>
     <string name="shizuku_empty_steps">1. Open Shizuku.\n2. Start it with Wireless debugging.\n3. Come back and allow this app.</string>
-    <string name="shizuku_empty_open">Open Shizuku</string>
     <string name="shizuku_empty_help">See the steps</string>
+    <string name="shizuku_recovery_retry">Retry</string>
+    <string name="shizuku_recovery_open_settings">Open Shizuku settings</string>
+    <string name="shizuku_recovery_not_running_title">Shizuku is not running</string>
+    <string name="shizuku_recovery_not_running_body">Start Shizuku with Wireless debugging, then tap Retry. The command was not sent.</string>
+    <string name="shizuku_recovery_lost_title">The connection to Shizuku was lost</string>
+    <string name="shizuku_recovery_lost_body">Shizuku restarted while the command was running. Tap Retry to reconnect and run the command again.</string>
+    <string name="shizuku_recovery_refused_title">Shizuku refused the command</string>
+    <string name="shizuku_recovery_refused_body">This app no longer has Shizuku\'s permission. Open Shizuku settings to allow OriginOS Toolkit, then tap Retry.</string>
 
     <!-- Buttons on a disabled card -->
     <string name="access_help_shizuku">How to enable Shizuku</string>

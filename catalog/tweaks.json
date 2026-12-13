@@ -1,6 +1,6 @@
 {
   "catalogVersion": 1,
-  "updatedAt": "2026-09-16",
+  "updatedAt": "2026-12-13",
   "license": "MIT",
   "categories": [
     {
@@ -83,6 +83,34 @@
       "details": "Toggles the same flag the hidden Developer options switch uses. Handy to prove that `force-max-refresh-rate` is really holding 144 Hz inside games.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "show_refresh_rate", "value": "1" }
+      ]
+    },
+    {
+      "id": "show-battery-percentage",
+      "name": "Show battery percentage",
+      "category": "display",
+      "risk": "low",
+      "requires": "settings",
+      "verified": false,
+      "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
+      "summary": "Shows the exact battery percentage next to the battery icon in the status bar.",
+      "details": "Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, so it works without Shizuku. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.",
+      "actions": [
+        { "op": "settings_put", "ns": "system", "key": "status_bar_show_battery_percent", "value": "1" }
+      ]
+    },
+    {
+      "id": "clock-24-hour",
+      "name": "Use a 24-hour clock",
+      "category": "display",
+      "risk": "low",
+      "requires": "settings",
+      "verified": false,
+      "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
+      "summary": "Switches the status-bar and lock-screen clocks from AM/PM to 24-hour time.",
+      "details": "Writes `time_12_24=24` in the `system` namespace. Apps that format their own timestamps can keep their own preference. This does not change the time zone or the clock's accuracy. Revert restores the previous format.",
+      "actions": [
+        { "op": "settings_put", "ns": "system", "key": "time_12_24", "value": "24" }
       ]
     },
     {
@@ -508,6 +536,20 @@
       "details": "Only affects system UI feedback and Android's own haptics API; in-game vibration that games trigger directly still works.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "haptic_feedback_enabled", "value": "0" }
+      ]
+    },
+    {
+      "id": "show-touches",
+      "name": "Show taps and swipes",
+      "category": "system",
+      "risk": "low",
+      "requires": "settings",
+      "verified": false,
+      "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
+      "summary": "Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.",
+      "details": "Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.",
+      "actions": [
+        { "op": "settings_put", "ns": "system", "key": "show_touches", "value": "1" }
       ]
     },
     {

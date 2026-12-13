@@ -73,7 +73,11 @@ fun EmergencyRollbackScreen(
         )
 
         if (!state.canWrite) {
-            ShizukuEmptyState(state = state, onOpenHelp = onOpenHelp)
+            ShizukuEmptyState(
+                state = state,
+                onRetry = { viewModel.retryShizuku() },
+                onOpenHelp = onOpenHelp,
+            )
         }
 
         SectionGroup(title = stringResource(R.string.emergency_display_title)) {
