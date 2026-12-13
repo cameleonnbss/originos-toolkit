@@ -1,0 +1,49 @@
+<resources>
+    <!-- Capability header at the top of Settings -->
+    <string name="cap_section_title">This phone</string>
+    <string name="cap_section_caption">What the app can use right now. Read from the phone when the app starts.</string>
+    <string name="cap_shizuku">Shizuku</string>
+    <string name="cap_shizuku_ready">Running and authorised</string>
+    <string name="cap_shizuku_permission">Running, permission not granted</string>
+    <string name="cap_shizuku_off">Not running</string>
+    <string name="cap_badge_ready">READY</string>
+    <string name="cap_badge_off">OFF</string>
+    <string name="cap_root">Root</string>
+    <string name="cap_root_detected">Detected</string>
+    <string name="cap_root_absent">Not detected</string>
+    <string name="cap_root_detected_note">Detected, but this app never uses root.</string>
+    <string name="cap_root_absent_note">Not needed: privileged actions go through Shizuku or the settings grant.</string>
+    <string name="cap_android">Android</string>
+    <string name="cap_android_value">Android %1$s (SDK %2$d)</string>
+    <string name="cap_device_value">%1$s · %2$s</string>
+    <string name="cap_reading">Reading the phone…</string>
+    <string name="cap_help_row">What works, and what needs access</string>
+    <string name="cap_help_desc">Shizuku setup, the settings grant, and the limits of this phone.</string>
+    <string name="cap_action_setup">Set up</string>
+    <string name="cap_action_help">Help</string>
+
+    <!-- Buttons on a disabled card -->
+    <string name="access_help_shizuku">How to enable Shizuku</string>
+    <string name="access_help_settings">How to grant settings access</string>
+
+    <!-- In-app help page -->
+    <string name="help_section_status">This phone</string>
+    <string name="help_intro">This app never uses root. It changes settings in two ways: the \'modify system settings\' grant, and Shizuku\'s shell user.</string>
+    <string name="help_works_title">What works without Shizuku</string>
+    <string name="help_works_body">The 8 tweaks that write the system namespace, once you grant \'modify system settings\'. The per-app refresh rates and the watcher use the same grant. Package lists, backup and restore, diagnostics and the update check need no shell either.</string>
+    <string name="help_enable_title">Enable Shizuku</string>
+    <string name="help_enable_1">1. Install Shizuku from the Play Store or its GitHub releases.</string>
+    <string name="help_enable_2">2. Turn on Developer options → Wireless debugging.</string>
+    <string name="help_enable_3">3. In Shizuku, choose \'Start via Wireless debugging\' and pair.</string>
+    <string name="help_enable_4">4. Come back here and grant access. Shizuku must be started again after a reboot.</string>
+    <string name="help_open_guide">Open the Shizuku guide</string>
+    <string name="help_grant_shizuku">Grant Shizuku access</string>
+    <string name="help_needs_title">What needs Shizuku</string>
+    <string name="help_needs_body">Tweaks marked \'Requires Shizuku\' (overlays, debloat, density, device_config, anything outside the system namespace), enabling or disabling a package in Debloat, the shell console, real frame timings, and reverting a tweak whose undo needs the shell user.</string>
+    <string name="help_settings_title">The settings grant</string>
+    <string name="help_settings_body">Android lets an app write the system settings namespace after you allow \'modify system settings\'. It does not reach secure or global settings; those go through Shizuku.</string>
+    <string name="help_root_title">Root</string>
+    <string name="help_root_body">The app checks for root so it can report it, and never uses it. No feature asks for root.</string>
+    <string name="help_network_note">The update check is the only network call. It runs only when you tap it.</string>
+    <string name="help_back">Back to Settings</string>
+</resources>

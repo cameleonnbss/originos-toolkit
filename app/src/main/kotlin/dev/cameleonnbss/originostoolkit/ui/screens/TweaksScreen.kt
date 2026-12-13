@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
+import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
@@ -65,8 +66,13 @@ import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
 @Composable
-fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
-    var category by remember { mutableStateOf<String?>(null) }
+fun TweaksScreen(
+    state: ToolkitUiState,
+    viewModel: ToolkitViewModel,
+    onOpenHelp: () -> Unit,
+    initialCategory: String? = null,
+) {
+    var category by remember { mutableStateOf(initialCategory) }
     var query by remember { mutableStateOf("") }
     var noShizukuOnly by remember { mutableStateOf(false) }
 
@@ -143,7 +149,7 @@ fun TweaksScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
         // heaviest page in the app. Now only the rows on screen are composed and
         // kept; the rest are built when they scroll in.
         items(tweaks, key = { it.id }) { tweak ->
-            TweakCard(tweak, state, viewModel)
+            TweakCard(tweak, state, viewModel, onOpenHelp)
         }
 
         if (tweaks.isEmpty()) {
@@ -185,7 +191,12 @@ private fun NoShizukuToggle(checked: Boolean, onChange: (Boolean) -> Unit, count
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitViewModel) {
+private fun TweakCard(
+    tweak: Tweak,
+    state: ToolkitUiState,
+    viewModel: ToolkitViewModel,
+    onOpenHelp: () -> Unit,
+) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
     val hintRes = state.accessHintRes(tweak)
@@ -256,7 +267,35 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
             }
 
             Spacer(Modifier.height(8.dp))
-            TweakBadges(tweak)
+            TweakBadges(tweak, runnable)
+
+            // A disabled card must say why and offer the next step without
+            // making the user expand it first. The old hint lived inside the
+            // details, so a row that could not run looked identical to one that
+            // could until you opened it.
+            hintRes?.let { hint ->
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    stringResource(hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+                TextButton(
+                    onClick = onOpenHelp,
+                    contentPadding = PaddingValues(0.dp),
+                ) {
+                    Text(
+                        stringResource(
+                            if (Access.of(tweak) == AccessLevel.SHELL) {
+                                R.string.access_help_shizuku
+                            } else {
+                                R.string.access_help_settings
+                            },
+                        ),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                }
+            }
 
             AnimatedVisibility(
                 visible = expanded,
@@ -277,16 +316,6 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
 
-                    // Says what this specific tweak is missing, not "Shizuku is off".
-                    hintRes?.let {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            stringResource(it),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    }
-
                     Spacer(Modifier.height(10.dp))
                     FlowRow(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -296,7 +325,10 @@ private fun TweakCard(tweak: Tweak, state: ToolkitUiState, viewModel: ToolkitVie
                             Button(onClick = { viewModel.revertTweak(tweak.id) }, enabled = runnable) {
                                 Text(stringResource(R.string.action_revert))
                             }
-                            OutlinedButton(onClick = { viewModel.applyTweak(tweak, force = true) }) {
+                            OutlinedButton(
+                                onClick = { viewModel.applyTweak(tweak, force = true) },
+                                enabled = runnable,
+                            ) {
                                 Text(stringResource(R.string.tweaks_reapply))
                             }
                         } else {

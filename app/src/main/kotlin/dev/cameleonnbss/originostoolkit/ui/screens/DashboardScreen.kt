@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -75,6 +76,7 @@ fun DashboardScreen(
     onOpenUrl: (String) -> Unit,
     onRequestOverlayAccess: () -> Unit,
     onRequestUsageAccess: () -> Unit,
+    onOpenHelp: () -> Unit,
 ) {
     Column(
         Modifier
@@ -102,7 +104,16 @@ fun DashboardScreen(
                 tweaks = state.catalog.tweaks,
                 onPreview = { viewModel.previewTweak(it) },
                 onGrantSettings = { viewModel.requestWriteSettings() },
-                onGrantShizuku = { viewModel.requestShizukuPermission() },
+                // requestShizukuPermission() is a no-op when Shizuku's binder is
+                // not running. Send that case to the page that explains how to
+                // start it, instead of a button that does nothing.
+                onGrantShizuku = {
+                    if (state.shizuku.binderAlive) {
+                        viewModel.requestShizukuPermission()
+                    } else {
+                        onOpenHelp()
+                    }
+                },
                 onDismiss = { viewModel.dismissSuggestion(it) },
             )
         }
@@ -243,13 +254,32 @@ fun DashboardScreen(
             )
             GroupRow(
                 title = stringResource(R.string.dash_watcher_title),
-                description = stringResource(R.string.dash_watcher_desc),
+                description = if (state.canWrite) {
+                    stringResource(R.string.dash_watcher_desc)
+                } else {
+                    stringResource(R.string.tweaks_hint_settings)
+                },
                 leading = { RowIcon(Icons.Filled.Settings) },
                 trailing = {
                     Switch(
                         checked = state.watcherEnabled,
-                        onCheckedChange = { if (!viewModel.toggleWatcher()) onRequestUsageAccess() },
+                        enabled = state.canWrite,
+                        onCheckedChange = if (state.canWrite) {
+                            { if (!viewModel.toggleWatcher()) onRequestUsageAccess() }
+                        } else {
+                            null
+                        },
                     )
+                },
+                content = if (state.canWrite) {
+                    null
+                } else {
+                    {
+                        TextButton(
+                            onClick = onOpenHelp,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        ) { Text(stringResource(R.string.access_help_settings)) }
+                    }
                 },
             )
             GroupRowLast(
@@ -257,8 +287,28 @@ fun DashboardScreen(
                 description = stringResource(R.string.dash_timings_desc),
                 leading = { RowIcon(Icons.Filled.Memory) },
                 trailing = {
-                    TextButton(onClick = { viewModel.sampleSurfaceFlinger() }) {
+                    TextButton(
+                        onClick = { viewModel.sampleSurfaceFlinger() },
+                        enabled = state.shizuku.ready,
+                    ) {
                         Text(stringResource(R.string.dash_sample))
+                    }
+                },
+                content = if (state.shizuku.ready) {
+                    null
+                } else {
+                    {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Badge(
+                                stringResource(R.string.comp_badge_needs_shizuku),
+                                MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.width(2.dp))
+                            TextButton(
+                                onClick = onOpenHelp,
+                                contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                            ) { Text(stringResource(R.string.access_help_shizuku)) }
+                        }
                     }
                 },
             )
@@ -277,6 +327,8 @@ fun DashboardScreen(
                 },
             ) { profile, isLast ->
                 val resolved = state.catalog.resolve(listOf(profile.id))
+                val runnable = resolved.isNotEmpty() && resolved.all { state.canRun(it) }
+                val needsShell = resolved.any { !Access.runsWithoutShizuku(it) }
                 GroupRow(
                     title = profile.name,
                     description = stringResource(
@@ -287,8 +339,30 @@ fun DashboardScreen(
                     divider = !isLast,
                     onClick = { viewModel.previewIds(listOf(profile.id)) },
                     trailing = {
-                        FilledTonalButton(onClick = { viewModel.applyIds(listOf(profile.id)) }) {
+                        FilledTonalButton(
+                            onClick = { viewModel.applyIds(listOf(profile.id)) },
+                            enabled = runnable,
+                        ) {
                             Text(stringResource(R.string.dash_apply))
+                        }
+                    },
+                    content = if (!needsShell) {
+                        null
+                    } else {
+                        {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Badge(
+                                    stringResource(R.string.comp_badge_needs_shizuku),
+                                    MaterialTheme.colorScheme.primary,
+                                )
+                                if (!runnable) {
+                                    Spacer(Modifier.width(2.dp))
+                                    TextButton(
+                                        onClick = onOpenHelp,
+                                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                                    ) { Text(stringResource(R.string.access_help_shizuku)) }
+                                }
+                            }
                         }
                     },
                 )
@@ -334,7 +408,14 @@ fun DashboardScreen(
                         ),
                         divider = !last,
                         trailing = {
-                            TextButton(onClick = { viewModel.revertTweak(entry.tweakId) }) {
+                            val entryRunnable = state.catalog.tweaks
+                                .firstOrNull { it.id == entry.tweakId }
+                                ?.let { state.canRun(it) }
+                                ?: false
+                            TextButton(
+                                onClick = { viewModel.revertTweak(entry.tweakId) },
+                                enabled = entryRunnable,
+                            ) {
                                 Text(stringResource(R.string.dash_undo))
                             }
                         },
@@ -344,7 +425,10 @@ fun DashboardScreen(
                     title = stringResource(R.string.dash_revert_all),
                     description = stringResource(R.string.dash_revert_all_desc, state.journal.size),
                     trailing = {
-                        TextButton(onClick = { viewModel.revertAll() }) {
+                        TextButton(
+                            onClick = { viewModel.revertAll() },
+                            enabled = state.canWrite,
+                        ) {
                             Text(stringResource(R.string.dash_revert))
                         }
                     },

@@ -1,0 +1,49 @@
+<resources>
+    <!-- Capability header at the top of Settings -->
+    <string name="cap_section_title">这台手机</string>
+    <string name="cap_section_caption">应用当前可以使用的权限。启动时从手机读取。</string>
+    <string name="cap_shizuku">Shizuku</string>
+    <string name="cap_shizuku_ready">运行中，已授权</string>
+    <string name="cap_shizuku_permission">运行中，尚未授权</string>
+    <string name="cap_shizuku_off">未运行</string>
+    <string name="cap_badge_ready">就绪</string>
+    <string name="cap_badge_off">关闭</string>
+    <string name="cap_root">Root</string>
+    <string name="cap_root_detected">已检测到</string>
+    <string name="cap_root_absent">未检测到</string>
+    <string name="cap_root_detected_note">检测到，但本应用从不使用 root。</string>
+    <string name="cap_root_absent_note">不需要：特权操作通过 Shizuku 或设置授权完成。</string>
+    <string name="cap_android">Android</string>
+    <string name="cap_android_value">Android %1$s（SDK %2$d）</string>
+    <string name="cap_device_value">%1$s · %2$s</string>
+    <string name="cap_reading">正在读取手机…</string>
+    <string name="cap_help_row">哪些功能可用，哪些需要权限</string>
+    <string name="cap_help_desc">Shizuku 安装、设置授权，以及这台手机的限制。</string>
+    <string name="cap_action_setup">设置</string>
+    <string name="cap_action_help">帮助</string>
+
+    <!-- Buttons on a disabled card -->
+    <string name="access_help_shizuku">如何启用 Shizuku</string>
+    <string name="access_help_settings">如何授予设置权限</string>
+
+    <!-- In-app help page -->
+    <string name="help_section_status">这台手机</string>
+    <string name="help_intro">本应用从不使用 root。它通过两种方式修改设置：\'修改系统设置\'授权，以及 Shizuku 的 shell 用户。</string>
+    <string name="help_works_title">没有 Shizuku 也能用的功能</string>
+    <string name="help_works_body">授予\'修改系统设置\'后，8 个写入 system 命名空间的调校可用。按应用刷新率和监视器使用同一授权。软件包列表、备份与恢复、诊断和更新检查也不需要 shell。</string>
+    <string name="help_enable_title">启用 Shizuku</string>
+    <string name="help_enable_1">1. 从 Play Store 或 GitHub releases 安装 Shizuku。</string>
+    <string name="help_enable_2">2. 打开开发者选项 → 无线调试。</string>
+    <string name="help_enable_3">3. 在 Shizuku 中选择\'通过无线调试启动\'并配对。</string>
+    <string name="help_enable_4">4. 回到这里授予权限。手机重启后需要重新启动 Shizuku。</string>
+    <string name="help_open_guide">打开 Shizuku 指南</string>
+    <string name="help_grant_shizuku">授予 Shizuku 权限</string>
+    <string name="help_needs_title">哪些功能需要 Shizuku</string>
+    <string name="help_needs_body">标记为\'需要 Shizuku\'的调校（overlay、精简、密度、device_config，以及 system 命名空间之外的项目），在精简页启用或停用软件包，shell 控制台，真实帧时，以及撤销需要 shell 用户的调校。</string>
+    <string name="help_settings_title">设置授权</string>
+    <string name="help_settings_body">允许\'修改系统设置\'后，Android 才允许应用写入 system 设置命名空间。它无法访问 secure 或 global 设置；那些需要 Shizuku。</string>
+    <string name="help_root_title">Root</string>
+    <string name="help_root_body">应用检查 root 只是为了报告，从不使用。没有任何功能需要 root。</string>
+    <string name="help_network_note">更新检查是唯一的网络请求，只有你点击时才会发出。</string>
+    <string name="help_back">返回设置</string>
+</resources>

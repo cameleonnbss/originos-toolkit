@@ -65,6 +65,7 @@ fun RefreshScreen(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onRequestUsageAccess: () -> Unit,
+    onOpenHelp: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<AppEntry?>(null) }
     var query by remember { mutableStateOf("") }
@@ -142,7 +143,20 @@ fun RefreshScreen(
                             viewModel.setDefaultRefreshRate(value?.toIntOrNull() ?: 0)
                         },
                         allLabel = stringResource(R.string.refresh_system_default),
+                        enabled = state.canWrite,
                     )
+                    if (!state.canWrite) {
+                        Spacer(Modifier.height(6.dp))
+                        Text(
+                            stringResource(R.string.tweaks_hint_settings),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                        TextButton(
+                            onClick = onOpenHelp,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        ) { Text(stringResource(R.string.access_help_settings)) }
+                    }
                 },
             )
         }
@@ -184,6 +198,7 @@ fun RefreshScreen(
                         if (hz != null && hz != state.frameLockHz) viewModel.lockFrameRate(hz)
                     },
                     allLabel = stringResource(R.string.refresh_pin_value_unlocked_caps),
+                    enabled = state.canWrite,
                 )
                 if (!state.canWrite) {
                     Spacer(Modifier.height(6.dp))
@@ -192,6 +207,10 @@ fun RefreshScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error,
                     )
+                    TextButton(
+                        onClick = onOpenHelp,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) { Text(stringResource(R.string.access_help_settings)) }
                 }
             }
         }
@@ -213,7 +232,12 @@ fun RefreshScreen(
                 trailing = {
                     Switch(
                         checked = state.watcherEnabled,
-                        onCheckedChange = { if (!viewModel.toggleWatcher()) onRequestUsageAccess() },
+                        enabled = state.canWrite,
+                        onCheckedChange = if (state.canWrite) {
+                            { if (!viewModel.toggleWatcher()) onRequestUsageAccess() }
+                        } else {
+                            null
+                        },
                     )
                 },
             )
@@ -229,17 +253,32 @@ fun RefreshScreen(
                     { query = it },
                     stringResource(R.string.refresh_search_apps),
                 )
+                if (!state.canWrite) {
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        stringResource(R.string.tweaks_hint_settings),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(
+                        onClick = onOpenHelp,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) { Text(stringResource(R.string.access_help_settings)) }
+                }
                 if (state.perAppRates.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     TextButton(
                         onClick = { viewModel.clearPerAppRates() },
                         modifier = Modifier.padding(start = 0.dp),
+                        enabled = state.canWrite,
                     ) { Text(stringResource(R.string.refresh_clear_overrides)) }
                 }
             }
             if (state.apps.isEmpty()) {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
                     EmptyHint(stringResource(R.string.refresh_no_app_list))
+                    // The launcher list comes from PackageManager, so it
+                    // reads fine without Shizuku. Only the rates need access.
                     Button(onClick = { viewModel.loadApps() }) {
                         Text(stringResource(R.string.refresh_load_apps))
                     }
@@ -264,7 +303,11 @@ fun RefreshScreen(
                         title = app.displayLabel(),
                         description = app.packageName,
                         divider = index != ordered.take(120).lastIndex,
-                        onClick = { editing = app },
+                        onClick = if (state.canWrite) {
+                            { editing = app }
+                        } else {
+                            null
+                        },
                         trailing = {
                             if (rate != null) {
                                 Badge("$rate Hz", MaterialTheme.colorScheme.primary)

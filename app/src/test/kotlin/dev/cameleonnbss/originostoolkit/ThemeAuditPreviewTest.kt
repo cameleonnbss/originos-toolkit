@@ -106,6 +106,7 @@ class ThemeAuditPreviewTest {
                         onOpenUrl = {},
                         onRequestOverlayAccess = {},
                         onRequestUsageAccess = {},
+                        onOpenHelp = {},
                     )
                 }
             }
@@ -123,6 +124,7 @@ class ThemeAuditPreviewTest {
                 onOpenUrl = {},
                 onRequestOverlayAccess = {},
                 onRequestUsageAccess = {},
+                onOpenHelp = {},
             )
         }
     }
@@ -131,7 +133,7 @@ class ThemeAuditPreviewTest {
     fun refreshDark() {
         val viewModel = mock(ToolkitViewModel::class.java)
         snapshot("dark-refresh", ThemeStyle.ORIGIN, ThemeMode.DARK) {
-            RefreshScreen(state = state(), viewModel = viewModel, onRequestUsageAccess = {})
+            RefreshScreen(state = state(), viewModel = viewModel, onRequestUsageAccess = {}, onOpenHelp = {})
         }
     }
 
@@ -169,7 +171,7 @@ class ThemeAuditPreviewTest {
     fun tweaksDark() {
         val viewModel = mock(ToolkitViewModel::class.java)
         snapshot("dark-tweaks", ThemeStyle.ORIGIN, ThemeMode.DARK) {
-            TweaksScreen(state = state(), viewModel = viewModel)
+            TweaksScreen(state = state(), viewModel = viewModel, onOpenHelp = {})
         }
     }
 
@@ -177,7 +179,7 @@ class ThemeAuditPreviewTest {
     fun debloatDark() {
         val viewModel = mock(ToolkitViewModel::class.java)
         snapshot("dark-debloat", ThemeStyle.ORIGIN, ThemeMode.DARK) {
-            DebloatScreen(state = state(), viewModel = viewModel)
+            DebloatScreen(state = state(), viewModel = viewModel, onOpenHelp = {})
         }
     }
 
@@ -200,7 +202,7 @@ class ThemeAuditPreviewTest {
     fun consoleDark() {
         val viewModel = mock(ToolkitViewModel::class.java)
         snapshot("dark-console", ThemeStyle.ORIGIN, ThemeMode.DARK) {
-            ConsoleScreen(state = state(), viewModel = viewModel, onOpenUrl = {})
+            ConsoleScreen(state = state(), viewModel = viewModel, onOpenUrl = {}, onOpenHelp = {})
         }
     }
 }

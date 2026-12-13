@@ -74,6 +74,7 @@ import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.OriginIslandScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.PermissionsState
 import dev.cameleonnbss.originostoolkit.ui.screens.RefreshScreen
@@ -101,6 +102,7 @@ private val DESTINATIONS = listOf(
 private fun titleRes(route: String): Int = when (route) {
     "awesome" -> R.string.nav_awesome
     "console" -> R.string.nav_console
+    "help" -> R.string.cap_action_help
     "settings" -> R.string.nav_settings
     else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
 }
@@ -369,6 +371,9 @@ fun AppNav(
             popEnterTransition = { slideInHorizontally(tween(220)) { width -> -width } },
             popExitTransition = { slideOutHorizontally(tween(220)) { width -> width } },
         ) {
+            val help: () -> Unit = {
+                navController.navigate("help") { launchSingleTop = true }
+            }
             composable("dashboard") {
                 DashboardScreen(
                     state = state,
@@ -377,16 +382,27 @@ fun AppNav(
                     onOpenUrl = openUrl,
                     onRequestOverlayAccess = overlayAccess,
                     onRequestUsageAccess = usageAccess,
+                    onOpenHelp = help,
                 )
             }
-            composable("tweaks") { TweaksScreen(state, viewModel) }
-            composable("refresh") { RefreshScreen(state, viewModel, usageAccess) }
-            composable("debloat") { DebloatScreen(state, viewModel) }
+            composable("tweaks") { TweaksScreen(state, viewModel, onOpenHelp = help) }
+            composable("refresh") { RefreshScreen(state, viewModel, usageAccess, onOpenHelp = help) }
+            composable("debloat") { DebloatScreen(state, viewModel, onOpenHelp = help) }
             composable("originisland") { OriginIslandScreen() }
             composable("awesome") { AwesomeScreen(state, viewModel, openUrl) }
             // The in-app console: the same shell the tweaks use, exposed for
             // one-off commands. Reached from Settings → Tools.
-            composable("console") { ConsoleScreen(state, viewModel, openUrl) }
+            composable("console") {
+                ConsoleScreen(state, viewModel, openUrl, onOpenHelp = help)
+            }
+            composable("help") {
+                HelpScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenUrl = openUrl,
+                    onBack = { navController.popBackStack() },
+                )
+            }
             composable("settings") {
                 // Re-read whenever the screen *resumes*, not when the tab
                 // changes. The flow this exists for is: tap Grant, land in the

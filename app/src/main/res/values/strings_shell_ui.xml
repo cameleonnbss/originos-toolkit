@@ -8,8 +8,9 @@
     <string name="comp_badge_unverified">UNVERIFIED</string>
     <string name="comp_badge_one_shot">ONE-SHOT</string>
     <string name="comp_badge_no_undo">NO UNDO</string>
-    <string name="comp_badge_no_shizuku">NO SHIZUKU</string>
-    <string name="comp_badge_shell">SHELL</string>
+    <string name="comp_badge_no_shizuku">NO SHIZUKU NEEDED</string>
+    <string name="comp_badge_needs_shizuku">REQUIRES SHIZUKU</string>
+    <string name="comp_badge_unavailable">UNAVAILABLE</string>
     <string name="comp_clear_search">Clear search</string>
     <string name="comp_filter_all">All</string>
     <string name="comp_preview_title">Commands for %1$s</string>

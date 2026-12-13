@@ -9,7 +9,8 @@
     <string name="comp_badge_one_shot">UNIQUE</string>
     <string name="comp_badge_no_undo">SANS RETOUR</string>
     <string name="comp_badge_no_shizuku">SANS SHIZUKU</string>
-    <string name="comp_badge_shell">SHELL</string>
+    <string name="comp_badge_needs_shizuku">NÉCESSITE SHIZUKU</string>
+    <string name="comp_badge_unavailable">INDISPONIBLE</string>
     <string name="comp_clear_search">Effacer la recherche</string>
     <string name="comp_filter_all">Tous</string>
     <string name="comp_preview_title">Commandes pour %1$s</string>

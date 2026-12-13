@@ -77,6 +77,7 @@ fun ConsoleScreen(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onOpenUrl: (String) -> Unit,
+    onOpenHelp: () -> Unit,
 ) {
     var command by remember { mutableStateOf("") }
     val context = LocalContext.current
@@ -105,6 +106,23 @@ fun ConsoleScreen(
             ),
         ) {
             Column(Modifier.padding(16.dp)) {
+                // The field stays usable: reads work as this app. The badge and
+                // the link sit above it so a failed write is explained before
+                // the command, not only after it.
+                if (!state.shizuku.ready) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Badge(
+                            stringResource(R.string.comp_badge_needs_shizuku),
+                            MaterialTheme.colorScheme.primary,
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        TextButton(
+                            onClick = onOpenHelp,
+                            contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                        ) { Text(stringResource(R.string.access_help_shizuku)) }
+                    }
+                    Spacer(Modifier.height(6.dp))
+                }
                 // The field takes its own line and the button sits below it. A
                 // side-by-side Row at 1.5x font left the field about one glyph
                 // wide, which is where its placeholder and the button met.

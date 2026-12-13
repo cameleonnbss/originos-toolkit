@@ -85,6 +85,7 @@ class ScreenPreviewTest {
                         onOpenUrl = {},
                         onRequestOverlayAccess = {},
                         onRequestUsageAccess = {},
+                        onOpenHelp = {},
                     )
                 }
             }
@@ -105,6 +106,7 @@ class ScreenPreviewTest {
                         state = state(),
                         viewModel = viewModel,
                         onRequestUsageAccess = {},
+                        onOpenHelp = {},
                     )
                 }
             }
@@ -155,7 +157,7 @@ class ScreenPreviewTest {
         paparazzi.snapshot(name = "tweaks-320-2x") {
             ToolkitTheme(ThemeStyle.ORIGIN, ThemeMode.LIGHT) {
                 Box(Modifier.fillMaxSize().background(Color(0xFFEDF0F4))) {
-                    TweaksScreen(state = state(), viewModel = viewModel)
+                    TweaksScreen(state = state(), viewModel = viewModel, onOpenHelp = {})
                 }
             }
         }
@@ -167,7 +169,7 @@ class ScreenPreviewTest {
         paparazzi.snapshot(name = "debloat-320-2x") {
             ToolkitTheme(ThemeStyle.ORIGIN, ThemeMode.LIGHT) {
                 Box(Modifier.fillMaxSize().background(Color(0xFFEDF0F4))) {
-                    DebloatScreen(state = state(), viewModel = viewModel)
+                    DebloatScreen(state = state(), viewModel = viewModel, onOpenHelp = {})
                 }
             }
         }
@@ -214,6 +216,7 @@ class ScreenPreviewTest {
                         state = state(),
                         viewModel = viewModel,
                         onOpenUrl = {},
+                        onOpenHelp = {},
                     )
                 }
             }

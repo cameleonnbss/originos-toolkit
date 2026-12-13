@@ -1,0 +1,49 @@
+<resources>
+    <!-- Capability header at the top of Settings -->
+    <string name="cap_section_title">Ce téléphone</string>
+    <string name="cap_section_caption">Ce que l\'app peut utiliser maintenant. Lu sur le téléphone au démarrage.</string>
+    <string name="cap_shizuku">Shizuku</string>
+    <string name="cap_shizuku_ready">En marche et autorisé</string>
+    <string name="cap_shizuku_permission">En marche, autorisation non accordée</string>
+    <string name="cap_shizuku_off">Pas en marche</string>
+    <string name="cap_badge_ready">PRÊT</string>
+    <string name="cap_badge_off">ARRÊT</string>
+    <string name="cap_root">Root</string>
+    <string name="cap_root_detected">Détecté</string>
+    <string name="cap_root_absent">Non détecté</string>
+    <string name="cap_root_detected_note">Détecté, mais l\'app ne s\'en sert jamais.</string>
+    <string name="cap_root_absent_note">Pas nécessaire : les actions privilégiées passent par Shizuku ou par l\'autorisation des réglages.</string>
+    <string name="cap_android">Android</string>
+    <string name="cap_android_value">Android %1$s (SDK %2$d)</string>
+    <string name="cap_device_value">%1$s · %2$s</string>
+    <string name="cap_reading">Lecture du téléphone…</string>
+    <string name="cap_help_row">Ce qui marche, et ce qui demande un accès</string>
+    <string name="cap_help_desc">Installation de Shizuku, autorisation des réglages et limites de ce téléphone.</string>
+    <string name="cap_action_setup">Configurer</string>
+    <string name="cap_action_help">Aide</string>
+
+    <!-- Buttons on a disabled card -->
+    <string name="access_help_shizuku">Comment activer Shizuku</string>
+    <string name="access_help_settings">Comment accorder l\'accès aux réglages</string>
+
+    <!-- In-app help page -->
+    <string name="help_section_status">Ce téléphone</string>
+    <string name="help_intro">Cette app n\'utilise jamais root. Elle change les réglages de deux façons : l\'autorisation \'modifier les réglages système\', et l\'utilisateur shell de Shizuku.</string>
+    <string name="help_works_title">Ce qui marche sans Shizuku</string>
+    <string name="help_works_body">Les 8 réglages qui écrivent l\'espace system, après avoir accordé \'modifier les réglages système\'. Les fréquences par app et le guetteur utilisent la même autorisation. Les listes de paquets, la sauvegarde et la restauration, le diagnostic et la vérification des mises à jour ne demandent pas de shell.</string>
+    <string name="help_enable_title">Activer Shizuku</string>
+    <string name="help_enable_1">1. Installez Shizuku depuis le Play Store ou ses releases GitHub.</string>
+    <string name="help_enable_2">2. Activez Options pour les développeurs → Débogage sans fil.</string>
+    <string name="help_enable_3">3. Dans Shizuku, choisissez \'Démarrer via le débogage sans fil\' et appairez.</string>
+    <string name="help_enable_4">4. Revenez ici et accordez l\'accès. Shizuku doit être redémarré après un redémarrage du téléphone.</string>
+    <string name="help_open_guide">Ouvrir le guide Shizuku</string>
+    <string name="help_grant_shizuku">Accorder l\'accès à Shizuku</string>
+    <string name="help_needs_title">Ce qui demande Shizuku</string>
+    <string name="help_needs_body">Les réglages marqués \'Nécessite Shizuku\' (overlays, débloat, densité, device_config, tout ce qui sort de l\'espace system), activer ou désactiver un paquet dans Débloat, la console shell, les vrais timings de frame, et annuler un réglage dont le retour demande le shell.</string>
+    <string name="help_settings_title">L\'autorisation des réglages</string>
+    <string name="help_settings_body">Android autorise une app à écrire l\'espace system après \'modifier les réglages système\'. Elle n\'atteint pas les réglages secure ou global ; ceux-là passent par Shizuku.</string>
+    <string name="help_root_title">Root</string>
+    <string name="help_root_body">L\'app vérifie root pour le signaler, et ne s\'en sert jamais. Aucune fonction ne demande root.</string>
+    <string name="help_network_note">La vérification des mises à jour est le seul appel réseau. Elle ne part que si vous appuyez.</string>
+    <string name="help_back">Retour aux réglages</string>
+</resources>

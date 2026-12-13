@@ -89,6 +89,7 @@ import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
 import dev.cameleonnbss.originostoolkit.ui.components.BrandLockup
+import dev.cameleonnbss.originostoolkit.ui.components.CapabilityCard
 import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
@@ -187,6 +188,7 @@ fun SettingsScreen(
                 onRequestOverlayAccess = onRequestOverlayAccess,
                 onRequestUsageAccess = onRequestUsageAccess,
                 onOpenUrl = onOpenUrl,
+                onNavigate = onNavigate,
             )
 
             Pane.BEHAVIOUR -> BehaviourPane(state, viewModel, onNavigate)
@@ -214,6 +216,7 @@ fun SettingsScreen(
                 viewModel = viewModel,
                 onRevertAll = { confirmRevertAll = true },
                 onPanic = { confirmPanic = true },
+                onOpenHelp = { onNavigate("help") },
             )
 
             Pane.ABOUT -> AboutPane(onOpenUrl)
@@ -327,6 +330,11 @@ private fun SettingsIndex(
 ) {
     val context = LocalContext.current
     val currentStyle = ThemeStyle.fromId(prefs.themeStyle)
+    // What this phone allows, before anything that depends on it. The old page
+    // opened on a theme picker and only mentioned access two rows down; a user
+    // without Shizuku had to scroll to find out why half the app refused.
+    CapabilityCard(state = state, onOpenHelp = { onNavigate("help") })
+
     // The three looks, at the top of Settings rather than one screen deeper.
     // A vertical preview row still explains each one under Appearance; this is
     // the direct selector people look for, and it is where the choice is made.
@@ -814,6 +822,7 @@ private fun AccessPane(
     onRequestOverlayAccess: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     onOpenUrl: (String) -> Unit,
+    onNavigate: (String) -> Unit,
 ) {
     SectionGroup(
         title = stringResource(R.string.prefs_group_special_access),
@@ -871,9 +880,9 @@ private fun AccessPane(
             trailing = {
                 when {
                     !state.shizuku.binderAlive ->
-                        TextButton(
-                            onClick = { onOpenUrl("https://shizuku.rikka.app/guide/setup/") },
-                        ) { Text(stringResource(R.string.prefs_action_setup)) }
+                        TextButton(onClick = { onNavigate("help") }) {
+                            Text(stringResource(R.string.cap_action_setup))
+                        }
                     !state.shizuku.permissionGranted ->
                         TextButton(onClick = { viewModel.requestShizukuPermission() }) {
                             Text(stringResource(R.string.prefs_action_grant))
@@ -1118,6 +1127,7 @@ private fun MaintenancePane(
     viewModel: ToolkitViewModel,
     onRevertAll: () -> Unit,
     onPanic: () -> Unit,
+    onOpenHelp: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1207,20 +1217,30 @@ private fun MaintenancePane(
             }
         } else {
             state.journal.forEachIndexed { index, entry ->
+                val entryRunnable = state.catalog.tweaks
+                    .firstOrNull { it.id == entry.tweakId }
+                    ?.let { state.canRun(it) }
+                    ?: false
                 GroupRow(
                     title = entry.name,
                     description = "${entry.tweakId} · ${entry.appliedAt} · " +
                         "${entry.inverse.size} inverse op(s)",
                     divider = index != state.journal.lastIndex,
                     trailing = {
-                        TextButton(onClick = { viewModel.revertTweak(entry.tweakId) }) {
+                        TextButton(
+                            onClick = { viewModel.revertTweak(entry.tweakId) },
+                            enabled = entryRunnable,
+                        ) {
                             Text(stringResource(R.string.action_revert))
                         }
                     },
                 )
             }
             Column(Modifier.padding(16.dp)) {
-                Button(onClick = onRevertAll) {
+                Button(
+                    onClick = onRevertAll,
+                    enabled = state.canWrite,
+                ) {
                     Text(stringResource(R.string.action_revert_all))
                 }
             }
@@ -1250,11 +1270,29 @@ private fun MaintenancePane(
             description = stringResource(R.string.panic_reset_summary),
             leading = { RowIcon(Icons.Filled.Restore, tint = MaterialTheme.colorScheme.error) },
             trailing = {
-                TextButton(onClick = onPanic) {
+                TextButton(
+                    onClick = onPanic,
+                    enabled = state.canWrite,
+                ) {
                     Text(
                         stringResource(R.string.prefs_reset),
                         color = MaterialTheme.colorScheme.error,
                     )
+                }
+            },
+            content = if (state.canWrite) {
+                null
+            } else {
+                {
+                    Text(
+                        stringResource(R.string.tweaks_hint_settings),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                    TextButton(
+                        onClick = onOpenHelp,
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(0.dp),
+                    ) { Text(stringResource(R.string.access_help_settings)) }
                 }
             },
         )

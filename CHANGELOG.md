@@ -8,6 +8,43 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.16.0] — 2026-12-13
+
+The app now says what the phone allows before it asks for it.
+
+### Added
+
+- **A capability header at the top of Settings.** It reads Shizuku's state, root presence,
+  the Android release and SDK, and the manufacturer and model on start, then shows each one
+  in plain words. Root is reported, never used.
+- **Badges on every `TweakCard`:** `REQUIRES SHIZUKU`, `NO SHIZUKU NEEDED` or `UNAVAILABLE`.
+  A card that cannot run shows the reason and a link to Help next to the badge; its action
+  and its Reapply button are disabled.
+- **An in-app Help page** (`help`) from Settings and from every disabled card. It lists what
+  works without Shizuku, the steps to enable it, the settings grant, what still needs the
+  shell, and what root would change.
+- Tests for the state layer and the no-access walkthrough: `RootCheckTest`,
+  `NoShizukuStateTest`, and `NoShizukuWalkthroughTest`, which plans every catalog tweak,
+  checks every status and applies every tweak that needs access against a refusing shell.
+- Four renders in `docs/screenshots/access/`: the Settings header, disabled tweak cards,
+  the Debloat banner and the Help page, all with Shizuku off.
+
+### Fixed
+
+- **Debloat no longer accepts taps that cannot work.** Package rows and bundle buttons need
+  the shell user, not just the settings grant. The page shows the `REQUIRES SHIZUKU` badge
+  and the Help link instead of looking editable.
+- **A profile no longer looks applied when steps failed.** `applyIds` keeps every result,
+  counts the failures and shows `vm_profile_failed`; the Apply button is disabled when a
+  profile needs access the phone does not have.
+- **Failures say why.** A shell preview or console command that fails without Shizuku gets a
+  message that names Shizuku, and the console shows the badge and Help link above the field.
+- **The dashboard's "grant Shizuku" suggestion** opens Help when Shizuku is not running,
+  instead of calling a permission request that would do nothing. Its timings button is
+  disabled without the shell.
+- **Refresh controls** are disabled without write access: the frame-lock pills and the
+  watcher switch, with the existing explanation and a Help link.
+
 ## [1.15.0] — 2026-12-13
 
 The release APK is now signed and installable, and Settings can check for a newer release.

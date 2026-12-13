@@ -431,7 +431,7 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TweakBadges(tweak: Tweak) {
+fun TweakBadges(tweak: Tweak, runnable: Boolean = true) {
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -444,7 +444,16 @@ fun TweakBadges(tweak: Tweak) {
         if (Access.runsWithoutShizuku(tweak)) {
             Badge(stringResource(R.string.comp_badge_no_shizuku), okColor())
         } else {
-            Badge(stringResource(R.string.comp_badge_shell), MaterialTheme.colorScheme.primary)
+            Badge(
+                stringResource(R.string.comp_badge_needs_shizuku),
+                MaterialTheme.colorScheme.primary,
+            )
+        }
+        // The static badge says what the tweak needs; this one says whether it
+        // can run on this phone right now. Both are needed: a card that only
+        // says "requires Shizuku" does not tell you Shizuku is off.
+        if (!runnable) {
+            Badge(stringResource(R.string.comp_badge_unavailable), MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -525,6 +534,7 @@ fun PillRow(
     selected: String?,
     onSelect: (String?) -> Unit,
     allLabel: String = stringResource(R.string.comp_filter_all),
+    enabled: Boolean = true,
 ) {
     // A scrolling row clipped its last pill at 2x font: "144" was only half on
     // screen, which reads as a broken control even though it can be scrolled.
@@ -541,21 +551,29 @@ fun PillRow(
         // A blank `allLabel` means the screen has no "any" choice (the theme mode
         // and icon pickers always have one selected), so no empty pill is drawn.
         if (allLabel.isNotBlank()) {
-            PillItem(label = allLabel, selected = selected == null) { onSelect(null) }
+            PillItem(label = allLabel, selected = selected == null, enabled = enabled) {
+                onSelect(null)
+            }
         }
         options.forEach { (id, label) ->
-            PillItem(label = label, selected = selected == id) { onSelect(id) }
+            PillItem(label = label, selected = selected == id, enabled = enabled) { onSelect(id) }
         }
     }
 }
 
 /** One choice in a [PillRow]. */
 @Composable
-private fun PillItem(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun PillItem(
+    label: String,
+    selected: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
     val shape = MaterialTheme.shapes.small
     if (selected) {
         Button(
             onClick = onClick,
+            enabled = enabled,
             shape = shape,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         ) {
@@ -564,6 +582,7 @@ private fun PillItem(label: String, selected: Boolean, onClick: () -> Unit) {
     } else {
         OutlinedButton(
             onClick = onClick,
+            enabled = enabled,
             shape = shape,
             contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         ) {

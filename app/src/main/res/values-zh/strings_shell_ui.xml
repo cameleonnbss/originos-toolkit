@@ -8,8 +8,9 @@
     <string name="comp_badge_unverified">未验证</string>
     <string name="comp_badge_one_shot">一次性</string>
     <string name="comp_badge_no_undo">无法撤销</string>
-    <string name="comp_badge_no_shizuku">免 Shizuku</string>
-    <string name="comp_badge_shell">SHELL</string>
+    <string name="comp_badge_no_shizuku">无需 Shizuku</string>
+    <string name="comp_badge_needs_shizuku">需要 Shizuku</string>
+    <string name="comp_badge_unavailable">不可用</string>
     <string name="comp_clear_search">清除搜索</string>
     <string name="comp_filter_all">全部</string>
     <string name="comp_preview_title">%1$s 的命令</string>

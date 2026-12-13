@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -16,6 +17,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,6 +37,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
+import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
@@ -53,11 +56,18 @@ private const val PACKAGE_ROW_LIMIT = 200
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
+fun DebloatScreen(
+    state: ToolkitUiState,
+    viewModel: ToolkitViewModel,
+    onOpenHelp: () -> Unit,
+) {
     var mode by remember { mutableStateOf("catalog") }
     var query by remember { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
+        // The list itself comes from PackageManager, so it reads fine without
+        // Shizuku. Only the disable/enable taps need the shell user, and those
+        // are disabled until it is there.
         if (!state.packagesLoaded) viewModel.loadPackages()
     }
 
@@ -115,13 +125,22 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                if (state.packagesLoaded && !state.canWrite) {
+                if (state.packagesLoaded && !state.shizuku.ready) {
+                    Spacer(Modifier.height(6.dp))
+                    Badge(
+                        stringResource(R.string.comp_badge_needs_shizuku),
+                        MaterialTheme.colorScheme.primary,
+                    )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         stringResource(R.string.debloat_read_only_note),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.error,
                     )
+                    TextButton(
+                        onClick = onOpenHelp,
+                        contentPadding = PaddingValues(0.dp),
+                    ) { Text(stringResource(R.string.access_help_shizuku)) }
                 }
                 Spacer(Modifier.height(12.dp))
                 // Two long French labels do not fit one 320dp row side by side;
@@ -162,19 +181,35 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
             ) {
                 tweaks.forEachIndexed { index, tweak ->
                     val applied = state.isApplied(tweak.id)
+                    val runnable = state.canRun(tweak)
                     GroupRow(
                         title = tweak.name,
                         description = tweak.summary,
                         divider = index != tweaks.lastIndex,
                         trailing = {
                             if (applied) {
-                                FilledTonalButton(onClick = { viewModel.revertTweak(tweak.id) }) {
+                                FilledTonalButton(
+                                    onClick = { viewModel.revertTweak(tweak.id) },
+                                    enabled = runnable,
+                                ) {
                                     Text(stringResource(R.string.debloat_restore))
                                 }
                             } else {
-                                FilledTonalButton(onClick = { viewModel.applyTweak(tweak) }) {
+                                FilledTonalButton(
+                                    onClick = { viewModel.applyTweak(tweak) },
+                                    enabled = runnable,
+                                ) {
                                     Text(stringResource(R.string.action_disable))
                                 }
+                            }
+                        },
+                        content = {
+                            TweakBadges(tweak, runnable)
+                            if (!runnable) {
+                                TextButton(
+                                    onClick = onOpenHelp,
+                                    contentPadding = PaddingValues(0.dp),
+                                ) { Text(stringResource(R.string.access_help_shizuku)) }
                             }
                         },
                     )
@@ -236,7 +271,11 @@ fun DebloatScreen(state: ToolkitUiState, viewModel: ToolkitViewModel) {
                             color = if (disabled) neutralColor() else stateColor(true),
                         )
                     },
-                    onClick = if (state.canWrite && installed) {
+                    // A package toggle is `pm disable-user`, which needs the
+                    // shell user. `canWrite` also covers the settings grant, so
+                    // it was the wrong test: with that grant the rows looked
+                    // tappable and every tap failed.
+                    onClick = if (state.shizuku.ready && installed) {
                         { viewModel.setPackageEnabled(packageName, disabled) }
                     } else {
                         null

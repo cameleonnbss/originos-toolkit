@@ -167,4 +167,8 @@
     <string name="vm_preview_nothing">（没有可预览的命令）</string>
     <string name="tweaks_hint_shell">需要 Shizuku（或通过 adb 生成的脚本）：此项调整使用 shell 用户。</string>
     <string name="tweaks_hint_settings">请为本应用授予“修改系统设置”，或启动 Shizuku。</string>
+    <string name="vm_profile_failed">%2$d 个调校中有 %1$d 个无法运行。打开结果查看原因。</string>
+    <string name="vm_needs_shell">此操作需要 Shizuku（shell 权限）。打开帮助进行设置。</string>
+    <string name="vm_preview_failed">无法生成命令预览。</string>
+    <string name="console_needs_shell">没有 shell 用户：此命令需要 Shizuku。打开帮助进行设置。</string>
 </resources>

@@ -20,6 +20,7 @@ import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.RestoreReport
+import dev.cameleonnbss.originostoolkit.core.RootCheck
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.Suggestions
@@ -60,6 +61,8 @@ data class ToolkitUiState(
     val catalogError: String? = null,
     val snapshot: DeviceSnapshot? = null,
     val shizuku: ShizukuState = ShizukuState(),
+    /** Detected once per read; the app never uses root, it only reports it. */
+    val rootAvailable: Boolean = false,
     val journal: List<JournalEntry> = emptyList(),
     val busy: Boolean = false,
     val message: String? = null,
@@ -170,6 +173,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             watcherEnabled = container.prefs.refreshWatcherEnabled,
             animationScale = AnimationScale.read(container.appContext),
             frameLockHz = container.prefs.frameLockHz,
+            rootAvailable = RootCheck.isRooted(),
         ),
     )
     val state: StateFlow<ToolkitUiState> = _state.asStateFlow()
@@ -220,6 +224,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 watcherEnabled = container.prefs.refreshWatcherEnabled,
                 animationScale = AnimationScale.read(container.appContext),
                 frameLockHz = container.prefs.frameLockHz,
+                rootAvailable = RootCheck.isRooted(),
             )
         }
         // The suggestion pass runs after the read above, against the state it
@@ -292,7 +297,19 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     // -- preview -----------------------------------------------------------
 
     fun previewTweak(tweak: Tweak) {
-        val commands = container.engine.plan(tweak).map { it.render() }
+        // A preview reads nothing from the device, but a malformed action can
+        // still make the planner throw. A tap must show a sentence, not close
+        // the app.
+        val commands = runCatching { container.engine.plan(tweak).map { it.render() } }
+            .getOrElse { error ->
+                _state.update {
+                    it.copy(
+                        message = error.message
+                            ?: container.appContext.getString(R.string.vm_preview_failed),
+                    )
+                }
+                return
+            }
         _state.update {
             it.copy(
                 preview = PreviewState(
@@ -307,8 +324,18 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun previewIds(ids: List<String>) {
         val tweaks = container.catalog.resolve(ids)
-        val commands = tweaks.flatMap { tweak ->
-            listOf("# ${tweak.id}") + container.engine.plan(tweak).map { it.render() }
+        val commands = runCatching {
+            tweaks.flatMap { tweak ->
+                listOf("# ${tweak.id}") + container.engine.plan(tweak).map { it.render() }
+            }
+        }.getOrElse { error ->
+            _state.update {
+                it.copy(
+                    message = error.message
+                        ?: container.appContext.getString(R.string.vm_preview_failed),
+                )
+            }
+            return
         }
         _state.update {
             it.copy(
@@ -343,25 +370,36 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     fun applyIds(ids: List<String>) = exclusive {
-        val results = container.catalog.resolve(ids).mapNotNull { tweak ->
-            runCatching { container.engine.apply(tweak) }.getOrNull()
-        }
-        val combined = results.fold(TweakResult("", "")) { acc, result ->
-            acc.copy(
-                steps = acc.steps + result.steps,
-                skipped = acc.skipped + result.skipped,
-                errors = acc.errors + result.errors,
-            )
-        }
-        if (results.isNotEmpty()) {
-            _state.update {
-                it.copy(
-                    lastResult = combined.copy(
-                        tweakId = "profile",
-                        name = "${results.size} tweak(s)",
-                    ),
+        val tweaks = container.catalog.resolve(ids)
+        var combined = TweakResult("profile", "${tweaks.size} tweak(s)")
+        var failed = 0
+        tweaks.forEach { tweak ->
+            // The engine returns its refusal as an error result; it does not
+            // throw. Keep every result and count the failures, so a profile run
+            // with no Shizuku says so instead of looking half successful.
+            val result = runCatching { container.engine.apply(tweak) }.getOrElse { error ->
+                TweakResult(
+                    tweakId = tweak.id,
+                    name = tweak.name,
+                    errors = listOf(error.message ?: error::class.java.simpleName),
                 )
             }
+            if (result.errors.isNotEmpty()) failed++
+            combined = combined.copy(
+                steps = combined.steps + result.steps,
+                skipped = combined.skipped + result.skipped,
+                errors = combined.errors + result.errors,
+            )
+        }
+        _state.update {
+            it.copy(
+                lastResult = if (tweaks.isNotEmpty()) combined else it.lastResult,
+                message = if (failed > 0) {
+                    container.appContext.getString(R.string.vm_profile_failed, failed, tweaks.size)
+                } else {
+                    null
+                },
+            )
         }
         refreshJournal()
     }
@@ -475,10 +513,15 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         if (command.isEmpty()) return@background
 
         val result = container.shell.exec(command)
+        val output = result.output.ifBlank {
+            if (result.ok) "(no output)" else "(exited with code ${result.code})"
+        }
         val entry = ConsoleEntry(
             command = command,
-            output = result.output.ifBlank {
-                if (result.ok) "(no output)" else "(exited with code ${result.code})"
+            output = if (!result.ok && !_state.value.shizuku.ready) {
+                container.appContext.getString(R.string.console_needs_shell) + "\n" + output
+            } else {
+                output
             },
             ok = result.ok,
         )
@@ -610,7 +653,18 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             if (result.ok) {
                 if (enabled) disabled.remove(packageName) else disabled.add(packageName)
             }
-            current.copy(disabled = disabled, message = if (result.ok) null else result.output)
+            current.copy(
+                disabled = disabled,
+                message = if (result.ok) {
+                    null
+                } else {
+                    // An empty stderr used to leave the switch in place with no
+                    // explanation. Name the missing access instead.
+                    result.output.ifBlank {
+                        container.appContext.getString(R.string.vm_needs_shell)
+                    }
+                },
+            )
         }
     }
 
