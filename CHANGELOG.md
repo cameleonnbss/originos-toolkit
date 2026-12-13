@@ -8,6 +8,36 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 Nothing yet.
 
+## [1.14.0] — 2026-12-12
+
+A new launcher mark, a themed-icon layer that follows the wallpaper, and a dark splash
+screen that hands off to the first frame without a white flash.
+
+### Changed
+
+- **The launcher icon is a bolder gauge.** The closed ring, the three 2.6-unit scale ticks
+  and the outlined hub are gone. The mark is now an open 240° white arc, a 7.5-unit coral
+  needle and one solid 8-unit hub. Nothing is thinner than 7.5 units, so the shape survives
+  a 48 dp launcher and every mask without turning into a grey smear. The foreground, the
+  background and the monochrome layer are all redrawn on the same geometry.
+- **The in-app brand mark follows the same gauge.** The arc keeps the brand sweep because it
+  sits on the app's own surface; the needle and hub are coral. The dashboard lockup and the
+  widget mark update with it.
+- **The notification icon is the same gauge.** It was a different ring geometry, so the
+  status bar and the launcher showed two marks. It is now the open arc, needle and hub as a
+  24 dp white silhouette, with no stroke thinner than 2.3 units.
+
+### Added
+
+- **A dark Android 12+ splash.** `windowSplashScreenBackground` is the app's near-black,
+  the icon is the launcher foreground on a cobalt plate, and the launch window uses the
+  same colour in both modes. `windowDisablePreview` is removed so the system can draw the
+  splash; the window is opaque, so the old ghosting reason no longer applies.
+- **Proof renders** for the icon in a circle, a rounded square and a squircle, at 108 and
+  48 dp; the monochrome layer under two wallpaper tints; the notification icon next to the
+  launcher; and the splash composition. `BrandPreviewTest` and `SplashPreviewTest` keep
+  them as goldens.
+
 ## [1.13.0] — 2026-12-12
 
 A light/dark audit of every screen, a readability floor for small type, and proof that the

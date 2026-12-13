@@ -25,7 +25,7 @@ enum class LauncherIcon(
     val label: String,
     val blurb: String,
 ) {
-    GAUGE("gauge", "IconDefault", "Gauge", "The brand ring, drawn as a dial."),
+    GAUGE("gauge", "IconDefault", "Gauge", "An open dial and a coral needle on cobalt."),
     PRISM("prism", "IconGlass", "Prism", "A glass pane over a deep gradient."),
     HAIRLINE("hairline", "IconMinimal", "Hairline", "One thin ring on ink. Almost monochrome.");
 

@@ -12,6 +12,14 @@
     <color name="surface">#F1F3F6</color>
     <color name="accent">#1A6DFF</color>
 
+    <!--
+      The launch window and the Android 12 splash. Dark on purpose, in both
+      modes: the window behind the first Compose frame and the splash are the
+      same color, so the hand-off has no white flash to hide.
+    -->
+    <color name="splash_background">#FF07090C</color>
+    <color name="splash_icon_background">#FF0C4EB4</color>
+
     <!-- Ends of the OriginOS sweep. Kept here for the swept wordmark underline. -->
     <color name="brand_coral">#FF5E4A</color>
     <color name="brand_violet">#A94ED6</color>

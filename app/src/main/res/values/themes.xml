@@ -1,23 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!--
-      The whole UI is Compose, so this theme only has to get out of the way:
-      no action bar, a dark window background to avoid a white flash at launch,
-      and transparent system bars (edge-to-edge is enabled from MainActivity).
+      The whole UI is Compose, so this theme only has to get out of the way.
+
+      `windowBackground` is the same near-black as the Android 12 splash, in both
+      modes. Before this change it was `@color/surface`, which is near-white in
+      the light theme: the launcher animation showed a pale window for one frame
+      before Compose painted. The window and the splash now hand off without a
+      flash, and `windowDisablePreview` is gone so the system can draw the
+      splash at all.
     -->
-    <style name="Theme.OriginOSToolkit" parent="@android:style/Theme.DeviceDefault.DayNight">
-        <item name="android:windowBackground">@color/surface</item>
-        <!--
-          No launch animation: the zoom/fade the system runs between the launcher
-          and the first frame is what used to let the previous app's screen show
-          through the (then transparent) Compose surface as doubled text. With an
-          opaque window background and no animation there is nothing to ghost.
-        -->
+    <style name="ThemeOriginOSToolkitBase" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowBackground">@color/splash_background</item>
         <item name="android:windowAnimationStyle">@null</item>
-        <item name="android:windowDisablePreview">true</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
+        <!-- The splash is dark in both modes: keep the bar icons light until
+             MainActivity calls enableEdgeToEdge() and sets them for the app. -->
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
     </style>
+
+    <!-- Android 11 and older: the dark window above is the whole launch surface. -->
+    <style name="Theme.OriginOSToolkit" parent="@style/ThemeOriginOSToolkitBase" />
 </resources>

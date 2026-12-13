@@ -156,6 +156,11 @@ is drawn inside the 66 dp safe circle, which is why it survives whatever squircl
 applies. The monochrome layer gives Android 13+ themed icons a real silhouette instead of a
 grey blob.
 
+The mark is a gauge: an open white arc and one coral needle, with no tick thinner than 7
+units. The old closed ring and its three 2.6-unit ticks turned into a grey smear at 48 dp.
+The same drawing is used for the status-bar icon and the Android 12 splash. Geometry, masks,
+splash and the proof renders are in [`BRAND.md`](BRAND.md).
+
 ### Typography — nothing to do
 
 vivo Sans is a free download from vivo, but it does not need bundling: on an OriginOS phone it

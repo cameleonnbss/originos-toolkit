@@ -2,12 +2,11 @@
 <!--
   OriginOS Toolkit — notification small icon.
 
-  Status-bar icons are masks, not pictures: the system keeps only the alpha
-  channel and repaints it in the bar's own colour. So this is the gauge as a
-  silhouette at 24dp — the gapped ring, the needle through the gap, the pivot —
-  with no colour of its own and no gloss. Using the launcher foreground here
-  (as this app once did) hands the system a 108dp full-colour drawing and lets
-  it decide, which is how status-bar icons end up as grey blobs.
+  The status bar keeps only the alpha channel and repaints it, so this is the
+  launcher gauge as a white silhouette at 24 dp: open arc and needle, same
+  angles and the same proportions. The old file used a different ring geometry,
+  so the bar and the launcher showed two different marks. Nothing is thinner
+  than 2.2 units here, because at 24 dp a hairline disappears.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
@@ -16,16 +15,15 @@
     android:viewportHeight="24">
 
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M13.07,4.41 A7.67,7.67 0 1 1 18.64,8.17 L16.62,9.34 A5.33,5.33 0 1 0 12.74,6.72 Z" />
-
-    <path
-        android:pathData="M12,12 L18.24,6.85"
+        android:pathData="M4.55,16.3 A8.6,8.6 0 1 1 19.45,16.3"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="1.7"
-        android:strokeLineCap="round" />
+        android:strokeWidth="2.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000" />
 
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,12 m-1.4,0 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0" />
+        android:pathData="M12,12 L14.9,6.98"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
 </vector>

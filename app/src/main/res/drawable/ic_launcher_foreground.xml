@@ -2,14 +2,17 @@
 <!--
   OriginOS Toolkit — adaptive-icon foreground.
 
-  A gauge, not a brush: one closed white ring, three scale ticks on the left, a
-  coral needle to the upper right and a hub. The old mark was an open multicolour
-  ring with a long white needle; at 48dp the opening and the needle merged into a
-  brush stroke. A closed ring has no stroke end to read that way, and the three
-  ticks say "instrument" before the shape is even resolved.
+  A speedometer: an open white arc and one coral needle. No scale ticks, no
+  outlined hub, no thin strokes. The old version carried three 2.6-unit ticks
+  and a 5.6-unit hub ring, which is what turns into a grey smear at 48 dp; the
+  first draft of this one had an 8-unit hub that merged with the needle into a
+  blob. The needle is now a single round-capped line, so its own cap is the
+  pivot and there is no second shape to read.
 
-  Geometry stays inside radius 30.8 from (54,54); the safe circle is 33. Nothing
-  is thinner than 2.6 units, so it survives the 66dp crop and launcher parallax.
+  Geometry:
+    - arc radius 26, stroke 9, open 120° at the bottom
+    - needle to the 300° mark, length 17, stroke 7, round caps
+    - every point is inside radius 30.5 from (54,54), the 66 dp safe circle
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
@@ -17,33 +20,18 @@
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <!-- The ring: a 26-unit circle with a 7-unit stroke. -->
+    <!-- The dial: 240° of a 26-unit circle, round caps, gap at the bottom. -->
     <path
-        android:pathData="M54,54 m-26,0 a26,26 0 1,0 52,0 a26,26 0 1,0 -52,0"
+        android:pathData="M31.48,67 A26,26 0 1 1 76.52,67"
         android:strokeColor="#FFFFFFFF"
-        android:strokeWidth="7"
-        android:fillColor="#00000000" />
-
-    <!-- Three scale ticks, crossing the band on the lower left. -->
-    <path
-        android:pathData="M35.6,64.6 L27.3,69.4 M33.1,50.3 L23.7,48.7 M40.4,37.8 L34.2,30.4"
-        android:strokeColor="#FFFF6B4A"
-        android:strokeWidth="2.6"
+        android:strokeWidth="9"
         android:strokeLineCap="round"
         android:fillColor="#00000000" />
 
-    <!-- The needle, stopping inside the ring. -->
+    <!-- The needle: one coral line, its round cap is the pivot. -->
     <path
-        android:pathData="M54,54 L69.2,38.8"
-        android:strokeColor="#FFFF6B4A"
-        android:strokeWidth="5.5"
+        android:pathData="M54,54 L62.5,39.28"
+        android:strokeColor="#FFFF5E4A"
+        android:strokeWidth="7"
         android:strokeLineCap="round" />
-
-    <!-- The hub: white body, coral centre. -->
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M54,54 m-5.6,0 a5.6,5.6 0 1,0 11.2,0 a5.6,5.6 0 1,0 -11.2,0" />
-    <path
-        android:fillColor="#FFFF6B4A"
-        android:pathData="M54,54 m-2.4,0 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0" />
 </vector>

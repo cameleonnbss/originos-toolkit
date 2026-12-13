@@ -16,7 +16,7 @@ for Vivo / iQOO phones running OriginOS (FuntouchOS works too).**
 [Features](#features) · [Quick start](#quick-start) · [No-root setup](#no-root-setup-in-5-minutes) ·
 [The revert guarantee](#the-revert-guarantee) · [CLI](#command-line) · [Catalog format](#catalog-format) ·
 [Build](#build-from-source) · [FAQ](docs/FAQ.md) · [Awesome list](docs/AWESOME-ORIGINOS.md) ·
-[The look](docs/ORIGINOS-LOOK.md) · [Data sources](docs/DATA-SOURCES.md) · [Layout checks](docs/LAYOUT-CHECKS.md)
+[The look](docs/ORIGINOS-LOOK.md) · [Icon and splash](docs/BRAND.md) · [Data sources](docs/DATA-SOURCES.md) · [Layout checks](docs/LAYOUT-CHECKS.md)
 
 </div>
 

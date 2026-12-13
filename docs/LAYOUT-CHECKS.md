@@ -92,11 +92,11 @@ package descriptions, tool descriptions and template names.
 
 ### Launcher icon
 
-![The gauge icon at 108, 72 and 48 dp](screenshots/launcher-icon-108-72-48.png)
+The icon has its own page now: [`BRAND.md`](BRAND.md). It shows the gauge in a circle, a
+rounded square and a squircle at 108 and 48 dp, the monochrome layer under two wallpaper
+tints, the notification silhouette and the splash composition.
 
-The real adaptive foreground and background vectors, rendered at 108, 72 and 48 dp inside a
-round mask. The launcher applies the final squircle/squircle mask; this shows that the
-mark survives the 66 dp safe circle and stays legible at 48 dp.
+![The gauge in three masks](screenshots/brand/icon-masks.png)
 
 ## Audit: light, dark and the three looks (1.13.0)
 

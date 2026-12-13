@@ -1,20 +1,9 @@
 package dev.cameleonnbss.originostoolkit
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Button
@@ -53,40 +42,6 @@ class LayoutPreviewTest {
         ),
         theme = "android:Theme.Material.Light.NoActionBar",
     )
-
-    @Test
-    fun launcherIconSizes() {
-        paparazzi.snapshot(name = "launcher-icon-sizes") {
-            Row(
-                Modifier
-                    .background(Color(0xFFE9ECF1))
-                    .padding(24.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                listOf(108, 72, 48).forEach { size ->
-                    Box(
-                        Modifier
-                            .size(size.dp)
-                            .clip(CircleShape),
-                    ) {
-                        Image(
-                            painterResource(R.drawable.ic_launcher_background),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.FillBounds,
-                        )
-                        Image(
-                            painterResource(R.drawable.ic_launcher_foreground),
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.FillBounds,
-                        )
-                    }
-                }
-            }
-        }
-    }
 
     @Test
     fun longRowsAtLargeFont() {
