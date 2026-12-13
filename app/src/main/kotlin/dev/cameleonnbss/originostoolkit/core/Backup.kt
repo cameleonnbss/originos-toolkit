@@ -222,6 +222,24 @@ object BackupCodec {
 /**
  * What one restore changed, as data so the UI can say it in three languages.
  */
+/**
+ * The import preview: which tweak ids in the file the catalog knows, which it
+ * does not, and which rows were ignored (malformed, or the same id twice).
+ *
+ * This is separate from [RestoreReport] because it answers a question before
+ * anything is written, so the confirmation can tell the truth up front.
+ */
+data class ConfigImportPreview(
+    val reason: BackupCodec.Reason? = null,
+    val sourceVersion: Int = BackupCodec.CURRENT_VERSION,
+    val recognized: List<String> = emptyList(),
+    val unknown: List<String> = emptyList(),
+    val ignored: List<String> = emptyList(),
+    val skippedRows: Int = 0,
+) {
+    val ok: Boolean get() = reason == null
+}
+
 data class RestoreReport(
     val reason: BackupCodec.Reason? = null,
     val sourceVersion: Int = BackupCodec.CURRENT_VERSION,
@@ -244,6 +262,42 @@ data class RestoreReport(
  * appended when the same `(tweakId, appliedAt)` is not already there.
  */
 class BackupManager(private val prefs: Prefs, private val journal: JournalStore) {
+
+    /**
+     * Reads a file without writing anything, for the import confirmation.
+     *
+     * Recognised and unknown only concern tweak ids in the journal; preferences
+     * and app rates are always applied as a whole. Ignored rows are duplicates
+     * or malformed entries, which the restore merges or skips by design.
+     */
+    fun inspect(raw: String, knownTweakIds: Set<String>): ConfigImportPreview {
+        val decoded = BackupCodec.decode(raw)
+        if (decoded is BackupCodec.Result.Failed) {
+            return ConfigImportPreview(reason = decoded.reason)
+        }
+        val ok = decoded as BackupCodec.Result.Ok
+        val ids = ok.backup.journal.orEmpty().map { it.tweakId }
+        val seen = mutableSetOf<String>()
+        val ignored = mutableListOf<String>()
+        val recognized = mutableListOf<String>()
+        val unknown = mutableListOf<String>()
+        ids.forEach { id ->
+            if (!seen.add(id)) {
+                ignored += id
+            } else if (id in knownTweakIds) {
+                recognized += id
+            } else {
+                unknown += id
+            }
+        }
+        return ConfigImportPreview(
+            sourceVersion = ok.sourceVersion,
+            recognized = recognized,
+            unknown = unknown,
+            ignored = ignored,
+            skippedRows = ok.skippedJournalEntries,
+        )
+    }
 
     fun export(appVersion: String): String = BackupCodec.encode(
         Backup(

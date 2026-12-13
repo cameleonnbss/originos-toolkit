@@ -2,6 +2,8 @@
     <!-- Catalogue de réglages -->
     <string name="tweaks_catalog_error">Le catalogue n\'a pas pu être lu : %1$s</string>
     <string name="tweaks_catalog_empty">Le catalogue est vide.</string>
+    <string name="tweaks_catalog_empty_body">Le catalogue est embarqué dans l’APK : c’est un problème de build, pas un téléphone sans réglages.</string>
+    <string name="tweaks_catalog_retry">Recharger le catalogue</string>
     <string name="tweaks_all_label">Tout (%1$d)</string>
     <string name="tweaks_search_hint">Rechercher un nom ou une description</string>
     <string name="tweaks_filter_all">Tous</string>
@@ -22,9 +24,14 @@
     <string name="tweaks_details_show_named">Afficher le détail de %1$s</string>
     <string name="tweaks_details_hide_named">Masquer le détail de %1$s</string>
     <string name="tweaks_count">%1$d réglage(s)</string>
-    <string name="tweaks_no_match">Aucun résultat. Effacez la recherche ou choisissez une autre catégorie.</string>
+    <string name="tweaks_no_match">Aucun résultat</string>
+    <string name="tweaks_no_match_body">Effacez la recherche ou choisissez une autre catégorie. Le catalogue complet est à un geste.</string>
     <string name="tweaks_search_empty">Aucun réglage ne correspond à « %1$s ».</string>
     <string name="tweaks_search_clear">Effacer la recherche</string>
+    <string name="tweaks_reset_filters">Réinitialiser les filtres</string>
+    <string name="tweaks_show_all">Afficher tous les réglages</string>
+    <string name="tweaks_empty_title_query">Aucun résultat pour cette recherche</string>
+    <string name="tweaks_empty_title_filter">Aucun résultat dans ce filtre</string>
     <string name="tweaks_no_undo_note">Pas d’annulation : ce réglage ne lit pas d’état précédent, l’appli ne peut donc pas le restaurer.</string>
     <string name="tweaks_details_hide">Masquer les détails</string>
     <string name="tweaks_details_show">Afficher les détails</string>

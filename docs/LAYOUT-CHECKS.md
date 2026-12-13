@@ -327,6 +327,33 @@ The four pairs come from `SurfaceProofTest` at 420 × 420 dp / 1×. The two surf
 goldens join the existing set, and every settings/tweaks golden was re-recorded because
 the field border colour and the Expressive pills changed on several screens.
 
+## 1.25.0: history and the empty page, in French
+
+`JournalEmptyProofTest` mounts the real `JournalScreen` and the real
+`TweaksScreen` at 360 × 1000 dp / 1×, with a query that matches nothing, in
+light and dark for each of the three looks. The full twelve-image set is in
+[`screenshots/history/`](screenshots/history/).
+
+### Journal
+
+| Look | Light | Dark |
+| --- | --- | --- |
+| OriginOS | ![Journal, OriginOS, light](screenshots/history/journal-origin-light.png) | ![Journal, OriginOS, dark](screenshots/history/journal-origin-dark.png) |
+| Expressive | ![Journal, Expressive, light](screenshots/history/journal-expressive-light.png) | ![Journal, Expressive, dark](screenshots/history/journal-expressive-dark.png) |
+| Liquid Glass | ![Journal, Liquid Glass, light](screenshots/history/journal-glass-light.png) | ![Journal, Liquid Glass, dark](screenshots/history/journal-glass-dark.png) |
+
+### Empty search
+
+| Look | Light | Dark |
+| --- | --- | --- |
+| OriginOS | ![Empty search, OriginOS, light](screenshots/history/empty-origin-light.png) | ![Empty search, OriginOS, dark](screenshots/history/empty-origin-dark.png) |
+| Expressive | ![Empty search, Expressive, light](screenshots/history/empty-expressive-light.png) | ![Empty search, Expressive, dark](screenshots/history/empty-expressive-dark.png) |
+| Liquid Glass | ![Empty search, Liquid Glass, light](screenshots/history/empty-glass-light.png) | ![Empty search, Liquid Glass, dark](screenshots/history/empty-glass-dark.png) |
+
+The history has two rows in this render: an apply (0 → 1) and an undo of it
+(1 → 0), newest first, each with **Annuler cette modification**. The empty page
+shows the action **Effacer la recherche** rather than a blank list.
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,

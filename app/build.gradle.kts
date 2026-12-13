@@ -16,8 +16,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 37
-        versionName = "1.24.0"
+        versionCode = 38
+        versionName = "1.25.0"
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

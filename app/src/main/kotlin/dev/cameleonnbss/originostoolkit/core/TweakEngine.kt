@@ -17,6 +17,13 @@ data class StepOutcome(
     val ok: Boolean,
 )
 
+/** The value one action replaced, kept for the modification log. */
+data class ValueChange(
+    val target: String,
+    val oldValue: String,
+    val newValue: String,
+)
+
 data class TweakResult(
     val tweakId: String,
     val name: String,
@@ -27,6 +34,8 @@ data class TweakResult(
     val dryRun: Boolean = false,
     /** The write succeeded, but the effect starts on the next boot. */
     val rebootRequired: Boolean = false,
+    /** Old and new values, one entry per target, for the modification log. */
+    val changes: List<ValueChange> = emptyList(),
 ) {
     val ok: Boolean get() = errors.isEmpty()
 
@@ -47,6 +56,7 @@ data class TweakResult(
 class TweakEngine(
     private val providers: RunnerProvider,
     private val journalStore: JournalStore,
+    private val history: ModificationStore? = null,
 ) {
 
     /** When true, nothing is executed and no journal is written. */
@@ -146,8 +156,9 @@ class TweakEngine(
         val steps = mutableListOf<StepOutcome>()
         val skipped = mutableListOf<String>()
         val errors = mutableListOf<String>()
+        val wasApplied = isApplied(tweak.id)
 
-        if (isApplied(tweak.id) && !force && !dryRun) {
+        if (wasApplied && !force && !dryRun) {
             // Re-applying would snapshot the already-modified state and quietly
             // break the revert. Refuse, and keep the original inverse.
             skipped += "${tweak.id} is already applied"
@@ -197,6 +208,19 @@ class TweakEngine(
             }
         }
 
+        val changes = changesFor(tweak.actions, states)
+        if (!dryRun && errors.isEmpty()) {
+            log(
+                kind = if (wasApplied) ModificationKind.REAPPLY else ModificationKind.APPLY,
+                tweakId = tweak.id,
+                tweakName = tweak.name,
+                oldValue = summarize(changes, old = true),
+                newValue = summarize(changes, old = false),
+                undoActions = inverses,
+                redoActions = tweak.actions,
+            )
+        }
+
         return TweakResult(
             tweak.id,
             tweak.name,
@@ -205,6 +229,7 @@ class TweakEngine(
             errors,
             dryRun = dryRun,
             rebootRequired = tweak.requiresReboot && errors.isEmpty(),
+            changes = changes,
         )
     }
 
@@ -218,6 +243,10 @@ class TweakEngine(
 
         val steps = mutableListOf<StepOutcome>()
         val errors = mutableListOf<String>()
+        val currentValue = history?.load()?.lastOrNull { it.tweakId == tweakId }?.newValue.orEmpty()
+        val restoredValue = inverses.joinToString("\n") { action ->
+            "${action.target}=${valueOf(action)}"
+        }
 
         if (!dryRun) {
             refusalFor(inverses)?.let { refusal ->
@@ -251,10 +280,107 @@ class TweakEngine(
             errors = errors,
             reverted = true,
             dryRun = dryRun,
+            changes = listOf(
+                ValueChange(tweakId, currentValue, restoredValue),
+            ),
         )
         if (!dryRun && entry != null && outcome.ok) forget(tweakId)
+        if (!dryRun && outcome.ok) {
+            log(
+                kind = ModificationKind.REVERT,
+                tweakId = tweakId,
+                tweakName = outcome.name,
+                oldValue = currentValue,
+                newValue = restoredValue,
+                undoActions = tweak?.actions.orEmpty(),
+                redoActions = inverses,
+            )
+        }
         return outcome
     }
+
+    /**
+     * Undoes one history row, including rows that are not the latest change.
+     *
+     * The row carries its own inverse, so an old change can be restored without
+     * guessing from the current journal. When the catalog knows the tweak, the
+     * active journal is synchronised with what the device now says; otherwise
+     * only the history grows, which is still honest.
+     */
+    fun undoModification(entry: Modification, tweak: Tweak?): TweakResult {
+        if (entry.undoActions.isEmpty()) {
+            return TweakResult(
+                tweakId = entry.tweakId,
+                name = entry.tweakName,
+                errors = listOf(
+                    "cannot undo ${entry.tweakId}: this change has no recorded inverse",
+                ),
+                reverted = true,
+            )
+        }
+
+        if (!dryRun) {
+            refusalFor(entry.undoActions)?.let { refusal ->
+                return TweakResult(
+                    tweakId = entry.tweakId,
+                    name = entry.tweakName,
+                    errors = listOf("cannot undo ${entry.tweakId}: it $refusal"),
+                    reverted = true,
+                )
+            }
+        }
+
+        val steps = mutableListOf<StepOutcome>()
+        val errors = mutableListOf<String>()
+        entry.undoActions.forEach { action ->
+            Ops.shellCalls(action).forEach { call ->
+                val command = call.render()
+                if (dryRun) {
+                    steps += StepOutcome(action.target, command, "(dry run)", ok = true)
+                    return@forEach
+                }
+                val result = providers.active.exec(call)
+                steps += StepOutcome(action.target, command, result.output, result.ok)
+                if (!result.ok) errors += "$command -> ${result.output}"
+            }
+        }
+
+        val outcome = TweakResult(
+            tweakId = entry.tweakId,
+            name = entry.tweakName,
+            steps = steps,
+            errors = errors,
+            reverted = true,
+            dryRun = dryRun,
+            changes = listOf(ValueChange(entry.tweakName, entry.newValue, entry.oldValue)),
+        )
+
+        if (!dryRun && outcome.ok) {
+            if (tweak != null) {
+                runCatching { status(tweak) }.getOrNull()?.let { applied ->
+                    if (applied) {
+                        val states = runCatching { probe(tweak) }.getOrDefault(emptyMap())
+                        record(tweak.id, tweak.name, inverseFor(tweak, states))
+                    } else {
+                        forget(tweak.id)
+                    }
+                }
+            }
+            log(
+                kind = ModificationKind.UNDO,
+                tweakId = entry.tweakId,
+                tweakName = entry.tweakName,
+                oldValue = entry.newValue,
+                newValue = entry.oldValue,
+                undoActions = entry.redoActions,
+                redoActions = entry.undoActions,
+            )
+        }
+        return outcome
+    }
+
+    /** Newest first, as the dedicated screen shows it. */
+    fun modifications(): List<Modification> = history?.load().orEmpty().asReversed()
 
     /**
      * Reverts the whole journal, newest first.
@@ -329,6 +455,68 @@ class TweakEngine(
     private fun forget(tweakId: String) {
         entries.removeAll { it.tweakId == tweakId }
         journalStore.save(entries)
+    }
+
+    // -- modification history ---------------------------------------------
+
+    private fun log(
+        kind: ModificationKind,
+        tweakId: String,
+        tweakName: String,
+        oldValue: String,
+        newValue: String,
+        undoActions: List<Action>,
+        redoActions: List<Action>,
+    ) {
+        val store = history ?: return
+        if (dryRun) return
+        store.append(
+            Modification(
+                id = store.newId(),
+                tweakId = tweakId,
+                tweakName = tweakName,
+                kind = kind,
+                at = store.now(),
+                oldValue = oldValue,
+                newValue = newValue,
+                undoActions = undoActions,
+                redoActions = redoActions,
+            ),
+        )
+    }
+
+    private fun changesFor(
+        actions: List<Action>,
+        states: Map<String, String?>,
+    ): List<ValueChange> = actions.map { action ->
+        ValueChange(
+            target = action.target,
+            oldValue = states[action.target].orEmpty(),
+            newValue = valueOf(action),
+        )
+    }
+
+    private fun summarize(changes: List<ValueChange>, old: Boolean): String =
+        if (changes.size == 1) {
+            (if (old) changes.first().oldValue else changes.first().newValue).ifEmpty { "—" }
+        } else {
+            changes.joinToString("\n") { change ->
+                val value = if (old) change.oldValue else change.newValue
+                "${change.target}=${value.ifEmpty { "—" }}"
+            }
+        }
+
+    /** The state the action leaves behind, in the same vocabulary as probes. */
+    private fun valueOf(action: Action): String = when (action.op) {
+        "settings_put", "device_config_put", "wm_density_set" -> action.settingValue
+            ?: action.string("value").orEmpty()
+        "settings_delete", "device_config_delete", "wm_density_reset" -> ""
+        "pm_enable", "overlay_enable" -> "enabled"
+        "pm_disable", "overlay_disable" -> "disabled"
+        "svc" -> if (action.bool("enable") == true) "enabled" else "disabled"
+        "cmd" -> action.stringList("args").joinToString(" ")
+        "shell" -> action.string("command").orEmpty()
+        else -> ""
     }
 
     companion object {

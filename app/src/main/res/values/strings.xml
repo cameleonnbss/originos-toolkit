@@ -36,8 +36,39 @@
     <string name="experimental_warning">Experimental tweaks run real commands whose result depends on your OriginOS build. Read the notes before enabling this.</string>
     <string name="high_risk_warning">This is a high-risk tweak. The exact commands are shown before anything runs.</string>
 
-    <string name="journal_title">Revert journal</string>
+    <string name="journal_title">History</string>
     <string name="journal_empty">Nothing applied yet. Everything you apply is recorded here so it can be undone exactly.</string>
+    <string name="journal_empty_title">No changes yet</string>
+    <string name="journal_empty_action">Find a tweak</string>
+    <string name="journal_history_caption">Newest first. Every row keeps the exact value it replaced, so it can be undone even after a later change.</string>
+    <string name="journal_old_value">Before</string>
+    <string name="journal_new_value">After</string>
+    <string name="journal_kind_apply">Applied</string>
+    <string name="journal_kind_revert">Reverted</string>
+    <string name="journal_kind_reapply">Re-applied</string>
+    <string name="journal_kind_undo">Undone</string>
+    <string name="journal_undo_this">Undo this change</string>
+    <string name="journal_undo_ok">%1$s undone from history.</string>
+    <string name="journal_no_undo">This change has no inverse: the tweak is one-shot.</string>
+    <string name="journal_open">Full modification history</string>
+    <string name="journal_open_desc">Every apply, revert and reapply, with its date, time, old value and new value.</string>
+
+    <string name="import_confirm_title">Import this configuration?</string>
+    <string name="import_confirm_body">Settings from the file replace the current ones; app rates and journal rows are added. The journal can run commands when you revert, so import only a file you trust. You will see what was recognised, unknown and ignored.</string>
+    <string name="import_confirm_action">Import</string>
+    <string name="import_report_title">Import report</string>
+    <string name="import_report_recognized">Recognised tweaks: %1$d</string>
+    <string name="import_report_unknown">Unknown tweaks: %1$d</string>
+    <string name="import_report_ignored">Ignored rows: %1$d</string>
+    <string name="import_report_skipped">Malformed rows skipped: %1$d</string>
+
+    <string name="shortcut_search_short">Search</string>
+    <string name="shortcut_search_long">Search for a tweak</string>
+    <string name="shortcut_favorites_short">Favorites</string>
+    <string name="shortcut_favorites_long">My favorite tweaks</string>
+    <string name="shortcut_journal_short">History</string>
+    <string name="shortcut_journal_long">Modification history</string>
+    <string name="shortcut_disabled">Unavailable</string>
     <string name="panic_reset">Panic reset</string>
     <string name="panic_reset_summary">Restore factory density and window size, then revert every journaled tweak. Use this if the UI becomes unusable.</string>
 

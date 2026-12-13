@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Static App Shortcuts (long-press the launcher icon).
+
+  Static shortcut <intent> elements cannot carry extras, so each one uses a
+  private URI. ShortcutRoutes parses the same three URIs and the navigation
+  test asserts they land on the right screen.
+-->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="search"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_tweaks"
+        android:shortcutShortLabel="@string/shortcut_search_short"
+        android:shortcutLongLabel="@string/shortcut_search_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.cameleonnbss.originostoolkit"
+            android:targetClass="dev.cameleonnbss.originostoolkit.MainActivity"
+            android:data="originostoolkit://shortcut/search" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="favorites"
+        android:enabled="true"
+        android:icon="@drawable/ic_widget_tweaks"
+        android:shortcutShortLabel="@string/shortcut_favorites_short"
+        android:shortcutLongLabel="@string/shortcut_favorites_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.cameleonnbss.originostoolkit"
+            android:targetClass="dev.cameleonnbss.originostoolkit.MainActivity"
+            android:data="originostoolkit://shortcut/favorites" />
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="journal"
+        android:enabled="true"
+        android:icon="@drawable/ic_logo_ring"
+        android:shortcutShortLabel="@string/shortcut_journal_short"
+        android:shortcutLongLabel="@string/shortcut_journal_long"
+        android:shortcutDisabledMessage="@string/shortcut_disabled">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="dev.cameleonnbss.originostoolkit"
+            android:targetClass="dev.cameleonnbss.originostoolkit.MainActivity"
+            android:data="originostoolkit://shortcut/journal" />
+    </shortcut>
+</shortcuts>

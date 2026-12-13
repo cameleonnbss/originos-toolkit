@@ -4,9 +4,70 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.25.0] — 2026-12-13
 
-Nothing yet.
+The day-to-day layer: a history you can undo row by row, a configuration you can
+share and open from a file manager, three launcher shortcuts, and empty states that
+tell you what to do next.
+
+### Added
+
+- **Modification history, not just a revert list.** `ModificationHistory` keeps an
+  append-only row for every apply, revert, reapply and history undo: tweak name, ISO
+  date and time, old value, new value, and both the inverse and redo actions. The
+  dedicated **Journal** screen shows newest first and has **Annuler cette modification**
+  on every row with an inverse. A row carries its own inverse, so an older change can
+  still be restored after a newer one. The log is a separate `SharedPreferences` file
+  and survives a relaunch. `ModificationHistoryTest` applies `show-touches` (0 → 1),
+  undoes the row, checks the device value is 0, reads the log through a **new store**,
+  and asserts the undo row is still there with `1 → 0`.
+- **Share the configuration through FileProvider.** Settings → Maintenance has
+  **Partager la configuration**; it writes `originos-toolkit-<time>.json` under
+  `cache/shared/`, exposes only that directory through `FileProvider`, and opens the
+  Android share sheet with a `content://` URI and a read grant. No raw path reaches the
+  chooser. `ConfigTransferTest` reads the URI back through the content resolver, decodes
+  the JSON and checks the version, theme, app rate and three journal rows.
+- **Import by `ACTION_VIEW`.** The manifest accepts a JSON/text file opened from a file
+  manager; `MainActivity` reads it through the content resolver, asks for confirmation,
+  restores it and shows a report with **recognised / unknown / ignored** tweaks. The
+  preview is computed before the merge, so an already-present row is not mislabelled as
+  ignored. `ConfigTransferTest` builds a real `ACTION_VIEW` content intent, parses it and
+  asserts one recognised id, one unknown id and one duplicate as ignored.
+- **Three static App Shortcuts.** Long-press the launcher icon for **Rechercher un tweak**
+  (opens Tweaks with the search field focused), **Mes favoris** (opens Tweaks filtered to
+  favourites) and **Journal** (opens the new screen). Each shortcut uses a private
+  `originostoolkit://shortcut/...` URI because static shortcut intents cannot carry
+  extras. `AppShortcutsTest` parses the shipped `res/xml/shortcuts.xml`, checks all three
+  targets, and reads the manifest to prove the metadata, FileProvider and VIEW filter are
+  present.
+- **Useful empty states.** A search with no match and a filter with no match now render a
+  real panel: what happened, a body sentence, and **Effacer la recherche** or
+  **Réinitialiser les filtres**. An empty catalog offers **Recharger le catalogue**. The
+  actions are tested in French at 400 dp by `EmptyStateUiTest`; the old all-text hint is
+  gone.
+
+### Changed
+
+- Version `1.25.0`, version code 38.
+- `AppRoutes` knows the `journal` page and gives it the standard back arrow.
+- Backup restore now routes through `importConfig`, so a restore from the system picker
+  and an import from an `ACTION_VIEW` intent show the same report.
+
+### Verified
+
+- **376 JVM tests, 0 failures** (364 in 1.24.0, 12 added); `verifyPaparazziDebug` and the
+  full golden set are green. The 12 new French renders (journal and empty state × three
+  looks × light/dark) are in `docs/screenshots/history/`.
+- Local unsigned release: **2,976,937 bytes**, 73,063 bytes under the 3,050,000-byte gate.
+- Lint clean after marking the file-open VIEW filter as not an App Link.
+
+### Not verified
+
+- **No phone and no KVM.** Real long-press shortcut behaviour on a launcher, the Android
+  share sheet, a real file manager sending `ACTION_VIEW`, installing 1.25.0 over 1.24.0,
+  and a real process restart still need the test phone. The JVM proves the URI, the
+  parser, the report and the persisted log, not those system surfaces.
+- No cold-start number: the Macrobenchmark still needs a phone.
 
 ## [1.24.0] — 2026-12-13
 

@@ -45,8 +45,39 @@
     <string name="experimental_warning">实验性调校会执行真实命令，结果取决于你的 OriginOS 版本。启用前请先阅读说明。</string>
     <string name="high_risk_warning">这是高风险调校。执行前会先显示完整命令。</string>
 
-    <string name="journal_title">还原日志</string>
+    <string name="journal_title">历史记录</string>
     <string name="journal_empty">尚未应用任何调校。应用过的内容都会记录在此，以便精确还原。</string>
+    <string name="journal_empty_title">还没有修改</string>
+    <string name="journal_empty_action">查找调校项</string>
+    <string name="journal_history_caption">最新的在最上面。每一行都保留被替换的确切值，即使之后又做了修改也能撤销。</string>
+    <string name="journal_old_value">原值</string>
+    <string name="journal_new_value">新值</string>
+    <string name="journal_kind_apply">已应用</string>
+    <string name="journal_kind_revert">已还原</string>
+    <string name="journal_kind_reapply">已重新应用</string>
+    <string name="journal_kind_undo">已从历史记录撤销</string>
+    <string name="journal_undo_this">撤销此修改</string>
+    <string name="journal_undo_ok">已从历史记录撤销 %1$s。</string>
+    <string name="journal_no_undo">无法撤销：此调校项没有记录原值。</string>
+    <string name="journal_open">完整修改历史</string>
+    <string name="journal_open_desc">每次应用、还原和重新应用，包含日期、时间、原值和新值。</string>
+
+    <string name="import_confirm_title">导入此配置？</string>
+    <string name="import_confirm_body">文件中的设置会替换当前设置；每个应用的刷新率和日志行会追加。还原时日志可能执行命令，请只导入你信任的文件。之后会显示已识别、未知和忽略的项目。</string>
+    <string name="import_confirm_action">导入</string>
+    <string name="import_report_title">导入报告</string>
+    <string name="import_report_recognized">已识别的调校项：%1$d</string>
+    <string name="import_report_unknown">未知的调校项：%1$d</string>
+    <string name="import_report_ignored">已忽略的行：%1$d</string>
+    <string name="import_report_skipped">跳过的格式错误行：%1$d</string>
+
+    <string name="shortcut_search_short">搜索</string>
+    <string name="shortcut_search_long">搜索调校项</string>
+    <string name="shortcut_favorites_short">收藏</string>
+    <string name="shortcut_favorites_long">我的收藏</string>
+    <string name="shortcut_journal_short">历史</string>
+    <string name="shortcut_journal_long">修改历史</string>
+    <string name="shortcut_disabled">不可用</string>
     <string name="panic_reset">紧急重置</string>
     <string name="panic_reset_summary">先恢复出厂显示密度与窗口尺寸，再反向重放整份日志。界面无法使用时请用此项。</string>
 

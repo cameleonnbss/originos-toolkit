@@ -2,6 +2,8 @@
     <!-- Tweaks catalogue -->
     <string name="tweaks_catalog_error">The catalog could not be read: %1$s</string>
     <string name="tweaks_catalog_empty">The catalog is empty.</string>
+    <string name="tweaks_catalog_empty_body">The catalog ships inside the APK, so this is a build problem rather than a phone without tweaks.</string>
+    <string name="tweaks_catalog_retry">Reload the catalog</string>
     <string name="tweaks_all_label">All (%1$d)</string>
     <string name="tweaks_search_hint">Search names and descriptions</string>
     <string name="tweaks_filter_all">All</string>
@@ -22,7 +24,12 @@
     <string name="tweaks_details_show_named">Show the details for %1$s</string>
     <string name="tweaks_details_hide_named">Hide the details for %1$s</string>
     <string name="tweaks_count">%1$d tweak(s)</string>
-    <string name="tweaks_no_match">Nothing matches. Clear the search or pick another category.</string>
+    <string name="tweaks_no_match">No results</string>
+    <string name="tweaks_no_match_body">Clear the search or pick another category. The full catalog is one tap away.</string>
+    <string name="tweaks_reset_filters">Reset filters</string>
+    <string name="tweaks_show_all">Show all tweaks</string>
+    <string name="tweaks_empty_title_query">Nothing matches this search</string>
+    <string name="tweaks_empty_title_filter">Nothing in this filter</string>
     <string name="tweaks_search_empty">No tweak matches “%1$s”.</string>
     <string name="tweaks_search_clear">Clear the search</string>
     <string name="tweaks_no_undo_note">No undo: this change does not read a previous state, so the app cannot restore it.</string>

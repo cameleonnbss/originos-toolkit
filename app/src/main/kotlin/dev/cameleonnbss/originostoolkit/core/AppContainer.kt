@@ -41,6 +41,9 @@ class AppContainer(
 
     val journalStore: JournalStore = SharedPrefsJournalStore(appContext)
 
+    /** Append-only log of apply, revert and reapply events. */
+    val historyStore: ModificationStore = SharedPrefsModificationStore(appContext)
+
     /** Last failed commands, for the diagnostic report only. */
     val failureStore: FailureStore = SharedPrefsFailureStore(appContext)
 
@@ -49,7 +52,7 @@ class AppContainer(
 
     val shellProvider = ShellProvider(appContext)
 
-    val engine = engineOverride ?: TweakEngine(shellProvider, journalStore)
+    val engine = engineOverride ?: TweakEngine(shellProvider, journalStore, historyStore)
 
     /** The shell we currently talk to; re-resolved on every call. */
     val shell: ShellRunner get() = shellProvider.active

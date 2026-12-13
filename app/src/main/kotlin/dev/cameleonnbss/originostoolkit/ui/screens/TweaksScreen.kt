@@ -36,6 +36,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -61,7 +63,7 @@ import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.DangerConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
-import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
+import dev.cameleonnbss.originostoolkit.ui.components.EmptyResultState
 import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.PillRow
@@ -78,6 +80,12 @@ fun TweaksScreen(
     onOpenHelp: () -> Unit,
     initialCategory: String? = null,
     initialQuery: String = "",
+    /** Set by the "Mes favoris" App Shortcut. */
+    initialFilter: TweakFilter? = null,
+    /** Set by the "Rechercher un tweak" App Shortcut. */
+    focusSearch: Boolean = false,
+    /** Called once the shortcut filter/focus has been applied, so it is one-shot. */
+    onShortcutConsumed: () -> Unit = {},
     // Every card links to its own reference entry. Defaulted so older callers
     // (previews, restored screens) keep compiling; the app always passes it.
     onOpenTweakHelp: (String) -> Unit = {},
@@ -88,7 +96,16 @@ fun TweaksScreen(
     // than crashing on a restored state from an older build.
     var category by rememberSaveable { mutableStateOf(initialCategory) }
     var query by rememberSaveable { mutableStateOf(initialQuery) }
-    var filterName by rememberSaveable { mutableStateOf<String?>(null) }
+    var filterName by rememberSaveable { mutableStateOf(initialFilter?.name) }
+    val searchFocus = remember { FocusRequester() }
+
+    // A shortcut can arrive while the tab is already on screen. The first
+    // composition takes the default; this effect handles the warm launch.
+    LaunchedEffect(initialFilter, focusSearch) {
+        if (initialFilter != null) filterName = initialFilter.name
+        if (focusSearch) runCatching { searchFocus.requestFocus() }
+        if (initialFilter != null || focusSearch) onShortcutConsumed()
+    }
     val filter = filterName?.let { name ->
         runCatching { TweakFilter.valueOf(name) }.getOrNull()
     }
@@ -122,9 +139,14 @@ fun TweaksScreen(
     ) {
         if (state.catalog.tweaks.isEmpty()) {
             item {
-                EmptyHint(
-                    state.catalogError?.let { stringResource(R.string.tweaks_catalog_error, it) }
-                        ?: stringResource(R.string.tweaks_catalog_empty),
+                EmptyResultState(
+                    title = stringResource(R.string.tweaks_catalog_empty),
+                    body = state.catalogError?.let {
+                        stringResource(R.string.tweaks_catalog_error, it)
+                    } ?: stringResource(R.string.tweaks_catalog_empty_body),
+                    primaryLabel = stringResource(R.string.tweaks_catalog_retry),
+                    onPrimary = { viewModel.refresh() },
+                    tag = "tweaks.catalog-empty",
                 )
             }
             return@LazyColumn
@@ -143,7 +165,12 @@ fun TweaksScreen(
         // Search first: the field is the fastest way through the catalog, so it
         // sits above the category pills rather than two rows below them.
         item {
-            SearchField(query, { query = it }, stringResource(R.string.tweaks_search_hint))
+            SearchField(
+                query,
+                { query = it },
+                stringResource(R.string.tweaks_search_hint),
+                focusRequester = searchFocus,
+            )
         }
 
         item {
@@ -209,31 +236,47 @@ fun TweaksScreen(
 
         if (tweaks.isEmpty()) {
             item {
-                if (query.isNotBlank()) {
-                    Column {
-                        Text(
-                            stringResource(R.string.tweaks_search_empty, query),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        InlineLink(
-                            text = stringResource(R.string.tweaks_search_clear),
-                            onClick = { query = "" },
-                        )
-                    }
-                } else if (filter != null) {
-                    EmptyHint(
-                        stringResource(
+                val clearAll: () -> Unit = {
+                    query = ""
+                    category = null
+                    filterName = null
+                }
+                when {
+                    query.isNotBlank() -> EmptyResultState(
+                        title = stringResource(R.string.tweaks_empty_title_query),
+                        body = stringResource(R.string.tweaks_search_empty, query),
+                        primaryLabel = stringResource(R.string.tweaks_search_clear),
+                        onPrimary = { query = "" },
+                        secondaryLabel = if (filter != null) {
+                            stringResource(R.string.tweaks_reset_filters)
+                        } else {
+                            null
+                        },
+                        onSecondary = if (filter != null) clearAll else null,
+                        tag = "tweaks.empty-query",
+                    )
+
+                    filter != null -> EmptyResultState(
+                        title = stringResource(R.string.tweaks_empty_title_filter),
+                        body = stringResource(
                             when (filter) {
                                 TweakFilter.NO_SHIZUKU -> R.string.tweaks_filter_empty_no_shizuku
                                 TweakFilter.FAVORITES -> R.string.tweaks_filter_empty_favorites
                                 TweakFilter.APPLIED -> R.string.tweaks_filter_empty_applied
-                                null -> R.string.tweaks_no_match
                             },
                         ),
+                        primaryLabel = stringResource(R.string.tweaks_reset_filters),
+                        onPrimary = clearAll,
+                        tag = "tweaks.empty-filter",
                     )
-                } else {
-                    EmptyHint(stringResource(R.string.tweaks_no_match))
+
+                    else -> EmptyResultState(
+                        title = stringResource(R.string.tweaks_no_match),
+                        body = stringResource(R.string.tweaks_no_match_body),
+                        primaryLabel = stringResource(R.string.tweaks_show_all),
+                        onPrimary = clearAll,
+                        tag = "tweaks.empty-category",
+                    )
                 }
             }
         }

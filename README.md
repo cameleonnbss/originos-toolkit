@@ -87,11 +87,30 @@ each group. After a reversible tweak succeeds, its result dialog offers **Annule
 journal restores the exact previous values and a message names them, including keys that
 did not exist before.
 
+**Settings → Shortcuts → Journal** (or long-press the launcher icon) opens the full
+modification history: every apply, revert and reapply, newest first, with the date, time,
+tweak name, old value and new value. Any row with a recorded inverse has **Annuler cette
+modification**, including a row that has since been followed by another change. The log
+is append-only and survives a relaunch.
+
+**Settings → Maintenance** has both **Partager la configuration** and **Restaurer depuis
+un fichier**. Sharing writes the JSON through a `FileProvider` and opens Android's share
+sheet; it never puts a `file://` path in the intent. A JSON file opened from a file manager
+arrives as an `ACTION_VIEW` intent and asks for confirmation before restoring. Its report
+separates recognised tweaks, unknown ids and ignored rows.
+
 ### Home-screen components
 Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions* row — cap at
 60 Hz, pin at the panel maximum, undo the last change — a 4×2 status tile, a 4×2 shortcuts
 tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same engine and
 the same revert journal as the app, and all five follow the theme you picked.
+
+### Three launcher shortcuts
+Long-press the app icon for **Rechercher un tweak**, **Mes favoris** or **Journal**. Search
+opens Tweaks with the field focused, Favorites applies the starred filter, and Journal
+opens the history. The three entries are static `res/xml/shortcuts.xml` records so they are
+available before the app has run once; each one uses a private URI instead of an extra,
+because a static shortcut intent cannot carry extras.
 
 ### Three looks, one tap away
 **Settings opens with a look selector** for *OriginOS* (G2 tiles, hairline plates, large
@@ -322,9 +341,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.23.0
+### Updating from 1.15.0 through 1.24.0
 
-1.24.0 installs over the earlier builds. Android accepts the update because every APK
+1.25.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -340,6 +359,7 @@ carries the same signing key and the version code goes up:
 | 1.22.0 | 35 | 1.22.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.23.0 | 36 | 1.23.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.24.0 | 37 | 1.24.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.25.0 | 38 | 1.25.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -349,10 +369,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.24.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.25.0-release.apk
 ```
 
-The script installs 1.23.0, then 1.24.0 over it with `adb install -r`, and checks the version
+The script installs 1.24.0, then 1.25.0 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

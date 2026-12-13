@@ -30,6 +30,7 @@ class AppRoutesTest {
         AppRoutes.HELP,
         AppRoutes.PROFILES,
         AppRoutes.EMERGENCY,
+        AppRoutes.JOURNAL,
     )
 
     @Test
@@ -81,6 +82,7 @@ class AppRoutesTest {
         assertTrue("Settings gets the same arrow, at pane depth", AppRoutes.showsBackArrow(AppRoutes.SETTINGS))
         assertTrue(AppRoutes.showsBackArrow(AppRoutes.HELP))
         assertTrue(AppRoutes.showsBackArrow(AppRoutes.EMERGENCY))
+        assertTrue(AppRoutes.showsBackArrow(AppRoutes.JOURNAL))
     }
 
     @Test

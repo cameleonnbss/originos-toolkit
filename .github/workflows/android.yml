@@ -272,11 +272,13 @@ jobs:
 
             ### Proven in CI, without a phone
 
+            - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
+            - `ConfigTransferTest`: reads a shared backup back from a `content://` FileProvider URI, decodes it, and parses a real `ACTION_VIEW` intent into recognised / unknown / ignored tweaks.
+            - `AppShortcutsTest`: parses the shipped `res/xml/shortcuts.xml`, resolves all three private URIs to the right screen, and checks the manifest metadata, FileProvider and VIEW filter.
+            - `EmptyStateUiTest`: in French, a no-match search and an empty filter both show a working **Effacer la recherche** / **Réinitialiser les filtres** action that brings the row back.
             - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide.
-            - `ConfigurationChangeTest`: query, category and filter survive the saved-state restore used by rotation, theme and language changes.
-            - `InFlightApplyTest`: a blocked write keeps the same `ViewModel` and `busy=true` after recreation; favorites come back from `Prefs`.
-            - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow.
+            - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
             - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget; `release-metrics.txt` records bytes, classes, SHA-256 and CI build seconds.
 
             The full map, including what a JVM cannot prove, is
@@ -284,10 +286,11 @@ jobs:
 
             ### Still needs a phone
 
-            Installing this APK over 1.23.0 or 1.22.0, real TalkBack, a hardware rotation or
-            language change, the in-flight Shizuku helper and a real process restart were
-            **not** run here. On the test phone, one command installs 1.23.0, then this one over
-            it, and checks the version code and name:
+            Installing this APK over 1.24.0 or 1.21.0, a real launcher long-press menu, the
+            Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
+            rotation or language change, the in-flight Shizuku helper and a real process restart
+            were **not** run here. On the test phone, one command installs 1.24.0, then this one
+            over it, and checks the version code and name:
 
             ```console
             ./scripts/verify-install.sh --apk originos-toolkit-${{ steps.version.outputs.version }}-release.apk
@@ -296,13 +299,15 @@ jobs:
             The cold-start Macrobenchmark was **not executed**; no startup time is claimed. The
             measurable release facts are in [`docs/RELEASE-METRICS.md`](https://github.com/${{ github.repository }}/blob/main/docs/RELEASE-METRICS.md).
 
-            ### Accessibility and the two surfaces
+            ### History, import and empty states
 
-            Field borders now clear 3:1 over the strongest aura glow, filters announce their
-            selected state, and the page title wraps instead of ellipsising. Liquid Glass gets a
-            glass capsule search field; Expressive gets tonal, checked filter pills. The contrast
-            table and before/after renders are in
-            [`docs/ACCESSIBILITY.md`](https://github.com/${{ github.repository }}/blob/main/docs/ACCESSIBILITY.md).
+            **Journal** shows every apply, revert and reapply newest first, with its date, time,
+            old value and new value, and **Annuler cette modification** on each row. **Share the
+            configuration** writes JSON through `FileProvider` and opens the Android share sheet;
+            a JSON file opened from a file manager is proposed for import and reports recognised,
+            unknown and ignored tweaks. Three long-press shortcuts open search, favourites and
+            the journal. The twelve French renders (three looks × light/dark) are in
+            [`docs/screenshots/history/`](https://github.com/${{ github.repository }}/tree/main/docs/screenshots/history).
 
             ### Which APK?
 

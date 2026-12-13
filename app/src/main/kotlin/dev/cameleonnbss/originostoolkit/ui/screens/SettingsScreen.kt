@@ -47,6 +47,7 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Terminal
 import androidx.compose.material.icons.filled.Translate
@@ -85,6 +86,7 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.AppTheme
+import dev.cameleonnbss.originostoolkit.core.ConfigShare
 import dev.cameleonnbss.originostoolkit.core.LauncherIcon
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
@@ -225,6 +227,7 @@ fun SettingsScreen(
                 onRevertAll = { onNavigate("emergency") },
                 onPanic = { onNavigate("emergency") },
                 onOpenHelp = { onNavigate("help") },
+                onOpenJournal = { onNavigate("journal") },
             )
 
             Pane.ABOUT -> AboutPane(onOpenUrl)
@@ -420,6 +423,13 @@ private fun SettingsIndex(
             leading = { RowIcon(Icons.Filled.Speed) },
             trailing = { Chevron() },
             onClick = { onNavigate("refresh") },
+        )
+        GroupRow(
+            title = stringResource(R.string.prefs_shortcut_journal),
+            description = stringResource(R.string.prefs_shortcut_journal_desc),
+            leading = { RowIcon(Icons.Filled.History) },
+            trailing = { Chevron() },
+            onClick = { onNavigate("journal") },
         )
         GroupRowLast(
             title = stringResource(R.string.prefs_shortcut_discover),
@@ -1146,6 +1156,7 @@ private fun MaintenancePane(
     onRevertAll: () -> Unit,
     onPanic: () -> Unit,
     onOpenHelp: () -> Unit,
+    onOpenJournal: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1196,6 +1207,31 @@ private fun MaintenancePane(
         title = stringResource(R.string.backup_group_title),
         caption = stringResource(R.string.backup_group_caption),
     ) {
+        GroupRow(
+            title = stringResource(R.string.backup_row_share),
+            description = stringResource(R.string.backup_row_share_desc),
+            leading = { RowIcon(Icons.Filled.Share) },
+            trailing = {
+                TextButton(
+                    onClick = {
+                        val text = runCatching { viewModel.exportBackup() }.getOrNull()
+                        if (text == null) {
+                            viewModel.note(R.string.backup_export_failed)
+                        } else {
+                            val shared = runCatching {
+                                context.startActivity(
+                                    Intent.createChooser(
+                                        ConfigShare.shareIntent(context, text),
+                                        context.getString(R.string.backup_share_chooser),
+                                    ),
+                                )
+                            }.isSuccess
+                            if (!shared) viewModel.note(R.string.backup_export_failed)
+                        }
+                    },
+                ) { Text(stringResource(R.string.backup_action_share)) }
+            },
+        )
         GroupRow(
             title = stringResource(R.string.backup_row_export),
             description = stringResource(R.string.backup_row_export_desc),
@@ -1303,6 +1339,19 @@ private fun MaintenancePane(
                 if (raw != null) viewModel.restoreBackup(raw)
             },
             onDismiss = { pendingRestore = null },
+        )
+    }
+
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_journal),
+        caption = stringResource(R.string.prefs_group_journal_caption),
+    ) {
+        GroupRowLast(
+            title = stringResource(R.string.journal_open),
+            description = stringResource(R.string.journal_open_desc),
+            leading = { RowIcon(Icons.Filled.History) },
+            trailing = { Chevron() },
+            onClick = onOpenJournal,
         )
     }
 

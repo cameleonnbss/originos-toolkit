@@ -70,11 +70,13 @@ import androidx.navigation.navArgument
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
+import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.isUndoable
 import dev.cameleonnbss.originostoolkit.ui.components.BrandMark
 import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
+import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.MessageSnackbarEffect
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
@@ -87,6 +89,8 @@ import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.EmergencyRollbackScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.ImportReportDialog
+import dev.cameleonnbss.originostoolkit.ui.screens.JournalScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.OriginIslandScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.PermissionsState
 import dev.cameleonnbss.originostoolkit.ui.screens.ProfileFilesScreen
@@ -118,6 +122,7 @@ private fun titleRes(route: String): Int = when (route) {
     "help" -> R.string.cap_action_help
     "profiles" -> R.string.profiles_title
     "emergency" -> R.string.emergency_title
+    "journal" -> R.string.journal_title
     "settings" -> R.string.nav_settings
     else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
 }
@@ -286,7 +291,14 @@ fun AppNav(
     viewModel: ToolkitViewModel,
     container: AppContainer,
     startRoute: String? = null,
+    startFilter: String? = null,
+    startFocusSearch: Boolean = false,
+    /** Changes on every shortcut tap, so the same route can be requested twice. */
+    startRequest: Int = 0,
+    pendingImport: String? = null,
+    onImportConsumed: () -> Unit = {},
     onRouteHandled: () -> Unit = {},
+    onShortcutHandled: () -> Unit = {},
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -305,8 +317,10 @@ fun AppNav(
     // the top than the navigation handler, so the arrow closes Appearance first.
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
 
-    LaunchedEffect(startRoute) {
-        val route = startRoute?.takeIf { candidate -> DESTINATIONS.any { it.route == candidate } }
+    LaunchedEffect(startRoute, startRequest) {
+        val route = startRoute?.takeIf { candidate ->
+            candidate == AppRoutes.JOURNAL || DESTINATIONS.any { it.route == candidate }
+        }
         if (route != null && route != currentRoute) {
             navController.navigate(route) { launchSingleTop = true }
         }
@@ -466,6 +480,11 @@ fun AppNav(
                     state = state,
                     viewModel = viewModel,
                     onOpenHelp = help,
+                    initialFilter = startFilter?.let { name ->
+                        runCatching { TweakFilter.valueOf(name) }.getOrNull()
+                    },
+                    focusSearch = startFocusSearch,
+                    onShortcutConsumed = onShortcutHandled,
                     onOpenTweakHelp = { tweakId -> openHelp(tweakId) },
                 )
             }
@@ -473,6 +492,13 @@ fun AppNav(
             composable("debloat") { DebloatScreen(state, viewModel, onOpenHelp = help) }
             composable("originisland") { OriginIslandScreen() }
             composable("awesome") { AwesomeScreen(state, viewModel, openUrl) }
+            composable(AppRoutes.JOURNAL) {
+                JournalScreen(
+                    state = state,
+                    viewModel = viewModel,
+                    onOpenTweaks = { navController.navigate(AppRoutes.TWEAKS) { launchSingleTop = true } },
+                )
+            }
             // The in-app console: the same shell the tweaks use, exposed for
             // one-off commands. Reached from Settings → Tools.
             composable("console") {
@@ -572,6 +598,23 @@ fun AppNav(
         )
     }
     state.commandOutput?.let { output -> CommandOutputDialog(output) { viewModel.dismissCommandOutput() } }
+
+    pendingImport?.let { raw ->
+        ConfirmDialog(
+            title = stringResource(R.string.import_confirm_title),
+            body = stringResource(R.string.import_confirm_body),
+            confirmLabel = stringResource(R.string.import_confirm_action),
+            onConfirm = {
+                onImportConsumed()
+                viewModel.importConfig(raw)
+            },
+            onDismiss = onImportConsumed,
+        )
+    }
+
+    state.importReport?.let { report ->
+        ImportReportDialog(report) { viewModel.dismissImportReport() }
+    }
 }
 
 private fun Context.openUrl(url: String) {

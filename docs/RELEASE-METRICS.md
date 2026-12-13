@@ -40,7 +40,27 @@ Source: the signed asset published on GitHub.
 | Dex classes | 3,275 |
 | APK entries | 111 |
 
-### 1.24.0 — this release
+### 1.25.0 — this release
+
+Source: `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine,
+then `scripts/release-metrics.sh`. The APK is unsigned locally; CI signs the same
+source with the release key and publishes it.
+
+| Metric | 1.24.0 signed | 1.25.0 local unsigned |
+| --- | ---: | ---: |
+| APK bytes | 2,925,689 | **2,976,937** |
+| APK MiB | 2.79 | **2.84** |
+| Dex classes | 3,267 | **3,297** |
+| APK entries | 111 | **113** |
+| SHA-256 | `94d5b989…db843dd` | `63abe017…a8a3b4b6` |
+| Headroom under 3,050,000 | 124,311 | **73,063** |
+
+The two extra entries are `res/xml/shortcuts.xml` and `res/xml/file_paths.xml`.
+The 30 extra classes are the history model/store, the config share/import path
+and the new Journal screen. The complete local SHA-256 is
+`63abe0173234f4746a4301895742e678a36a965ac72d260b8b82a5eda8a3b4b6`.
+
+### 1.24.0
 
 Source: the signed asset published on GitHub for v1.24.0, downloaded again and
 checked with `apksigner`, `aapt`, `dexdump` and `unzip`. The local unsigned

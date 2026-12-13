@@ -15,8 +15,11 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.mutableStateOf
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
+import dev.cameleonnbss.originostoolkit.core.ConfigImport
+import dev.cameleonnbss.originostoolkit.core.ShortcutRoutes
 import dev.cameleonnbss.originostoolkit.core.Appearance
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
@@ -28,6 +31,9 @@ import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.theme.AuraBackground
 import dev.cameleonnbss.originostoolkit.ui.theme.ToolkitTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -39,6 +45,12 @@ class MainActivity : ComponentActivity() {
      * and the navigation surface reacts.
      */
     private val requestedRoute = mutableStateOf<String?>(null)
+    private val requestedFilter = mutableStateOf<String?>(null)
+    private val requestedFocusSearch = mutableStateOf(false)
+    private val shortcutRequest = mutableStateOf(0)
+
+    /** A config read from an ACTION_VIEW intent, waiting for the user's yes. */
+    private val pendingImport = mutableStateOf<String?>(null)
 
     private val notificationPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { /* best effort */ }
@@ -103,7 +115,7 @@ class MainActivity : ComponentActivity() {
         )
 
         askForNotificationPermissionIfNeeded()
-        requestedRoute.value = intent?.getStringExtra(EXTRA_ROUTE)
+        handleIntent(intent)
 
         setContent {
             // The look is resolved once, from the preferences, and can be changed
@@ -122,9 +134,18 @@ class MainActivity : ComponentActivity() {
                         viewModel = viewModel,
                         container = container,
                         startRoute = requestedRoute.value,
+                        startFilter = requestedFilter.value,
+                        startFocusSearch = requestedFocusSearch.value,
+                        startRequest = shortcutRequest.value,
+                        pendingImport = pendingImport.value,
+                        onImportConsumed = { pendingImport.value = null },
                         // Consumed once: otherwise a rotation replayed the tile's
                         // route and pulled the user off the tab they were on.
                         onRouteHandled = { requestedRoute.value = null },
+                        onShortcutHandled = {
+                            requestedFilter.value = null
+                            requestedFocusSearch.value = false
+                        },
                     )
                 }
             }
@@ -157,7 +178,41 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        requestedRoute.value = intent.getStringExtra(EXTRA_ROUTE)
+        handleIntent(intent)
+    }
+
+    /**
+     * One entry point for three launch shapes: a widget's route extra, a static
+     * App Shortcut URI, and a JSON config opened from a file manager.
+     */
+    private fun handleIntent(incoming: Intent?) {
+        if (incoming == null) return
+        val shortcut = ShortcutRoutes.parse(incoming.data)
+        if (shortcut != null) {
+            requestedRoute.value = shortcut.route
+            requestedFilter.value = shortcut.filter?.name
+            requestedFocusSearch.value = shortcut.focusSearch
+            shortcutRequest.value++
+            return
+        }
+
+        val extraRoute = incoming.getStringExtra(EXTRA_ROUTE)
+        if (extraRoute != null) {
+            requestedRoute.value = extraRoute
+            requestedFilter.value = incoming.getStringExtra(EXTRA_FILTER)
+            requestedFocusSearch.value = incoming.getBooleanExtra(EXTRA_FOCUS_SEARCH, false)
+            shortcutRequest.value++
+            return
+        }
+
+        if (incoming.action == Intent.ACTION_VIEW && incoming.data != null) {
+            lifecycleScope.launch {
+                val raw = withContext(Dispatchers.IO) {
+                    runCatching { ConfigImport.read(this@MainActivity, incoming) }.getOrNull()
+                }
+                if (raw != null) pendingImport.value = raw
+            }
+        }
     }
 
     /**
@@ -177,6 +232,8 @@ class MainActivity : ComponentActivity() {
     companion object {
         /** Extra a home-screen component uses to open the app on a given tab. */
         const val EXTRA_ROUTE = "dev.cameleonnbss.originostoolkit.extra.ROUTE"
+        const val EXTRA_FILTER = "dev.cameleonnbss.originostoolkit.extra.FILTER"
+        const val EXTRA_FOCUS_SEARCH = "dev.cameleonnbss.originostoolkit.extra.FOCUS_SEARCH"
 
         /** Set by the crash screen when the user chooses to continue anyway. */
         const val EXTRA_IGNORE_CRASH = "dev.cameleonnbss.originostoolkit.extra.IGNORE_CRASH"

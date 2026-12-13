@@ -37,8 +37,39 @@
     <string name="experimental_warning">Les réglages expérimentaux exécutent de vraies commandes dont le résultat dépend de votre version d\'OriginOS. Lisez les notes avant d\'activer ceci.</string>
     <string name="high_risk_warning">Réglage à risque élevé. Les commandes exactes sont affichées avant toute exécution.</string>
 
-    <string name="journal_title">Journal d\'annulation</string>
+    <string name="journal_title">Journal</string>
     <string name="journal_empty">Rien appliqué pour l\'instant. Tout est enregistré ici pour être annulé à l\'identique.</string>
+    <string name="journal_empty_title">Aucune modification</string>
+    <string name="journal_empty_action">Trouver un tweak</string>
+    <string name="journal_history_caption">Le plus récent en haut. Chaque ligne garde la valeur exacte remplacée : elle reste annulable même après une modification plus récente.</string>
+    <string name="journal_old_value">Ancienne valeur</string>
+    <string name="journal_new_value">Nouvelle valeur</string>
+    <string name="journal_kind_apply">Appliqué</string>
+    <string name="journal_kind_revert">Annulé</string>
+    <string name="journal_kind_reapply">Réappliqué</string>
+    <string name="journal_kind_undo">Annulé depuis le journal</string>
+    <string name="journal_undo_this">Annuler cette modification</string>
+    <string name="journal_undo_ok">%1$s annulé depuis le journal.</string>
+    <string name="journal_no_undo">Aucun retour possible : ce tweak ne lit pas d\'état précédent.</string>
+    <string name="journal_open">Journal complet des modifications</string>
+    <string name="journal_open_desc">Chaque application, annulation et réapplication, avec la date, l\'heure, l\'ancienne et la nouvelle valeur.</string>
+
+    <string name="import_confirm_title">Importer cette configuration ?</string>
+    <string name="import_confirm_body">Les réglages du fichier remplacent les réglages actuels ; les fréquences par app et les lignes de journal sont ajoutées. Le journal peut exécuter des commandes lors d\'un retour arrière : n\'importez qu\'un fichier de confiance. Le rapport indiquera les tweaks reconnus, inconnus et ignorés.</string>
+    <string name="import_confirm_action">Importer</string>
+    <string name="import_report_title">Rapport d\'import</string>
+    <string name="import_report_recognized">Tweaks reconnus : %1$d</string>
+    <string name="import_report_unknown">Tweaks inconnus : %1$d</string>
+    <string name="import_report_ignored">Lignes ignorées : %1$d</string>
+    <string name="import_report_skipped">Lignes mal formées ignorées : %1$d</string>
+
+    <string name="shortcut_search_short">Rechercher</string>
+    <string name="shortcut_search_long">Rechercher un tweak</string>
+    <string name="shortcut_favorites_short">Favoris</string>
+    <string name="shortcut_favorites_long">Mes favoris</string>
+    <string name="shortcut_journal_short">Journal</string>
+    <string name="shortcut_journal_long">Journal des modifications</string>
+    <string name="shortcut_disabled">Indisponible</string>
     <string name="panic_reset">Réinitialisation d\'urgence</string>
     <string name="panic_reset_summary">Restaure la densité et la taille d\'écran d\'usine, puis annule tous les réglages journalisés.</string>
 

@@ -14,6 +14,13 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
 | The undo button exists only when it can work | `ResultDialogUndoTest` | The Annuler action calls the callback when present, and is absent when the caller passes no revert action. |
+| A history row survives a relaunch and really restores | `ModificationHistoryTest` | Applies `show-touches` to a stateful fake shell (0 → 1), checks the row's name, time and values, undoes it from the row, asserts the device value is 0, then reads the log through a **new** `SharedPrefsModificationStore` and finds the apply and undo rows in order. |
+| Reapply is its own row | `ModificationHistoryTest` | Forces a second apply and asserts a `REAPPLY` row, then reverts and asserts the restored value and a `REVERT` row. |
+| The row button undoes that row | `JournalScreenTest` | Mounts the real Journal screen with one row, clicks its **Annuler cette modification** button and verifies `undoModification(row)` received that row. |
+| The shared config is a readable content URI, not a path | `ConfigTransferTest` | Builds the real share intent, asserts its scheme is `content`, its authority is `<package>.files` and its read flag is set, reads the JSON back through the content resolver, and decodes the version, theme, app rate and journal rows. |
+| A file opened by `ACTION_VIEW` is parsed and reported | `ConfigTransferTest` | Creates a real FileProvider URI, makes a VIEW intent with `setDataAndType`, parses it with `ConfigImport`, and checks the report: one recognised id, one unknown id, one duplicate ignored. |
+| All three shortcuts land where they say | `AppShortcutsTest` | Parses the shipped `res/xml/shortcuts.xml`, resolves each private URI through `ShortcutRoutes`, asserts the route, filter and search focus, and checks the manifest carries the shortcut metadata, FileProvider and VIEW filter. |
+| An empty search/filter has a working action | `EmptyStateUiTest` | In French, opens Tweaks with no-match query and with Favorites empty, asserts the panel, clicks **Effacer la recherche** / **Réinitialiser les filtres**, and asserts the matching row comes back. |
 | Favorites survive a new launch | `FavoritesPersistenceTest` | Writes the ids through `Prefs`, reads them through a new `Prefs` on the same real preferences file, and checks removal of the last id. |
 | Favorites sort first | `TweaksFilterTest` | Starred ids move above unstarred ones without changing catalog order inside each group. |
 | The star is one action | `TweaksFilterUiTest` | Clicks the real star and verifies `toggleFavorite(id)` is called once. |
@@ -52,6 +59,10 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 - **An in-flight write through a real Shizuku helper.** `InFlightApplyTest`
   proves the app half: the same ViewModel and the busy flag. Whether the helper
   process stays alive across the recreation still needs the phone.
+- **A launcher's long-press menu, the Android share sheet and a file manager's
+  `ACTION_VIEW`.** `AppShortcutsTest`, `ConfigTransferTest` and
+  `ModificationHistoryTest` prove the URIs, the parser, the JSON and the stored
+  rows; the system surfaces and a process kill are not available here.
 - **Real Shizuku.** The JVM fake runner has no binder, no permission dialog and
   no `app_process`.
 - **Installing over the previous release.** `scripts/verify-install.sh` is ready
@@ -60,8 +71,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 ## The phone checks, in one command each
 
 ```console
-# Install 1.24.0 over 1.23.0, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.24.0-release.apk
+# Install 1.25.0 over 1.24.0, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.25.0-release.apk
 
 # Optional cold-start number, after the install.
 $ ./gradlew :benchmark:connectedBenchmarkAndroidTest

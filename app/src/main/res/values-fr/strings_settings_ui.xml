@@ -30,9 +30,11 @@
     <string name="prefs_entry_about_desc">Version %1$s · sources et licence.</string>
 
     <string name="prefs_group_shortcuts">Raccourcis</string>
-    <string name="prefs_group_shortcuts_caption">Les deux écrans les plus consultés, à un geste d\'ici.</string>
+    <string name="prefs_group_shortcuts_caption">Les écrans les plus consultés, à un geste d\'ici.</string>
     <string name="prefs_shortcut_refresh">Fréquence d\'affichage</string>
     <string name="prefs_shortcut_refresh_desc">Fréquences par app, verrou de fréquence d\'images et surveillance.</string>
+    <string name="prefs_shortcut_journal">Journal des modifications</string>
+    <string name="prefs_shortcut_journal_desc">Chaque application, annulation et réapplication, avec l\'ancienne et la nouvelle valeur.</string>
     <string name="prefs_shortcut_discover">Découvrir</string>
     <string name="prefs_shortcut_discover_desc">L\'index sans root : débloaters, audio, pare-feux, l\'écosystème Shizuku.</string>
 
@@ -136,6 +138,10 @@
     <!-- Sauvegarde -->
     <string name="backup_group_title">Sauvegarde</string>
     <string name="backup_group_caption">Vos choix, les fréquences par app et le journal de retour dans un seul fichier JSON. Un effacement des données ou une réinstallation ne les détruit plus.</string>
+    <string name="backup_row_share">Partager la configuration</string>
+    <string name="backup_row_share_desc">Génère le même JSON et ouvre la feuille de partage Android via FileProvider. L\'app choisie reçoit un droit de lecture, jamais un chemin de fichier.</string>
+    <string name="backup_action_share">Partager</string>
+    <string name="backup_share_chooser">Partager la configuration</string>
     <string name="backup_row_export">Exporter une sauvegarde</string>
     <string name="backup_row_export_desc">Enregistre vos réglages dans un fichier que vous choisissez. Aucune autorisation : le sélecteur du système écrit le fichier.</string>
     <string name="backup_action_export">Exporter</string>
@@ -166,6 +172,8 @@
     <string name="diag_copy_failed">Le rapport n\'a pas pu être construit ou copié.</string>
 
     <!-- Maintenance -->
+    <string name="prefs_group_journal">Journal des modifications</string>
+    <string name="prefs_group_journal_caption">Le récit chronologique des changements, distinct de la liste d\'annulation ci-dessus.</string>
     <string name="prefs_journal_caption">L\'inverse exact de chaque modification faite depuis cette app, capturé avant chaque écriture.</string>
     <string name="prefs_group_last_resort">Dernier recours</string>
     <string name="prefs_group_last_resort_caption">Accessible même quand l\'interface est inutilisable après un mauvais changement de densité.</string>

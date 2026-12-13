@@ -35,9 +35,11 @@
     <string name="prefs_entry_about_desc">Version %1$s · sources and licence.</string>
 
     <string name="prefs_group_shortcuts">Shortcuts</string>
-    <string name="prefs_group_shortcuts_caption">The two screens people open most, one tap from here.</string>
+    <string name="prefs_group_shortcuts_caption">The screens people open most, one tap from here.</string>
     <string name="prefs_shortcut_refresh">Refresh rate</string>
     <string name="prefs_shortcut_refresh_desc">Per-app rates, the frame-rate lock and the watcher.</string>
+    <string name="prefs_shortcut_journal">Modification history</string>
+    <string name="prefs_shortcut_journal_desc">Every apply, revert and reapply, with its old and new value.</string>
     <string name="prefs_shortcut_discover">Discover</string>
     <string name="prefs_shortcut_discover_desc">The no-root index: debloaters, audio, firewalls, the Shizuku ecosystem.</string>
 
@@ -141,6 +143,10 @@
     <!-- Backup -->
     <string name="backup_group_title">Backup</string>
     <string name="backup_group_caption">Your choices, the per-app rates and the revert journal in one JSON file. A data wipe or a reinstall no longer destroys them.</string>
+    <string name="backup_row_share">Share the configuration</string>
+    <string name="backup_row_share_desc">Builds the same JSON and opens Android\'s share sheet through FileProvider. The receiving app gets one read grant, never a file path.</string>
+    <string name="backup_action_share">Share</string>
+    <string name="backup_share_chooser">Share configuration</string>
     <string name="backup_row_export">Export a backup</string>
     <string name="backup_row_export_desc">Saves your settings to a file you choose. No permission needed: the system picker does the writing.</string>
     <string name="backup_action_export">Export</string>
@@ -171,6 +177,8 @@
     <string name="diag_copy_failed">The report could not be built or copied.</string>
 
     <!-- Maintenance -->
+    <string name="prefs_group_journal">Modification journal</string>
+    <string name="prefs_group_journal_caption">The append-only account of what changed, separate from the revert list above.</string>
     <string name="prefs_journal_caption">The exact inverse of every change made from this app, captured before each write.</string>
     <string name="prefs_group_last_resort">Last resort</string>
     <string name="prefs_group_last_resort_caption">Reachable even when the interface is unusable from a bad density change.</string>

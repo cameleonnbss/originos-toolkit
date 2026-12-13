@@ -64,6 +64,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -521,6 +523,7 @@ fun SearchField(
     onValueChange: (String) -> Unit,
     placeholder: String,
     modifier: Modifier = Modifier,
+    focusRequester: FocusRequester? = null,
 ) {
     val glass = LocalThemeStyle.current == ThemeStyle.GLASS
     val shape = if (glass) CircleShape else MaterialTheme.shapes.small
@@ -540,6 +543,7 @@ fun SearchField(
         modifier = modifier
             .fillMaxWidth()
             .then(if (glassLook != null) Modifier.glassPanel(glassLook) else Modifier)
+            .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .testTag("search.field")
             .semantics { contentDescription = placeholder },
         singleLine = true,
@@ -858,6 +862,65 @@ fun EmptyHint(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(vertical = 8.dp),
     )
+}
+
+/**
+ * A real empty state, not a blank page: what happened, why, and the next tap.
+ *
+ * The action is the point. A list that filters down to nothing can always be
+ * recovered by clearing the search or the filter, so the screen must offer
+ * exactly that instead of making the user find the field again.
+ */
+@Composable
+fun EmptyResultState(
+    title: String,
+    body: String,
+    primaryLabel: String,
+    onPrimary: () -> Unit,
+    modifier: Modifier = Modifier,
+    secondaryLabel: String? = null,
+    onSecondary: (() -> Unit)? = null,
+    tag: String = "empty-state",
+) {
+    PanelCard(modifier = modifier.testTag(tag)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            BrandMark(size = 38.dp)
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                body,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.height(2.dp))
+            if (secondaryLabel != null && onSecondary != null) {
+                // Two long French labels do not fit side by side at 2× on a
+                // 320 dp phone. Stack them; each keeps the full row.
+                OutlinedButton(
+                    onClick = onSecondary,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(secondaryLabel) }
+                Button(
+                    onClick = onPrimary,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(primaryLabel) }
+            } else {
+                Button(onClick = onPrimary) { Text(primaryLabel) }
+            }
+        }
+    }
 }
 
 /** Shows the exact commands a tweak would run, before anything happens. */

@@ -12,6 +12,7 @@ import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.ConsoleLog
+import dev.cameleonnbss.originostoolkit.core.ConfigImportPreview
 import dev.cameleonnbss.originostoolkit.core.ConsoleRun
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
@@ -21,6 +22,7 @@ import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
+import dev.cameleonnbss.originostoolkit.core.Modification
 import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
 import dev.cameleonnbss.originostoolkit.core.RestoreReport
 import dev.cameleonnbss.originostoolkit.core.RootCheck
@@ -65,6 +67,10 @@ data class ToolkitUiState(
     /** Detected once per read; the app never uses root, it only reports it. */
     val rootAvailable: Boolean = false,
     val journal: List<JournalEntry> = emptyList(),
+    /** Apply / revert / reapply events, newest first. */
+    val history: List<Modification> = emptyList(),
+    /** The recognised / unknown / ignored counts of an imported config. */
+    val importReport: ConfigImportPreview? = null,
     val busy: Boolean = false,
     val message: String? = null,
     val lastResult: TweakResult? = null,
@@ -240,6 +246,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 runnerLabel = container.shell.label,
                 helperError = container.shellProvider.helperError,
                 journal = container.engine.journal,
+                history = container.engine.modifications(),
                 currentRefreshRate = container.currentRefreshRate(),
                 supportedRates = container.supportedRefreshRates(),
                 experimentalEnabled = container.prefs.experimentalEnabled,
@@ -327,7 +334,12 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * access level, so any apply or revert changes them.
      */
     private fun refreshJournal() {
-        _state.update { it.copy(journal = container.engine.journal) }
+        _state.update {
+            it.copy(
+                journal = container.engine.journal,
+                history = container.engine.modifications(),
+            )
+        }
         WidgetUpdater.refreshAll(container.appContext)
     }
 
@@ -467,6 +479,32 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             container.failureStore.record(tweakId, error.message ?: error::class.java.simpleName)
             _state.update { it.copy(message = error.message) }
         }
+    }
+
+    /**
+     * Undoes one row of the dedicated history screen.
+     *
+     * The row carries its own inverse, so this also works for an older change
+     * that has since been followed by another one. The active journal is
+     * synchronised by the engine after the write.
+     */
+    fun undoModification(entry: Modification) = exclusive {
+        val outcome = container.engine.undoModification(
+            entry = entry,
+            tweak = container.catalog.tweak(entry.tweakId),
+        )
+        recordFailure(entry.tweakId, outcome)
+        _state.update {
+            it.copy(
+                lastResult = if (outcome.ok) null else outcome,
+                message = if (outcome.ok) {
+                    container.appContext.getString(R.string.journal_undo_ok, entry.tweakName)
+                } else {
+                    outcome.errors.firstOrNull()
+                },
+            )
+        }
+        refreshJournal()
     }
 
     fun revertAll() = exclusive {
@@ -971,12 +1009,32 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * The report becomes one sentence of the user's language here, so the screen
      * only has to show `state.message` like it does for every other action.
      */
-    fun restoreBackup(raw: String) = exclusive {
+    fun restoreBackup(raw: String) = importConfig(raw)
+
+    /**
+     * Restores a config and shows what the file actually contained.
+     *
+     * The preview is computed before the write, so the recognised / unknown /
+     * ignored report is not reconstructed from the merged journal afterwards
+     * (which would call every already-present row "ignored").
+     */
+    fun importConfig(raw: String) = exclusive {
+        val preview = container.backup.inspect(
+            raw = raw,
+            knownTweakIds = container.catalog.tweaks.map { it.id }.toSet(),
+        )
         val report = container.backup.restore(raw)
         reconcileWatcher(report.watcherEnabled)
         readIntoState()
-        _state.update { it.copy(message = restoreMessage(report)) }
+        _state.update {
+            it.copy(
+                importReport = preview,
+                message = restoreMessage(report),
+            )
+        }
     }
+
+    fun dismissImportReport() = _state.update { it.copy(importReport = null) }
 
     /**
      * Makes the watcher agree with the switch a backup carried.

@@ -30,9 +30,11 @@
     <string name="prefs_entry_about_desc">版本 %1$s · 源码与许可。</string>
 
     <string name="prefs_group_shortcuts">快捷入口</string>
-    <string name="prefs_group_shortcuts_caption">最常打开的两个页面，一键直达。</string>
+    <string name="prefs_group_shortcuts_caption">最常打开的页面，一键直达。</string>
     <string name="prefs_shortcut_refresh">刷新率</string>
     <string name="prefs_shortcut_refresh_desc">逐应用刷新率、帧率锁定与监视服务。</string>
+    <string name="prefs_shortcut_journal">修改历史</string>
+    <string name="prefs_shortcut_journal_desc">每次应用、还原和重新应用，包含原值和新值。</string>
     <string name="prefs_shortcut_discover">发现</string>
     <string name="prefs_shortcut_discover_desc">免 root 索引：精简工具、音频、防火墙、Shizuku 生态。</string>
 
@@ -136,6 +138,10 @@
     <!-- 备份 -->
     <string name="backup_group_title">备份</string>
     <string name="backup_group_caption">你的选择、逐应用刷新率和回退日志保存在一个 JSON 文件中。清除数据或重装应用不再会毁掉它们。</string>
+    <string name="backup_row_share">分享配置</string>
+    <string name="backup_row_share_desc">生成相同的 JSON，并通过 FileProvider 打开 Android 分享面板。接收方只获得一次读取授权，绝不会拿到文件路径。</string>
+    <string name="backup_action_share">分享</string>
+    <string name="backup_share_chooser">分享配置</string>
     <string name="backup_row_export">导出备份</string>
     <string name="backup_row_export_desc">把你的设置保存到你选择的文件。无需权限：由系统文件选择器写入。</string>
     <string name="backup_action_export">导出</string>
@@ -166,6 +172,8 @@
     <string name="diag_copy_failed">报告无法生成或复制。</string>
 
     <!-- 维护 -->
+    <string name="prefs_group_journal">修改日志</string>
+    <string name="prefs_group_journal_caption">按时间记录所有更改，与上面的回退列表分开。</string>
     <string name="prefs_journal_caption">本应用所做的每项更改的精确反向操作，在写入前就已记录。</string>
     <string name="prefs_group_last_resort">最后手段</string>
     <string name="prefs_group_last_resort_caption">即使因密度改动导致界面无法使用，也可以进入。</string>
