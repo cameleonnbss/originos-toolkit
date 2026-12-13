@@ -42,20 +42,24 @@ Source: the signed asset published on GitHub.
 
 ### 1.24.0 — this release
 
-Source: a clean local `:app:assembleRelease :app:verifyReleaseApkSize` run on
-the build machine. The local APK is unsigned because the release key lives in
-CI; the signed bytes and SHA-256 are added after the GitHub release publishes.
+Source: the signed asset published on GitHub for v1.24.0, downloaded again and
+checked with `apksigner`, `aapt`, `dexdump` and `unzip`. The local unsigned
+number comes from `:app:assembleRelease :app:verifyReleaseApkSize` on the build
+machine.
 
 | Metric | 1.23.0 signed | 1.24.0 local unsigned | 1.24.0 signed, CI |
 | --- | ---: | ---: | ---: |
-| APK bytes | 2,941,141 | 2,917,497 | pending CI |
-| APK MiB | 2.80 | 2.78 | pending CI |
-| Dex classes | 3,277 | 3,267 | pending CI |
-| APK entries | 111 | 111 | pending CI |
+| APK bytes | 2,941,141 | 2,917,497 | **2,925,689** |
+| APK MiB | 2.80 | 2.78 | 2.79 |
+| Dex classes | 3,277 | 3,267 | **3,267** |
+| APK entries | 111 | 111 | **111** |
+| SHA-256 | `5c7eeaad…59a278` | — | **`94d5b989…db843dd`** |
 
-Local headroom under the 3,050,000-byte gate: **132,503 bytes**. The 10 fewer
-dex classes come from R8 after the new accessibility code; no dependency was
-added.
+The signed APK reports versionCode **37**, versionName **1.24.0**, the same
+certificate as 1.22.0 and 1.23.0 (`DB:D2:98:E8:…:57:7D`), and **124,311
+bytes** of headroom under the gate. The 10 fewer dex classes come from R8 after
+the new accessibility code; no dependency was added. The complete SHA-256 is
+`94d5b9892db8fec6d2eabb26f4e52652ef99399531ecc5fa913a5b2e8db843dd`.
 
 ### 1.23.0
 

@@ -58,8 +58,13 @@ that survives recreation, and one deliberately improved surface per look.
 
 - **364 JVM tests, 0 failures** (341 in 1.23.0, 23 added); `verifyPaparazziDebug` and the
   full golden set are green.
-- Local release metrics, contrast table and the signed APK facts are recorded in
-  `docs/RELEASE-METRICS.md` after the CI release.
+- Local unsigned release: **2,917,497 bytes**, **3,267 dex classes**, **111 entries**,
+  132,503 bytes under the 3,050,000-byte gate.
+- Published signed release: **2,925,689 bytes**, SHA-256
+  `94d5b9892db8fec6d2eabb26f4e52652ef99399531ecc5fa913a5b2e8db843dd`, versionCode **37**,
+  versionName **1.24.0**, same certificate as 1.23.0, **3,267** dex classes, **111** entries.
+  Run 119 built and published it; the downloaded APK was checked again with `apksigner`,
+  `aapt`, `dexdump` and `unzip`.
 
 ### Not verified
 
