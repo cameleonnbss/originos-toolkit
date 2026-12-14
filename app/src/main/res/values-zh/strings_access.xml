@@ -61,7 +61,7 @@
     <string name="help_settings_body">允许\'修改系统设置\'后，Android 才允许应用写入 system 设置命名空间。它无法访问 secure 或 global 设置；那些需要 Shizuku。</string>
     <string name="help_root_title">Root</string>
     <string name="help_root_body">应用检查 root 只是为了报告，从不使用。没有任何功能需要 root。</string>
-    <string name="help_network_note">更新检查是唯一的网络请求，只有你点击时才会发出。</string>
+    <string name="help_network_note">更新检查是唯一的网络请求。应用启动时会检查一次，点击\'检查更新\'时也会检查。</string>
     <string name="help_back">返回</string>
 
     <!-- 每个调校的帮助 -->

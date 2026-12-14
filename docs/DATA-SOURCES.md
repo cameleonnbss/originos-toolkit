@@ -1,8 +1,9 @@
 # Data sources and licences
 
-OriginOS Toolkit has **one network call**: the update check the user starts in
-Settings → About. Everything it shows is either read from the phone or bundled
-in the APK. That is a deliberate security choice, and it means an online source
+OriginOS Toolkit has **one network call**: the update check. It runs once per
+launch for the Home banner, and again when the user taps *Check for updates* in
+Settings → About. Everything else it shows is either read from the phone or
+bundled in the APK. That is a deliberate security choice, and it means an online source
 is used at **build time**, not at runtime.
 
 This page records every outside source the data comes from, the exact revision

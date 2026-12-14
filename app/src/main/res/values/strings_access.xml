@@ -61,7 +61,7 @@
     <string name="help_settings_body">Android lets an app write the system settings namespace after you allow \'modify system settings\'. It does not reach secure or global settings; those go through Shizuku.</string>
     <string name="help_root_title">Root</string>
     <string name="help_root_body">The app checks for root so it can report it, and never uses it. No feature asks for root.</string>
-    <string name="help_network_note">The update check is the only network call. It runs only when you tap it.</string>
+    <string name="help_network_note">The update check is the only network call. It runs once when the app opens, and when you tap Check for updates.</string>
     <string name="help_back">Back</string>
 
     <!-- Per-tweak help reference -->

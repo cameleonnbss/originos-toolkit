@@ -8,12 +8,12 @@ import kotlinx.coroutines.withContext
 import org.json.JSONObject
 
 /**
- * The manual update check.
+ * The update check.
  *
- * This is the only code in the app that touches the network, and it runs only
- * when the user taps *Check for updates* in Settings → About. It reads the
- * latest GitHub release: the tag and the release page URL. It sends no device
- * data, no identifier and no analytics.
+ * This is the only code in the app that touches the network. The Home banner
+ * calls it once per app launch and Settings → About calls it on a tap. It reads
+ * the latest GitHub release: the tag and the release page URL. It sends no
+ * device data, no identifier and no analytics.
  *
  * The comparison is deliberately simple. Release tags are `vMAJOR.MINOR.PATCH`;
  * a pre-release suffix (`-beta.1`) sorts below the plain release with the same

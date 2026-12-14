@@ -6,15 +6,15 @@
   .github/workflows/android.yml fails the build if a new <uses-permission>
   appears without a matching entry in docs/PERMISSIONS.md.
 
-  INTERNET exists for one thing: the manual update check in Settings → About.
-  It runs only when the user taps the button, reads the latest GitHub release
-  and sends no device data. There is no analytics, no account and no background
-  request.
+  INTERNET exists for one thing: the update check. The Home banner reads the
+  latest GitHub release once per launch, and Settings → About can retry on a tap.
+  It sends no device data. There is no analytics, no account and no background
+  service.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The manual update check. Nothing else uses the network. -->
+    <!-- The update check: once per launch, plus the manual retry. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!-- Draw the FPS / refresh-rate overlay on top of other apps. -->
@@ -237,6 +237,26 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_refresh_info" />
         </receiver>
+
+        <!--
+          One favourite in the quick settings. The system binds this service
+          only when the user adds the tile; the tile is not exported to apps.
+        -->
+        <service
+            android:name=".service.FavoriteTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_tile_favorite"
+            android:label="@string/tile_favorite_service_label"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
+        <!-- Undoes a whole restore from its notification, in the background. -->
+        <receiver
+            android:name=".service.RestoreUndoReceiver"
+            android:exported="false" />
 
         <!-- Three favorite tweaks through Glance, with a live state per row. -->
         <receiver

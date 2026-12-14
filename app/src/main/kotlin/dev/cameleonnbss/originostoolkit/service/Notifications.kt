@@ -42,6 +42,7 @@ object Notifications {
                 NotificationManager.IMPORTANCE_LOW,
             ).apply { description = "Keeps the display refresh rate in sync with each app." },
         )
+        RestoreNotification.ensureChannel(context)
     }
 
     fun build(

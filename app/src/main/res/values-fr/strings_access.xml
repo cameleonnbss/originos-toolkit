@@ -61,7 +61,7 @@
     <string name="help_settings_body">Android autorise une app à écrire l\'espace system après \'modifier les réglages système\'. Elle n\'atteint pas les réglages secure ou global ; ceux-là passent par Shizuku.</string>
     <string name="help_root_title">Root</string>
     <string name="help_root_body">L\'app vérifie root pour le signaler, et ne s\'en sert jamais. Aucune fonction ne demande root.</string>
-    <string name="help_network_note">La vérification des mises à jour est le seul appel réseau. Elle ne part que si vous appuyez.</string>
+    <string name="help_network_note">La vérification des mises à jour est le seul appel réseau. Elle part une fois à l\'ouverture de l\'appli, et quand vous appuyez sur Vérifier.</string>
     <string name="help_back">Retour</string>
 
     <!-- Aide détaillée par réglage -->

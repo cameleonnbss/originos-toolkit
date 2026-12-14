@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.ui
 
 import android.content.Intent
+import android.os.Build
 import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -18,6 +19,8 @@ import dev.cameleonnbss.originostoolkit.core.ConsoleRun
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.DiagnosticInput
+import dev.cameleonnbss.originostoolkit.core.DiagnosticPermissions
+import dev.cameleonnbss.originostoolkit.core.DiagnosticStatus
 import dev.cameleonnbss.originostoolkit.core.Diagnostics
 import dev.cameleonnbss.originostoolkit.core.FpsSampler
 import dev.cameleonnbss.originostoolkit.core.EngineException
@@ -35,6 +38,8 @@ import dev.cameleonnbss.originostoolkit.core.Suggestions
 import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.TweakSearch
+import dev.cameleonnbss.originostoolkit.core.UpdateBanner
+import dev.cameleonnbss.originostoolkit.core.UpdateChecker
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
@@ -42,8 +47,10 @@ import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuState
 import dev.cameleonnbss.originostoolkit.core.shell.ShellResult
+import dev.cameleonnbss.originostoolkit.service.FavoriteTileService
 import dev.cameleonnbss.originostoolkit.service.FpsOverlayService
 import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
+import dev.cameleonnbss.originostoolkit.service.RestoreNotification
 import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -126,6 +133,8 @@ data class ToolkitUiState(
      * access or a change of refresh rate without any extra work here.
      */
     val suggestions: List<Suggestion> = emptyList(),
+    /** A newer GitHub release, once the silent check has found one. */
+    val updateBanner: UpdateBanner? = null,
 ) {
     /**
      * True when *something* can be written: either Shizuku is up, or the user
@@ -200,6 +209,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Held for the duration of one unit of background work. */
     private val work = java.util.concurrent.Semaphore(1, true)
+
+    /** One silent update check per ViewModel, never one per screen. */
+    private var updateCheckStarted = false
 
     private val _state = MutableStateFlow(
         ToolkitUiState(
@@ -354,6 +366,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             )
         }
         WidgetUpdater.refreshAll(container.appContext)
+        FavoriteTileService.requestRefresh(container.appContext)
     }
 
     // -- preview -----------------------------------------------------------
@@ -566,6 +579,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     /** Restores a whole saved configuration, not one history row. */
     fun restoreSnapshot(snapshot: ConfigSnapshot) = exclusive {
         val result = container.engine.restoreSnapshot(snapshot, container.catalog)
+        if (result.ok) {
+            // The engine just wrote "Avant Tout restaurer" as the newest safety
+            // point. Its id is all the notification action needs later.
+            val before = container.snapshots.load()
+                .firstOrNull { it.label == "Avant Tout restaurer" }
+            RestoreNotification.show(container.appContext, snapshot, before?.id)
+        }
         _state.update {
             it.copy(
                 lastResult = null,
@@ -711,6 +731,36 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
     fun retryShizuku() {
         refreshShizukuConnection()
         _state.update { it.copy(runnerLabel = container.shell.label) }
+    }
+
+    /**
+     * The Diagnostic screen's reconnect: re-read the binder, ask for permission
+     * when needed, then rebuild the user-service helper once. Runs off the main
+     * thread because a cold helper can take several seconds.
+     */
+    fun reconnectShizuku() = background {
+        ShizukuBridge.refresh()
+        val current = ShizukuBridge.state.value
+        if (!current.binderAlive) {
+            _state.update { it.copy(message = container.appContext.getString(R.string.diag_reconnect_off)) }
+            return@background
+        }
+        if (!current.permissionGranted) {
+            ShizukuBridge.requestPermission(REQUEST_CODE)
+        }
+        val helper = container.shellProvider.restartHelper()
+        _state.update {
+            it.copy(
+                shizuku = ShizukuBridge.state.value,
+                helperError = container.shellProvider.helperError,
+                runnerLabel = container.shell.label,
+                accessLevel = container.accessLevel,
+                writeSettingsGranted = container.writeSettingsGranted(),
+                message = container.appContext.getString(
+                    if (helper) R.string.diag_reconnect_ok else R.string.diag_reconnect_failed,
+                ),
+            )
+        }
     }
 
     private fun executeConsole(raw: String) {
@@ -1153,7 +1203,49 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         }
     }
 
+    // -- update banner -----------------------------------------------------
+
+    /**
+     * Reads the latest release once, without blocking the dashboard. A missing
+     * network or a failed read stays silent; a newer release becomes a small
+     * banner with a link. Nothing is downloaded.
+     */
+    fun checkForUpdateBanner() {
+        if (updateCheckStarted) return
+        updateCheckStarted = true
+        viewModelScope.launch {
+            val banner = UpdateBanner.from(
+                UpdateChecker.check(BuildConfig.VERSION_NAME),
+                BuildConfig.VERSION_NAME,
+            )
+            if (banner != null) _state.update { it.copy(updateBanner = banner) }
+        }
+    }
+
+    fun dismissUpdateBanner() = _state.update { it.copy(updateBanner = null) }
+
     // -- diagnostics -------------------------------------------------------
+
+    /** Values the Diagnostic screen shows, read live on every open. */
+    fun diagnosticStatus(): DiagnosticStatus = DiagnosticStatus(
+        helper = ShizukuBridge.state.value,
+        helperVersion = ShizukuBridge.managerVersion(),
+        helperUid = ShizukuBridge.managerUid(),
+        helperError = _state.value.helperError ?: container.shellProvider.helperError,
+        appVersion = BuildConfig.VERSION_NAME,
+        appVersionCode = BuildConfig.VERSION_CODE,
+        androidRelease = Build.VERSION.RELEASE.orEmpty().ifBlank { "unknown" },
+        sdk = Build.VERSION.SDK_INT,
+        language = container.prefs.languageTag,
+        accessLevel = _state.value.accessLevel,
+        writeSettingsGranted = _state.value.writeSettingsGranted,
+        permissions = DiagnosticPermissions(
+            writeSettings = container.writeSettingsGranted(),
+            usageAccess = SpecialAccess.hasUsageAccess(container.appContext),
+            overlay = SpecialAccess.canDrawOverlays(container.appContext),
+            notificationAccess = SpecialAccess.hasNotificationAccess(container.appContext),
+        ),
+    )
 
     /**
      * The text the Settings screen copies into a GitHub issue.
@@ -1164,7 +1256,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * flipped in Android Settings since the last refresh is exactly the kind of
      * fact a bug report needs.
      */
-    fun diagnosticReport(): String = Diagnostics.build(
+    fun diagnosticReport(): String {
+        val status = diagnosticStatus()
+        return Diagnostics.build(
         DiagnosticInput(
             appVersion = BuildConfig.VERSION_NAME,
             appVersionCode = BuildConfig.VERSION_CODE,
@@ -1174,9 +1268,11 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             supportedHz = _state.value.supportedRates.ifEmpty {
                 container.supportedRefreshRates()
             },
-            shizuku = _state.value.shizuku,
+            shizuku = status.helper,
             runner = _state.value.runnerLabel,
             level = _state.value.accessLevel,
+            helperVersion = status.helperVersion,
+            helperStart = status.startMethodReport,
             helperError = _state.value.helperError,
             writeSettings = _state.value.writeSettingsGranted,
             usageAccess = SpecialAccess.hasUsageAccess(container.appContext),
@@ -1189,7 +1285,8 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             journal = container.engine.journal,
             failures = container.failureStore.load(),
         ),
-    )
+        )
+    }
 
     private fun recordFailure(tweakId: String, result: TweakResult) {
         result.errors.firstOrNull()?.let { container.failureStore.record(tweakId, it) }

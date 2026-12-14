@@ -70,9 +70,10 @@ promoted.
 
 ### Does the app send anything anywhere?
 
-Only when you ask it to. **Settings → About → Check for updates** reads the latest GitHub
-release tag, and that is the only network call in the app. No analytics, no crash reporting,
-no background request. Licences and links open in your browser instead.
+It reads the latest GitHub release tag once when the app opens, to show a small update banner
+if needed, and again when you tap **Settings → About → Check for updates**. That is the only
+network call in the app. No analytics, no crash reporting, no background service. Licences
+and links open in your browser instead.
 
 ### Does it work on FuntouchOS or on a non-Vivo phone?
 

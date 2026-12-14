@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_favorite_service_label">常用调整</string>
+    <string name="tile_favorite_label">常用：%1$s</string>
+    <string name="tile_favorite_on">已开启：%1$s</string>
+    <string name="tile_favorite_off">已关闭：%1$s</string>
+    <string name="tile_favorite_none">没有常用调整</string>
+    <string name="tile_favorite_open_hint">打开应用</string>
+    <string name="tile_favorite_subtitle_on">点按以撤销</string>
+    <string name="tile_favorite_subtitle_off">点按以应用</string>
+    <string name="tile_favorite_talkback_none">没有常用调整。点按以打开应用并添加。</string>
+    <string name="tile_favorite_talkback_open">%1$s。需要权限。点按以打开应用。</string>
+    <string name="tile_favorite_talkback_open_on">%1$s，已开启。需要权限。点按以打开应用。</string>
+    <string name="tile_favorite_talkback_on">%1$s，已开启。点按以撤销。</string>
+    <string name="tile_favorite_talkback_off">%1$s，已关闭。点按以应用。</string>
+
+    <string name="diag_screen_title">诊断</string>
+    <string name="diag_screen_intro">Shizuku 助手、权限和版本。此页面不会发送任何内容。</string>
+    <string name="diag_open_title">助手诊断</string>
+    <string name="diag_open_desc">Shizuku、权限、版本和可复制的报告。</string>
+    <string name="diag_helper_group">Shizuku 助手</string>
+    <string name="diag_helper_status">连接</string>
+    <string name="diag_helper_connected">已连接并授权</string>
+    <string name="diag_helper_no_permission">已连接，权限被拒绝</string>
+    <string name="diag_helper_absent">未连接</string>
+    <string name="diag_helper_version">Shizuku 版本</string>
+    <string name="diag_helper_version_missing">未提供</string>
+    <string name="diag_helper_method">启动方式</string>
+    <string name="diag_method_none">无</string>
+    <string name="diag_method_root">Root</string>
+    <string name="diag_method_adb">ADB 或无线调试</string>
+    <string name="diag_method_unknown">未提供</string>
+    <string name="diag_helper_error">上次错误</string>
+    <string name="diag_action_reconnect">重新连接 Shizuku</string>
+    <string name="diag_reconnect_ok">Shizuku 已重新连接。</string>
+    <string name="diag_reconnect_off">Shizuku 未运行。请启动后重试。</string>
+    <string name="diag_reconnect_failed">Shizuku 有响应，但其助手未能启动。</string>
+    <string name="diag_permissions_group">权限</string>
+    <string name="diag_perm_settings">修改系统设置</string>
+    <string name="diag_perm_usage">使用情况访问</string>
+    <string name="diag_perm_overlay">显示在其他应用上层</string>
+    <string name="diag_perm_notifications">通知访问</string>
+    <string name="diag_granted">已授予</string>
+    <string name="diag_denied">未授予</string>
+    <string name="diag_versions_group">版本</string>
+    <string name="diag_app_version">应用</string>
+    <string name="diag_android_version">Android</string>
+    <string name="diag_report_group">报告</string>
+    <string name="diag_copy">复制报告</string>
+
+    <string name="channel_restore_name">恢复</string>
+    <string name="channel_restore_desc">完整恢复后显示，并提供撤销操作。</string>
+    <string name="restore_notice_title">恢复完成</string>
+    <string name="restore_notice_body">已恢复：%1$s。</string>
+    <string name="restore_notice_more">已恢复：%1$s（另 %2$d 项）。</string>
+    <string name="restore_notice_none">配置中没有调整：已移除修改。</string>
+    <string name="restore_notice_undo">撤销恢复</string>
+
+    <string name="update_banner_title">版本 %1$s 可用</string>
+    <string name="update_banner_body">打开发布页面下载 APK。</string>
+    <string name="update_banner_open">打开</string>
+    <string name="update_banner_dismiss">隐藏</string>
+</resources>

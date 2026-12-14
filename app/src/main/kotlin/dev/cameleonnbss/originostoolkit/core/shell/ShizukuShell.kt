@@ -60,6 +60,16 @@ object ShizukuBridge {
         runCatching { Shizuku.requestPermission(requestCode) }
     }
 
+    /** Shizuku manager version, or `null` when its binder does not answer. */
+    fun managerVersion(): Int? = runCatching {
+        if (Shizuku.pingBinder()) Shizuku.getVersion() else null
+    }.getOrNull()
+
+    /** The uid Shizuku's server runs as: 0 root, 2000 shell, null when absent. */
+    fun managerUid(): Int? = runCatching {
+        if (Shizuku.pingBinder()) Shizuku.getUid() else null
+    }.getOrNull()
+
     fun refresh(grantResult: Int? = null) {
         val alive = runCatching { Shizuku.pingBinder() }.getOrDefault(false)
         val granted = when {

@@ -14,8 +14,8 @@ OriginOS Toolkit is a **no-root** project. It never:
 - writes to `/system`, `/vendor`, or any read-only partition;
 - ships an exploit, a privilege-escalation payload, or a bundled su binary;
 - phones home. There is **no analytics, no telemetry and no account**. The only network
-  call is the update check the user starts in Settings → About; it reads the latest GitHub
-  release tag and sends no device data.
+  call is the update check: one read of the latest GitHub release tag per launch, and one
+  more when the user taps *Check for updates*. It sends no device data.
 
 Every privileged action goes through one of two documented, user-consented channels:
 
@@ -55,6 +55,7 @@ Please **do not** open a public issue for:
 
 - No pull request may add a root exploit, a Magisk module, or a payload download.
 - No tweak may be added without a documented inverse operation.
-- No new network permission beyond `INTERNET`, which exists only for the manual update
-  check. The app's manifest is locked to a minimal permission set and CI fails the build if
-  that set grows (`.github/workflows/android.yml` step *manifest guard*).
+- No new network permission beyond `INTERNET`, which exists only for the update check
+  (once per launch, plus the manual retry). The app's manifest is locked to a minimal
+  permission set and CI fails the build if that set grows (`.github/workflows/android.yml`
+  step *manifest guard*).

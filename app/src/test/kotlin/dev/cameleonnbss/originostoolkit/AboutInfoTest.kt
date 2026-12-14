@@ -10,19 +10,19 @@ class AboutInfoTest {
     @Test
     fun releaseNotesPointAtTheInstalledTagNotLatest() {
         assertEquals(
-            "https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.27.0",
-            AboutInfo.releaseNotesUrl("1.27.0"),
+            "https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.28.0",
+            AboutInfo.releaseNotesUrl("1.28.0"),
         )
         assertEquals(
-            "https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.27.0",
-            AboutInfo.releaseNotesUrl("v1.27.0"),
+            "https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.28.0",
+            AboutInfo.releaseNotesUrl("v1.28.0"),
         )
     }
 
     @Test
     fun buildConfigCarriesTheVersionCodeAndBuildDate() {
-        assertEquals("1.27.0", BuildConfig.VERSION_NAME)
-        assertEquals(40, BuildConfig.VERSION_CODE)
+        assertEquals("1.28.0", BuildConfig.VERSION_NAME)
+        assertEquals(41, BuildConfig.VERSION_CODE)
         assertTrue(BuildConfig.BUILD_DATE.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
     }
 }

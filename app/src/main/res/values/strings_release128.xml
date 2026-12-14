@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_favorite_service_label">Favourite tweak</string>
+    <string name="tile_favorite_label">Favourite: %1$s</string>
+    <string name="tile_favorite_on">On: %1$s</string>
+    <string name="tile_favorite_off">Off: %1$s</string>
+    <string name="tile_favorite_none">No favourite tweak</string>
+    <string name="tile_favorite_open_hint">Open the app</string>
+    <string name="tile_favorite_subtitle_on">Tap to revert</string>
+    <string name="tile_favorite_subtitle_off">Tap to apply</string>
+    <string name="tile_favorite_talkback_none">No favourite tweak. Tap to open the app and add one.</string>
+    <string name="tile_favorite_talkback_open">%1$s. Access needed. Tap to open the app.</string>
+    <string name="tile_favorite_talkback_open_on">%1$s, on. Access needed. Tap to open the app.</string>
+    <string name="tile_favorite_talkback_on">%1$s, on. Tap to revert.</string>
+    <string name="tile_favorite_talkback_off">%1$s, off. Tap to apply.</string>
+
+    <string name="diag_screen_title">Diagnostic</string>
+    <string name="diag_screen_intro">Shizuku helper, permissions and versions. Nothing is sent from this page.</string>
+    <string name="diag_open_title">Helper diagnostic</string>
+    <string name="diag_open_desc">Shizuku, permissions, versions and a copyable report.</string>
+    <string name="diag_helper_group">Shizuku helper</string>
+    <string name="diag_helper_status">Connection</string>
+    <string name="diag_helper_connected">Connected and authorised</string>
+    <string name="diag_helper_no_permission">Connected, permission denied</string>
+    <string name="diag_helper_absent">Not connected</string>
+    <string name="diag_helper_version">Shizuku version</string>
+    <string name="diag_helper_version_missing">Not exposed</string>
+    <string name="diag_helper_method">Start method</string>
+    <string name="diag_method_none">None</string>
+    <string name="diag_method_root">Root</string>
+    <string name="diag_method_adb">ADB or wireless debugging</string>
+    <string name="diag_method_unknown">Not exposed</string>
+    <string name="diag_helper_error">Last error</string>
+    <string name="diag_action_reconnect">Reconnect Shizuku</string>
+    <string name="diag_reconnect_ok">Shizuku reconnected.</string>
+    <string name="diag_reconnect_off">Shizuku is not running. Start it, then try again.</string>
+    <string name="diag_reconnect_failed">Shizuku answers, but its helper did not start.</string>
+    <string name="diag_permissions_group">Permissions</string>
+    <string name="diag_perm_settings">Modify system settings</string>
+    <string name="diag_perm_usage">Usage access</string>
+    <string name="diag_perm_overlay">Draw over other apps</string>
+    <string name="diag_perm_notifications">Notification access</string>
+    <string name="diag_granted">Granted</string>
+    <string name="diag_denied">Not granted</string>
+    <string name="diag_versions_group">Versions</string>
+    <string name="diag_app_version">Application</string>
+    <string name="diag_android_version">Android</string>
+    <string name="diag_report_group">Report</string>
+    <string name="diag_copy">Copy report</string>
+
+    <string name="channel_restore_name">Restore</string>
+    <string name="channel_restore_desc">After a full restore, with an undo action.</string>
+    <string name="restore_notice_title">Restore complete</string>
+    <string name="restore_notice_body">Tweaks restored: %1$s.</string>
+    <string name="restore_notice_more">Tweaks restored: %1$s (+%2$d).</string>
+    <string name="restore_notice_none">A configuration with no tweak: the changes were removed.</string>
+    <string name="restore_notice_undo">Undo restore</string>
+
+    <string name="update_banner_title">Version %1$s available</string>
+    <string name="update_banner_body">Open the release page to download the APK.</string>
+    <string name="update_banner_open">Open</string>
+    <string name="update_banner_dismiss">Dismiss</string>
+</resources>

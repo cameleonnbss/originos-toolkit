@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 40
-        versionName = "1.27.0"
+        versionCode = 41
+        versionName = "1.28.0"
         // Shown on About. The release date is the date this APK was built; it
         // is intentionally not part of the version contract.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")

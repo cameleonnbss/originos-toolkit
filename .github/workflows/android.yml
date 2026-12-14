@@ -277,7 +277,11 @@ jobs:
             - `SafetySnapshotTest`: applies three tweaks, restores the snapshot taken before the first one, checks all three original values, the empty journal, the `RESTORE` row and the **Avant Tout restaurer** snapshot.
             - `FavoritesWidgetTest`: builds the widget model from the real catalog (three rows, state, APPLY/REVERT), then runs the same toggle the Glance callback uses and checks 0 → 1 → 0.
             - `DarkScheduleTest`: 21:00–07:00 is dark at 23:00 and light at noon, the values survive a new `Prefs`, and all three looks resolve the same mode.
-            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries 1.27.0 / 40 / the build date, and an offline check returns the clear `NoNetwork` outcome.
+            - `FavoriteTileTest`: the tile model names the first catalog favorite, follows the real journal, and the shared toggle changes 0 → 1 → 0.
+            - `DiagnosticStatusTest` / `DiagnosticScreenTest`: an absent helper exposes no version and NONE; a present one exposes Shizuku 13, uid 2000 → ADB, app 1.28.0 (41), Android 15 (SDK 35), and the French page renders those values.
+            - `RestoreNoticeTest`: applies three tweaks, restores an empty snapshot, then restores the newest **Avant Tout restaurer** snapshot exactly as the notification receiver does, and all three values return.
+            - `UpdateBannerTest`: 1.28.0 against 1.28.0 and UpToDate show no banner; 1.29.0 shows one with its URL; offline and failed stay silent.
+            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries 1.28.0 / 41 / the build date, and an offline check returns the clear `NoNetwork` outcome.
             - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
             - `ConfigTransferTest`: reads a shared backup back from a `content://` FileProvider URI, decodes it, and parses a real `ACTION_VIEW` intent into recognised / unknown / ignored tweaks.
             - `AppShortcutsTest`: parses the shipped `res/xml/shortcuts.xml`, resolves all three private URIs to the right screen, and checks the manifest metadata, FileProvider and VIEW filter.
@@ -285,21 +289,22 @@ jobs:
             - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide.
             - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
-            - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget (2,359,864 bytes locally, 690,136 bytes of headroom); `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
-            - `Release126ProofTest` / `JournalSafetyProofTest`: 18 French renders of About, the five recent-search chips and the **Annuler** bar, plus the three Journal safety-net renders; the 1.27 before/after set is in `docs/screenshots/release127/`.
+            - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget (2,386,560 bytes locally, 663,440 bytes of headroom); `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
+            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest`: the earlier French renders, the three Journal safety-net renders, plus the absent/present Diagnostic page and the update banner; the 1.28 set is in `docs/screenshots/release128/`.
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK over 1.26.0 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK over 1.27.0 or 1.21.0, a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
             rotation or language change, the in-flight Shizuku helper and a real process restart
             were **not** run here. The Glance widget itself (add, resize, tap, process restart),
-            the scheduled dark switch at 23:00 and at noon, and the whole-state restore on the
-            device also need the phone. On the test phone, one command installs 1.26.0, then
-            this one over it, and checks the version code and name:
+            the scheduled dark switch at 23:00 and at noon, the quick-settings tile, the restore
+            notification and its **Annuler la restauration** action, and the whole-state restore
+            on the device also need the phone. On the test phone, one command installs 1.27.0,
+            then this one over it, and checks the version code and name:
 
             ```console
             ./scripts/verify-install.sh --apk originos-toolkit-${{ steps.version.outputs.version }}-release.apk
@@ -307,6 +312,19 @@ jobs:
 
             The cold-start Macrobenchmark was **not executed**; no startup time is claimed. The
             measurable release facts are in [`docs/RELEASE-METRICS.md`](https://github.com/${{ github.repository }}/blob/main/docs/RELEASE-METRICS.md).
+
+            ### Quick tile, diagnostics, restore notice and update banner
+
+            A **Quick settings tile** applies or reverts the first favorite tweak, shows the
+            real active state and has an explicit TalkBack label. **Settings → Maintenance →
+            Diagnostic du helper** shows whether Shizuku is connected, its version and start
+            method, every permission the app uses, the app and Android versions, a
+            **Reconnecter Shizuku** retry and **Copier le rapport**. After a whole restore, a
+            notification names the restored tweaks and offers **Annuler la restauration**,
+            which puts the pre-restore state back. Home reads the latest GitHub release once
+            and shows a discreet **Ouvrir** banner only when a newer one exists; offline stays
+            silent. The three French renders are in
+            [`docs/screenshots/release128/`](https://github.com/${{ github.repository }}/tree/main/docs/screenshots/release128).
 
             ### Safety net, Glance widget and scheduled dark
 
@@ -364,8 +382,9 @@ jobs:
 
             Everything you apply is journalled and reversible from the app.
 
-            No root, no telemetry. The only network call is the update check you start
-            yourself in Settings → About. Read
+            No root, no telemetry. The only network call is the update check: one read when
+            the app opens, and one when you tap **Vérifier les mises à jour** in Settings →
+            About. Read
             [`docs/NO-ROOT-SETUP.md`](https://github.com/${{ github.repository }}/blob/main/docs/NO-ROOT-SETUP.md)
             for the setup walkthrough and
             [`SECURITY.md`](https://github.com/${{ github.repository }}/blob/main/SECURITY.md)

@@ -7,14 +7,14 @@ This is the complete permission set of the Android app. It is **locked**: the CI
 
 | Permission | Why it exists | Used by | Optional? |
 | --- | --- | --- | --- |
-| `android.permission.INTERNET` | Read the latest GitHub release when the user taps *Check for updates* in Settings → About. It sends no device data and runs only on that tap. | `UpdateChecker` | Yes — the rest of the app works offline |
+| `android.permission.INTERNET` | Read the latest GitHub release once per launch (for the Home banner), and again when the user taps *Check for updates* in Settings → About. It sends no device data. | `UpdateChecker`, `ToolkitViewModel` | Yes — a failed read stays silent and the rest of the app works offline |
 | `android.permission.SYSTEM_ALERT_WINDOW` | Draw the floating frame-rate readout over other apps. | `FpsOverlayService` | Yes — the overlay switch prompts for it and does nothing until granted |
 | `android.permission.WRITE_SETTINGS` | Write the `system` settings namespace in-process, which is what makes the toolkit work **without Shizuku**: 8 tweaks (refresh rate, rotation lock, font scale, timeouts, sounds, haptics, adaptive brightness) live there. | `SettingsShell` | Yes — only the no-Shizuku path needs it, and it is off until you tap *Grant modify system settings* |
 | `android.permission.PACKAGE_USAGE_STATS` | Know which app is in the foreground, so per-app refresh profiles know what to apply. | `PerAppRefreshService` | Yes — only the per-app watcher needs it |
 | `android.permission.QUERY_ALL_PACKAGES` | Show the real package list in the debloat screen and the per-app picker. | `DebloatScreen`, `RefreshScreen` | No, but it grants no privilege: any app can list packages it can see, this just removes the API 30+ visibility filter |
 | `android.permission.FOREGROUND_SERVICE` | Keep the overlay and the refresh watcher alive while you use other apps. | both services | Structural |
 | `android.permission.FOREGROUND_SERVICE_SPECIAL_USE` | Android 14+ requires a declared type for these two services. | both services | Structural |
-| `android.permission.POST_NOTIFICATIONS` | Show the foreground-service notification on Android 13+. | both services | Yes — the services run silently if denied |
+| `android.permission.POST_NOTIFICATIONS` | Show the foreground-service notification on Android 13+, and the "restored" notice with **Annuler la restauration**. | both services, `RestoreNotification` | Yes — the services and the restore still work; only the notice is missing |
 | `android.permission.ACCESS_NOTIFICATION_POLICY` | Turn do not disturb on and off from the notifications tile. | `Toggles` | Yes — that chip opens the system grant screen until it is allowed |
 | `android.permission.ACCESS_WIFI_STATE` | Read whether Wi-Fi is on, so the tile can draw the real state instead of guessing. | `Toggles` | No, but it is install-time and read-only |
 | `android.permission.EXPAND_STATUS_BAR` | Open the notification shade from the tile, which is what a notifications tile is for. | `Toggles` | No, but it is install-time and asks for no dialog |

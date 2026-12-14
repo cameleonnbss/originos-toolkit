@@ -88,6 +88,7 @@ import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.DiagnosticScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.EmergencyRollbackScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ImportReportDialog
@@ -124,6 +125,7 @@ private fun titleRes(route: String): Int = when (route) {
     "profiles" -> R.string.profiles_title
     "emergency" -> R.string.emergency_title
     "journal" -> R.string.journal_title
+    "diagnostic" -> R.string.diag_screen_title
     "settings" -> R.string.nav_settings
     else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
 }
@@ -555,6 +557,19 @@ fun AppNav(
                     viewModel = viewModel,
                     onBack = { navController.popBackStack() },
                     onOpenHelp = help,
+                )
+            }
+            composable("diagnostic") {
+                val status = remember(
+                    state.shizuku,
+                    state.helperError,
+                    state.accessLevel,
+                    state.writeSettingsGranted,
+                ) { viewModel.diagnosticStatus() }
+                DiagnosticScreen(
+                    status = status,
+                    report = viewModel::diagnosticReport,
+                    onReconnect = viewModel::reconnectShizuku,
                 )
             }
             composable("settings") {

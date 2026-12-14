@@ -233,6 +233,7 @@ fun SettingsScreen(
                 onPanic = { onNavigate("emergency") },
                 onOpenHelp = { onNavigate("help") },
                 onOpenJournal = { onNavigate("journal") },
+                onOpenDiagnostic = { onNavigate("diagnostic") },
             )
 
             Pane.ABOUT -> AboutPane(onOpenUrl)
@@ -1237,6 +1238,7 @@ private fun MaintenancePane(
     onPanic: () -> Unit,
     onOpenHelp: () -> Unit,
     onOpenJournal: () -> Unit,
+    onOpenDiagnostic: () -> Unit,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -1338,6 +1340,13 @@ private fun MaintenancePane(
         title = stringResource(R.string.diag_group_title),
         caption = stringResource(R.string.diag_group_caption),
     ) {
+        GroupRow(
+            title = stringResource(R.string.diag_open_title),
+            description = stringResource(R.string.diag_open_desc),
+            leading = { RowIcon(Icons.Filled.Build) },
+            trailing = { Chevron() },
+            onClick = onOpenDiagnostic,
+        )
         GroupRow(
             title = stringResource(R.string.diag_row_export),
             description = stringResource(R.string.diag_row_export_desc),
@@ -1552,8 +1561,9 @@ internal fun AboutPane(onOpenUrl: (String) -> Unit) {
 
 /**
  * The manual update check. It is a button, not a background job: the app has no
- * other network call, and this one runs only after a tap. The row keeps the
- * outcome on screen so "no network" is a sentence, not a spinner that stops.
+ * other network call. This manual retry runs only after a tap; the Home banner
+ * makes the same read once per launch. The row keeps the outcome on screen so
+ * "no network" is a sentence, not a spinner that stops.
  */
 @Composable
 private fun UpdateSection(onOpenUrl: (String) -> Unit) {

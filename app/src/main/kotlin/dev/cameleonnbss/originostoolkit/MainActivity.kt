@@ -26,6 +26,7 @@ import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
+import dev.cameleonnbss.originostoolkit.service.FavoriteTileService
 import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
 import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -187,6 +188,9 @@ class MainActivity : ComponentActivity() {
             activeThemeMode = next.mode
             recreate()
         }
+        // The quick-settings tile reads the journal; ask the system to refresh
+        // it whenever the app comes back, instead of waiting for a panel swipe.
+        FavoriteTileService.requestRefresh(this)
     }
 
     /** A second tap on the same component while the app is open still navigates. */

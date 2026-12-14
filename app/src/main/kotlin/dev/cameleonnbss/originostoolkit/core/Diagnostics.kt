@@ -26,6 +26,8 @@ data class DiagnosticInput(
     val shizuku: ShizukuState = ShizukuState(),
     val runner: String = "",
     val level: AccessLevel = AccessLevel.NONE,
+    val helperVersion: Int? = null,
+    val helperStart: String = "",
     val helperError: String? = null,
     val writeSettings: Boolean = false,
     val usageAccess: Boolean = false,
@@ -96,6 +98,10 @@ object Diagnostics {
 
         appendLine("### Access")
         appendLine("- Shizuku: ${shizuku(input.shizuku)}")
+        input.helperVersion?.let { appendLine("- Shizuku version: $it") }
+        if (input.helperStart.isNotBlank()) {
+            appendLine("- Shizuku start method: ${value(input.helperStart)}")
+        }
         appendLine("- Shell: ${value(input.runner)} · level ${input.level.name}")
         appendLine(
             "- Shell helper: " +

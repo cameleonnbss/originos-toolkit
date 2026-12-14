@@ -4,6 +4,73 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.28.0] — 2026-12-14
+
+The support release: one tap from the quick-settings panel, a page that says
+exactly what the helper is doing, an undo action after a whole restore, and a
+quiet update banner. No new dependency.
+
+### Added
+
+- **Quick-settings tile for favorite 1.** `FavoriteTileModel` uses the first starred
+  tweak in catalog order, the same rule as the first widget row. The tile shows
+  **Activé** / **Désactivé**, applies or reverts through `FavoritesWidgetToggle` and
+  the real engine, and has an explicit TalkBack label naming the tweak and the
+  action. It opens the app when no favorite can run. `FavoriteTileTest` checks the
+  model against the real catalog and toggles 0 → 1 → 0.
+- **Diagnostic du helper.** Settings → Maintenance opens a page with the Shizuku
+  connection state, its version, how it was started (root, ADB or wireless, not
+  exposed), the Shizuku error, the four permissions the app uses, the app version
+  and Android version. **Reconnecter Shizuku** refreshes the binder, asks for the
+  permission if needed and rebuilds the helper off the main thread; **Copier le
+  rapport** puts the same report as Settings into the clipboard. `DiagnosticStatusTest`
+  covers absent and present values; `DiagnosticScreenTest` reads them from the
+  mounted French page.
+- **Annuler la restauration.** After **Tout restaurer**, a notification names up to
+  three restored tweaks and counts the rest. Its action carries the id of the
+  **Avant Tout restaurer** snapshot and restores that whole state in a receiver, so
+  a process restart before the tap loses nothing. `RestoreNoticeTest` applies three
+  tweaks, restores an empty snapshot, then restores the safety snapshot exactly as
+  the receiver does and checks all three values return.
+- **Discreet update banner.** Home reads the latest GitHub release once per launch.
+  A newer version adds one row with **Ouvrir** and a dismiss button; an offline
+  phone, a failed read and a current install show nothing. It reuses `UpdateChecker`
+  and adds no dependency. `UpdateBannerTest` covers current, newer, offline and
+  failed outcomes.
+- **French renders** of the absent/present Diagnostic page and the update row in
+  `docs/screenshots/release128/`.
+
+### Changed
+
+- Version `1.28.0`, version code 41.
+- The update policy is now one check per launch plus the manual About check. The
+  manifest, `SECURITY.md`, `docs/PERMISSIONS.md`, FAQ and data-source page say so;
+  the check still sends no device data, and no background service was added.
+- `POST_NOTIFICATIONS` now also covers the restore notice. If it is denied, the
+  restore still works; only the notice with its undo button is absent.
+
+### Verified
+
+- **402 JVM tests, 0 failures** (391 in 1.27.0, 11 added); `verifyPaparazziDebug`
+  is green and the three 1.28 renders are recorded. `:app:lintDebug` is clean.
+  `ThemeContrastTest` still checks the semantic colours used by the new pills.
+- Local unsigned release: **2,386,560 bytes** (3,050,000-byte gate), **663,440
+  bytes** of headroom. That is **26,696 bytes** more than the 1.27.0 local unsigned
+  build; the tile, page, banner and notification add no dependency.
+- The 1.27.0 Glance widget remains the only large dependency: it costs **+795,796
+  signed bytes**, 615 extra dex classes and 972 extra APK entries versus 1.26.0.
+  Replacing Glance with classic `RemoteViews` is the one real simplification, worth
+  roughly 0.8 MB, but it is a widget rewrite with no new user feature, so it is not
+  part of 1.28.0.
+
+### Not verified
+
+- **No phone and no KVM.** The real quick-settings panel, its TalkBack speech, the
+  POST_NOTIFICATIONS grant, the notification action after a process restart, the
+  actual GitHub banner on a device, the real Shizuku version/start method and the
+  signed install over 1.27.0 still need the test phone.
+- No cold-start number: the Macrobenchmark still needs a phone.
+
 ## [1.27.0] — 2026-12-14
 
 The safety-net release: every change can now be undone as a whole configuration,

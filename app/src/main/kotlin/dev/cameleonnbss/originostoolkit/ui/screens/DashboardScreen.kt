@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.DeleteSweep
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material.icons.filled.History
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
@@ -39,6 +40,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +75,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.HeroCard
 import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
+import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
@@ -105,6 +108,17 @@ fun DashboardScreen(
         // The lockup from the icon mock-up, where the words can actually be read:
         // a launcher icon is cropped to its 66dp safe circle and would lose them.
         HeroCard()
+
+        // One silent check per launch. A newer release gets a small row, not a
+        // dialog; an offline phone and a current install see nothing extra.
+        LaunchedEffect(Unit) { viewModel.checkForUpdateBanner() }
+        state.updateBanner?.let { banner ->
+            UpdateBannerRow(
+                version = banner.version,
+                onOpen = { onOpenUrl(banner.url) },
+                onDismiss = { viewModel.dismissUpdateBanner() },
+            )
+        }
 
         // The one sentence that explains why half of the catalogue is grey when
         // Shizuku is off, with the button that opens it. It sits above the
@@ -528,6 +542,40 @@ fun DashboardScreen(
             },
             onDismiss = { pendingDanger = null },
         )
+    }
+}
+
+@Composable
+private fun UpdateBannerRow(version: String, onOpen: () -> Unit, onDismiss: () -> Unit) {
+    PanelCard(Modifier.testTag("dashboard.update.banner")) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            RowIcon(Icons.Filled.Info, tint = MaterialTheme.colorScheme.primary)
+            Column(Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.update_banner_title, version),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    stringResource(R.string.update_banner_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TextButton(onClick = onOpen) {
+                Text(stringResource(R.string.update_banner_open))
+            }
+            IconButton(onClick = onDismiss) {
+                Icon(
+                    Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.update_banner_dismiss),
+                )
+            }
+        }
     }
 }
 

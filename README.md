@@ -43,8 +43,9 @@ Three things make it more than a wrapper around `settings put`:
    [`catalog/*.json`](catalog/), shared verbatim by the Android app and the CLI, and linted
    in CI. A tweak without a documented inverse fails the build.
 3. **There is no telemetry.** The app has one network permission, `INTERNET`, and one call
-   that uses it: the update check you start in Settings → About. It reads the latest GitHub
-   release tag. No analytics, no account, no background request.
+   that uses it: the update check. It reads the latest GitHub release tag once when the app
+   opens, so a small banner can appear on Home, and again when you tap **Check for updates**.
+   No analytics, no account, no background service.
 
 > **You do not need a computer after setup.** Shizuku can be started from Android's own
 > wireless debugging — no ADB, no cable, no root.
@@ -317,11 +318,21 @@ The file is versioned (`format: originos-toolkit-backup`, `version: 1`). A file 
 build is read tolerantly: a section it does not carry stays untouched. A file written by a
 newer build is refused whole instead of half-applied.
 
-### A diagnostic report, in one tap
-**Settings → Maintenance → Diagnostics** copies one plain-text report for a GitHub issue: the
-phone model, the Android, OriginOS and app versions, every access grant and the shell helper's
-state, the current settings and per-app rates, and the revert journal with its inverse
-commands.
+### One tap for favorite 1
+A **quick-settings tile** applies or reverts the first starred tweak without opening the app.
+It shows **Activé** / **Désactivé** from the real journal, names the tweak, and its TalkBack
+label says both the state and the next tap. If no favorite can run, the tile opens the app
+instead of pretending it can apply something. After **Tout restaurer**, a notification names
+the restored tweaks and its **Annuler la restauration** action puts the pre-restore state back
+from the saved **Avant Tout restaurer** snapshot.
+
+### A diagnostic report and a diagnostic page
+**Settings → Maintenance → Diagnostic du helper** opens the live page: Shizuku connected or
+not, its version and start method, every permission the app uses, the app and Android
+versions, a **Reconnecter Shizuku** retry and **Copier le rapport**. The copy is one plain-text
+report for a GitHub issue: the phone model, the Android, OriginOS and app versions, every
+access grant and the shell helper's state, the current settings and per-app rates, and the
+revert journal with its inverse commands.
 
 It reads as answers even when nothing is wrong — `granted`, `not running`, `none`, `not
 pinned` — so an issue never starts with blank sections. And it is built to leave the phone:
@@ -331,11 +342,12 @@ reported, in the per-app rates and the journaled steps; the row says to review t
 before pasting it. The report itself is English on purpose, so every report in the issue
 tracker reads the same.
 
-### An update check you start yourself
-**Settings → About → Check for updates** reads the latest GitHub release and compares its tag
-with the installed version. If a newer one exists, it offers to open the release page. It is
-the only network call in the app: it runs only after a tap, sends no device data, and says
-"no network" when the phone is offline instead of spinning forever.
+### An update check with no surprises
+At most once per launch, Home reads the latest GitHub release and compares its tag with the
+installed version. A newer one adds a discreet banner with **Ouvrir**; an offline phone sees
+nothing. **Settings → About → Check for updates** runs the same read on a tap and shows the
+outcome. It is the only network call in the app: it sends no device data, and "no network"
+is a sentence instead of a spinner.
 
 ### Built to be poked at
 Every list is searchable, and every search box clears in one tap. Tabs cross-fade rather than
@@ -360,9 +372,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.26.0
+### Updating from 1.15.0 through 1.27.0
 
-1.27.0 installs over the earlier builds. Android accepts the update because every APK
+1.28.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -381,6 +393,7 @@ carries the same signing key and the version code goes up:
 | 1.25.0 | 38 | 1.25.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.26.0 | 39 | 1.26.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.27.0 | 40 | 1.27.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.28.0 | 41 | 1.28.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -390,10 +403,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.27.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.28.0-release.apk
 ```
 
-The script installs 1.26.0, then 1.27.0 over it with `adb install -r`, and checks the version
+The script installs 1.27.0, then 1.28.0 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 
@@ -484,7 +497,7 @@ $ ./gradlew testDebugUnitTest                            # the same invariants i
 | No over-broad settings access | `WRITE_SETTINGS` reaches the `system` namespace only. `Settings.Secure` and `Settings.Global` — the ones that matter for device state — remain out of reach and go through Shizuku instead. `WRITE_SECURE_SETTINGS` is not requested at all |
 | No lying numbers | The FPS overlay reads SurfaceFlinger present timestamps, and falls back to reporting the refresh rate by name when it cannot see frames |
 | No silent privilege growth | CI fails if a new `uses-permission` appears that is not listed in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) |
-| No telemetry | No analytics, no account, no background request. `INTERNET` exists only for the update check you tap. |
+| No telemetry | No analytics, no account, no background service. `INTERNET` exists only for the update check: once per launch and on the About tap. |
 | No fake tweaks | Tweaks that are not verified on real hardware are marked `UNVERIFIED` and kept in an opt-in category |
 | No data loss | Debloat disables packages; it never uninstalls them |
 | No permanent modification | Nothing writes to `/system`, `/vendor` or the boot image |

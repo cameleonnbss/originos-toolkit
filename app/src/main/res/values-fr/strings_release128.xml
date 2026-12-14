@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tile_favorite_service_label">Tweak favori</string>
+    <string name="tile_favorite_label">Favori : %1$s</string>
+    <string name="tile_favorite_on">Activé : %1$s</string>
+    <string name="tile_favorite_off">Désactivé : %1$s</string>
+    <string name="tile_favorite_none">Aucun tweak favori</string>
+    <string name="tile_favorite_open_hint">Ouvrir l\'appli</string>
+    <string name="tile_favorite_subtitle_on">Appuyer pour retirer</string>
+    <string name="tile_favorite_subtitle_off">Appuyer pour appliquer</string>
+    <string name="tile_favorite_talkback_none">Aucun tweak favori. Appuyer pour ouvrir l\'appli et en ajouter un.</string>
+    <string name="tile_favorite_talkback_open">%1$s. Accès requis. Appuyer pour ouvrir l\'appli.</string>
+    <string name="tile_favorite_talkback_open_on">%1$s, activé. Accès requis. Appuyer pour ouvrir l\'appli.</string>
+    <string name="tile_favorite_talkback_on">%1$s, activé. Appuyer pour retirer.</string>
+    <string name="tile_favorite_talkback_off">%1$s, désactivé. Appuyer pour appliquer.</string>
+
+    <string name="diag_screen_title">Diagnostic</string>
+    <string name="diag_screen_intro">Helper Shizuku, permissions et versions. Rien n\'est envoyé depuis cette page.</string>
+    <string name="diag_open_title">Diagnostic du helper</string>
+    <string name="diag_open_desc">Shizuku, permissions, versions et rapport à copier.</string>
+    <string name="diag_helper_group">Helper Shizuku</string>
+    <string name="diag_helper_status">Connexion</string>
+    <string name="diag_helper_connected">Connecté et autorisé</string>
+    <string name="diag_helper_no_permission">Connecté, permission refusée</string>
+    <string name="diag_helper_absent">Non connecté</string>
+    <string name="diag_helper_version">Version de Shizuku</string>
+    <string name="diag_helper_version_missing">Non exposée</string>
+    <string name="diag_helper_method">Méthode de démarrage</string>
+    <string name="diag_method_none">Aucune</string>
+    <string name="diag_method_root">Root</string>
+    <string name="diag_method_adb">ADB ou débogage sans fil</string>
+    <string name="diag_method_unknown">Non exposée</string>
+    <string name="diag_helper_error">Dernière erreur</string>
+    <string name="diag_action_reconnect">Reconnecter Shizuku</string>
+    <string name="diag_reconnect_ok">Shizuku est reconnecté.</string>
+    <string name="diag_reconnect_off">Shizuku n\'est pas démarré. Démarrez-le, puis réessayez.</string>
+    <string name="diag_reconnect_failed">Shizuku répond, mais son helper ne démarre pas.</string>
+    <string name="diag_permissions_group">Permissions</string>
+    <string name="diag_perm_settings">Modifier les réglages système</string>
+    <string name="diag_perm_usage">Accès à l\'usage</string>
+    <string name="diag_perm_overlay">Superposition</string>
+    <string name="diag_perm_notifications">Accès aux notifications</string>
+    <string name="diag_granted">Accordée</string>
+    <string name="diag_denied">Non accordée</string>
+    <string name="diag_versions_group">Versions</string>
+    <string name="diag_app_version">Application</string>
+    <string name="diag_android_version">Android</string>
+    <string name="diag_report_group">Rapport</string>
+    <string name="diag_copy">Copier le rapport</string>
+
+    <string name="channel_restore_name">Restauration</string>
+    <string name="channel_restore_desc">Après une restauration complète, avec une action Annuler.</string>
+    <string name="restore_notice_title">Restauration terminée</string>
+    <string name="restore_notice_body">Tweaks remis : %1$s.</string>
+    <string name="restore_notice_more">Tweaks remis : %1$s (+%2$d).</string>
+    <string name="restore_notice_none">Configuration sans tweak : les modifications ont été retirées.</string>
+    <string name="restore_notice_undo">Annuler la restauration</string>
+
+    <string name="update_banner_title">Version %1$s disponible</string>
+    <string name="update_banner_body">Ouvrez la page de la release pour télécharger l\'APK.</string>
+    <string name="update_banner_open">Ouvrir</string>
+    <string name="update_banner_dismiss">Masquer</string>
+</resources>

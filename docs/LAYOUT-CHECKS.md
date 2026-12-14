@@ -430,10 +430,22 @@ top is the new **Filet de sécurité** surface with **Tout restaurer**.
 - The **onboarding card** from the report is not a screen in this build. The dashboard
   advice card is the closest equivalent and is covered above.
 
+## 1.28.0: the Diagnostic page and the update row
+
+`Release128ProofTest` mounts the real `DiagnosticScreen` twice in French, absent and
+present, and the real Dashboard with an `UpdateBanner`. The absent page shows
+**Non connecté**, **Non exposée**, **Aucune**, the four permissions and the versions;
+the present page shows **Connecté et autorisé**, **Shizuku 13**, **ADB ou débogage sans
+fil**, **Accordée** and the app/Android versions. The dashboard render has the one-line
+banner between the header and the Shizuku card: **Version 1.29.0 disponible**, **Ouvrir**
+and a dismiss target. At 360 dp and 1× font nothing is clipped; the title wraps to two
+lines, which is the intended compact layout. The three images are in
+[`screenshots/release128/`](screenshots/release128/).
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
-`ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `LookProofTest.kt`,
+`ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `LookProofTest.kt`,
 `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
