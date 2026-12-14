@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 41
-        versionName = "1.28.0"
+        versionCode = 42
+        versionName = "1.29.0"
         // Shown on About. The release date is the date this APK was built; it
         // is intentionally not part of the version contract.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")
@@ -218,7 +218,6 @@ dependencies {
     implementation(libs.compose.ui.tooling.preview)
     implementation(libs.compose.material3)
     implementation(libs.compose.material.icons.extended)
-    implementation(libs.androidx.glance.appwidget)
     debugImplementation(libs.compose.ui.tooling)
 
     implementation(libs.shizuku.api)

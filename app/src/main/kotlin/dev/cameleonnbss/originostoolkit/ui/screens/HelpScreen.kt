@@ -52,6 +52,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.help.RevertKind
 import dev.cameleonnbss.originostoolkit.ui.help.TweakHelp
 import dev.cameleonnbss.originostoolkit.ui.help.TweakHelpSection
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.riskColor
 
 /**
@@ -85,13 +86,18 @@ fun HelpScreen(
         }
     }
     val listState = rememberLazyListState()
+    val reduceMotion = LocalReduceMotion.current
 
-    LaunchedEffect(focusTweakId, sections) {
+    LaunchedEffect(focusTweakId, sections, reduceMotion) {
         if (focusTweakId == null) return@LaunchedEffect
         val index = TweakHelp.indexOf(sections, focusTweakId)
         if (index >= 0) {
             // The first two items are the access guide and the search header.
-            listState.animateScrollToItem(FIRST_TWEAK_ITEM + index)
+            if (reduceMotion) {
+                listState.scrollToItem(FIRST_TWEAK_ITEM + index)
+            } else {
+                listState.animateScrollToItem(FIRST_TWEAK_ITEM + index)
+            }
         }
     }
 

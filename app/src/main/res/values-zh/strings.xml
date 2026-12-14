@@ -105,6 +105,8 @@
     <string name="widget_favorites_on">已开启</string>
     <string name="widget_favorites_off">已关闭</string>
     <string name="widget_favorites_needs_access">打开应用</string>
+    <string name="widget_favorites_talkback">%1$s，%2$s。点按以更改。</string>
+    <string name="widget_favorites_talkback_open">%1$s，%2$s。点按以打开应用。</string>
     <string name="widget_refresh_title">刷新率</string>
     <string name="widget_refresh_description">屏幕最高刷新率，一键切换，无需 Shizuku。</string>
     <string name="widget_refresh_action_pin">锁定最高刷新率</string>

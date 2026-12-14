@@ -32,8 +32,8 @@ class DiagnosticScreenTest {
             ToolkitTheme(ThemeStyle.ORIGIN, ThemeMode.LIGHT) {
                 DiagnosticScreen(
                     status = DiagnosticStatus(
-                        appVersion = "1.28.0",
-                        appVersionCode = 41,
+                        appVersion = "1.29.0",
+                        appVersionCode = 42,
                         androidRelease = "15",
                         sdk = 35,
                     ),
@@ -45,7 +45,7 @@ class DiagnosticScreenTest {
         compose.onNodeWithText("Non connecté").assertExists()
         compose.onNodeWithText("Non exposée").assertExists()
         compose.onNodeWithText("Aucune").assertExists()
-        compose.onNodeWithText("1.28.0 (41)").assertExists()
+        compose.onNodeWithText("1.29.0 (42)").assertExists()
         compose.onNodeWithText("15 (SDK 35)").assertExists()
     }
 
@@ -58,8 +58,8 @@ class DiagnosticScreenTest {
                         helper = ShizukuState(binderAlive = true, permissionGranted = true),
                         helperVersion = 13,
                         helperUid = 2000,
-                        appVersion = "1.28.0",
-                        appVersionCode = 41,
+                        appVersion = "1.29.0",
+                        appVersionCode = 42,
                         androidRelease = "15",
                         sdk = 35,
                         permissions = DiagnosticPermissions(

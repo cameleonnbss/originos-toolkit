@@ -4,6 +4,80 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.29.0] — 2026-12-14
+
+The widget rewrite: Glance is gone, the favorites widget is classic
+`RemoteViews`, and the app now finishes the accessibility work it started.
+
+### Added
+
+- **Long-press menu on a tweak.** A small menu offers **Appliquer** or **Retirer**,
+  **Ajouter aux favoris** / **Retirer des favoris**, and **Voir le détail**. It
+  contains nothing else. The menu is a Compose `DropdownMenu` with a `paneTitle`,
+  and the header exposes a named long-click action, so TalkBack says
+  *Ouvrir le menu d’actions pour …* before the menu opens.
+  `TweakMenuTest` opens it by a real long press in both states and checks the
+  three labels, the pane title and the apply call; the off state must not offer
+  **Retirer**, and the on state must not offer **Appliquer**.
+- **Reduced motion.** `Motion.isReduced` reads the three system animation scales
+  (`ANIMATOR_DURATION_SCALE`, `TRANSITION_ANIMATION_SCALE`,
+  `WINDOW_ANIMATION_SCALE`); any zero means the system asked for no animation.
+  `rememberReduceMotion` watches the settings while the app is open, and
+  `LocalReduceMotion` is provided by `ToolkitTheme`. Navigation, the press
+  scale, the tweak marker and chevron, the search clear button, the busy bar,
+  the glass drift and the Help scroll use a snap or no transition. `MotionTest`
+  covers all-off, one-off and normal; `ReduceMotionUiTest` mounts the real theme
+  and bar with the setting at zero.
+- **200 % proof for Home and Diagnostic.** `Release129ProofTest` records
+  `docs/screenshots/release129/main-200.png` and `diagnostic-200.png`;
+  `FontScaleAccessibilityTest` also mounts both pages at 200 % and fails if any
+  laid-out text is ellipsised or overflows its height.
+
+### Changed
+
+- **The favorites widget is now classic `RemoteViews`.** The same three rows,
+  **Activé** / **Désactivé**, tap to apply or revert, title opens the app, and a
+  favorite that cannot run opens the app instead. One `widget_favorites.xml`
+  serves 2×1 and 4×1: the three rows use `layout_weight=1`, and the provider
+  reduces type and padding below 200 dp. Every colour is an XML resource with a
+  `values-night` counterpart and no colour is stored in a RemoteViews action, so
+  the launcher can re-apply the tree when the system theme changes. A
+  configuration-change receiver in `OriginOsApp` also asks the provider to
+  refresh placed instances. `FavoritesWidgetRemoteViewsTest` applies the real
+  tree at 110 dp and 250 dp, measures the 2×1 case, checks the three rows, the
+  state labels, the empty state and the night colours.
+- Version `1.29.0`, version code 42.
+
+### Removed
+
+- `androidx.glance:glance-appwidget`, its Material artifact, its ProGuard keep
+  rules and `FavoritesGlanceWidget.kt`. The widget no longer starts a Compose
+  runtime inside the launcher.
+
+### Verified
+
+- **420 JVM tests, 0 failures** (402 in 1.28.0, 18 added); `verifyPaparazziDebug`
+  is green and the two 200 % renders are recorded. `:app:lintDebug` is clean.
+- Local unsigned release: **1,619,500 bytes** (3,050,000-byte gate), **1,430,500
+  bytes** of headroom, **3,372 dex classes** and **114 APK entries**. Against the
+  1.28.0 local build that is **−767,060 bytes**, **−568 classes** and **−970
+  entries**. The signed release is measured in `docs/RELEASE-METRICS.md`.
+- **Why the recovery is 767 kB, not 0.8 MB.** The measured Glance cost in 1.27.0
+  was 795,796 signed bytes, 615 classes and 972 entries versus 1.26.0. The
+  replacement adds 28,736 bytes of provider, layout and configuration code, so
+  the net recovery is 767,060 bytes. Glance itself was only 795,796 bytes here;
+  no rewrite that keeps the widget can recover more than that measured cost.
+  The other 28,736 bytes buy the resize handling, the night resources and the
+  new theme refresh.
+
+### Not verified
+
+- **No phone and no KVM.** The real launcher with the widget at 2×1 and 4×1, a
+  real system light/dark switch with the app closed, the long-press menu spoken
+  by TalkBack, the Android *Remove animations* switch while the app is open, and
+  the signed install over 1.28.0 still need the test phone.
+- No cold-start number: the Macrobenchmark still needs a phone.
+
 ## [1.28.0] — 2026-12-14
 
 The support release: one tap from the quick-settings panel, a page that says

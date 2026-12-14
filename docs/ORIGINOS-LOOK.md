@@ -137,10 +137,11 @@ The app ships five *atomic components*, which is what OriginOS calls a home-scre
 | Status | 4×2 | Model, Android version, density, panel rate, applied count, access level — read-only |
 | Shortcuts | 4×2 | Four doors: tweaks, island, refresh, debloat |
 | Notifications | 4×2 | Newest notification and count, plus torch, do-not-disturb, Wi-Fi and shade switches |
+| Tweaks favoris | 2×1 or 4×1 | Three starred tweaks, **Activé** / **Désactivé**, tap applies or reverts, title opens the app; colours follow the system night mode |
 
 They are `RemoteViews`, not Compose or Glance: a widget is inflated by the launcher, Compose
-cannot draw there, and Glance would add a dependency to a tree this project keeps deliberately
-lean.
+cannot draw there, and Glance was removed in 1.29.0 because its runtime cost 795,796 bytes
+in an APK that keeps every other screen lean.
 
 **The one thing they cannot reproduce is the corner.** `RemoteViews` carries a layout and a
 shape drawable, never a path, so the widget's panel is a `<shape>` with a circular

@@ -7,7 +7,7 @@ enum class FavoriteTileAction { APPLY, REVERT, OPEN_APP }
 
 /**
  * The one favourite the tile controls: the first starred tweak in catalog
- * order, the same choice as the first row of the Glance widget.
+ * order, the same choice as the first row of the favorites widget.
  */
 data class FavoriteTileModel(
     val tweakId: String?,

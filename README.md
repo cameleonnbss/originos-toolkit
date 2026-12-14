@@ -115,11 +115,14 @@ Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions*
 tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same engine and
 the same revert journal as the app, and all five follow the theme you picked.
 
-A sixth, **Tweaks favoris**, is built with **Glance**: it lists three starred tweaks with
+A sixth, **Tweaks favoris**, is classic `RemoteViews`: it lists three starred tweaks with
 **Activé** or **Désactivé**, and one tap applies or reverts that tweak. Tapping the title
 opens the app. A favorite that needs a missing grant says **Ouvrir l'appli** instead of
-doing nothing. `FavoritesWidgetTest` proves the three rows, their exposed state and the
-real toggle path; the launcher rendering itself needs a phone.
+doing nothing. The same layout serves 2×1 and 4×1; below 200 dp the type and padding shrink.
+All colours are XML resources with `values-night` variants, so the launcher follows the
+system theme even when the app is closed. `FavoritesWidgetTest` proves the model and the
+real toggle path; `FavoritesWidgetRemoteViewsTest` applies the tree at both widths and in
+night mode. The launcher rendering itself needs a phone.
 
 ### Three launcher shortcuts
 Long-press the app icon for **Rechercher un tweak**, **Mes favoris** or **Journal**. Search
@@ -266,7 +269,7 @@ Five *atomic components* — OriginOS's word for a home-screen widget — ship w
 The refresh tile and the quick-actions row are a second door into the same engine, not a
 shortcut around it: a change is read, journalled and only then written, exactly as in the app,
 so a tap on the home screen reverts from **Settings → Revert journal** like anything else. All
-five are `RemoteViews` — no Glance, no extra dependency — and none asks for a runtime
+all six are `RemoteViews` — no Glance, no extra dependency — and none asks for a runtime
 permission. The notifications tile needs the same one-time notification access the Island tab
 uses to read a notification line, its do-not-disturb switch opens the standard special-access
 screen until that grant is given, and Wi-Fi toggles through Shizuku when it is up (otherwise
@@ -372,9 +375,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.27.0
+### Updating from 1.15.0 through 1.28.0
 
-1.28.0 installs over the earlier builds. Android accepts the update because every APK
+1.29.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -394,6 +397,7 @@ carries the same signing key and the version code goes up:
 | 1.26.0 | 39 | 1.26.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.27.0 | 40 | 1.27.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.28.0 | 41 | 1.28.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.29.0 | 42 | 1.29.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -403,10 +407,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.28.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.29.0-release.apk
 ```
 
-The script installs 1.27.0, then 1.28.0 over it with `adb install -r`, and checks the version
+The script installs 1.28.0, then 1.29.0 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

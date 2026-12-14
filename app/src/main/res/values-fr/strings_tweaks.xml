@@ -18,6 +18,10 @@
     <string name="tweaks_favorite_add">Ajouter aux favoris</string>
     <string name="tweaks_favorite_remove">Retirer des favoris</string>
     <string name="tweaks_favorite_add_named">Ajouter %1$s aux favoris</string>
+    <string name="tweaks_menu_title">Actions pour %1$s</string>
+    <string name="tweaks_menu_long_press">Ouvrir le menu d’actions pour %1$s</string>
+    <string name="tweaks_menu_revert">Retirer</string>
+    <string name="tweaks_menu_detail">Voir le détail</string>
     <string name="tweaks_favorite_remove_named">Retirer %1$s des favoris</string>
     <string name="tweaks_apply_named">Appliquer %1$s</string>
     <string name="tweaks_revert_named">Annuler %1$s</string>

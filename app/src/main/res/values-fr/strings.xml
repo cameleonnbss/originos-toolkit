@@ -97,6 +97,8 @@
     <string name="widget_favorites_on">Activé</string>
     <string name="widget_favorites_off">Désactivé</string>
     <string name="widget_favorites_needs_access">Ouvrir l\'appli</string>
+    <string name="widget_favorites_talkback">%1$s, %2$s. Appuyer pour changer.</string>
+    <string name="widget_favorites_talkback_open">%1$s, %2$s. Appuyer pour ouvrir l\'appli.</string>
     <string name="widget_refresh_title">Fréquence d\'affichage</string>
     <string name="widget_refresh_description">Le maximum de la dalle, avec un interrupteur d\'un seul geste qui ne demande pas Shizuku.</string>
     <string name="widget_refresh_action_pin">Bloquer au maximum</string>

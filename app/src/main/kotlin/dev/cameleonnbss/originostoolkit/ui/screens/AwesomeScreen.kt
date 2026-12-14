@@ -123,7 +123,7 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
     val badge: @Composable () -> Unit = {
         Badge(entry.access.uppercase(), accessColor(entry.access))
     }
-    PanelCard(modifier = Modifier.pressable { onOpenUrl(entry.url) }) {
+    PanelCard(modifier = Modifier.pressable(onClick = { onOpenUrl(entry.url) })) {
         Column(Modifier.padding(12.dp)) {
             if (stackBadge) {
                 Text(

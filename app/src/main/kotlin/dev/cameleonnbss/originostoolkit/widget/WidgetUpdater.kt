@@ -95,6 +95,7 @@ object WidgetUpdater {
         update(context, ToolkitWidgetProvider::class.java, ::toolkitViews)
         update(context, QuickActionsWidgetProvider::class.java, ::quickViews)
         update(context, ShortcutsWidgetProvider::class.java, ::shortcutsViews)
+        FavoritesWidgetProvider.refreshAll(context)
         refreshNotifications(context)
     }
 

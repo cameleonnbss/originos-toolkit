@@ -632,7 +632,11 @@ fun ToolkitTheme(
         ThemeStyle.EXPRESSIVE -> if (dark) ExpressiveDark else ExpressiveLight
         ThemeStyle.GLASS -> if (dark) GlassDark else GlassLight
     }
-    androidx.compose.runtime.CompositionLocalProvider(LocalThemeStyle provides style) {
+    val reduceMotion = rememberReduceMotion()
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalThemeStyle provides style,
+        LocalReduceMotion provides reduceMotion,
+    ) {
         MaterialTheme(
             colorScheme = scheme,
             typography = when (style) {
@@ -828,14 +832,21 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
     val field = LocalAuraField.current
     var origin by remember { mutableStateOf(Offset.Zero) }
     val dark = look.fill.luminance() < 0.5f
-    val drift by rememberInfiniteTransition(label = "liquid-glass").animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        // Slower than the first pass: a highlight that crosses the pane every
-        // nine seconds reads as a wobble when several cards share the screen.
-        animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Reverse),
-        label = "specular",
-    )
+    val reduceMotion = LocalReduceMotion.current
+    val drift = if (reduceMotion) {
+        0.5f
+    } else {
+        val transition = rememberInfiniteTransition(label = "liquid-glass")
+        val animated by transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            // Slower than the first pass: a highlight that crosses the pane every
+            // nine seconds reads as a wobble when several cards share the screen.
+            animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Reverse),
+            label = "specular",
+        )
+        animated
+    }
 
     return this
         .onGloballyPositioned { coordinates ->

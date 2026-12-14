@@ -442,11 +442,20 @@ and a dismiss target. At 360 dp and 1× font nothing is clipped; the title wraps
 lines, which is the intended compact layout. The three images are in
 [`screenshots/release128/`](screenshots/release128/).
 
+## 1.29.0: Home and Diagnostic at 200 %
+
+`Release129ProofTest` records the main page and Diagnostic at 360 dp with the font at
+200 %. `FontScaleAccessibilityTest` mounts the same two pages at 200 % and checks every
+laid-out text for an ellipsised last line or a height overflow. The captures are in
+[`screenshots/release129/`](screenshots/release129/). The widget has its own measurements:
+`FavoritesWidgetRemoteViewsTest` lays out the real tree at 110 × 60 dp and asserts that
+each title stays inside the plate and never overlaps its state label.
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
-`ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `LookProofTest.kt`,
-`FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
+`ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
+`LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
 `ThemePersistenceTest`, `NewScreensAccessibilityTest`, `InteractiveLabelsTest`,
