@@ -13,7 +13,7 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo restores the old value | `RestoreThreeTweaksTest` | Applies `show-touches`, `show-battery-percentage` and `clock-24-hour` to a fake settings store, then undoes each and asserts the exact old value. |
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
-| The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the ViewModel, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
+| The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the real engine, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
 | About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.26.0, `VERSION_CODE` 39 and the non-blank build date, and checks the release-notes URL is exactly the v1.26.0 tag. |
 | An offline update check says so | `UpdateCheckerTest` | Injects a fetch that throws `IOException` and asserts `Outcome.NoNetwork`; a successful fetch is compared with the installed version. |
 | Five recent searches, newest first | `SearchHistoryTest` | Records six queries, checks the first five, deduplicates a repeat to the front, reads them through a new `Prefs`, and clears them. |

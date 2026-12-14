@@ -31,11 +31,11 @@ change, fills the About page with build facts, and keeps the five last searches.
 
 ### Changed
 
-- **APK size: 1,584,600 bytes unsigned locally, 1,465,400 bytes under the 3,050,000-byte
-  gate.** The 1.25.0 signed APK was 2,985,345 bytes. The main cause was packaging, not
-  code: AGP stored `classes.dex` uncompressed (2,701,488 bytes in 1.25.0).
-  `packaging.dex.useLegacyPackaging = true` now deflates it to 1,302,716 bytes, a 52 %
-  saving, with no code or UI change. The 2,352 uncompressed bytes of
+- **APK size: 1,576,408 bytes signed, 1,473,592 bytes under the 3,050,000-byte gate.**
+  The 1.25.0 signed APK was 2,985,345 bytes, so the download is 1,408,937 bytes smaller.
+  The main cause was packaging, not code: AGP stored `classes.dex` uncompressed
+  (2,701,488 bytes in 1.25.0). `packaging.dex.useLegacyPackaging = true` now deflates it
+  to 1,305,137 bytes, a 52 % saving, with no code or UI change. The 2,352 uncompressed bytes of
   `DebugProbesKt.bin` (1,728 B) and `kotlin-tooling-metadata.json` (624 B) are excluded
   from the APK. R8 minification and `shrinkResources` were already on, `res/raw/keep.xml`
   was already in strict mode, and the resource audit found no bitmaps, no fonts and no
@@ -50,11 +50,14 @@ change, fills the About page with build facts, and keeps the five last searches.
   the 12 existing journal/empty renders are unchanged, and 18 new French renders (About,
   recent searches and the undo bar × three looks × light/dark) are in
   `docs/screenshots/release126/`.
-- `:app:verifyReleaseApkSize` passes at **1,584,600 bytes**, with **1,465,400 bytes** of
-  headroom. `:app:lintDebug` is clean.
-- The signed release asset, its final signed size and SHA-256, versionCode 39 and the
-  `DB:D2:98:E8:…:57:7D` certificate are recorded in
-  [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md) after the CI release job.
+- Published signed release: **1,576,408 bytes**, **1,473,592 bytes** under the
+  3,050,000-byte gate, versionCode **39**, versionName **1.26.0**, signed with the same
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`
+  certificate as 1.22.0–1.25.0. SHA-256
+  `304c9825a0fe9e7834b8b0b9f8219c397c887bd97175b8ac171519df84e934da`.
+- The local unsigned build measured 1,584,600 bytes and the CI-signed asset 1,576,408
+  bytes; both have 3,299 classes and 111 entries. The signed numbers are in
+  [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md). `:app:lintDebug` is clean.
 
 ### Not verified
 

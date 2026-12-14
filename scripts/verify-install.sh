@@ -21,8 +21,8 @@ Usage:
 
 Options:
   --apk FILE              New signed release APK to install (required).
-  --previous FILE         Previous release APK. Default: download 1.24.0.
-  --previous-version TAG  Version label for the default download (default: 1.24.0).
+  --previous FILE         Previous release APK. Default: download 1.25.0.
+  --previous-version TAG  Version label for the default download (default: 1.25.0).
   --serial SERIAL         adb device serial. Default: the only connected device.
   --expect-code CODE      Expected versionCode after the new install (default: 39).
   --expect-name NAME      Expected versionName after the new install (default: 1.26.0).

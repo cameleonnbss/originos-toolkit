@@ -31,24 +31,35 @@ lives in `app/build.gradle.kts` next to the task.
 
 ### 1.26.0 — this release
 
-Source: `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine. The
-signed column is filled from the published GitHub asset after the release job.
+Source: the signed asset published on GitHub for v1.26.0, downloaded again and
+checked with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column
+comes from `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine.
 
-| Metric | 1.25.0 signed | 1.26.0 local unsigned |
-| --- | ---: | ---: |
-| APK bytes | 2,985,345 | **1,584,600** |
-| APK MiB | 2.85 | **1.51** |
-| Dex classes | 3,297 | **3,299** |
-| APK entries | 113 | **111** |
-| Headroom under 3,050,000 | 64,655 | **1,465,400** |
+| Metric | 1.25.0 signed | 1.26.0 local unsigned | 1.26.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,985,345 | 1,584,600 | **1,576,408** |
+| APK MiB | 2.85 | 1.51 | **1.50** |
+| Dex classes | 3,297 | 3,299 | **3,299** |
+| APK entries | 113 | 111 | **111** |
+| SHA-256 | `1cc8e9fb…68aba082` | `687c7858…b19892a3` | `304c9825…84e934da` |
+| Headroom under 3,050,000 | 64,655 | 1,465,400 | **1,473,592** |
 
-The 1,400,745-byte drop from the 1.25.0 signed APK is packaging, not deleted
-features. `classes.dex` was stored at 2,701,488 bytes in 1.25.0; it is now 2,711,000
-bytes of dex deflated to 1,306,706 bytes, a 52 % saving. `resources.arsc` is 180,088
-bytes stored. The two entries removed from the APK are `DebugProbesKt.bin` (1,728 B)
-and `kotlin-tooling-metadata.json` (624 B). R8 and `shrinkResources` were already
-on; all 71 shipped resources are XML, so there was no bitmap, font or density
-duplicate to remove.
+The signed APK is 1,408,937 bytes smaller than 1.25.0 and 8,192 bytes smaller than
+the local unsigned build; the CI R8 output has the same 3,299 classes and 111
+entries, and the difference is in the dex and zip bytes, not in a removed feature.
+The complete signed SHA-256 is
+`304c9825a0fe9e7834b8b0b9f8219c397c887bd97175b8ac171519df84e934da`. It reports
+versionCode **39**, versionName **1.26.0**, and the same certificate as
+1.22.0–1.25.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+
+The drop is packaging, not deleted features. `classes.dex` was stored at 2,701,488
+bytes in 1.25.0; in the signed 1.26.0 APK it is 2,708,840 bytes of dex deflated to
+1,305,137 bytes, a 52 % saving. `resources.arsc` is 180,088 bytes stored. The two
+entries removed from the APK are `DebugProbesKt.bin` (1,728 B) and
+`kotlin-tooling-metadata.json` (624 B). R8 and `shrinkResources` were already on;
+all 71 shipped resources are XML, so there was no bitmap, font or density duplicate
+to remove.
 
 ### 1.25.0 — previous release
 
