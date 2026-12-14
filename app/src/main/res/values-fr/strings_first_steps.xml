@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firststeps_title">Premiers pas</string>
+    <string name="firststeps_intro">Trois étapes concrètes. Chacune montre l’état réel de ce téléphone.</string>
+    <string name="firststeps_progress">%1$d sur 3 fait</string>
+    <string name="firststeps_helper_title">Installer ou connecter le helper</string>
+    <string name="firststeps_helper_body">Shizuku donne à l’appli le compte shell pour les tweaks qui en ont besoin. Démarrez-le par le débogage sans fil, puis connectez-le ici.</string>
+    <string name="firststeps_helper_action">Ouvrir le guide Shizuku</string>
+    <string name="firststeps_helper_retry">Réessayer</string>
+    <string name="firststeps_permission_title">Accorder les réglages système</string>
+    <string name="firststeps_permission_body">Cette permission suffit pour écrire les réglages système sans Shizuku. Shizuku peut aussi la remplacer.</string>
+    <string name="firststeps_permission_action">Ouvrir la permission</string>
+    <string name="firststeps_tweak_title">Essayer un premier tweak</string>
+    <string name="firststeps_tweak_body">Ouvrez la liste des tweaks, choisissez un réglage à faible risque, lisez la ligne de compatibilité, puis appliquez-le. Le journal garde le retour arrière.</string>
+    <string name="firststeps_tweak_action">Voir les tweaks</string>
+    <string name="firststeps_state_done">Fait</string>
+    <string name="firststeps_state_todo">À faire</string>
+    <string name="firststeps_later">Plus tard</string>
+    <string name="firststeps_finish">Terminer</string>
+    <string name="firststeps_about_title">Premiers pas</string>
+    <string name="firststeps_about_desc">Le helper, la permission et un premier tweak, avec leur état réel.</string>
+</resources>

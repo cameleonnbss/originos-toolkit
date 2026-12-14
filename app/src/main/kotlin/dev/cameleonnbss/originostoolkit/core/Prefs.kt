@@ -37,6 +37,16 @@ class Prefs(context: Context) {
         get() = bool(KEY_OVERLAY, false)
         set(value) = prefs.edit().putBoolean(KEY_OVERLAY, value).apply()
 
+    /** True after the first-steps page opened by itself once. */
+    var firstStepsAutoShown: Boolean
+        get() = bool(KEY_FIRST_STEPS_SHOWN, false)
+        set(value) = prefs.edit().putBoolean(KEY_FIRST_STEPS_SHOWN, value).apply()
+
+    /** True once the three steps were all true; it never auto-opens again. */
+    var firstStepsCompleted: Boolean
+        get() = bool(KEY_FIRST_STEPS_DONE, false)
+        set(value) = prefs.edit().putBoolean(KEY_FIRST_STEPS_DONE, value).apply()
+
     /**
      * What the user asked for, not whether the process is alive right now.
      *
@@ -320,6 +330,8 @@ class Prefs(context: Context) {
         const val KEY_VERIFIED_ONLY = "verified_only"
         const val KEY_ADVANCED = "advanced_mode"
         const val KEY_OVERLAY = "overlay_enabled"
+        const val KEY_FIRST_STEPS_SHOWN = "first_steps_shown"
+        const val KEY_FIRST_STEPS_DONE = "first_steps_completed"
         const val KEY_WATCHER = "refresh_watcher_enabled"
         const val KEY_DEFAULT_HZ = "default_refresh_rate"
         const val KEY_LAST_HZ = "last_refresh_target_hz"

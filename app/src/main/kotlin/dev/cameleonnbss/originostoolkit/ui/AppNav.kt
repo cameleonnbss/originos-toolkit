@@ -71,6 +71,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.FirstSteps
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
@@ -93,6 +94,7 @@ import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DiagnosticScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.EmergencyRollbackScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.FirstStepsScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ImportReportDialog
 import dev.cameleonnbss.originostoolkit.ui.screens.JournalScreen
@@ -128,6 +130,7 @@ private fun titleRes(route: String): Int = when (route) {
     "profiles" -> R.string.profiles_title
     "emergency" -> R.string.emergency_title
     "journal" -> R.string.journal_title
+    "firststeps" -> R.string.firststeps_title
     "diagnostic" -> R.string.diag_screen_title
     "settings" -> R.string.nav_settings
     else -> DESTINATIONS.firstOrNull { it.route == route }?.labelRes ?: R.string.nav_home
@@ -323,6 +326,26 @@ fun AppNav(
     // Dispatch instead of popping directly: Settings' pane handler is closer to
     // the top than the navigation handler, so the arrow closes Appearance first.
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
+    val firstStepsProgress = state.firstStepsProgress()
+
+    // One automatic visit: once shown, or once all three steps are true, About
+    // is the only way back. Waiting for the first device read prevents a false
+    // "first launch" on an update where the journal is already full.
+    LaunchedEffect(state.snapshot, firstStepsProgress, currentRoute) {
+        if (state.snapshot == null) return@LaunchedEffect
+        if (firstStepsProgress.complete && !container.prefs.firstStepsCompleted) {
+            container.prefs.firstStepsCompleted = true
+        }
+        val shouldShow = FirstSteps.shouldAutoShow(
+            autoShownBefore = container.prefs.firstStepsAutoShown,
+            completedBefore = container.prefs.firstStepsCompleted,
+            progress = firstStepsProgress,
+        )
+        if (shouldShow && currentRoute == AppRoutes.DASHBOARD) {
+            container.prefs.firstStepsAutoShown = true
+            navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+        }
+    }
 
     LaunchedEffect(startRoute, startRequest) {
         val route = startRoute?.takeIf { candidate ->
@@ -529,6 +552,23 @@ fun AppNav(
                     onOpenTweaks = { navController.navigate(AppRoutes.TWEAKS) { launchSingleTop = true } },
                 )
             }
+            composable(AppRoutes.FIRST_STEPS) {
+                FirstStepsScreen(
+                    progress = state.firstStepsProgress(),
+                    onOpenHelp = help,
+                    onRetryHelper = { viewModel.retryShizuku() },
+                    onRequestSettings = { viewModel.requestWriteSettings() },
+                    onOpenTweaks = {
+                        navController.navigate(AppRoutes.TWEAKS) { launchSingleTop = true }
+                    },
+                    onClose = {
+                        if (state.firstStepsProgress().complete) {
+                            container.prefs.firstStepsCompleted = true
+                        }
+                        navController.popBackStack()
+                    },
+                )
+            }
             // The in-app console: the same shell the tweaks use, exposed for
             // one-off commands. Reached from Settings → Tools.
             composable("console") {
@@ -618,6 +658,9 @@ fun AppNav(
                     onRequestOverlayAccess = overlayAccess,
                     onRequestUsageAccess = usageAccess,
                     permissions = permissions,
+                    onOpenFirstSteps = {
+                        navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+                    },
                 )
             }
         }

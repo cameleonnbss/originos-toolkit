@@ -22,6 +22,7 @@ object AppRoutes {
     const val PROFILES = "profiles"
     const val EMERGENCY = "emergency"
     const val JOURNAL = "journal"
+    const val FIRST_STEPS = "firststeps"
 
     /** The five tabs. Their system back closes the app when nothing is below them. */
     val TOP_LEVEL = setOf(DASHBOARD, TWEAKS, REFRESH, DEBLOAT, ISLAND)
@@ -33,7 +34,7 @@ object AppRoutes {
      * so it closes the current pane first and leaves Settings only from the
      * index; the same gesture and the same arrow, with the right depth.
      */
-    val ARROW_ROUTES = setOf(SETTINGS, AWESOME, CONSOLE, HELP, PROFILES, EMERGENCY, JOURNAL)
+    val ARROW_ROUTES = setOf(SETTINGS, AWESOME, CONSOLE, HELP, PROFILES, EMERGENCY, JOURNAL, FIRST_STEPS)
 
     /**
      * The help page, optionally aimed at one tweak's reference entry.

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="firststeps_title">快速开始</string>
+    <string name="firststeps_intro">三个具体步骤，每一步都显示这台手机的真实状态。</string>
+    <string name="firststeps_progress">已完成 %1$d / 3</string>
+    <string name="firststeps_helper_title">安装或连接 helper</string>
+    <string name="firststeps_helper_body">Shizuku 为需要 shell 权限的调校项提供 shell 用户。请通过无线调试启动它，然后在此连接。</string>
+    <string name="firststeps_helper_action">打开 Shizuku 指南</string>
+    <string name="firststeps_helper_retry">重新连接</string>
+    <string name="firststeps_permission_title">授予修改系统设置权限</string>
+    <string name="firststeps_permission_body">这个权限让应用无需 Shizuku 即可写入系统设置。Shizuku 也可以代替它。</string>
+    <string name="firststeps_permission_action">打开权限设置</string>
+    <string name="firststeps_tweak_title">试用第一个调校项</string>
+    <string name="firststeps_tweak_body">打开调校列表，选择一个低风险设置，查看兼容性说明，然后应用。日志会保留还原方法。</string>
+    <string name="firststeps_tweak_action">查看调校项</string>
+    <string name="firststeps_state_done">已完成</string>
+    <string name="firststeps_state_todo">待完成</string>
+    <string name="firststeps_later">稍后</string>
+    <string name="firststeps_finish">完成</string>
+    <string name="firststeps_about_title">快速开始</string>
+    <string name="firststeps_about_desc">helper、权限和第一个调校项的真实状态。</string>
+</resources>

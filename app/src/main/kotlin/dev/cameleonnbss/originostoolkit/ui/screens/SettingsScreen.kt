@@ -147,6 +147,7 @@ fun SettingsScreen(
     onRequestOverlayAccess: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     permissions: PermissionsState,
+    onOpenFirstSteps: () -> Unit = {},
 ) {
     // Saved across the activity recreation that a look change performs. Without
     // this, choosing a look from Appearance landed the user back on the Settings
@@ -236,7 +237,7 @@ fun SettingsScreen(
                 onOpenDiagnostic = { onNavigate("diagnostic") },
             )
 
-            Pane.ABOUT -> AboutPane(onOpenUrl)
+            Pane.ABOUT -> AboutPane(onOpenUrl, onOpenFirstSteps)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -1487,7 +1488,10 @@ private fun MaintenancePane(
 // ---------------------------------------------------------------------------
 
 @Composable
-internal fun AboutPane(onOpenUrl: (String) -> Unit) {
+internal fun AboutPane(
+    onOpenUrl: (String) -> Unit,
+    onOpenFirstSteps: () -> Unit = {},
+) {
     SectionGroup(title = stringResource(R.string.prefs_group_build)) {
         Box(Modifier.padding(18.dp)) { BrandLockup() }
     }
@@ -1523,6 +1527,13 @@ internal fun AboutPane(onOpenUrl: (String) -> Unit) {
             onClick = {
                 onOpenUrl(AboutInfo.releaseNotesUrl(BuildConfig.VERSION_NAME))
             },
+        )
+        GroupRow(
+            title = stringResource(R.string.firststeps_about_title),
+            description = stringResource(R.string.firststeps_about_desc),
+            leading = { RowIcon(Icons.Filled.Check) },
+            trailing = { Chevron() },
+            onClick = onOpenFirstSteps,
         )
         GroupRowLast(
             title = stringResource(R.string.prefs_row_licence),
