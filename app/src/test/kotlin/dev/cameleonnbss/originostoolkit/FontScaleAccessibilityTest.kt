@@ -212,8 +212,8 @@ class FontScaleAccessibilityTest {
                 helper = ShizukuState(binderAlive = true, permissionGranted = true),
                 helperVersion = 13,
                 helperUid = 2000,
-                appVersion = "1.29.0",
-                appVersionCode = 42,
+                appVersion = "1.30.0",
+                appVersionCode = 43,
                 androidRelease = "15",
                 sdk = 35,
                 permissions = DiagnosticPermissions(

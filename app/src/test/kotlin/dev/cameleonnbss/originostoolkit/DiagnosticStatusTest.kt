@@ -27,7 +27,7 @@ class DiagnosticStatusTest {
             helper = ShizukuState(binderAlive = true, permissionGranted = true),
             helperVersion = 13,
             helperUid = 2000,
-            appVersion = "1.29.0",
+            appVersion = "1.30.0",
             appVersionCode = 41,
             androidRelease = "15",
             sdk = 35,
@@ -37,7 +37,7 @@ class DiagnosticStatusTest {
         assertTrue(status.helperReady)
         assertEquals(13, status.helperVersion)
         assertEquals(HelperStartMethod.ADB_OR_WIRELESS, status.startMethod)
-        assertEquals("1.29.0", status.appVersion)
+        assertEquals("1.30.0", status.appVersion)
         assertEquals(41, status.appVersionCode)
         assertEquals(35, status.sdk)
         assertTrue(status.permissions.writeSettings)

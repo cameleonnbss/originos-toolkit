@@ -280,10 +280,14 @@ jobs:
             - `MotionTest` / `ReduceMotionUiTest`: all three system animation scales at zero, one at zero and normal; the theme exposes the system choice and the busy bar renders with the reduction on.
             - `DarkScheduleTest`: 21:00–07:00 is dark at 23:00 and light at noon, the values survive a new `Prefs`, and all three looks resolve the same mode.
             - `FavoriteTileTest`: the tile model names the first catalog favorite, follows the real journal, and the shared toggle changes 0 → 1 → 0.
-            - `DiagnosticStatusTest` / `DiagnosticScreenTest`: an absent helper exposes no version and NONE; a present one exposes Shizuku 13, uid 2000 → ADB, app 1.29.0 (42), Android 15 (SDK 35), and the French page renders those values.
+            - `CompatibilityTest` / `CompatibilityWarningTest`: a supported Vivo, a Google phone, a Vivo without the helper, an unreadable version, an unlisted version, an unverified tweak and Android 9 get the right state and reason; the wrong phone shows the warning, cancel writes nothing and confirm reaches the engine.
+            - `SingleJournalUndoTweakTest`: three tweaks are applied, only the middle row is undone, and its old value returns while the first and third stay applied.
+            - `JournalFilterTest` / `JournalFilterUiTest`: the four-row week covers every period and action, `reglages` finds **Réglages** without accents, and the mounted screen really filters and clears.
+            - `FirstStepsTest` / `FirstStepsUiTest`: the page opens once, never returns after completion, and the About row opens it again.
+            - `DiagnosticStatusTest` / `DiagnosticScreenTest`: an absent helper exposes no version and NONE; a present one exposes Shizuku 13, uid 2000 → ADB, app 1.30.0 (43), Android 15 (SDK 35), and the French page renders those values.
             - `RestoreNoticeTest`: applies three tweaks, restores an empty snapshot, then restores the newest **Avant Tout restaurer** snapshot exactly as the notification receiver does, and all three values return.
             - `UpdateBannerTest`: 1.28.0 against 1.28.0 and UpToDate show no banner; 1.29.0 shows one with its URL; offline and failed stay silent.
-            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries 1.29.0 / 42 / the build date, and an offline check returns the clear `NoNetwork` outcome.
+            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries 1.30.0 / 43 / the build date, and an offline check returns the clear `NoNetwork` outcome.
             - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
             - `ConfigTransferTest`: reads a shared backup back from a `content://` FileProvider URI, decodes it, and parses a real `ACTION_VIEW` intent into recognised / unknown / ignored tweaks.
             - `AppShortcutsTest`: parses the shipped `res/xml/shortcuts.xml`, resolves all three private URIs to the right screen, and checks the manifest metadata, FileProvider and VIEW filter.
@@ -291,15 +295,15 @@ jobs:
             - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide. Home and Diagnostic are also mounted at 200 % and must keep every laid-out line whole.
             - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
-            - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget (1,619,500 bytes locally, 1,430,500 bytes of headroom); `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds. Against 1.28.0 that is 767,060 bytes, 568 classes and 970 entries fewer.
-            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest`: the earlier French renders, the three Journal safety-net renders, the Diagnostic page and update banner, plus the 200 % Home and Diagnostic captures in `docs/screenshots/release129/`.
+            - `:app:verifyReleaseApkSize`: this APK is under the new 2,000,000-byte budget; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
+            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest`: the earlier French renders plus the 200 % compatibility, filtered-journal and first-steps captures in `docs/screenshots/release130/`.
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK over 1.28.0 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK over 1.29.0 or 1.21.0, a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
             rotation or language change, the in-flight Shizuku helper and a real process restart
             were **not** run here. The RemoteViews widget at 2×1 and 4×1, a real system light/dark
@@ -307,7 +311,7 @@ jobs:
             **Remove animations** switch while the app is open, the scheduled dark switch at 23:00
             and at noon, the quick-settings tile, the restore notification and its **Annuler la
             restauration** action, and the whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.28.0, then this one over it, and checks the
+            On the test phone, one command installs 1.29.0, then this one over it, and checks the
             version code and name:
 
             ```console

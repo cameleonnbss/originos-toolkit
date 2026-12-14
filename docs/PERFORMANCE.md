@@ -18,7 +18,7 @@ startup times.
 
 What CI can measure without a phone — APK bytes, dex classes, entry count and release build
 seconds — is in [RELEASE-METRICS.md](RELEASE-METRICS.md). The release APK has a hard budget
-of 3,050,000 bytes enforced by `:app:verifyReleaseApkSize`.
+of 2,000,000 bytes enforced by `:app:verifyReleaseApkSize`.
 
 ## Tweaks list render time
 

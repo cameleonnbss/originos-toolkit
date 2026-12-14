@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 42
-        versionName = "1.29.0"
+        versionCode = 43
+        versionName = "1.30.0"
         // Shown on About. The release date is the date this APK was built; it
         // is intentionally not part of the version contract.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")
@@ -160,8 +160,8 @@ kotlin {
     }
 }
 
-/** 3.05 MB is the release budget; 1.22.0 shipped at 2,941,137 bytes. */
-val releaseApkSizeLimitBytes = 3_050_000L
+/** 2,000,000 bytes is the release budget; 1.30.0 must stay under 2 MB. */
+val releaseApkSizeLimitBytes = 2_000_000L
 
 // A gate, not a screenshot: the APK itself must stay under the budget. CI runs
 // this after the signed release build, so a dependency or an asset cannot make

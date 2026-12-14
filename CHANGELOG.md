@@ -4,6 +4,69 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.0] — 2026-12-14
+
+The guidance release: every tweak says whether it fits the phone, the journal
+can search and filter itself, and a first-steps page explains the setup once.
+
+### Added
+
+- **Per-tweak compatibility.** Each tweak already declared its OriginOS
+  versions in the catalog. `TweakCompatibility` now turns that list, the
+  Android version, the maker and the helper into three states: **Fonctionne**,
+  **À vérifier** and **Non pris en charge**, with one reason sentence. The card
+  shows the state and the reason. An unsupported tweak opens an explicit
+  warning before the danger dialog; **Appliquer quand même** is a separate
+  choice. A profile with no phone identity stays **À vérifier**, never a false
+  rejection. `CompatibilityTest` checks that all 42 catalog tweaks declare a
+  version list, then covers a supported Vivo, a Google phone, a
+  Vivo without the helper, an unreadable version, an unlisted version, an
+  unverified tweak, Android 9 and an empty profile. `CompatibilityWarningTest`
+  checks the bad-phone warning, cancel and confirm, and that the right phone
+  has no warning.
+- **Journal search and filters.** `JournalSearch` searches the tweak name
+  without case or accents and filters **Aujourd’hui**, **Cette semaine**,
+  **Tout** and **Appliqué**, **Retiré**, **Annulé**. The screen adds one search
+  field, two pill rows, a result count and an empty result that clears every
+  filter. `JournalFilterTest` uses a known four-row set around Monday and
+  covers each period, each action and `reglages` → **Réglages**;
+  `JournalFilterUiTest` types in the real field, taps a real pill and clears a
+  real empty state.
+- **First-steps page.** Three steps — helper, system-settings permission, first
+  tweak — each show their real state and a button to the permission screen,
+  the Shizuku guide or the tweak list. The page opens by itself once, is
+  dismissible, never returns after the three steps are true, and Settings →
+  About opens it again. `FirstStepsTest` checks the gate; `FirstStepsUiTest`
+  checks three **Fait** rows and the About entry.
+- **Single-row undo proof.** `SingleJournalUndoTweakTest` applies three tweaks,
+  undoes the middle history row and checks that its value returns while the
+  first and third stay applied and in the journal. The row button and the
+  snackbar **Annuler** already existed since 1.27; this release proves the
+  isolation.
+
+### Changed
+
+- Version `1.30.0`, version code 43.
+- The release budget is now **2,000,000 bytes**, not 3,050,000.
+- **200 % proof for the new pages.** `Release130ProofTest` records
+  `docs/screenshots/release130/compat-200.png`, `journal-filter-200.png` and
+  `firststeps-200.png`.
+
+### Verified
+
+- **449 JVM tests, 0 failures** (420 in 1.29.0, 29 added).
+- Local unsigned release: **1,645,188 bytes**, **354,812 bytes under the
+  2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes.
+- Captures are in `docs/screenshots/release130/` at 200 %.
+
+### Not verified
+
+- No phone and no KVM: the real warning spoken by TalkBack, a real Shizuku
+  reconnect, the permission screen returning to the app and the automatic
+  first-steps visit across a real reinstall still need the test phone.
+- The signed APK and the GitHub release were not produced in this run. The
+  signed file will be a few kilobytes larger than the unsigned local file.
+
 ## [1.29.0] — 2026-12-14
 
 The widget rewrite: Glance is gone, the favorites widget is classic

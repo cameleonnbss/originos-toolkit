@@ -17,7 +17,7 @@ seconds are a CI fact, not a promise for a laptop.
 
 ## The gate
 
-The release APK must stay at or below **3,050,000 bytes**:
+The release APK must stay at or below **2,000,000 bytes** since 1.30.0:
 
 ```console
 $ ./gradlew :app:verifyReleaseApkSize
@@ -29,7 +29,22 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.29.0 — this release
+### 1.30.0 — this release
+
+Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the local
+build. No signed APK was produced in this run.
+
+| Metric | 1.29.0 signed | 1.30.0 local unsigned |
+| --- | ---: | ---: |
+| APK bytes | 1,627,696 | **1,645,188** |
+| APK MiB | 1.55 | **1.57** |
+| Headroom under 2,000,000 | — | **354,812** |
+
+The dependency set did not change. The new code is four pure models, three
+screens and their strings and tests. The 2,000,000-byte gate is stricter than
+the old 3,050,000-byte gate, so a later change cannot cross 2 MB unnoticed.
+
+### 1.29.0 — previous release
 
 Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the local
 unsigned build; the signed columns are filled from the published asset.

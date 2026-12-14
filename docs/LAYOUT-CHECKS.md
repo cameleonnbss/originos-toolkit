@@ -451,10 +451,18 @@ laid-out text for an ellipsised last line or a height overflow. The captures are
 `FavoritesWidgetRemoteViewsTest` lays out the real tree at 110 × 60 dp and asserts that
 each title stays inside the plate and never overlaps its state label.
 
+## 1.30.0: compatibility, filtered journal and first steps at 200 %
+
+`Release130ProofTest` records the three new surfaces at 360 dp with the font at
+200 %: the tweak cards with all three compatibility states, the journal with the
+search field and both pill rows, and the first-steps page with one step done.
+The captures are in [`screenshots/release130/`](screenshots/release130/).
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
+`Release130ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are
