@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -35,13 +36,19 @@ import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.ConfigImportPreview
 import dev.cameleonnbss.originostoolkit.core.ConfigSnapshot
+import dev.cameleonnbss.originostoolkit.core.JournalActionFilter
+import dev.cameleonnbss.originostoolkit.core.JournalFilterState
+import dev.cameleonnbss.originostoolkit.core.JournalPeriod
+import dev.cameleonnbss.originostoolkit.core.JournalSearch
 import dev.cameleonnbss.originostoolkit.core.Modification
 import dev.cameleonnbss.originostoolkit.core.ModificationKind
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyResultState
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
+import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
+import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Restore
 
@@ -60,6 +67,15 @@ fun JournalScreen(
     onOpenTweaks: () -> Unit,
 ) {
     var picker by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var periodName by rememberSaveable { mutableStateOf(JournalPeriod.ALL.name) }
+    var actionName by rememberSaveable { mutableStateOf(JournalActionFilter.ALL.name) }
+    val period = JournalPeriod.fromName(periodName)
+    val action = JournalActionFilter.fromName(actionName)
+    val filter = JournalFilterState(query = query, period = period, action = action)
+    val filtered = remember(state.history, query, period, action) {
+        JournalSearch.filter(state.history, filter)
+    }
 
     if (state.history.isEmpty() && state.snapshots.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
@@ -87,14 +103,70 @@ fun JournalScreen(
                 )
             }
         }
-        item {
-            Text(
-                stringResource(R.string.journal_history_caption),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        if (state.history.isNotEmpty()) {
+            item {
+                SearchField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = stringResource(R.string.journal_search_hint),
+                )
+            }
+            item {
+                PillRow(
+                    options = listOf(
+                        JournalPeriod.TODAY.name to stringResource(R.string.journal_period_today),
+                        JournalPeriod.WEEK.name to stringResource(R.string.journal_period_week),
+                        JournalPeriod.ALL.name to stringResource(R.string.journal_period_all),
+                    ),
+                    selected = period.name,
+                    onSelect = { id -> periodName = id ?: JournalPeriod.ALL.name },
+                    allLabel = "",
+                )
+            }
+            item {
+                PillRow(
+                    options = listOf(
+                        JournalActionFilter.ALL.name to stringResource(R.string.journal_action_all),
+                        JournalActionFilter.APPLIED.name to stringResource(R.string.journal_action_applied),
+                        JournalActionFilter.REVERTED.name to stringResource(R.string.journal_action_reverted),
+                        JournalActionFilter.UNDONE.name to stringResource(R.string.journal_action_undone),
+                    ),
+                    selected = action.name,
+                    onSelect = { id -> actionName = id ?: JournalActionFilter.ALL.name },
+                    allLabel = "",
+                )
+            }
+            item {
+                Text(
+                    stringResource(R.string.journal_result_count, filtered.size),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            item {
+                Text(
+                    stringResource(R.string.journal_history_caption),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
         }
-        items(state.history, key = { it.id }) { entry ->
+        if (state.history.isNotEmpty() && filtered.isEmpty()) {
+            item {
+                EmptyResultState(
+                    title = stringResource(R.string.journal_no_results_title),
+                    body = stringResource(R.string.journal_no_results_body),
+                    primaryLabel = stringResource(R.string.journal_clear_filters),
+                    onPrimary = {
+                        query = ""
+                        periodName = JournalPeriod.ALL.name
+                        actionName = JournalActionFilter.ALL.name
+                    },
+                    tag = "journal.no-results",
+                )
+            }
+        }
+        items(filtered, key = { it.id }) { entry ->
             JournalRow(
                 entry = entry,
                 canUndo = entry.undoActions.isNotEmpty() && state.canWrite,
