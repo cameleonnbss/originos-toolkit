@@ -8,8 +8,11 @@ import dev.cameleonnbss.originostoolkit.core.model.Action
 import dev.cameleonnbss.originostoolkit.core.model.Requirement
 import dev.cameleonnbss.originostoolkit.core.model.Risk
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
+import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.io.File
 
 /** Three simulated phones must produce three different, defensible verdicts. */
 class CompatibilityTest {
@@ -58,6 +61,21 @@ class CompatibilityTest {
         shellReady = true,
         settingsGranted = true,
     )
+
+    @Test
+    fun `every catalog tweak declares at least one OriginOS version`() {
+        val dir = requireNotNull(System.getProperty("originos.catalog.dir"))
+        val tweaks = JSONObject(File(dir, "tweaks.json").readText()).getJSONArray("tweaks")
+        val missing = buildList {
+            repeat(tweaks.length()) { index ->
+                val row = tweaks.getJSONObject(index)
+                if (row.optJSONArray("originOs")?.length()?.let { it > 0 } != true) {
+                    add(row.optString("id", "index $index"))
+                }
+            }
+        }
+        assertTrue("tweaks without an OriginOS list: $missing", missing.isEmpty())
+    }
 
     @Test
     fun `a supported vivo with the helper works`() {
