@@ -272,6 +272,9 @@ jobs:
 
             ### Proven in CI, without a phone
 
+            - `QuickUndoSnackbarTest`: applies `show-touches` (0 → 1), mounts the real bottom bar with **Annuler**, taps it, and checks the device value is back to 0.
+            - `SearchHistoryTest` / `SearchHistoryUiTest`: five entries maximum, newest first, duplicates moved to the front, a new `Prefs` reads the same list, a chip fills the field, and **Effacer l'historique** empties it.
+            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries 1.26.0 / 39 / the build date, and an offline check returns the clear `NoNetwork` outcome.
             - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
             - `ConfigTransferTest`: reads a shared backup back from a `content://` FileProvider URI, decodes it, and parses a real `ACTION_VIEW` intent into recognised / unknown / ignored tweaks.
             - `AppShortcutsTest`: parses the shipped `res/xml/shortcuts.xml`, resolves all three private URIs to the right screen, and checks the manifest metadata, FileProvider and VIEW filter.
@@ -279,17 +282,18 @@ jobs:
             - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide.
             - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
-            - `:app:verifyReleaseApkSize`: this APK is under the 3,050,000-byte budget; `release-metrics.txt` records bytes, classes, SHA-256 and CI build seconds.
+            - `:app:verifyReleaseApkSize`: this APK is far under the 3,050,000-byte budget (1,584,600 bytes locally, 1,465,400 bytes of headroom) because `classes.dex` is now deflated; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
+            - `Release126ProofTest`: 18 French renders of About, the five recent-search chips and the **Annuler** bar, in three looks × light/dark.
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK over 1.24.0 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK over 1.25.0 or 1.21.0, a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
             rotation or language change, the in-flight Shizuku helper and a real process restart
-            were **not** run here. On the test phone, one command installs 1.24.0, then this one
+            were **not** run here. On the test phone, one command installs 1.25.0, then this one
             over it, and checks the version code and name:
 
             ```console
@@ -308,6 +312,16 @@ jobs:
             unknown and ignored tweaks. Three long-press shortcuts open search, favourites and
             the journal. The twelve French renders (three looks × light/dark) are in
             [`docs/screenshots/history/`](https://github.com/${{ github.repository }}/tree/main/docs/screenshots/history).
+
+            ### Quick undo, About and recent searches
+
+            Every successful **apply**, **revert** or **reapply** ends with a bottom bar that
+            names the change and offers **Annuler**; the tap restores the exact value from
+            that row. **Settings → About** shows the version, versionCode, package id, build
+            date and the release-notes link, plus **Vérifier les mises à jour**, which only
+            reads the latest GitHub release and reports a clear message when offline. With
+            an empty query, the last five searches appear as chips under the search field,
+            and **Effacer l'historique** clears them.
 
             ### Which APK?
 

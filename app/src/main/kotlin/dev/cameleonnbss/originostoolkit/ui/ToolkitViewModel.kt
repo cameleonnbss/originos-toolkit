@@ -59,6 +59,9 @@ import java.util.Locale
 /** The command preview shown before anything runs. */
 data class PreviewState(val title: String, val commands: List<String>)
 
+/** The row the bottom bar's Annuler button acts on. */
+data class QuickUndo(val entry: Modification)
+
 data class ToolkitUiState(
     val catalog: Catalog,
     val catalogError: String? = null,
@@ -73,6 +76,10 @@ data class ToolkitUiState(
     val importReport: ConfigImportPreview? = null,
     val busy: Boolean = false,
     val message: String? = null,
+    /** Present while the snackbar must show an Annuler action for [message]. */
+    val quickUndo: QuickUndo? = null,
+    /** Newest first, at most five; shown when the search field is empty. */
+    val recentSearches: List<String> = emptyList(),
     val lastResult: TweakResult? = null,
     val preview: PreviewState? = null,
     val installed: Set<String> = emptySet(),
@@ -207,6 +214,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             frameLockHz = container.prefs.frameLockHz,
             rootAvailable = RootCheck.isRooted(),
             console = container.prefs.consoleHistory,
+            recentSearches = container.prefs.recentSearches(),
         ),
     )
     val state: StateFlow<ToolkitUiState> = _state.asStateFlow()
@@ -260,6 +268,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 animationScale = AnimationScale.read(container.appContext),
                 frameLockHz = container.prefs.frameLockHz,
                 rootAvailable = RootCheck.isRooted(),
+                recentSearches = container.prefs.recentSearches(),
             )
         }
         // The suggestion pass runs after the read above, against the state it
@@ -402,7 +411,19 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun dismissResult() = _state.update { it.copy(lastResult = null) }
 
-    fun clearMessage() = _state.update { it.copy(message = null) }
+    fun clearMessage() = _state.update { it.copy(message = null, quickUndo = null) }
+
+    /** Adds one completed search to the five-entry history. */
+    fun recordSearch(query: String) {
+        if (query.trim().length < 2) return
+        container.prefs.recordSearch(query)
+        _state.update { it.copy(recentSearches = container.prefs.recentSearches()) }
+    }
+
+    fun clearSearchHistory() {
+        container.prefs.clearRecentSearches()
+        _state.update { it.copy(recentSearches = emptyList()) }
+    }
 
     fun dismissCommandOutput() = _state.update { it.copy(commandOutput = null) }
 
@@ -412,7 +433,28 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         try {
             val result = container.engine.apply(tweak, force = force)
             recordFailure(tweak.id, result)
-            _state.update { it.copy(lastResult = result) }
+            // A successful, undoable change is one short sentence with an
+            // action, not a modal command log. The full log stays available
+            // from the result dialog only when there is nothing to undo.
+            val undo = result.takeIf { it.ok }?.let { latestQuickUndo(tweak.id) }
+            _state.update {
+                it.copy(
+                    lastResult = if (undo == null) result else null,
+                    message = if (undo == null) {
+                        it.message
+                    } else {
+                        container.appContext.getString(
+                            if (undo.entry.kind == dev.cameleonnbss.originostoolkit.core.ModificationKind.REAPPLY) {
+                                R.string.vm_quick_reapplied
+                            } else {
+                                R.string.vm_quick_applied
+                            },
+                            tweak.name,
+                        )
+                    },
+                    quickUndo = undo,
+                )
+            }
             refreshJournal()
         } catch (error: EngineException) {
             container.failureStore.record(tweak.id, error.message ?: error::class.java.simpleName)
@@ -467,11 +509,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         try {
             val outcome = container.undo.perform(tweakId)
             recordFailure(tweakId, outcome.result)
+            val undo = outcome.result.takeIf { it.ok }?.let { latestQuickUndo(tweakId) }
             _state.update {
                 it.copy(
                     // A successful undo is a short sentence, not a modal command log.
                     lastResult = if (outcome.result.ok) null else outcome.result,
                     message = outcome.message,
+                    quickUndo = undo,
                 )
             }
             refreshJournal()
@@ -488,12 +532,13 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * that has since been followed by another one. The active journal is
      * synchronised by the engine after the write.
      */
-    fun undoModification(entry: Modification) = exclusive {
+    fun undoModification(entry: Modification, offerQuickUndo: Boolean = true) = exclusive {
         val outcome = container.engine.undoModification(
             entry = entry,
             tweak = container.catalog.tweak(entry.tweakId),
         )
         recordFailure(entry.tweakId, outcome)
+        val undo = if (offerQuickUndo && outcome.ok) latestQuickUndo(entry.tweakId) else null
         _state.update {
             it.copy(
                 lastResult = if (outcome.ok) null else outcome,
@@ -502,10 +547,22 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 } else {
                     outcome.errors.firstOrNull()
                 },
+                quickUndo = undo,
             )
         }
         refreshJournal()
     }
+
+    /**
+     * The Annuler action in the bottom bar. It undoes exactly the row that
+     * produced the message, not the newest row of the whole journal.
+     */
+    fun undoQuick(entry: Modification) = undoModification(entry, offerQuickUndo = false)
+
+    private fun latestQuickUndo(tweakId: String): QuickUndo? =
+        container.engine.modifications()
+            .firstOrNull { it.tweakId == tweakId && it.undoActions.isNotEmpty() }
+            ?.let(::QuickUndo)
 
     fun revertAll() = exclusive {
         val results = container.engine.revertAll()
@@ -1116,7 +1173,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     /** Shows one localised sentence in the snackbar. */
     fun note(@StringRes id: Int) {
-        _state.update { it.copy(message = container.appContext.getString(id)) }
+        _state.update { it.copy(message = container.appContext.getString(id), quickUndo = null) }
     }
 
     // -- plumbing ----------------------------------------------------------

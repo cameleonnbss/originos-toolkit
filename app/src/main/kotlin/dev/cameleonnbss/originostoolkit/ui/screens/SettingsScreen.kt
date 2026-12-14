@@ -83,6 +83,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.AboutInfo
 import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.AppTheme
@@ -1398,7 +1399,7 @@ private fun MaintenancePane(
 // ---------------------------------------------------------------------------
 
 @Composable
-private fun AboutPane(onOpenUrl: (String) -> Unit) {
+internal fun AboutPane(onOpenUrl: (String) -> Unit) {
     SectionGroup(title = stringResource(R.string.prefs_group_build)) {
         Box(Modifier.padding(18.dp)) { BrandLockup() }
     }
@@ -1410,6 +1411,30 @@ private fun AboutPane(onOpenUrl: (String) -> Unit) {
         GroupRow(
             title = stringResource(R.string.prefs_row_version),
             trailing = { Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium) },
+        )
+        GroupRow(
+            title = stringResource(R.string.prefs_row_version_code),
+            trailing = { Text(BuildConfig.VERSION_CODE.toString(), style = MaterialTheme.typography.bodyMedium) },
+        )
+        GroupRow(
+            title = stringResource(R.string.prefs_row_package),
+            // A package id is one long token. Putting it in the trailing slot
+            // squeezed it into a 132 dp column and split it mid-name; a full
+            // description line has room for all of it.
+            description = BuildConfig.APPLICATION_ID,
+        )
+        GroupRow(
+            title = stringResource(R.string.prefs_row_build_date),
+            trailing = { Text(BuildConfig.BUILD_DATE, style = MaterialTheme.typography.bodyMedium) },
+        )
+        GroupRow(
+            title = stringResource(R.string.prefs_row_release_notes),
+            description = stringResource(R.string.prefs_row_release_notes_desc),
+            leading = { RowIcon(Icons.Filled.Description) },
+            trailing = { Chevron() },
+            onClick = {
+                onOpenUrl(AboutInfo.releaseNotesUrl(BuildConfig.VERSION_NAME))
+            },
         )
         GroupRowLast(
             title = stringResource(R.string.prefs_row_licence),

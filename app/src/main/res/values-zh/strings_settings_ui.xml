@@ -183,6 +183,11 @@
     <string name="prefs_group_version">版本</string>
     <string name="prefs_group_version_caption">目录随 APK 一同发布，因此应用与命令行工具对调校行为的描述永不会冲突。</string>
     <string name="prefs_row_version">版本</string>
+    <string name="prefs_row_version_code">版本号</string>
+    <string name="prefs_row_package">包名</string>
+    <string name="prefs_row_build_date">构建日期</string>
+    <string name="prefs_row_release_notes">发行说明</string>
+    <string name="prefs_row_release_notes_desc">此版本的具体更改。</string>
     <string name="prefs_row_licence">许可</string>
     <string name="prefs_row_licence_desc">开源。调校目录就是纯 JSON。</string>
     <string name="prefs_group_links">链接</string>

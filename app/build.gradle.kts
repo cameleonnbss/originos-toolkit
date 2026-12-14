@@ -1,3 +1,4 @@
+import java.time.LocalDate
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -16,8 +17,11 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 38
-        versionName = "1.25.0"
+        versionCode = 39
+        versionName = "1.26.0"
+        // Shown on About. The release date is the date this APK was built; it
+        // is intentionally not part of the version contract.
+        buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")
         resourceConfigurations += listOf("en", "fr", "zh")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -114,13 +118,24 @@ android {
     }
 
     packaging {
+        // AGP stores dex uncompressed from minSdk 29 for faster installs. The
+        // release is downloaded far more often than it is installed, and the
+        // native libraries are already tiny, so compression is the larger win:
+        // it removes most of the 2.7 MB dex from the download without touching
+        // a single class or resource.
+        dex {
+            useLegacyPackaging = true
+        }
         resources.excludes += setOf(
             "/META-INF/{AL2.0,LGPL2.1}",
             "META-INF/DEPENDENCIES",
             "META-INF/LICENSE*",
             // Kotlin metadata resources are read by kotlin-reflect only. No
-            // screen in this app reflects over Kotlin declarations.
+            // screen in this app reflects over Kotlin declarations. The two
+            // root files are tooling/debug metadata with no runtime reader.
             "kotlin/**",
+            "DebugProbesKt.bin",
+            "kotlin-tooling-metadata.json",
         )
     }
 

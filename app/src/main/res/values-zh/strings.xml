@@ -201,6 +201,8 @@
     <string name="tweaks_hint_settings">请为本应用授予“修改系统设置”，或启动 Shizuku。</string>
     <string name="vm_profile_failed">%2$d 个调校中有 %1$d 个无法运行。打开结果查看原因。</string>
     <string name="vm_revert_restored">已撤销“%1$s”。已恢复：%2$s。</string>
+    <string name="vm_quick_applied">已应用“%1$s”。</string>
+    <string name="vm_quick_reapplied">已重新应用“%1$s”。</string>
     <string name="vm_revert_default">目录中的关闭值</string>
     <string name="vm_needs_shell">此操作需要 Shizuku（shell 权限）。打开帮助进行设置。</string>
     <string name="vm_preview_failed">无法生成命令预览。</string>

@@ -354,6 +354,38 @@ The history has two rows in this render: an apply (0 → 1) and an undo of it
 (1 → 0), newest first, each with **Annuler cette modification**. The empty page
 shows the action **Effacer la recherche** rather than a blank list.
 
+## 1.26.0: About, recent searches and the undo bar
+
+`Release126ProofTest` mounts the real `AboutPane`, `RecentSearches` and `QuickUndoBar`
+at 360 × 1800 dp / 1×, in light and dark for each of the three looks. The full
+18-image set is in [`screenshots/release126/`](screenshots/release126/). The About
+render shows the debug package id (`…originostoolkit.debug`) because Paparazzi builds
+the debug variant; the release APK shows `dev.cameleonnbss.originostoolkit`.
+
+### About
+
+| Look | Light | Dark |
+| --- | --- | --- |
+| OriginOS | ![About, OriginOS, light](screenshots/release126/about-fr-origin-light.png) | ![About, OriginOS, dark](screenshots/release126/about-fr-origin-dark.png) |
+| Expressive | ![About, Expressive, light](screenshots/release126/about-fr-expressive-light.png) | ![About, Expressive, dark](screenshots/release126/about-fr-expressive-dark.png) |
+| Liquid Glass | ![About, Liquid Glass, light](screenshots/release126/about-fr-glass-light.png) | ![About, Liquid Glass, dark](screenshots/release126/about-fr-glass-dark.png) |
+
+### Five recent searches
+
+| Look | Light | Dark |
+| --- | --- | --- |
+| OriginOS | ![Recent searches, OriginOS, light](screenshots/release126/recent-fr-origin-light.png) | ![Recent searches, OriginOS, dark](screenshots/release126/recent-fr-origin-dark.png) |
+| Expressive | ![Recent searches, Expressive, light](screenshots/release126/recent-fr-expressive-light.png) | ![Recent searches, Expressive, dark](screenshots/release126/recent-fr-expressive-dark.png) |
+| Liquid Glass | ![Recent searches, Liquid Glass, light](screenshots/release126/recent-fr-glass-light.png) | ![Recent searches, Liquid Glass, dark](screenshots/release126/recent-fr-glass-dark.png) |
+
+### Bottom undo bar
+
+| Look | Light | Dark |
+| --- | --- | --- |
+| OriginOS | ![Undo bar, OriginOS, light](screenshots/release126/quick-undo-fr-origin-light.png) | ![Undo bar, OriginOS, dark](screenshots/release126/quick-undo-fr-origin-dark.png) |
+| Expressive | ![Undo bar, Expressive, light](screenshots/release126/quick-undo-fr-expressive-light.png) | ![Undo bar, Expressive, dark](screenshots/release126/quick-undo-fr-expressive-dark.png) |
+| Liquid Glass | ![Undo bar, Liquid Glass, light](screenshots/release126/quick-undo-fr-glass-light.png) | ![Undo bar, Liquid Glass, dark](screenshots/release126/quick-undo-fr-glass-dark.png) |
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,

@@ -78,6 +78,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.BusyIndicator
 import dev.cameleonnbss.originostoolkit.ui.components.CommandOutputDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.MessageSnackbarEffect
+import dev.cameleonnbss.originostoolkit.ui.components.QuickUndoBar
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
@@ -334,10 +335,13 @@ fun AppNav(
     // now arrive as a snackbar: same words, one less tap, and the page stays
     // visible behind them.
     val snackbarHostState = remember { SnackbarHostState() }
+    val quickUndo = state.quickUndo
     MessageSnackbarEffect(
         message = state.message,
         hostState = snackbarHostState,
         onShown = viewModel::clearMessage,
+        actionLabel = quickUndo?.let { stringResource(R.string.action_revert) },
+        onAction = quickUndo?.let { undo -> { viewModel.undoQuick(undo.entry) } },
     )
 
     val openUrl: (String) -> Unit = { url -> context.openUrl(url) }
@@ -351,7 +355,15 @@ fun AppNav(
 
     Scaffold(
         containerColor = Color.Transparent,
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = {
+            SnackbarHost(snackbarHostState) { data ->
+                QuickUndoBar(
+                    message = data.visuals.message,
+                    actionLabel = data.visuals.actionLabel,
+                    onAction = { data.performAction() },
+                )
+            }
+        },
         topBar = {
             Column {
                 PageHeader(

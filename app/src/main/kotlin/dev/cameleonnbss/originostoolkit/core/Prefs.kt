@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.core
 
 import android.content.Context
+import org.json.JSONArray
 import org.json.JSONObject
 
 /** Small typed wrapper over SharedPreferences; no dependency, no surprises. */
@@ -175,6 +176,38 @@ class Prefs(context: Context) {
         set(value) = prefs.edit().putStringSet(KEY_FAVORITES, value).apply()
 
     /**
+     * The last five searches, newest first.
+     *
+     * Kept as JSON in one preference so every write replaces the whole list:
+     * a crash cannot leave a half-written entry, and there is no second key
+     * to migrate. Blank searches are ignored and repeats move to the front.
+     */
+    fun recentSearches(): List<String> {
+        val raw = prefs.getString(KEY_RECENT_SEARCHES, null) ?: return emptyList()
+        return runCatching {
+            val array = JSONArray(raw)
+            List(array.length()) { index -> array.optString(index) }
+                .map(String::trim)
+                .filter { it.isNotEmpty() }
+                .distinct()
+                .take(MAX_RECENT_SEARCHES)
+        }.getOrElse { emptyList() }
+    }
+
+    fun recordSearch(query: String) {
+        val clean = query.trim()
+        if (clean.isEmpty()) return
+        val next = (listOf(clean) + recentSearches())
+            .distinct()
+            .take(MAX_RECENT_SEARCHES)
+        val array = JSONArray()
+        next.forEach { array.put(it) }
+        prefs.edit().putString(KEY_RECENT_SEARCHES, array.toString()).apply()
+    }
+
+    fun clearRecentSearches() = prefs.edit().remove(KEY_RECENT_SEARCHES).apply()
+
+    /**
      * The frame rate the user pinned, or 0 when nothing is pinned. The value
      * itself lives on the device (`peak_refresh_rate`); this only lets the UI
      * say which choice is currently in force without a shell round trip.
@@ -289,5 +322,7 @@ class Prefs(context: Context) {
         const val KEY_ISLAND_RECAST = "island_recast_enabled"
         const val KEY_ISLAND_APPS = "island_apps"
         const val KEY_ISLAND_TEMPLATES = "island_app_templates"
+        const val KEY_RECENT_SEARCHES = "recent_searches"
+        const val MAX_RECENT_SEARCHES = 5
     }
 }

@@ -6,6 +6,8 @@
     <string name="tweaks_catalog_retry">Reload the catalog</string>
     <string name="tweaks_all_label">All (%1$d)</string>
     <string name="tweaks_search_hint">Search names and descriptions</string>
+    <string name="tweaks_recent_title">Recent searches</string>
+    <string name="tweaks_recent_clear">Clear history</string>
     <string name="tweaks_filter_all">All</string>
     <string name="tweaks_filter_no_shizuku">No Shizuku</string>
     <string name="tweaks_filter_favorites">Favorites</string>

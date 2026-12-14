@@ -29,6 +29,31 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
+### 1.26.0 — this release
+
+Source: `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine. The
+signed column is filled from the published GitHub asset after the release job.
+
+| Metric | 1.25.0 signed | 1.26.0 local unsigned |
+| --- | ---: | ---: |
+| APK bytes | 2,985,345 | **1,584,600** |
+| APK MiB | 2.85 | **1.51** |
+| Dex classes | 3,297 | **3,299** |
+| APK entries | 113 | **111** |
+| Headroom under 3,050,000 | 64,655 | **1,465,400** |
+
+The 1,400,745-byte drop from the 1.25.0 signed APK is packaging, not deleted
+features. `classes.dex` was stored at 2,701,488 bytes in 1.25.0; it is now 2,711,000
+bytes of dex deflated to 1,306,706 bytes, a 52 % saving. `resources.arsc` is 180,088
+bytes stored. The two entries removed from the APK are `DebugProbesKt.bin` (1,728 B)
+and `kotlin-tooling-metadata.json` (624 B). R8 and `shrinkResources` were already
+on; all 71 shipped resources are XML, so there was no bitmap, font or density
+duplicate to remove.
+
+### 1.25.0 — previous release
+
+Source: the signed asset published on GitHub for v1.25.0.
+
 ### 1.22.0 — baseline
 
 Source: the signed asset published on GitHub.
@@ -40,7 +65,7 @@ Source: the signed asset published on GitHub.
 | Dex classes | 3,275 |
 | APK entries | 111 |
 
-### 1.25.0 — this release
+### 1.25.0 — details
 
 Source: the signed asset published on GitHub for v1.25.0, downloaded again and
 checked with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column

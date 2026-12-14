@@ -183,6 +183,11 @@
     <string name="prefs_group_version">Version</string>
     <string name="prefs_group_version_caption">Le catalogue est embarqué dans l\'APK : l\'app et la CLI ne peuvent jamais diverger sur ce que fait un réglage.</string>
     <string name="prefs_row_version">Version</string>
+    <string name="prefs_row_version_code">Code de version</string>
+    <string name="prefs_row_package">Paquet</string>
+    <string name="prefs_row_build_date">Date de build</string>
+    <string name="prefs_row_release_notes">Notes de version</string>
+    <string name="prefs_row_release_notes_desc">Ce qui a changé dans cette version exacte.</string>
     <string name="prefs_row_licence">Licence</string>
     <string name="prefs_row_licence_desc">Open source. Le catalogue de réglages est du JSON simple.</string>
     <string name="prefs_group_links">Liens</string>

@@ -6,6 +6,8 @@
     <string name="tweaks_catalog_retry">重新加载目录</string>
     <string name="tweaks_all_label">全部（%1$d）</string>
     <string name="tweaks_search_hint">按名称或描述搜索</string>
+    <string name="tweaks_recent_title">最近搜索</string>
+    <string name="tweaks_recent_clear">清除历史</string>
     <string name="tweaks_filter_all">全部</string>
     <string name="tweaks_filter_no_shizuku">无需 Shizuku</string>
     <string name="tweaks_filter_favorites">收藏</string>

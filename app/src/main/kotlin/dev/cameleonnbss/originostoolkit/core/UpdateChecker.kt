@@ -49,20 +49,18 @@ object UpdateChecker {
      * Reads the latest release. Never throws: every failure becomes an [Outcome]
      * the screen can explain in the user's language.
      */
-    suspend fun check(installed: String): Outcome = withContext(Dispatchers.IO) {
-        var connection: HttpURLConnection? = null
+    suspend fun check(installed: String): Outcome = check(installed) { fetchLatest() }
+
+    /**
+     * The testable core. [fetch] returns the release JSON, `null` for a bad HTTP
+     * answer, or throws [IOException] when the phone has no usable network.
+     */
+    internal suspend fun check(
+        installed: String,
+        fetch: suspend () -> String?,
+    ): Outcome = withContext(Dispatchers.IO) {
         try {
-            connection = (URL(API).openConnection() as HttpURLConnection).apply {
-                requestMethod = "GET"
-                connectTimeout = TIMEOUT_MS
-                readTimeout = TIMEOUT_MS
-                setRequestProperty("Accept", "application/vnd.github+json")
-                setRequestProperty("User-Agent", "OriginOS-Toolkit")
-            }
-            if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                return@withContext Outcome.Failed
-            }
-            val body = connection.inputStream.bufferedReader().use { it.readText() }
+            val body = fetch() ?: return@withContext Outcome.Failed
             val release = parseRelease(body) ?: return@withContext Outcome.Failed
             if (isNewer(installed, release.version)) {
                 Outcome.Available(release.version, release.url)
@@ -75,6 +73,21 @@ object UpdateChecker {
             Outcome.NoNetwork
         } catch (_: Exception) {
             Outcome.Failed
+        }
+    }
+
+    private fun fetchLatest(): String? {
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = (URL(API).openConnection() as HttpURLConnection).apply {
+                requestMethod = "GET"
+                connectTimeout = TIMEOUT_MS
+                readTimeout = TIMEOUT_MS
+                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("User-Agent", "OriginOS-Toolkit")
+            }
+            if (connection.responseCode != HttpURLConnection.HTTP_OK) return null
+            connection.inputStream.bufferedReader().use { it.readText() }
         } finally {
             connection?.disconnect()
         }

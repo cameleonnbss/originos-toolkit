@@ -55,7 +55,9 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -999,17 +1001,58 @@ fun ConfirmDialog(
     )
 }
 
-/** Springs one transient message in the app's snackbar, then acknowledges it. */
+/**
+ * The bottom bar itself. Separate from the host so a Paparazzi render can show
+ * the exact Material 3 widget the app uses, action button included.
+ */
+@Composable
+fun QuickUndoBar(
+    message: String,
+    actionLabel: String?,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Snackbar(
+        modifier = modifier,
+        action = if (actionLabel != null) {
+            {
+                TextButton(onClick = onAction) {
+                    Text(actionLabel)
+                }
+            }
+        } else {
+            null
+        },
+        dismissAction = null,
+    ) {
+        Text(message)
+    }
+}
+
+/**
+ * Springs one transient message in the app's snackbar, then acknowledges it.
+ *
+ * An optional action turns the bar into a real undo: when the user taps it,
+ * [onAction] runs after the bar closes. The action is captured before [onShown]
+ * clears the state, so the callback still owns the exact history row.
+ */
 @Composable
 fun MessageSnackbarEffect(
     message: String?,
     hostState: SnackbarHostState,
     onShown: () -> Unit,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
 ) {
     LaunchedEffect(message) {
         val text = message ?: return@LaunchedEffect
         onShown()
-        hostState.showSnackbar(text, withDismissAction = text.length > 60)
+        val result = hostState.showSnackbar(
+            message = text,
+            actionLabel = actionLabel,
+            withDismissAction = actionLabel == null && text.length > 60,
+        )
+        if (result == SnackbarResult.ActionPerformed) onAction?.invoke()
     }
 }
 

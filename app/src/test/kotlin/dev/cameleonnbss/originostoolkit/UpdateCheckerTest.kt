@@ -1,6 +1,8 @@
 package dev.cameleonnbss.originostoolkit
 
 import dev.cameleonnbss.originostoolkit.core.UpdateChecker
+import java.io.IOException
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -72,5 +74,11 @@ class UpdateCheckerTest {
     fun `a body without a tag is not a release`() {
         assertNull(UpdateChecker.parseRelease("""{"html_url":"https://example.test"}"""))
         assertNull(UpdateChecker.parseRelease("not json"))
+    }
+
+    @Test
+    fun `an offline phone gets its own outcome`() = runBlocking {
+        val outcome = UpdateChecker.check("1.26.0") { throw IOException("offline") }
+        assertTrue(outcome is UpdateChecker.Outcome.NoNetwork)
     }
 }

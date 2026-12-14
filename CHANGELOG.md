@@ -4,6 +4,66 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.26.0] — 2026-12-14
+
+The release that makes the APK small again, adds a real undo bar after every
+change, fills the About page with build facts, and keeps the five last searches.
+
+### Added
+
+- **Quick undo bar.** Every successful apply, revert and reapply now ends with a bottom
+  bar that names what changed and shows **Annuler** on the right. Tapping it undoes the
+  exact row that was just written, not a guessed value. `QuickUndoSnackbarTest` applies
+  `show-touches` for real, taps **Annuler** in the mounted bar, and asserts the device
+  value is back to 0. `QuickUndoBar` is the Material 3 widget the app itself hosts.
+- **About, with facts and a read-only update check.** Settings → About shows the version,
+  versionCode, package id, build date, a link to the matching GitHub release notes, the
+  licence, source and bug links. **Vérifier les mises à jour** reads the latest GitHub
+  release markers and compares the tag with the installed version; it downloads nothing.
+  A missing network becomes the clear `Outcome.NoNetwork` sentence instead of a spinner
+  that never stops. `AboutInfoTest` checks the tag URL and the build facts;
+  `UpdateCheckerTest` covers the offline path.
+- **Five recent searches.** With an empty query, the last five searches appear as chips
+  under the search field; tapping one fills the field, and **Effacer l'historique** clears
+  the list. The history is persisted in `Prefs`, deduplicated, newest first, and capped at
+  five. `SearchHistoryTest` and `SearchHistoryUiTest` cover storage, order, the chip and
+  the clear button.
+
+### Changed
+
+- **APK size: 1,584,600 bytes unsigned locally, 1,465,400 bytes under the 3,050,000-byte
+  gate.** The 1.25.0 signed APK was 2,985,345 bytes. The main cause was packaging, not
+  code: AGP stored `classes.dex` uncompressed (2,701,488 bytes in 1.25.0).
+  `packaging.dex.useLegacyPackaging = true` now deflates it to 1,302,716 bytes, a 52 %
+  saving, with no code or UI change. The 2,352 uncompressed bytes of
+  `DebugProbesKt.bin` (1,728 B) and `kotlin-tooling-metadata.json` (624 B) are excluded
+  from the APK. R8 minification and `shrinkResources` were already on, `res/raw/keep.xml`
+  was already in strict mode, and the resource audit found no bitmaps, no fonts and no
+  density duplicates to remove: all 71 shipped resources are XML vectors or values.
+- Version `1.26.0`, version code 39.
+- The About package row uses a full-width description line so the long id is no longer
+  split inside a 132 dp trailing column.
+
+### Verified
+
+- **385 JVM tests, 0 failures** (376 in 1.25.0, 9 added); `verifyPaparazziDebug` is green,
+  the 12 existing journal/empty renders are unchanged, and 18 new French renders (About,
+  recent searches and the undo bar × three looks × light/dark) are in
+  `docs/screenshots/release126/`.
+- `:app:verifyReleaseApkSize` passes at **1,584,600 bytes**, with **1,465,400 bytes** of
+  headroom. `:app:lintDebug` is clean.
+- The signed release asset, its final signed size and SHA-256, versionCode 39 and the
+  `DB:D2:98:E8:…:57:7D` certificate are recorded in
+  [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md) after the CI release job.
+
+### Not verified
+
+- **No phone and no KVM.** Installing 1.26.0 over 1.25.0, the real snackbar duration and
+  touch, TalkBack speech, a launcher long-press, the share sheet, a real `ACTION_VIEW`
+  and a real process restart still need the test phone. The undo path, the About facts
+  and the search history are proven in the JVM, not on a device.
+- No cold-start number: the Macrobenchmark still needs a phone.
+
 ## [1.25.0] — 2026-12-13
 
 The day-to-day layer: a history you can undo row by row, a configuration you can

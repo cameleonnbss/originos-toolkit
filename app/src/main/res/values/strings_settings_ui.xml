@@ -188,6 +188,11 @@
     <string name="prefs_group_version">Version</string>
     <string name="prefs_group_version_caption">The catalog ships inside the APK, so the app and the CLI can never disagree about what a tweak does.</string>
     <string name="prefs_row_version">Version</string>
+    <string name="prefs_row_version_code">Version code</string>
+    <string name="prefs_row_package">Package</string>
+    <string name="prefs_row_build_date">Build date</string>
+    <string name="prefs_row_release_notes">Release notes</string>
+    <string name="prefs_row_release_notes_desc">What changed in this exact version.</string>
     <string name="prefs_row_licence">Licence</string>
     <string name="prefs_row_licence_desc">Open source. The tweak catalog is plain JSON.</string>
     <string name="prefs_group_links">Links</string>

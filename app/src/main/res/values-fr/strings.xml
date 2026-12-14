@@ -193,6 +193,8 @@
     <string name="tweaks_hint_settings">Accordez « modifier les réglages système » à cette appli, ou démarrez Shizuku.</string>
     <string name="vm_profile_failed">%1$d réglage(s) sur %2$d n\'ont pas pu s\'exécuter. Ouvrez le résultat pour la raison.</string>
     <string name="vm_revert_restored">« %1$s » annulé. Valeurs remises : %2$s.</string>
+    <string name="vm_quick_applied">« %1$s » appliqué.</string>
+    <string name="vm_quick_reapplied">« %1$s » réappliqué.</string>
     <string name="vm_revert_default">la valeur par défaut du catalogue</string>
     <string name="vm_needs_shell">Cette action demande Shizuku (accès shell). Ouvrez l\'aide pour le configurer.</string>
     <string name="vm_preview_failed">L\'aperçu des commandes n\'a pas pu être construit.</string>

@@ -72,6 +72,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
+import kotlinx.coroutines.delay
 
 @Composable
 fun TweaksScreen(
@@ -105,6 +106,16 @@ fun TweaksScreen(
         if (initialFilter != null) filterName = initialFilter.name
         if (focusSearch) runCatching { searchFocus.requestFocus() }
         if (initialFilter != null || focusSearch) onShortcutConsumed()
+    }
+
+    // Live search has no submit button. Waiting for the typing to settle keeps
+    // "ref", "refr", "refre" out of the history and stores the query the user
+    // actually read. The store de-duplicates and caps the list at five.
+    LaunchedEffect(query) {
+        val candidate = query.trim()
+        if (candidate.length < 2) return@LaunchedEffect
+        delay(900)
+        viewModel.recordSearch(candidate)
     }
     val filter = filterName?.let { name ->
         runCatching { TweakFilter.valueOf(name) }.getOrNull()
@@ -171,6 +182,16 @@ fun TweaksScreen(
                 stringResource(R.string.tweaks_search_hint),
                 focusRequester = searchFocus,
             )
+        }
+
+        if (query.isBlank() && state.recentSearches.isNotEmpty()) {
+            item {
+                RecentSearches(
+                    searches = state.recentSearches,
+                    onSelect = { query = it },
+                    onClear = { viewModel.clearSearchHistory() },
+                )
+            }
         }
 
         item {
@@ -293,6 +314,48 @@ fun TweaksScreen(
             },
             onDismiss = { confirmDanger = null },
         )
+    }
+}
+
+/** The last five searches, shown only while the field is empty. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun RecentSearches(
+    searches: List<String>,
+    onSelect: (String) -> Unit,
+    onClear: () -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.tweaks_recent_title),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(
+                onClick = onClear,
+                modifier = Modifier.testTag("search.recent.clear"),
+            ) {
+                Text(stringResource(R.string.tweaks_recent_clear))
+            }
+        }
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            searches.take(5).forEachIndexed { index, search ->
+                OutlinedButton(
+                    onClick = { onSelect(search) },
+                    modifier = Modifier.testTag("search.recent.$index"),
+                ) {
+                    Text(search, maxLines = 1)
+                }
+            }
+        }
     }
 }
 
