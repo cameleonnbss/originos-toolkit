@@ -57,6 +57,14 @@ quiet update banner. No new dependency.
 - Local unsigned release: **2,386,560 bytes** (3,050,000-byte gate), **663,440
   bytes** of headroom. That is **26,696 bytes** more than the 1.27.0 local unsigned
   build; the tile, page, banner and notification add no dependency.
+- Published signed release: **2,398,848 bytes**, **651,152 bytes** under the
+  3,050,000-byte gate, versionCode **41**, versionName **1.28.0**, signed with the
+  same certificate as 1.22.0–1.27.0. SHA-256
+  `547e12b7656f7714c23ce7c25d0ecc41b0b23ee4349531b8be8a98b813313f67`. The signed
+  APK is 26,644 bytes larger than 1.27.0 and 12,288 bytes larger than the local
+  unsigned build. It has 3,940 classes and 1,084 entries, against 3,914 and 1,083
+  in 1.27.0: +26 classes and one XML entry, the 1.28 code and channels, not a
+  dependency. CI built it in 188 s.
 - The 1.27.0 Glance widget remains the only large dependency: it costs **+795,796
   signed bytes**, 615 extra dex classes and 972 extra APK entries versus 1.26.0.
   Replacing Glance with classic `RemoteViews` is the one real simplification, worth

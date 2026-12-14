@@ -29,7 +29,36 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.27.0 — this release
+### 1.28.0 — this release
+
+Source: the signed asset on GitHub for v1.28.0, downloaded again and checked with
+`apksigner` and `aapt`; the local unsigned column comes from
+`:app:verifyReleaseApkSize` on the build machine.
+
+| Metric | 1.27.0 signed | 1.28.0 local unsigned | 1.28.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,372,204 | 2,386,560 | **2,398,848** |
+| APK MiB | 2.26 | 2.28 | **2.29** |
+| Dex classes | 3,914 | — | **3,940** |
+| APK entries | 1,083 | — | **1,084** |
+| SHA-256 | `c1c66e1a…9f4dda84` | — | `547e12b7…13313f67` |
+| Headroom under 3,050,000 | 677,796 | 663,440 | **651,152** |
+
+The signed APK is 26,644 bytes larger than 1.27.0 and 12,288 bytes larger than the
+local unsigned build. The increase is the 1.28 code and its one new XML entry: 26
+more classes, no new dependency. The complete signed SHA-256 is
+`547e12b7656f7714c23ce7c25d0ecc41b0b23ee4349531b8be8a98b813313f67`. It reports
+versionCode **41**, versionName **1.28.0**, and the same certificate as
+1.22.0–1.27.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+The CI release build took 188 s.
+
+**The Glance widget remains the large item.** Against 1.26.0 it still costs
++795,796 signed bytes, 615 classes and 972 entries. Replacing Glance with classic
+`RemoteViews` is the one credible simplification, worth roughly 0.8 MB, but it is a
+widget rewrite with no new user feature; 1.28.0 did not take that risk.
+
+### 1.27.0 — previous release
 
 Source: the signed asset published on GitHub for v1.27.0, downloaded again and checked
 with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column comes from
