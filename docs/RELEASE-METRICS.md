@@ -36,19 +36,28 @@ unsigned build; the signed columns are filled from the published asset.
 
 | Metric | 1.28.0 signed | 1.29.0 local unsigned | 1.29.0 signed, CI |
 | --- | ---: | ---: | ---: |
-| APK bytes | 2,398,848 | 1,619,500 | measured after publish |
-| APK MiB | 2.29 | **1.54** | measured after publish |
-| Dex classes | 3,940 | **3,372** | measured after publish |
-| APK entries | 1,084 | **114** | measured after publish |
-| Headroom under 3,050,000 | 651,152 | **1,430,500** | measured after publish |
+| APK bytes | 2,398,848 | 1,619,500 | **1,627,696** |
+| APK MiB | 2.29 | 1.54 | **1.55** |
+| Dex classes | 3,940 | 3,372 | **3,372** |
+| APK entries | 1,084 | 114 | **114** |
+| SHA-256 | `547e12b7…13313f67` | — | `9444e049…25e04a7f` |
+| Headroom under 3,050,000 | 651,152 | 1,430,500 | **1,422,304** |
 
-The unsigned build is **767,060 bytes smaller** than 1.28.0, with **568 fewer
-classes** and **970 fewer entries**. The gross Glance cost measured in 1.27.0 was
-795,796 signed bytes, 615 classes and 972 entries; the replacement adds 28,736
-bytes of provider, layout and configuration code, so the net recovery is 767,060
-bytes. Glance was only 795,796 bytes in this APK, so 0.8 MB is above the maximum
-this rewrite can recover while keeping the widget. The remaining 28,736 bytes
-buy the 2×1/4×1 sizing, the night resources and the theme refresh.
+The signed build is **771,152 bytes smaller** than 1.28.0, with **568 fewer
+classes** and **970 fewer entries**; it is 8,196 bytes larger than the local
+unsigned build, the signature block and alignment. The complete signed SHA-256
+is `9444e049c65bf152fc49f5cfef9b5cf00ff246512fa364736f86ff7125e04a7f`.
+It reports versionCode **42**, versionName **1.29.0**, and the same certificate
+as 1.22.0–1.28.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+CI built it in 166 s.
+
+The gross Glance cost measured in 1.27.0 was 795,796 signed bytes, 615 classes and
+972 entries. The replacement and the other 1.29 code add 24,644 signed bytes, so
+the net recovery is 771,152 bytes. Glance was only 795,796 bytes in this APK, so
+0.8 MB is above the maximum this rewrite can recover while keeping the widget.
+The remaining 24,644 bytes buy the 2×1/4×1 sizing, the night resources, the theme
+refresh, the long-press menu and the reduced-motion plumbing.
 
 ### 1.28.0 — previous release
 
