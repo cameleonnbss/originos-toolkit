@@ -23,6 +23,9 @@ import dev.cameleonnbss.originostoolkit.core.DiagnosticPermissions
 import dev.cameleonnbss.originostoolkit.core.DiagnosticStatus
 import dev.cameleonnbss.originostoolkit.core.Diagnostics
 import dev.cameleonnbss.originostoolkit.core.FpsSampler
+import dev.cameleonnbss.originostoolkit.core.FirstSteps
+import dev.cameleonnbss.originostoolkit.core.FirstStepsProgress
+import dev.cameleonnbss.originostoolkit.core.DeviceProfile
 import dev.cameleonnbss.originostoolkit.core.EngineException
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.core.JournalEntry
@@ -38,6 +41,8 @@ import dev.cameleonnbss.originostoolkit.core.Suggestions
 import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.TweakSearch
+import dev.cameleonnbss.originostoolkit.core.TweakSupport
+import dev.cameleonnbss.originostoolkit.core.TweakCompatibility
 import dev.cameleonnbss.originostoolkit.core.UpdateBanner
 import dev.cameleonnbss.originostoolkit.core.UpdateChecker
 import dev.cameleonnbss.originostoolkit.core.model.Catalog
@@ -157,6 +162,28 @@ data class ToolkitUiState(
         AccessLevel.SETTINGS -> writeSettingsGranted || shizuku.ready
         AccessLevel.SHELL -> shizuku.ready
     }
+
+    /** The phone facts the compatibility rule reads. */
+    fun deviceProfile(): DeviceProfile = DeviceProfile.from(
+        snapshot = snapshot,
+        shellReady = shizuku.ready,
+        settingsGranted = writeSettingsGranted,
+    )
+
+    /** Works, check it, or not supported, with the reason for that verdict. */
+    fun supportFor(tweak: Tweak): TweakSupport =
+        TweakCompatibility.evaluate(tweak, deviceProfile())
+
+    /** The three real states shown by the first-steps page. */
+    fun firstStepsProgress(): FirstStepsProgress = FirstSteps.progress(
+        helperReady = shizuku.ready,
+        writeSettingsGranted = writeSettingsGranted,
+        shellReady = shizuku.ready,
+        firstTweakApplied = journal.isNotEmpty() || history.any {
+            it.kind == dev.cameleonnbss.originostoolkit.core.ModificationKind.APPLY ||
+                it.kind == dev.cameleonnbss.originostoolkit.core.ModificationKind.REAPPLY
+        },
+    )
 
     /**
      * One sentence explaining what is missing, or `null` when nothing is.

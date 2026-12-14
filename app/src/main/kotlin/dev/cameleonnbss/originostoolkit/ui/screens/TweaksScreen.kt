@@ -59,14 +59,17 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.SupportState
 import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.components.CompatibilityLine
 import dev.cameleonnbss.originostoolkit.ui.components.DangerConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
+import dev.cameleonnbss.originostoolkit.ui.components.UnsupportedConfirmDialog
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyResultState
 import dev.cameleonnbss.originostoolkit.ui.components.InlineLink
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
@@ -125,7 +128,32 @@ fun TweaksScreen(
     val filter = filterName?.let { name ->
         runCatching { TweakFilter.valueOf(name) }.getOrNull()
     }
-    var confirmDanger by remember { mutableStateOf<Tweak?>(null) }
+    var confirmDanger by remember { mutableStateOf<PendingApply?>(null) }
+    var confirmUnsupported by remember { mutableStateOf<PendingApply?>(null) }
+
+    fun applyNow(pending: PendingApply) {
+        viewModel.applyTweak(pending.tweak, force = pending.force)
+    }
+
+    // The compatibility warning comes first, then the danger notice: a phone
+    // that is not meant to run the tweak must hear that before it hears how to
+    // recover from it.
+    fun askDanger(pending: PendingApply) {
+        if (DangerCopy.requiresConfirmation(pending.tweak)) {
+            confirmDanger = pending
+        } else {
+            applyNow(pending)
+        }
+    }
+
+    fun requestApply(tweak: Tweak, force: Boolean = false) {
+        val pending = PendingApply(tweak, force)
+        if (state.supportFor(tweak).state == SupportState.UNSUPPORTED) {
+            confirmUnsupported = pending
+        } else {
+            askDanger(pending)
+        }
+    }
 
     val categories = state.catalog.categories.filter {
         it.id != ToolkitUiState.EXPERIMENTAL_CATEGORY || state.experimentalEnabled
@@ -256,7 +284,7 @@ fun TweaksScreen(
                 viewModel = viewModel,
                 onOpenHelp = onOpenHelp,
                 onOpenTweakHelp = onOpenTweakHelp,
-                onDanger = { confirmDanger = it },
+                onRequestApply = ::requestApply,
             )
         }
 
@@ -310,17 +338,32 @@ fun TweaksScreen(
         item { Spacer(Modifier.height(8.dp)) }
     }
 
-    confirmDanger?.let { tweak ->
+    confirmUnsupported?.let { pending ->
+        UnsupportedConfirmDialog(
+            tweak = pending.tweak,
+            support = state.supportFor(pending.tweak),
+            onConfirm = {
+                confirmUnsupported = null
+                askDanger(pending)
+            },
+            onDismiss = { confirmUnsupported = null },
+        )
+    }
+
+    confirmDanger?.let { pending ->
         DangerConfirmDialog(
-            tweak = tweak,
+            tweak = pending.tweak,
             onConfirm = {
                 confirmDanger = null
-                viewModel.applyTweak(tweak)
+                applyNow(pending)
             },
             onDismiss = { confirmDanger = null },
         )
     }
 }
+
+/** One application waiting for the compatibility or danger confirmation. */
+private data class PendingApply(val tweak: Tweak, val force: Boolean)
 
 /** The last five searches, shown only while the field is empty. */
 @OptIn(ExperimentalLayoutApi::class)
@@ -372,7 +415,7 @@ private fun TweakCard(
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
     onOpenTweakHelp: (String) -> Unit,
-    onDanger: (Tweak) -> Unit,
+    onRequestApply: (Tweak, Boolean) -> Unit,
 ) {
     var expanded by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val applied = state.isApplied(tweak.id)
@@ -386,6 +429,7 @@ private fun TweakCard(
     val revertLabel = stringResource(R.string.tweaks_revert_named, tweak.name)
     val reapplyLabel = stringResource(R.string.tweaks_reapply_named, tweak.name)
     val commandsLabel = stringResource(R.string.tweaks_commands_named, tweak.name)
+    val support = state.supportFor(tweak)
 
     // The marker is the only feedback that an apply landed, and it used to swap
     // instantly. Crossfading plus a small scale pop makes the change register
@@ -463,6 +507,11 @@ private fun TweakCard(
                         ),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    Spacer(Modifier.height(6.dp))
+                    CompatibilityLine(
+                        support = support,
+                        modifier = Modifier.testTag("tweak.support." + tweak.id),
+                    )
                 }
                 Spacer(Modifier.width(4.dp))
                 IconButton(
@@ -519,10 +568,8 @@ private fun TweakCard(
                         menuOpen = false
                         if (applied) {
                             viewModel.revertTweak(tweak.id)
-                        } else if (DangerCopy.requiresConfirmation(tweak)) {
-                            onDanger(tweak)
                         } else {
-                            viewModel.applyTweak(tweak)
+                            onRequestApply(tweak, false)
                         }
                     },
                     modifier = Modifier.testTag("tweak.menu.action." + tweak.id),
@@ -644,7 +691,7 @@ private fun TweakCard(
                             }
                             OutlinedButton(
                                 onClick = {
-                                    if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak, force = true)
+                                    onRequestApply(tweak, true)
                                 },
                                 enabled = runnable,
                                 modifier = Modifier
@@ -656,7 +703,7 @@ private fun TweakCard(
                         } else {
                             Button(
                                 onClick = {
-                                    if (DangerCopy.requiresConfirmation(tweak)) onDanger(tweak) else viewModel.applyTweak(tweak)
+                                    onRequestApply(tweak, false)
                                 },
                                 enabled = runnable,
                                 modifier = Modifier
