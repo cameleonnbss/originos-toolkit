@@ -31,18 +31,27 @@ lives in `app/build.gradle.kts` next to the task.
 
 ### 1.27.0 — this release
 
-Source: the local unsigned build from `:app:verifyReleaseApkSize`; the signed CI asset is
-downloaded and measured again before this section is closed.
+Source: the signed asset published on GitHub for v1.27.0, downloaded again and checked
+with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column comes from
+`:app:assembleRelease :app:verifyReleaseApkSize` on the build machine.
 
-| Metric | 1.26.0 signed | 1.27.0 local unsigned |
-| --- | ---: | ---: |
-| APK bytes | 1,576,408 | 2,359,864 |
-| APK MiB | 1.50 | 2.25 |
-| Headroom under 3,050,000 | 1,473,592 | **690,136** |
+| Metric | 1.26.0 signed | 1.27.0 local unsigned | 1.27.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 1,576,408 | 2,359,864 | **2,372,204** |
+| APK MiB | 1.50 | 2.25 | **2.26** |
+| Dex classes | 3,299 | — | **3,914** |
+| APK entries | 111 | — | **1,083** |
+| SHA-256 | `304c9825…84e934da` | — | `c1c66e1a…9f4dda84` |
+| Headroom under 3,050,000 | 1,473,592 | 690,136 | **677,796** |
 
-The increase is the Glance widget runtime (Glance, its datastore and the widget host
-plumbing), not a removed compression setting: `packaging.dex.useLegacyPackaging = true`
-is unchanged, and every 1.26 screen remains.
+The signed APK is 795,796 bytes larger than 1.26.0 and 12,340 bytes larger than the
+local unsigned build (signature block and alignment). The increase is the Glance widget
+runtime and its Material resources, not a removed compression setting:
+`packaging.dex.useLegacyPackaging = true` is unchanged, and every 1.26 screen remains.
+The complete signed SHA-256 is
+`c1c66e1ae45bcf43120f2126afa0e2fd4e7399841c00f88b8ffdac7d9f4dda84`. It reports
+versionCode **40**, versionName **1.27.0**, and the same certificate as 1.22.0–1.26.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
 
 ### 1.26.0 — previous release
 

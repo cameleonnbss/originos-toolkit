@@ -47,10 +47,15 @@ schedule across all three looks.
 
 - **391 JVM tests, 0 failures** (385 in 1.26.0, 6 added); `verifyPaparazziDebug` is green
   and the three new Journal renders are recorded. `ThemeContrastTest` still checks every
-  text/icon pair against the real aura colours.
-- The release build passes `verifyReleaseApkSize`; its exact signed size, SHA-256 and
-  headroom are added to [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md) when CI
-  publishes the asset.
+  text/icon pair against the real aura colours. `:app:lintDebug` is clean.
+- Published signed release: **2,372,204 bytes**, **677,796 bytes** under the
+  3,050,000-byte gate, versionCode **40**, versionName **1.27.0**, signed with the same
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`
+  certificate as 1.22.0–1.26.0. SHA-256
+  `c1c66e1ae45bcf43120f2126afa0e2fd4e7399841c00f88b8ffdac7d9f4dda84`.
+- The local unsigned build measured 2,359,864 bytes and the CI-signed asset 2,372,204
+  bytes; both have the same screens. The signed APK has 3,914 classes and 1,083 entries
+  (the Glance runtime and its Material resources), against 3,299 and 111 in 1.26.0.
 
 ### Not verified
 
