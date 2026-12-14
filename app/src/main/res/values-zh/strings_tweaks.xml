@@ -18,6 +18,10 @@
     <string name="tweaks_favorite_add">添加到收藏</string>
     <string name="tweaks_favorite_remove">从收藏中移除</string>
     <string name="tweaks_favorite_add_named">将%1$s添加到收藏</string>
+    <string name="tweaks_menu_title">%1$s的操作</string>
+    <string name="tweaks_menu_long_press">打开%1$s的操作菜单</string>
+    <string name="tweaks_menu_revert">撤销</string>
+    <string name="tweaks_menu_detail">查看详情</string>
     <string name="tweaks_favorite_remove_named">将%1$s从收藏中移除</string>
     <string name="tweaks_apply_named">应用%1$s</string>
     <string name="tweaks_revert_named">撤销%1$s</string>

@@ -2,6 +2,7 @@ package dev.cameleonnbss.originostoolkit.ui.screens
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -29,6 +30,8 @@ import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -49,6 +52,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
@@ -71,6 +75,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 import kotlinx.coroutines.delay
 
@@ -374,6 +379,9 @@ private fun TweakCard(
     val favorite = tweak.id in state.favorites
     val hintRes = state.accessHintRes(tweak)
     val runnable = hintRes == null
+    var menuOpen by remember(tweak.id) { mutableStateOf(false) }
+    val menuTitle = stringResource(R.string.tweaks_menu_title, tweak.name)
+    val menuLongPress = stringResource(R.string.tweaks_menu_long_press, tweak.name)
     val applyLabel = stringResource(R.string.tweaks_apply_named, tweak.name)
     val revertLabel = stringResource(R.string.tweaks_revert_named, tweak.name)
     val reapplyLabel = stringResource(R.string.tweaks_reapply_named, tweak.name)
@@ -382,9 +390,22 @@ private fun TweakCard(
     // The marker is the only feedback that an apply landed, and it used to swap
     // instantly. Crossfading plus a small scale pop makes the change register
     // without adding a message for every tap.
-    val markerColor by animateColorAsState(stateColor(applied), tween(320), label = "marker")
-    val markerScale by animateFloatAsState(if (applied) 1.15f else 1f, tween(320), label = "markerScale")
-    val chevron by animateFloatAsState(if (expanded) 180f else 0f, tween(200), label = "chevron")
+    val reduceMotion = LocalReduceMotion.current
+    val markerColor by animateColorAsState(
+        stateColor(applied),
+        if (reduceMotion) snap() else tween(320),
+        label = "marker",
+    )
+    val markerScale by animateFloatAsState(
+        if (applied) 1.15f else 1f,
+        if (reduceMotion) snap() else tween(320),
+        label = "markerScale",
+    )
+    val chevron by animateFloatAsState(
+        if (expanded) 180f else 0f,
+        if (reduceMotion) snap() else tween(200),
+        label = "chevron",
+    )
 
     // The tweak card is a panel like every other one, so a glass or an
     // expressive build no longer shows a flat OriginOS plate here.
@@ -397,7 +418,11 @@ private fun TweakCard(
                 Modifier
                     .fillMaxWidth()
                     .testTag("tweak.header." + tweak.id)
-                    .pressable { expanded = !expanded },
+                    .pressable(
+                        onClick = { expanded = !expanded },
+                        onLongClick = { menuOpen = true },
+                        onLongClickLabel = menuLongPress,
+                    ),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -471,6 +496,58 @@ private fun TweakCard(
                         .size(20.dp)
                         .testTag("tweak.details." + tweak.id)
                         .graphicsLayer { rotationZ = chevron },
+                )
+            }
+
+            DropdownMenu(
+                expanded = menuOpen,
+                onDismissRequest = { menuOpen = false },
+                modifier = Modifier
+                    .testTag("tweak.menu." + tweak.id)
+                    .semantics { paneTitle = menuTitle },
+            ) {
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (applied) R.string.tweaks_menu_revert else R.string.action_apply,
+                            ),
+                        )
+                    },
+                    enabled = runnable,
+                    onClick = {
+                        menuOpen = false
+                        if (applied) {
+                            viewModel.revertTweak(tweak.id)
+                        } else if (DangerCopy.requiresConfirmation(tweak)) {
+                            onDanger(tweak)
+                        } else {
+                            viewModel.applyTweak(tweak)
+                        }
+                    },
+                    modifier = Modifier.testTag("tweak.menu.action." + tweak.id),
+                )
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            stringResource(
+                                if (favorite) R.string.tweaks_favorite_remove else R.string.tweaks_favorite_add,
+                            ),
+                        )
+                    },
+                    onClick = {
+                        menuOpen = false
+                        viewModel.toggleFavorite(tweak.id)
+                    },
+                    modifier = Modifier.testTag("tweak.menu.favorite." + tweak.id),
+                )
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.tweaks_menu_detail)) },
+                    onClick = {
+                        menuOpen = false
+                        expanded = true
+                    },
+                    modifier = Modifier.testTag("tweak.menu.detail." + tweak.id),
                 )
             }
 

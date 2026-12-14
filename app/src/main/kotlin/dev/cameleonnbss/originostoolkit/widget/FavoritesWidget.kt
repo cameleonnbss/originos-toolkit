@@ -48,7 +48,7 @@ data class FavoritesWidgetModel(val rows: List<FavoriteWidgetRow>) {
     }
 }
 
-/** The one write path the Glance callback and its test share. */
+/** The one write path the RemoteViews provider, tile and tests share. */
 object FavoritesWidgetToggle {
     fun run(engine: TweakEngine, tweak: Tweak): Boolean = runCatching {
         if (engine.isApplied(tweak.id)) {

@@ -1,10 +1,16 @@
 package dev.cameleonnbss.originostoolkit
 
 import android.app.Application
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import androidx.core.content.ContextCompat
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
 import dev.cameleonnbss.originostoolkit.service.Notifications
+import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
 
 class OriginOsApp : Application() {
 
@@ -14,6 +20,15 @@ class OriginOsApp : Application() {
     /** For services that can fire before [onCreate] has run: null rather than a crash. */
     val containerOrNull: AppContainer?
         get() = if (::container.isInitialized) container else null
+
+    /** Redraws the widgets when the phone switches between light and dark. */
+    private val configurationChanged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Intent.ACTION_CONFIGURATION_CHANGED) {
+                runCatching { WidgetUpdater.refreshAll(context) }
+            }
+        }
+    }
 
     override fun onCreate() {
         super.onCreate()
@@ -38,5 +53,11 @@ class OriginOsApp : Application() {
         ShizukuBridge.refresh()
 
         runCatching { Notifications.ensureChannels(this) }
+        ContextCompat.registerReceiver(
+            this,
+            configurationChanged,
+            IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
     }
 }

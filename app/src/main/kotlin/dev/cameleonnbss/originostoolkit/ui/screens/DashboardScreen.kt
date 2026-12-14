@@ -670,7 +670,7 @@ private fun RowScope.QuickTile(
             // After the surface, so the press ripple is not painted underneath
             // the tile it belongs to.
             .testTag("quick.$route")
-            .pressable { onNavigate(route) }
+            .pressable(onClick = { onNavigate(route) })
             .padding(horizontal = 4.dp, vertical = 12.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {

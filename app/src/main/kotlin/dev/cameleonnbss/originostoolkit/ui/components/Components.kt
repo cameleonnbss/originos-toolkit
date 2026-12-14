@@ -2,6 +2,7 @@ package dev.cameleonnbss.originostoolkit.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -10,7 +11,9 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -101,6 +104,7 @@ import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
 import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
@@ -237,26 +241,50 @@ fun PanelCard(
  * is stiff and quick so a fast scroll does not leave a trail of shrinking rows.
  */
 @Composable
-fun Modifier.pressable(enabled: Boolean = true, onClick: () -> Unit): Modifier {
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.pressable(
+    enabled: Boolean = true,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
+    onLongClickLabel: String? = null,
+): Modifier {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
+    val reduceMotion = LocalReduceMotion.current
     val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.985f else 1f,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 900f),
+        targetValue = if (pressed && !reduceMotion) 0.985f else 1f,
+        animationSpec = if (reduceMotion) {
+            snap()
+        } else {
+            spring(dampingRatio = 0.55f, stiffness = 900f)
+        },
         label = "press-scale",
     )
-    return this
-        .graphicsLayer {
-            scaleX = scale
-            scaleY = scale
-        }
-        .clickable(
+    val click = if (onLongClick != null) {
+        Modifier.combinedClickable(
+            enabled = enabled,
+            role = Role.Button,
+            onLongClickLabel = onLongClickLabel,
+            onLongClick = onLongClick,
+            interactionSource = interaction,
+            indication = LocalIndication.current,
+            onClick = onClick,
+        )
+    } else {
+        Modifier.clickable(
             enabled = enabled,
             role = Role.Button,
             interactionSource = interaction,
             indication = LocalIndication.current,
             onClick = onClick,
         )
+    }
+    return this
+        .graphicsLayer {
+            scaleX = scale
+            scaleY = scale
+        }
+        .then(click)
 }
 
 /**
@@ -528,6 +556,7 @@ fun SearchField(
     focusRequester: FocusRequester? = null,
 ) {
     val glass = LocalThemeStyle.current == ThemeStyle.GLASS
+    val reduceMotion = LocalReduceMotion.current
     val shape = if (glass) CircleShape else MaterialTheme.shapes.small
     // A single-line field cannot show the full hint at 200 %. The short hint
     // is not an ellipsis: it is a different, complete label, and TalkBack still
@@ -559,12 +588,19 @@ fun SearchField(
         },
         trailingIcon = {
             // AnimatedVisibility keeps the field from twitching as it appears.
-            AnimatedVisibility(visible = value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+            val clear = @Composable {
                 IconButton(onClick = { onValueChange("") }) {
                     Icon(
                         Icons.Filled.Close,
                         contentDescription = stringResource(R.string.comp_clear_search),
                     )
+                }
+            }
+            if (reduceMotion) {
+                if (value.isNotEmpty()) clear()
+            } else {
+                AnimatedVisibility(visible = value.isNotEmpty(), enter = fadeIn(), exit = fadeOut()) {
+                    clear()
                 }
             }
         },
@@ -751,19 +787,28 @@ private fun PillItem(
  */
 @Composable
 fun BusyIndicator(busy: Boolean, modifier: Modifier = Modifier) {
-    AnimatedVisibility(
-        visible = busy,
-        modifier = modifier.fillMaxWidth(),
-        enter = expandVertically() + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
-    ) {
+    val reduceMotion = LocalReduceMotion.current
+    val bar = @Composable {
         LinearProgressIndicator(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(3.dp),
+                .height(3.dp)
+                .testTag("busy.bar"),
             color = MaterialTheme.colorScheme.primary,
             trackColor = Color.Transparent,
         )
+    }
+    if (reduceMotion) {
+        if (busy) bar()
+    } else {
+        AnimatedVisibility(
+            visible = busy,
+            modifier = modifier.fillMaxWidth(),
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
+            bar()
+        }
     }
 }
 

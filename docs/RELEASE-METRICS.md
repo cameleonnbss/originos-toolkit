@@ -29,7 +29,28 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.28.0 — this release
+### 1.29.0 — this release
+
+Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the local
+unsigned build; the signed columns are filled from the published asset.
+
+| Metric | 1.28.0 signed | 1.29.0 local unsigned | 1.29.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,398,848 | 1,619,500 | measured after publish |
+| APK MiB | 2.29 | **1.54** | measured after publish |
+| Dex classes | 3,940 | **3,372** | measured after publish |
+| APK entries | 1,084 | **114** | measured after publish |
+| Headroom under 3,050,000 | 651,152 | **1,430,500** | measured after publish |
+
+The unsigned build is **767,060 bytes smaller** than 1.28.0, with **568 fewer
+classes** and **970 fewer entries**. The gross Glance cost measured in 1.27.0 was
+795,796 signed bytes, 615 classes and 972 entries; the replacement adds 28,736
+bytes of provider, layout and configuration code, so the net recovery is 767,060
+bytes. Glance was only 795,796 bytes in this APK, so 0.8 MB is above the maximum
+this rewrite can recover while keeping the widget. The remaining 28,736 bytes
+buy the 2×1/4×1 sizing, the night resources and the theme refresh.
+
+### 1.28.0 — previous release
 
 Source: the signed asset on GitHub for v1.28.0, downloaded again and checked with
 `apksigner` and `aapt`; the local unsigned column comes from
@@ -56,7 +77,8 @@ The CI release build took 188 s.
 **The Glance widget remains the large item.** Against 1.26.0 it still costs
 +795,796 signed bytes, 615 classes and 972 entries. Replacing Glance with classic
 `RemoteViews` is the one credible simplification, worth roughly 0.8 MB, but it is a
-widget rewrite with no new user feature; 1.28.0 did not take that risk.
+widget rewrite with no new user feature; 1.28.0 did not take that risk. It was removed
+in 1.29.0, which recovered 767,060 local bytes.
 
 ### 1.27.0 — previous release
 

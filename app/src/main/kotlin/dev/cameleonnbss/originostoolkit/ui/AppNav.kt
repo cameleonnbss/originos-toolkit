@@ -4,6 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
@@ -81,6 +83,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.MessageSnackbarEffect
 import dev.cameleonnbss.originostoolkit.ui.components.QuickUndoBar
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
@@ -306,6 +309,7 @@ fun AppNav(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val themeStyle = LocalThemeStyle.current
+    val reduceMotion = LocalReduceMotion.current
     val denseText = LocalDensity.current.fontScale >= 1.3f
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -467,10 +471,22 @@ fun AppNav(
             // of labels at the same coordinates for a moment, and that is what
             // still read as stacked text on the phone. A slide moves the old
             // page fully out of the way before the new one arrives.
-            enterTransition = { slideInHorizontally(tween(240)) { width -> width } },
-            exitTransition = { slideOutHorizontally(tween(240)) { width -> -width } },
-            popEnterTransition = { slideInHorizontally(tween(220)) { width -> -width } },
-            popExitTransition = { slideOutHorizontally(tween(220)) { width -> width } },
+            enterTransition = {
+                if (reduceMotion) EnterTransition.None
+                else slideInHorizontally(tween(240)) { width -> width }
+            },
+            exitTransition = {
+                if (reduceMotion) ExitTransition.None
+                else slideOutHorizontally(tween(240)) { width -> -width }
+            },
+            popEnterTransition = {
+                if (reduceMotion) EnterTransition.None
+                else slideInHorizontally(tween(220)) { width -> -width }
+            },
+            popExitTransition = {
+                if (reduceMotion) ExitTransition.None
+                else slideOutHorizontally(tween(220)) { width -> width }
+            },
         ) {
             // One entry point for both shapes of the page. `null` is the
             // general access guide; an id aims at that tweak's reference entry.

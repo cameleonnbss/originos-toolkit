@@ -13,6 +13,9 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.DiagnosticPermissions
+import dev.cameleonnbss.originostoolkit.core.DiagnosticStatus
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.model.Action
@@ -25,6 +28,8 @@ import dev.cameleonnbss.originostoolkit.core.shell.ShizukuState
 import dev.cameleonnbss.originostoolkit.ui.PageHeader
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
+import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.DiagnosticScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.QuickPanel
 import dev.cameleonnbss.originostoolkit.ui.screens.TweaksScreen
 import dev.cameleonnbss.originostoolkit.ui.theme.ToolkitTheme
@@ -35,6 +40,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.mockito.Mockito.mock
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -177,6 +183,51 @@ class FontScaleAccessibilityTest {
                 assertButtonsDoNotOverlap(first, second)
             }
         }
+    }
+
+    @Test
+    fun dashboardAt200KeepsEveryLabelWhole() = atScale(2f) {
+        val catalog = AppContainer(RuntimeEnvironment.getApplication()).catalog
+        DashboardScreen(
+            state = ToolkitUiState(
+                catalog = catalog,
+                shizuku = ShizukuState(binderAlive = true, permissionGranted = true),
+                packagesLoaded = true,
+            ),
+            viewModel = mock(ToolkitViewModel::class.java),
+            onNavigate = {},
+            onOpenUrl = {},
+            onRequestOverlayAccess = {},
+            onRequestUsageAccess = {},
+            onOpenHelp = {},
+        )
+    }.also {
+        assertNoTextOverflow()
+    }
+
+    @Test
+    fun diagnosticAt200KeepsEveryValueWhole() = atScale(2f) {
+        DiagnosticScreen(
+            status = DiagnosticStatus(
+                helper = ShizukuState(binderAlive = true, permissionGranted = true),
+                helperVersion = 13,
+                helperUid = 2000,
+                appVersion = "1.29.0",
+                appVersionCode = 42,
+                androidRelease = "15",
+                sdk = 35,
+                permissions = DiagnosticPermissions(
+                    writeSettings = true,
+                    usageAccess = true,
+                    overlay = false,
+                    notificationAccess = true,
+                ),
+            ),
+            report = { "" },
+            onReconnect = {},
+        )
+    }.also {
+        assertNoTextOverflow()
     }
 
     @Test

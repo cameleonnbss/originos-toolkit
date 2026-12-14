@@ -153,7 +153,25 @@ Both pairs come from `SurfaceProofTest`, at 420 × 420 dp / 1×, from the same
 composables the screens use. The only difference between a before and an after
 image is the component under review.
 
-## 6. Reproduce
+## 6. Reduced motion
+
+When Android is set to **Remove animations**, `Motion.isReduced` reads the three
+system animation scales and `ToolkitTheme` provides the result as
+`LocalReduceMotion`. Navigation uses `EnterTransition.None` / `ExitTransition.None`,
+the press scale and the tweak marker use `snap()`, the search clear button and the
+busy bar appear without `AnimatedVisibility`, the glass drift is frozen and the
+Help scroll jumps. `ReduceMotionUiTest` mounts the real theme with all three scales
+at zero; `MotionTest` also covers one scale at zero and the normal case.
+
+| Home at 200 % | Diagnostic at 200 % |
+| --- | --- |
+| ![Home at 200 %](screenshots/release129/main-200.png) | ![Diagnostic at 200 %](screenshots/release129/diagnostic-200.png) |
+
+Both captures come from `Release129ProofTest`; `FontScaleAccessibilityTest`
+mounts the same two screens at 200 % and fails on an ellipsised line or a
+height overflow.
+
+## 7. Reproduce
 
 ```sh
 # Labels, state restore, in-flight apply and contrast
@@ -162,10 +180,13 @@ image is the component under review.
   --tests '*ConfigurationChangeTest*' \
   --tests '*InFlightApplyTest*' \
   --tests '*ThemeContrastTest*' \
-  --tests '*FontScaleAccessibilityTest*'
+  --tests '*FontScaleAccessibilityTest*' \
+  --tests '*MotionTest*' \
+  --tests '*ReduceMotionUiTest*'
 
 # The three font-scale images and the two surface pairs
 ./gradlew :app:recordPaparazziDebug \
   --tests '*FontScaleProofTest*' \
-  --tests '*SurfaceProofTest*'
+  --tests '*SurfaceProofTest*' \
+  --tests '*Release129ProofTest*'
 ```
