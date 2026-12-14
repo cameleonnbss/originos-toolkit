@@ -61,14 +61,20 @@ The widget rewrite: Glance is gone, the favorites widget is classic
 - Local unsigned release: **1,619,500 bytes** (3,050,000-byte gate), **1,430,500
   bytes** of headroom, **3,372 dex classes** and **114 APK entries**. Against the
   1.28.0 local build that is **−767,060 bytes**, **−568 classes** and **−970
-  entries**. The signed release is measured in `docs/RELEASE-METRICS.md`.
-- **Why the recovery is 767 kB, not 0.8 MB.** The measured Glance cost in 1.27.0
+  entries**.
+- Published signed release: **1,627,696 bytes**, **1,422,304 bytes** under the
+  3,050,000-byte gate, **3,372 classes**, **114 entries**, versionCode **42**,
+  versionName **1.29.0**, built in CI in **166 s**. SHA-256
+  `9444e049c65bf152fc49f5cfef9b5cf00ff246512fa364736f86ff7125e04a7f`. Against the
+  signed 1.28.0 APK that is **−771,152 bytes**; the signed build is only 8,196
+  bytes larger than the local unsigned build.
+- **Why the recovery is 771 kB, not 0.8 MB.** The measured Glance cost in 1.27.0
   was 795,796 signed bytes, 615 classes and 972 entries versus 1.26.0. The
-  replacement adds 28,736 bytes of provider, layout and configuration code, so
-  the net recovery is 767,060 bytes. Glance itself was only 795,796 bytes here;
-  no rewrite that keeps the widget can recover more than that measured cost.
-  The other 28,736 bytes buy the resize handling, the night resources and the
-  new theme refresh.
+  replacement and the other 1.29 code add 24,644 signed bytes, so the net against
+  1.28.0 is 771,152 bytes. Glance itself was only 795,796 bytes: even a free
+  replacement could not reach 800,000 bytes without deleting another feature.
+  The 24,644 bytes buy the resize handling, the night resources, the theme
+  refresh, the long-press menu and the reduced-motion plumbing.
 
 ### Not verified
 
