@@ -42,23 +42,27 @@ Source: the signed asset published on GitHub.
 
 ### 1.25.0 — this release
 
-Source: `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine,
-then `scripts/release-metrics.sh`. The APK is unsigned locally; CI signs the same
-source with the release key and publishes it.
+Source: the signed asset published on GitHub for v1.25.0, downloaded again and
+checked with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column
+comes from `:app:assembleRelease :app:verifyReleaseApkSize` on the build machine.
 
-| Metric | 1.24.0 signed | 1.25.0 local unsigned |
-| --- | ---: | ---: |
-| APK bytes | 2,925,689 | **2,976,937** |
-| APK MiB | 2.79 | **2.84** |
-| Dex classes | 3,267 | **3,297** |
-| APK entries | 111 | **113** |
-| SHA-256 | `94d5b989…db843dd` | `63abe017…a8a3b4b6` |
-| Headroom under 3,050,000 | 124,311 | **73,063** |
+| Metric | 1.24.0 signed | 1.25.0 local unsigned | 1.25.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 2,925,689 | 2,976,937 | **2,985,345** |
+| APK MiB | 2.79 | 2.84 | **2.85** |
+| Dex classes | 3,267 | 3,297 | **3,297** |
+| APK entries | 111 | 113 | **113** |
+| SHA-256 | `94d5b989…db843dd` | `63abe017…a8a3b4b6` | `1cc8e9fb…68aba082` |
+| Headroom under 3,050,000 | 124,311 | 73,063 | **64,655** |
 
-The two extra entries are `res/xml/shortcuts.xml` and `res/xml/file_paths.xml`.
-The 30 extra classes are the history model/store, the config share/import path
-and the new Journal screen. The complete local SHA-256 is
-`63abe0173234f4746a4301895742e678a36a965ac72d260b8b82a5eda8a3b4b6`.
+The signed APK is 7,408 bytes larger than the local unsigned build, with the same
+3,297 classes and 113 entries. It reports versionCode **38**, versionName
+**1.25.0**, and the same certificate as 1.22.0–1.24.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+The two extra entries over 1.24.0 are `res/xml/shortcuts.xml` and
+`res/xml/file_paths.xml`; the 30 extra classes are the history model/store, the
+config share/import path and the new Journal screen. The complete signed SHA-256
+is `1cc8e9fba467272f2dd19efa598d2e7ebe7f6d61925cd46522c213bf68aba082`.
 
 ### 1.24.0
 

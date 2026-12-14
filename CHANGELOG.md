@@ -58,7 +58,10 @@ tell you what to do next.
 - **376 JVM tests, 0 failures** (364 in 1.24.0, 12 added); `verifyPaparazziDebug` and the
   full golden set are green. The 12 new French renders (journal and empty state × three
   looks × light/dark) are in `docs/screenshots/history/`.
-- Local unsigned release: **2,976,937 bytes**, 73,063 bytes under the 3,050,000-byte gate.
+- Published signed release: **2,985,345 bytes**, **64,655 bytes** under the
+  3,050,000-byte gate, versionCode **38**, versionName **1.25.0**, signed with the same
+  `DB:D2:98:E8:…:57:7D` release certificate as 1.22.0–1.24.0. SHA-256
+  `1cc8e9fba467272f2dd19efa598d2e7ebe7f6d61925cd46522c213bf68aba082`.
 - Lint clean after marking the file-open VIEW filter as not an App Link.
 
 ### Not verified
