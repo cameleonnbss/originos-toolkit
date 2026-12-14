@@ -386,6 +386,19 @@ the debug variant; the release APK shows `dev.cameleonnbss.originostoolkit`.
 | Expressive | ![Undo bar, Expressive, light](screenshots/release126/quick-undo-fr-expressive-light.png) | ![Undo bar, Expressive, dark](screenshots/release126/quick-undo-fr-expressive-dark.png) |
 | Liquid Glass | ![Undo bar, Liquid Glass, light](screenshots/release126/quick-undo-fr-glass-light.png) | ![Undo bar, Liquid Glass, dark](screenshots/release126/quick-undo-fr-glass-dark.png) |
 
+## 1.27.0: the safety net on the Journal
+
+`JournalSafetyProofTest` mounts the real `JournalScreen` at 360 × 1000 dp / 1× with three
+snapshots and two rows, in the three looks. The before images are the 1.26 journal; the
+after images are in [`screenshots/release127/`](screenshots/release127/). The card at the
+top is the new **Filet de sécurité** surface with **Tout restaurer**.
+
+| Look | Before (1.26) | After (1.27) |
+| --- | --- | --- |
+| OriginOS | ![Journal before, OriginOS](screenshots/release127/before-origin-light.png) | ![Journal after, OriginOS](screenshots/release127/after-origin-light.png) |
+| Expressive | ![Journal before, Expressive](screenshots/release127/before-expressive-light.png) | ![Journal after, Expressive](screenshots/release127/after-expressive-light.png) |
+| Liquid Glass | ![Journal before, Liquid Glass](screenshots/release127/before-glass-light.png) | ![Journal after, Liquid Glass](screenshots/release127/after-glass-light.png) |
+
 ## What was not checked
 
 - **No physical device or emulator was available.** The renders use Android's layoutlib,

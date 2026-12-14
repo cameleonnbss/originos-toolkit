@@ -4,9 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
@@ -15,6 +20,10 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -25,12 +34,16 @@ import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.ConfigImportPreview
+import dev.cameleonnbss.originostoolkit.core.ConfigSnapshot
 import dev.cameleonnbss.originostoolkit.core.Modification
 import dev.cameleonnbss.originostoolkit.core.ModificationKind
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyResultState
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
+import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Restore
 
 /**
  * The dedicated modification screen.
@@ -46,7 +59,9 @@ fun JournalScreen(
     viewModel: ToolkitViewModel,
     onOpenTweaks: () -> Unit,
 ) {
-    if (state.history.isEmpty()) {
+    var picker by remember { mutableStateOf(false) }
+
+    if (state.history.isEmpty() && state.snapshots.isEmpty()) {
         Column(Modifier.fillMaxSize().padding(16.dp)) {
             EmptyResultState(
                 title = stringResource(R.string.journal_empty_title),
@@ -64,6 +79,14 @@ fun JournalScreen(
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (state.snapshots.isNotEmpty()) {
+            item {
+                SafetyNetCard(
+                    count = state.snapshots.size,
+                    onOpen = { picker = true },
+                )
+            }
+        }
         item {
             Text(
                 stringResource(R.string.journal_history_caption),
@@ -79,6 +102,90 @@ fun JournalScreen(
             )
         }
     }
+
+    if (picker) {
+        SnapshotDialog(
+            snapshots = state.snapshots,
+            onDismiss = { picker = false },
+            onRestore = { snapshot ->
+                picker = false
+                viewModel.restoreSnapshot(snapshot)
+            },
+        )
+    }
+}
+
+/** The safety net is the first thing on the page, not a hidden menu. */
+@Composable
+private fun SafetyNetCard(count: Int, onOpen: () -> Unit) {
+    PanelCard(Modifier.testTag("journal.safety")) {
+        Column(
+            Modifier.fillMaxWidth().padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RowIcon(Icons.Filled.Restore)
+                Spacer(Modifier.width(10.dp))
+                Text(
+                    stringResource(R.string.journal_safety_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
+            Text(
+                stringResource(R.string.journal_safety_body, count),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            OutlinedButton(
+                onClick = onOpen,
+                modifier = Modifier.fillMaxWidth().testTag("journal.safety.restore"),
+            ) { Text(stringResource(R.string.journal_restore_all)) }
+        }
+    }
+}
+
+@Composable
+private fun SnapshotDialog(
+    snapshots: List<ConfigSnapshot>,
+    onDismiss: () -> Unit,
+    onRestore: (ConfigSnapshot) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.journal_snapshot_title)) },
+        text = {
+            Column(
+                Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Text(
+                    stringResource(R.string.journal_snapshot_body),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                snapshots.forEach { snapshot ->
+                    TextButton(
+                        onClick = { onRestore(snapshot) },
+                        modifier = Modifier.fillMaxWidth().testTag("journal.snapshot.${snapshot.id}"),
+                    ) {
+                        Column(Modifier.fillMaxWidth()) {
+                            Text(snapshot.at.replace('T', ' '), style = MaterialTheme.typography.labelSmall)
+                            Text(snapshot.label, style = MaterialTheme.typography.bodyMedium)
+                            Text(
+                                stringResource(R.string.journal_snapshot_count, snapshot.entries.size),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+        },
+    )
 }
 
 @Composable
@@ -158,6 +265,7 @@ private fun kindLabel(kind: ModificationKind): Int = when (kind) {
     ModificationKind.REVERT -> R.string.journal_kind_revert
     ModificationKind.REAPPLY -> R.string.journal_kind_reapply
     ModificationKind.UNDO -> R.string.journal_kind_undo
+    ModificationKind.RESTORE -> R.string.journal_kind_restore
 }
 
 /**

@@ -21,6 +21,10 @@
 # class members' names stable so stack traces stay readable in issues.
 -keepclassmembers class dev.cameleonnbss.originostoolkit.core.model.** { <fields>; }
 
+# Glance resolves the callback class by name from the pending intent.
+-keep class dev.cameleonnbss.originostoolkit.widget.FavoriteToggleAction { *; }
+-keep class dev.cameleonnbss.originostoolkit.widget.FavoritesGlanceReceiver { *; }
+
 # Compose
 -dontwarn androidx.compose.**
 

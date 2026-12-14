@@ -57,10 +57,14 @@ class TweakEngine(
     private val providers: RunnerProvider,
     private val journalStore: JournalStore,
     private val history: ModificationStore? = null,
+    private val snapshots: SnapshotStore? = null,
 ) {
 
     /** When true, nothing is executed and no journal is written. */
     var dryRun: Boolean = false
+
+    /** Keeps the safety net from recording itself while a restore runs. */
+    private var restoring = false
 
     private val entries: MutableList<JournalEntry> = journalStore.load().toMutableList()
 
@@ -180,6 +184,12 @@ class TweakEngine(
 
         val states = probe(tweak)
         val inverses = inverseFor(tweak, states)
+
+        if (!dryRun && !restoring) {
+            // The safety point is taken before the journal changes, so it still
+            // describes the phone as it was before this tap.
+            snapshots?.record("Avant « ${tweak.name} »", entries.toList())
+        }
 
         if (!dryRun) {
             if (inverses.isNotEmpty() || tweak.revert.isNotEmpty()) {
@@ -379,6 +389,62 @@ class TweakEngine(
         return outcome
     }
 
+    /**
+     * Puts the complete state of one safety point back.
+     *
+     * "Complete" means the set of applied tweaks, not one row: current entries
+     * are reverted, then every tweak in the snapshot is applied again from the
+     * catalog. A safety point is recorded before the restore, so the restore
+     * itself can be undone.
+     */
+    fun restoreSnapshot(
+        snapshot: ConfigSnapshot,
+        catalog: dev.cameleonnbss.originostoolkit.core.model.Catalog,
+    ): TweakResult {
+        val before = entries.toList()
+        if (!dryRun) snapshots?.record("Avant Tout restaurer", before)
+        val undo = before.flatMap { it.inverse }
+        val errors = mutableListOf<String>()
+        restoring = true
+        try {
+            revertAll().forEach { result ->
+                errors += result.errors
+            }
+            snapshot.entries.forEach { entry ->
+                val tweak = catalog.tweak(entry.tweakId)
+                if (tweak == null) {
+                    errors += "${entry.tweakId} n'est plus dans le catalogue"
+                } else {
+                    errors += apply(tweak).errors
+                }
+            }
+        } finally {
+            restoring = false
+        }
+        val store = history
+        if (!dryRun && store != null) {
+            store.append(
+                Modification(
+                    id = store.newId(),
+                    tweakId = RESTORE_ID,
+                    tweakName = "Tout restaurer",
+                    kind = ModificationKind.RESTORE,
+                    at = store.now(),
+                    oldValue = "${before.size} tweak(s) appliqués",
+                    newValue = "${snapshot.entries.size} tweak(s) restaurés",
+                    undoActions = undo,
+                    redoActions = emptyList(),
+                ),
+            )
+        }
+        return TweakResult(
+            tweakId = RESTORE_ID,
+            name = "Tout restaurer",
+            errors = errors,
+            dryRun = dryRun,
+        )
+    }
+
     /** Newest first, as the dedicated screen shows it. */
     fun modifications(): List<Modification> = history?.load().orEmpty().asReversed()
 
@@ -522,5 +588,6 @@ class TweakEngine(
     companion object {
         /** Used only to make previews of relative ops readable. */
         const val DEFAULT_DENSITY = "460"
+        const val RESTORE_ID = "__restore__"
     }
 }

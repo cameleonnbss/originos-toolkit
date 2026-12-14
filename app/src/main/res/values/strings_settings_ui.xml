@@ -53,6 +53,14 @@
     <string name="prefs_group_look_caption">Each one changes the colours, the corners, the panels, the type and the motion together.</string>
     <string name="prefs_group_mode">Appearance mode</string>
     <string name="prefs_group_mode_caption">System follows Android\'s dark-mode switch.</string>
+    <string name="prefs_group_schedule">Scheduled dark</string>
+    <string name="prefs_group_schedule_caption">Start and end; the window may cross midnight.</string>
+    <string name="prefs_dark_schedule">Automatic dark</string>
+    <string name="prefs_dark_schedule_desc">Dark from %1$s to %2$s, on all three looks.</string>
+    <string name="prefs_dark_start">Start</string>
+    <string name="prefs_dark_end">End</string>
+    <string name="prefs_dark_apply">Apply hours</string>
+    <string name="prefs_dark_invalid">Use HH:mm, for example 21:00.</string>
     <string name="prefs_group_icon">Launcher icon</string>
     <string name="prefs_group_icon_caption">Three icons, switched without reinstalling. Your launcher may need a moment to redraw the home screen.</string>
     <string name="prefs_group_animation">Animation speed</string>

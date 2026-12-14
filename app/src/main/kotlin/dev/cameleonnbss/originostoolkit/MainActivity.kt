@@ -174,6 +174,21 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * Re-resolves the automatic dark window when the app comes back. A window
+     * that ended while the app was in the background must not leave the light
+     * UI on screen until the next cold start.
+     */
+    override fun onResume() {
+        super.onResume()
+        val prefs = (application as OriginOsApp).container.prefs
+        val next = Appearance.read(prefs)
+        if (next.mode != activeThemeMode) {
+            activeThemeMode = next.mode
+            recreate()
+        }
+    }
+
     /** A second tap on the same component while the app is open still navigates. */
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

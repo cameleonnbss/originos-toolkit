@@ -29,7 +29,22 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.26.0 — this release
+### 1.27.0 — this release
+
+Source: the local unsigned build from `:app:verifyReleaseApkSize`; the signed CI asset is
+downloaded and measured again before this section is closed.
+
+| Metric | 1.26.0 signed | 1.27.0 local unsigned |
+| --- | ---: | ---: |
+| APK bytes | 1,576,408 | 2,359,864 |
+| APK MiB | 1.50 | 2.25 |
+| Headroom under 3,050,000 | 1,473,592 | **690,136** |
+
+The increase is the Glance widget runtime (Glance, its datastore and the widget host
+plumbing), not a removed compression setting: `packaging.dex.useLegacyPackaging = true`
+is unchanged, and every 1.26 screen remains.
+
+### 1.26.0 — previous release
 
 Source: the signed asset published on GitHub for v1.26.0, downloaded again and
 checked with `apksigner`, `aapt`, `dexdump` and `unzip`; the local unsigned column

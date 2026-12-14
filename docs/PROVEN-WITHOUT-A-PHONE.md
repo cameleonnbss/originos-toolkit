@@ -14,7 +14,7 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
 | The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the real engine, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
-| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.26.0, `VERSION_CODE` 39 and the non-blank build date, and checks the release-notes URL is exactly the v1.26.0 tag. |
+| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.27.0, `VERSION_CODE` 40 and the non-blank build date, and checks the release-notes URL is exactly the v1.27.0 tag. |
 | An offline update check says so | `UpdateCheckerTest` | Injects a fetch that throws `IOException` and asserts `Outcome.NoNetwork`; a successful fetch is compared with the installed version. |
 | Five recent searches, newest first | `SearchHistoryTest` | Records six queries, checks the first five, deduplicates a repeat to the front, reads them through a new `Prefs`, and clears them. |
 | The chips fill the field and the clear button empties it | `SearchHistoryUiTest` | Mounts the real `RecentSearches` rows in French, clicks a chip and verifies the query, then clicks **Effacer l'historique**. |
@@ -22,6 +22,11 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | A history row survives a relaunch and really restores | `ModificationHistoryTest` | Applies `show-touches` to a stateful fake shell (0 → 1), checks the row's name, time and values, undoes it from the row, asserts the device value is 0, then reads the log through a **new** `SharedPrefsModificationStore` and finds the apply and undo rows in order. |
 | Reapply is its own row | `ModificationHistoryTest` | Forces a second apply and asserts a `REAPPLY` row, then reverts and asserts the restored value and a `REVERT` row. |
 | The row button undoes that row | `JournalScreenTest` | Mounts the real Journal screen with one row, clicks its **Annuler cette modification** button and verifies `undoModification(row)` received that row. |
+| Three tweaks come back as one state | `SafetySnapshotTest` | Applies `show-touches`, `show-battery-percentage` and `clock-24-hour` to a stateful settings fake, restores the snapshot taken before the first apply, asserts all three original values and an empty journal, then finds the `RESTORE` row and the **Avant Tout restaurer** snapshot. |
+| Three favorites expose state and action | `FavoritesWidgetTest` | Builds `FavoritesWidgetModel` from the real catalog, checks three rows, titles, **Activé** / **Désactivé** state and APPLY/REVERT actions. |
+| A widget tap reaches the engine | `FavoritesWidgetTest` | Calls the same `FavoritesWidgetToggle.run` the Glance callback uses, applies `show-touches` (0 → 1), then reverts it (1 → 0) and checks the journal. |
+| 21:00–07:00 is dark at 23:00, light at noon | `DarkScheduleTest` | Checks the cross-midnight arithmetic at 23:00, 12:00, 06:00 and 21:00. |
+| The dark preference survives a new `Prefs` | `DarkScheduleTest` | Writes 21:00–07:00, reads it through a new `Prefs` on the same file, and resolves DARK/LIGHT for all three looks. |
 | The shared config is a readable content URI, not a path | `ConfigTransferTest` | Builds the real share intent, asserts its scheme is `content`, its authority is `<package>.files` and its read flag is set, reads the JSON back through the content resolver, and decodes the version, theme, app rate and journal rows. |
 | A file opened by `ACTION_VIEW` is parsed and reported | `ConfigTransferTest` | Creates a real FileProvider URI, makes a VIEW intent with `setDataAndType`, parses it with `ConfigImport`, and checks the report: one recognised id, one unknown id, one duplicate ignored. |
 | All three shortcuts land where they say | `AppShortcutsTest` | Parses the shipped `res/xml/shortcuts.xml`, resolves each private URI through `ShortcutRoutes`, asserts the route, filter and search focus, and checks the manifest carries the shortcut metadata, FileProvider and VIEW filter. |
@@ -64,6 +69,10 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 - **An in-flight write through a real Shizuku helper.** `InFlightApplyTest`
   proves the app half: the same ViewModel and the busy flag. Whether the helper
   process stays alive across the recreation still needs the phone.
+- **A real Glance widget on a launcher.** `FavoritesWidgetTest` proves the model,
+  the three rows, their state and the shared toggle path. Adding the widget,
+  resizing it, drawing it in the launcher, the real tap and the process restart
+  after it are not available here.
 - **A launcher's long-press menu, the Android share sheet and a file manager's
   `ACTION_VIEW`.** `AppShortcutsTest`, `ConfigTransferTest` and
   `ModificationHistoryTest` prove the URIs, the parser, the JSON and the stored
@@ -76,8 +85,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 ## The phone checks, in one command each
 
 ```console
-# Install 1.26.0 over 1.25.0, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.26.0-release.apk
+# Install 1.27.0 over 1.26.0, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.27.0-release.apk
 
 # Optional cold-start number, after the install.
 $ ./gradlew :benchmark:connectedBenchmarkAndroidTest

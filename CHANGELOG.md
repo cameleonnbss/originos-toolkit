@@ -4,6 +4,62 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.27.0] — 2026-12-14
+
+The safety-net release: every change can now be undone as a whole configuration,
+a three-favorite Glance widget sits on the home screen, and dark mode follows a
+schedule across all three looks.
+
+### Added
+
+- **Configuration snapshots and Tout restaurer.** Before each apply, `TweakEngine`
+  records the whole journal as a `ConfigSnapshot` — date, tweak name, and the ids and
+  names of applied tweaks. `SharedPrefsSnapshotStore` keeps the last ten, newest first.
+  **Tout restaurer** at the top of the journal opens the ten, and restoring one reverts
+  the current journal then reapplies the chosen set from the catalog. The restore is a
+  `ModificationKind.RESTORE` row with its own inverse and is preceded by an
+  **Avant Tout restaurer** snapshot. `SafetySnapshotTest` applies `show-touches`,
+  `show-battery-percentage` and `clock-24-hour`, restores the empty snapshot taken
+  before the first one, asserts all three original values, the empty journal, the
+  `RESTORE` row and the undo snapshot.
+- **Tweaks favoris, a Glance widget.** It shows three starred tweaks with **Activé** /
+  **Désactivé** and a tap that applies or reverts through the same engine and journal.
+  The title opens the app; a favorite that cannot run says **Ouvrir l'appli**. The
+  testable `FavoritesWidgetModel` is covered by `FavoritesWidgetTest` (three rows,
+  exposed state, action, and the real toggle path); the launcher rendering is not.
+- **Sombre automatique.** Settings has a switch, a start time and an end time, kept in
+  `Prefs`. `DarkSchedule` handles a window that crosses midnight, `Appearance.read`
+  resolves it to light or dark for all three looks, and `MainActivity.onResume`
+  recreates the screen when the resolved window changes. `DarkScheduleTest` checks
+  23:00 → dark and 12:00 → light for 21:00–07:00, a new `Prefs` instance, and the three
+  looks.
+- **A safety-net card at the top of Journal**, in the three looks, with the snapshot
+  count and **Tout restaurer**. French before/after renders are in
+  `docs/screenshots/release127/` (the before image is the 1.26 journal).
+
+### Changed
+
+- Version `1.27.0`, version code 40.
+- The widget uses `androidx.glance:glance-appwidget:1.1.1`; the unused Material 3 Glance
+  artifact is not shipped. R8 keeps the Glance callback and receiver by name.
+
+### Verified
+
+- **391 JVM tests, 0 failures** (385 in 1.26.0, 6 added); `verifyPaparazziDebug` is green
+  and the three new Journal renders are recorded. `ThemeContrastTest` still checks every
+  text/icon pair against the real aura colours.
+- The release build passes `verifyReleaseApkSize`; its exact signed size, SHA-256 and
+  headroom are added to [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md) when CI
+  publishes the asset.
+
+### Not verified
+
+- **No phone and no KVM.** A real widget on a launcher (add, resize, tap, process restart),
+  the real auto-dark switch at 23:00 and at noon, an activity recreation at the exact
+  boundary, the restore on the device and the signed install over 1.26.0 still need the
+  test phone.
+- No cold-start number: the Macrobenchmark still needs a phone.
+
 ## [1.26.0] — 2026-12-14
 
 The release that makes the APK small again, adds a real undo bar after every

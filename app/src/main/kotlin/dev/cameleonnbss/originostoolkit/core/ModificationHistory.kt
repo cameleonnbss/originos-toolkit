@@ -19,7 +19,8 @@ enum class ModificationKind(val id: String) {
     APPLY("apply"),
     REVERT("revert"),
     REAPPLY("reapply"),
-    UNDO("undo");
+    UNDO("undo"),
+    RESTORE("restore");
 
     companion object {
         fun fromId(id: String?): ModificationKind =

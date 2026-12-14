@@ -12,9 +12,26 @@ data class Appearance(
     val mode: ThemeMode,
 ) {
     companion object {
-        fun read(prefs: Prefs): Appearance = Appearance(
-            style = ThemeStyle.fromId(prefs.themeStyle),
-            mode = ThemeMode.fromId(prefs.themeMode),
-        )
+        fun read(prefs: Prefs, nowMinutes: Int = DarkSchedule.minutesNow()): Appearance {
+            val requested = ThemeMode.fromId(prefs.themeMode)
+            val scheduled = if (prefs.darkScheduleEnabled) {
+                if (DarkSchedule.isDark(
+                        prefs.darkScheduleStart,
+                        prefs.darkScheduleEnd,
+                        nowMinutes,
+                    )
+                ) {
+                    ThemeMode.DARK
+                } else {
+                    ThemeMode.LIGHT
+                }
+            } else {
+                requested
+            }
+            return Appearance(
+                style = ThemeStyle.fromId(prefs.themeStyle),
+                mode = scheduled,
+            )
+        }
     }
 }

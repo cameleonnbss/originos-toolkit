@@ -48,6 +48,14 @@
     <string name="prefs_group_look_caption">每种风格都会同时改变配色、圆角、面板、字体与动效。</string>
     <string name="prefs_group_mode">显示模式</string>
     <string name="prefs_group_mode_caption">“跟随系统”使用 Android 的深色模式开关。</string>
+    <string name="prefs_group_schedule">定时深色</string>
+    <string name="prefs_group_schedule_caption">开始和结束；时间窗口可以跨过午夜。</string>
+    <string name="prefs_dark_schedule">自动深色</string>
+    <string name="prefs_dark_schedule_desc">从 %1$s 到 %2$s 使用深色，适用于三种外观。</string>
+    <string name="prefs_dark_start">开始</string>
+    <string name="prefs_dark_end">结束</string>
+    <string name="prefs_dark_apply">应用时间</string>
+    <string name="prefs_dark_invalid">请使用 HH:mm，例如 21:00。</string>
     <string name="prefs_group_icon">启动图标</string>
     <string name="prefs_group_icon_caption">三个图标，无需重装即可切换。桌面可能需要一点时间重新绘制主屏幕。</string>
     <string name="prefs_group_animation">动画速度</string>

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +39,7 @@ import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.FileDownload
 import androidx.compose.material.icons.filled.FileUpload
@@ -57,6 +59,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -88,6 +91,7 @@ import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
 import dev.cameleonnbss.originostoolkit.core.AppTheme
 import dev.cameleonnbss.originostoolkit.core.ConfigShare
+import dev.cameleonnbss.originostoolkit.core.DarkSchedule
 import dev.cameleonnbss.originostoolkit.core.LauncherIcon
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
@@ -522,6 +526,81 @@ private fun AppearancePane(
                 allLabel = "",
             )
         }
+    }
+
+    var darkAuto by remember { mutableStateOf(prefs.darkScheduleEnabled) }
+    var darkStart by remember { mutableStateOf(DarkSchedule.format(prefs.darkScheduleStart)) }
+    var darkEnd by remember { mutableStateOf(DarkSchedule.format(prefs.darkScheduleEnd)) }
+    var darkError by remember { mutableStateOf(false) }
+
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_schedule),
+        caption = stringResource(R.string.prefs_group_schedule_caption),
+    ) {
+        GroupRowLast(
+            title = stringResource(R.string.prefs_dark_schedule),
+            description = stringResource(
+                R.string.prefs_dark_schedule_desc,
+                DarkSchedule.format(prefs.darkScheduleStart),
+                DarkSchedule.format(prefs.darkScheduleEnd),
+            ),
+            leading = { RowIcon(Icons.Filled.DarkMode) },
+            trailing = {
+                Switch(
+                    checked = darkAuto,
+                    onCheckedChange = { checked ->
+                        darkAuto = checked
+                        prefs.darkScheduleEnabled = checked
+                        AppTheme.apply(context, prefs)
+                    },
+                )
+            },
+            content = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedTextField(
+                        value = darkStart,
+                        onValueChange = { darkStart = it; darkError = false },
+                        label = { Text(stringResource(R.string.prefs_dark_start)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions.Default,
+                        modifier = Modifier.weight(1f).testTag("prefs.dark.start"),
+                    )
+                    OutlinedTextField(
+                        value = darkEnd,
+                        onValueChange = { darkEnd = it; darkError = false },
+                        label = { Text(stringResource(R.string.prefs_dark_end)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions.Default,
+                        modifier = Modifier.weight(1f).testTag("prefs.dark.end"),
+                    )
+                }
+                if (darkError) {
+                    Text(
+                        stringResource(R.string.prefs_dark_invalid),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                Spacer(Modifier.height(8.dp))
+                Button(
+                    onClick = {
+                        val start = DarkSchedule.parse(darkStart)
+                        val end = DarkSchedule.parse(darkEnd)
+                        if (start == null || end == null) {
+                            darkError = true
+                        } else {
+                            prefs.darkScheduleStart = start
+                            prefs.darkScheduleEnd = end
+                            darkStart = DarkSchedule.format(start)
+                            darkEnd = DarkSchedule.format(end)
+                            AppTheme.apply(context, prefs)
+                        }
+                    },
+                    enabled = darkAuto,
+                    modifier = Modifier.testTag("prefs.dark.apply"),
+                ) { Text(stringResource(R.string.prefs_dark_apply)) }
+            },
+        )
     }
 
     SectionGroup(

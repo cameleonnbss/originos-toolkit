@@ -48,6 +48,14 @@
     <string name="journal_kind_revert">Annulé</string>
     <string name="journal_kind_reapply">Réappliqué</string>
     <string name="journal_kind_undo">Annulé depuis le journal</string>
+    <string name="journal_kind_restore">Version restaurée</string>
+    <string name="journal_safety_title">Filet de sécurité</string>
+    <string name="journal_safety_body">%1$d configurations enregistrées (les 10 dernières). Restaurez un état complet, pas une seule ligne.</string>
+    <string name="journal_restore_all">Tout restaurer</string>
+    <string name="journal_snapshot_title">Revenir à une version</string>
+    <string name="journal_snapshot_body">Chaque point a été enregistré avant l\'application d\'un tweak. L\'état actuel est annulé, puis celui choisi est appliqué.</string>
+    <string name="journal_snapshot_count">%1$d tweak(s)</string>
+    <string name="journal_restore_ok">%1$d tweak(s) restauré(s).</string>
     <string name="journal_undo_this">Annuler cette modification</string>
     <string name="journal_undo_ok">%1$s annulé depuis le journal.</string>
     <string name="journal_no_undo">Aucun retour possible : ce tweak ne lit pas d\'état précédent.</string>
@@ -83,6 +91,12 @@
     <string name="channel_generic_name">Toolkit</string>
 
     <!-- Composants atomiques de l\'écran d\'accueil. -->
+    <string name="widget_favorites_title">Tweaks favoris</string>
+    <string name="widget_favorites_description">Trois favoris avec leur état ; appuyez pour appliquer ou retirer.</string>
+    <string name="widget_favorites_empty">Aucun favori. Étoilez un tweak dans l\'appli.</string>
+    <string name="widget_favorites_on">Activé</string>
+    <string name="widget_favorites_off">Désactivé</string>
+    <string name="widget_favorites_needs_access">Ouvrir l\'appli</string>
     <string name="widget_refresh_title">Fréquence d\'affichage</string>
     <string name="widget_refresh_description">Le maximum de la dalle, avec un interrupteur d\'un seul geste qui ne demande pas Shizuku.</string>
     <string name="widget_refresh_action_pin">Bloquer au maximum</string>

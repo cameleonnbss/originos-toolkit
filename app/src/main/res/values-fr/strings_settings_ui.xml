@@ -48,6 +48,14 @@
     <string name="prefs_group_look_caption">Chaque style change ensemble les couleurs, les angles, les panneaux, la typographie et le mouvement.</string>
     <string name="prefs_group_mode">Mode d\'affichage</string>
     <string name="prefs_group_mode_caption">« Système » suit l\'interrupteur sombre d\'Android.</string>
+    <string name="prefs_group_schedule">Sombre programmé</string>
+    <string name="prefs_group_schedule_caption">Début et fin ; la fenêtre peut traverser minuit.</string>
+    <string name="prefs_dark_schedule">Sombre automatique</string>
+    <string name="prefs_dark_schedule_desc">Sombre de %1$s à %2$s, sur les trois looks.</string>
+    <string name="prefs_dark_start">Début</string>
+    <string name="prefs_dark_end">Fin</string>
+    <string name="prefs_dark_apply">Appliquer les heures</string>
+    <string name="prefs_dark_invalid">Utilisez HH:mm, par exemple 21:00.</string>
     <string name="prefs_group_icon">Icône du lanceur</string>
     <string name="prefs_group_icon_caption">Trois icônes, interchangeables sans réinstallation. Votre lanceur peut avoir besoin d\'un instant pour redessiner l\'écran d\'accueil.</string>
     <string name="prefs_group_animation">Vitesse des animations</string>

@@ -150,6 +150,21 @@ class Prefs(context: Context) {
         get() = text(KEY_THEME_MODE, ThemeMode.SYSTEM.id).orEmpty()
         set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
 
+    /** True when the light/dark choice follows the two times below. */
+    var darkScheduleEnabled: Boolean
+        get() = bool(KEY_DARK_SCHEDULE, false)
+        set(value) = prefs.edit().putBoolean(KEY_DARK_SCHEDULE, value).apply()
+
+    /** Start of the dark window, minutes after midnight. */
+    var darkScheduleStart: Int
+        get() = int(KEY_DARK_START, DarkSchedule.DEFAULT_START)
+        set(value) = prefs.edit().putInt(KEY_DARK_START, value.coerceIn(0, 24 * 60 - 1)).apply()
+
+    /** End of the dark window, minutes after midnight. */
+    var darkScheduleEnd: Int
+        get() = int(KEY_DARK_END, DarkSchedule.DEFAULT_END)
+        set(value) = prefs.edit().putInt(KEY_DARK_END, value.coerceIn(0, 24 * 60 - 1)).apply()
+
     /** Launcher-icon alias the user picked; see `LauncherIcon`. */
     var iconStyle: String
         get() = text(KEY_ICON_STYLE, LauncherIcon.GAUGE.id).orEmpty()
@@ -315,6 +330,9 @@ class Prefs(context: Context) {
         const val KEY_CONSOLE_HISTORY = "console_history"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_DARK_SCHEDULE = "dark_schedule_enabled"
+        const val KEY_DARK_START = "dark_schedule_start"
+        const val KEY_DARK_END = "dark_schedule_end"
         const val KEY_ICON_STYLE = "launcher_icon"
         const val KEY_FRAME_LOCK = "frame_rate_lock"
         const val KEY_DISMISSED_SUGGESTIONS = "dismissed_suggestions"

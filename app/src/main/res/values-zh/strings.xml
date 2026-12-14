@@ -56,6 +56,14 @@
     <string name="journal_kind_revert">已还原</string>
     <string name="journal_kind_reapply">已重新应用</string>
     <string name="journal_kind_undo">已从历史记录撤销</string>
+    <string name="journal_kind_restore">已恢复版本</string>
+    <string name="journal_safety_title">安全网</string>
+    <string name="journal_safety_body">已保存 %1$d 个配置（最近 10 个）。恢复完整状态，而不是单独一行。</string>
+    <string name="journal_restore_all">全部恢复</string>
+    <string name="journal_snapshot_title">恢复到某个版本</string>
+    <string name="journal_snapshot_body">每个节点都在应用调整前保存。先撤销当前状态，再应用所选状态。</string>
+    <string name="journal_snapshot_count">%1$d 项调整</string>
+    <string name="journal_restore_ok">已恢复 %1$d 项调整。</string>
     <string name="journal_undo_this">撤销此修改</string>
     <string name="journal_undo_ok">已从历史记录撤销 %1$s。</string>
     <string name="journal_no_undo">无法撤销：此调校项没有记录原值。</string>
@@ -91,6 +99,12 @@
     <string name="channel_generic_name">工具箱</string>
 
     <!-- 桌面原子组件。 -->
+    <string name="widget_favorites_title">常用调整</string>
+    <string name="widget_favorites_description">三个常用调整及其状态；点按以应用或撤销。</string>
+    <string name="widget_favorites_empty">还没有常用项。请在应用中加星。</string>
+    <string name="widget_favorites_on">已开启</string>
+    <string name="widget_favorites_off">已关闭</string>
+    <string name="widget_favorites_needs_access">打开应用</string>
     <string name="widget_refresh_title">刷新率</string>
     <string name="widget_refresh_description">屏幕最高刷新率，一键切换，无需 Shizuku。</string>
     <string name="widget_refresh_action_pin">锁定最高刷新率</string>

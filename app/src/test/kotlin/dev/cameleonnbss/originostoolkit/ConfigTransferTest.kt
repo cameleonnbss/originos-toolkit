@@ -59,7 +59,7 @@ class ConfigTransferTest {
 
     private val json = BackupCodec.encode(
         Backup(
-            appVersion = "1.26.0",
+            appVersion = "1.27.0",
             exportedAt = "2026-12-13T20:00:00",
             preferences = BackupPreferences(themeStyle = "glass", themeMode = "dark"),
             perAppRates = mapOf("com.example.player" to 120),
@@ -84,7 +84,7 @@ class ConfigTransferTest {
         val decoded = BackupCodec.decode(readBack)
         assertTrue(decoded is BackupCodec.Result.Ok)
         val backup = (decoded as BackupCodec.Result.Ok).backup
-        assertEquals("1.26.0", backup.appVersion)
+        assertEquals("1.27.0", backup.appVersion)
         assertEquals("glass", backup.preferences.themeStyle)
         assertEquals(120, backup.perAppRates?.get("com.example.player"))
         assertEquals(3, backup.journal?.size)

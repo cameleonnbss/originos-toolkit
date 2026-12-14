@@ -13,6 +13,7 @@ import dev.cameleonnbss.originostoolkit.core.AppEntry
 import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.ConsoleLog
 import dev.cameleonnbss.originostoolkit.core.ConfigImportPreview
+import dev.cameleonnbss.originostoolkit.core.ConfigSnapshot
 import dev.cameleonnbss.originostoolkit.core.ConsoleRun
 import dev.cameleonnbss.originostoolkit.core.DeviceInfo
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
@@ -72,6 +73,8 @@ data class ToolkitUiState(
     val journal: List<JournalEntry> = emptyList(),
     /** Apply / revert / reapply events, newest first. */
     val history: List<Modification> = emptyList(),
+    /** The last ten complete configurations, newest first. */
+    val snapshots: List<ConfigSnapshot> = emptyList(),
     /** The recognised / unknown / ignored counts of an imported config. */
     val importReport: ConfigImportPreview? = null,
     val busy: Boolean = false,
@@ -347,6 +350,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 journal = container.engine.journal,
                 history = container.engine.modifications(),
+                snapshots = container.snapshots.load(),
             )
         }
         WidgetUpdater.refreshAll(container.appContext)
@@ -558,6 +562,26 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
      * produced the message, not the newest row of the whole journal.
      */
     fun undoQuick(entry: Modification) = undoModification(entry, offerQuickUndo = false)
+
+    /** Restores a whole saved configuration, not one history row. */
+    fun restoreSnapshot(snapshot: ConfigSnapshot) = exclusive {
+        val result = container.engine.restoreSnapshot(snapshot, container.catalog)
+        _state.update {
+            it.copy(
+                lastResult = null,
+                message = if (result.ok) {
+                    container.appContext.getString(
+                        R.string.journal_restore_ok,
+                        snapshot.entries.size,
+                    )
+                } else {
+                    result.errors.firstOrNull()
+                },
+                quickUndo = null,
+            )
+        }
+        refreshJournal()
+    }
 
     private fun latestQuickUndo(tweakId: String): QuickUndo? =
         container.engine.modifications()

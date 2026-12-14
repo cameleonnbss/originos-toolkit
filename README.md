@@ -93,6 +93,15 @@ tweak name, old value and new value. Any row with a recorded inverse has **Annul
 modification**, including a row that has since been followed by another change. The log
 is append-only and survives a relaunch.
 
+**The safety net.** Just before every apply, the app stores a snapshot of the whole
+configuration with its date and the tweak name; the last ten are kept. **Tout restaurer**
+at the top of the journal opens that list and puts the complete chosen state back — every
+tweak, not one row. The restore is itself journaled and takes its own snapshot, so it can
+be inspected and undone. `SafetySnapshotTest` applies three tweaks, restores the snapshot
+taken before the first one, checks all three original values and the saved undo snapshot.
+The three before/after renders are in
+[docs/screenshots/release127](docs/screenshots/release127/).
+
 **Settings → Maintenance** has both **Partager la configuration** and **Restaurer depuis
 un fichier**. Sharing writes the JSON through a `FileProvider` and opens Android's share
 sheet; it never puts a `file://` path in the intent. A JSON file opened from a file manager
@@ -104,6 +113,12 @@ Five tiles ship with the app: a 2×2 refresh-rate switch, a 4×1 *Quick actions*
 60 Hz, pin at the panel maximum, undo the last change — a 4×2 status tile, a 4×2 shortcuts
 tile, and a 4×2 *Notifications & toggles* tile. Every tap goes through the same engine and
 the same revert journal as the app, and all five follow the theme you picked.
+
+A sixth, **Tweaks favoris**, is built with **Glance**: it lists three starred tweaks with
+**Activé** or **Désactivé**, and one tap applies or reverts that tweak. Tapping the title
+opens the app. A favorite that needs a missing grant says **Ouvrir l'appli** instead of
+doing nothing. `FavoritesWidgetTest` proves the three rows, their exposed state and the
+real toggle path; the launcher rendering itself needs a phone.
 
 ### Three launcher shortcuts
 Long-press the app icon for **Rechercher un tweak**, **Mes favoris** or **Journal**. Search
@@ -117,7 +132,11 @@ because a static shortcut intent cannot carry extras.
 titles and a vivid blue accent), *Material 3 Expressive* (big tonal shapes, heavy type,
 press motion) and *Liquid Glass* (translucent panes that refract the aura behind them).
 The choice is written to `Prefs` and applies to the whole activity at once; it survives a
-restart. Appearance still carries the larger preview rows, the light/dark/system choice and
+restart. **Sombre automatique** adds a start and end time; outside that window the app is
+light, inside it all three looks turn dark, including a window that crosses midnight
+(21:00–07:00). The times and the switch are saved and resolved again at every launch and
+resume, so the mode follows the clock without a background service. Appearance still
+carries the larger preview rows, the light/dark/system choice and
 the icon picker. A look changes the colour scheme, the shapes, the panel treatment and the
 type scale together — not just the accent, and the launcher icon switches between *Gauge*,
 *Prism* and *Hairline* through `activity-alias` components, so the home screen updates
@@ -341,9 +360,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.25.0
+### Updating from 1.15.0 through 1.26.0
 
-1.26.0 installs over the earlier builds. Android accepts the update because every APK
+1.27.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -361,6 +380,7 @@ carries the same signing key and the version code goes up:
 | 1.24.0 | 37 | 1.24.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.25.0 | 38 | 1.25.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.26.0 | 39 | 1.26.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.27.0 | 40 | 1.27.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -370,10 +390,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.26.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.27.0-release.apk
 ```
 
-The script installs 1.25.0, then 1.26.0 over it with `adb install -r`, and checks the version
+The script installs 1.26.0, then 1.27.0 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

@@ -238,6 +238,19 @@
                 android:resource="@xml/widget_refresh_info" />
         </receiver>
 
+        <!-- Three favorite tweaks through Glance, with a live state per row. -->
+        <receiver
+            android:name=".widget.FavoritesGlanceReceiver"
+            android:exported="false"
+            android:label="@string/widget_favorites_title">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_favorites_info" />
+        </receiver>
+
         <!-- The 4×1 quick-actions row: cap at 60, pin at maximum, undo last. -->
         <receiver
             android:name=".widget.QuickActionsWidgetProvider"
