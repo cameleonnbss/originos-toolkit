@@ -140,6 +140,8 @@ data class ToolkitUiState(
     val suggestions: List<Suggestion> = emptyList(),
     /** A newer GitHub release, once the silent check has found one. */
     val updateBanner: UpdateBanner? = null,
+    /** True once a restore changed the look, the language or the launcher icon. */
+    val restoreRestartPending: Boolean = false,
 ) {
     /**
      * True when *something* can be written: either Shizuku is up, or the user
@@ -247,6 +249,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             experimentalEnabled = container.prefs.experimentalEnabled,
             verifiedOnly = container.prefs.verifiedOnly,
             favorites = container.prefs.favoriteTweaks,
+            snapshots = container.snapshots.load(),
             advancedMode = container.prefs.advancedMode,
             defaultRefreshRate = container.prefs.defaultRefreshRate,
             perAppRates = container.prefs.perAppRates(),
@@ -297,6 +300,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 helperError = container.shellProvider.helperError,
                 journal = container.engine.journal,
                 history = container.engine.modifications(),
+                snapshots = container.snapshots.load(),
                 currentRefreshRate = container.currentRefreshRate(),
                 supportedRates = container.supportedRefreshRates(),
                 experimentalEnabled = container.prefs.experimentalEnabled,
@@ -357,6 +361,10 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         }.toSet()
         container.prefs.favoriteTweaks = next
         _state.update { it.copy(favorites = next) }
+        // The favorites widget and the quick-settings tile read this set: redraw
+        // them now instead of waiting for an unrelated apply or a resume.
+        WidgetUpdater.refreshAll(container.appContext)
+        FavoriteTileService.requestRefresh(container.appContext)
     }
 
     fun refreshShizuku() = ShizukuBridge.refresh()
@@ -1184,13 +1192,21 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         val report = container.backup.restore(raw)
         reconcileWatcher(report.watcherEnabled)
         readIntoState()
+        if (report.ok) {
+            WidgetUpdater.refreshAll(container.appContext)
+            FavoriteTileService.requestRefresh(container.appContext)
+        }
         _state.update {
             it.copy(
                 importReport = preview,
                 message = restoreMessage(report),
+                restoreRestartPending = it.restoreRestartPending || report.restartRequired,
             )
         }
     }
+
+    /** Acknowledges the recreate request that follows a restore of look or language. */
+    fun consumeRestoreRestart() = _state.update { it.copy(restoreRestartPending = false) }
 
     fun dismissImportReport() = _state.update { it.copy(importReport = null) }
 

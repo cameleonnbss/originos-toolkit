@@ -101,7 +101,12 @@ class FpsOverlayService : Service() {
 
         windowManager = getSystemService(WindowManager::class.java)
         showOverlay()
-        choreographer = Choreographer.getInstance().also { it.postFrameCallback(frameCallback) }
+        // Opening the app again asks the running service to start again. Only
+        // one frame callback may be posted, or every resume adds another loop
+        // and the vsync deltas are counted twice.
+        if (choreographer == null) {
+            choreographer = Choreographer.getInstance().also { it.postFrameCallback(frameCallback) }
+        }
         startSampling()
         return START_STICKY
     }

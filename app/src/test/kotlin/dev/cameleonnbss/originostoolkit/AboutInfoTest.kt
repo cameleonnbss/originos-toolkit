@@ -21,8 +21,8 @@ class AboutInfoTest {
 
     @Test
     fun buildConfigCarriesTheVersionCodeAndBuildDate() {
-        assertEquals("1.30.0", BuildConfig.VERSION_NAME)
-        assertEquals(43, BuildConfig.VERSION_CODE)
+        assertEquals("1.30.1", BuildConfig.VERSION_NAME)
+        assertEquals(44, BuildConfig.VERSION_CODE)
         assertTrue(BuildConfig.BUILD_DATE.matches(Regex("\\d{4}-\\d{2}-\\d{2}")))
     }
 }

@@ -249,6 +249,8 @@ data class RestoreReport(
     val skippedJournalRows: Int = 0,
     /** The watcher switch the file carried, or `null` when it said nothing. */
     val watcherEnabled: Boolean? = null,
+    /** True when the restore changed the look, the language or the launcher icon. */
+    val restartRequired: Boolean = false,
 ) {
     val ok: Boolean get() = reason == null
 }
@@ -333,6 +335,12 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
         val backup = ok.backup
         val choices = backup.preferences
 
+        val beforeAppearance = listOf(
+            prefs.themeStyle,
+            prefs.themeMode,
+            prefs.languageTag,
+            prefs.iconStyle,
+        )
         var applied = 0
         fun <T> T?.restore(block: (T) -> Unit) {
             if (this == null) return
@@ -380,6 +388,12 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
             journalRows = added,
             skippedJournalRows = ok.skippedJournalEntries,
             watcherEnabled = choices.refreshWatcherEnabled,
+            restartRequired = beforeAppearance != listOf(
+                prefs.themeStyle,
+                prefs.themeMode,
+                prefs.languageTag,
+                prefs.iconStyle,
+            ),
         )
     }
 }

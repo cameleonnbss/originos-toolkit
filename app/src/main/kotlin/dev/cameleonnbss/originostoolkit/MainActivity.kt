@@ -24,9 +24,12 @@ import dev.cameleonnbss.originostoolkit.core.Appearance
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
+import dev.cameleonnbss.originostoolkit.core.StartupPolicy
+import dev.cameleonnbss.originostoolkit.core.StartupRestore
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.service.FavoriteTileService
+import dev.cameleonnbss.originostoolkit.service.FpsOverlayService
 import dev.cameleonnbss.originostoolkit.service.PerAppRefreshService
 import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -165,13 +168,19 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         val prefs = (application as OriginOsApp).container.prefs
-        if (!prefs.refreshWatcherEnabled) return
-        if (SpecialAccess.hasUsageAccess(this)) {
-            runCatching { PerAppRefreshService.start(this) }
-        } else {
+        when (StartupPolicy.watcher(prefs.refreshWatcherEnabled, SpecialAccess.hasUsageAccess(this))) {
+            StartupRestore.START -> runCatching { PerAppRefreshService.start(this) }
             // Revoked from Android's settings: do not keep a switch on that
             // points at a watcher which cannot see the foreground app.
-            prefs.refreshWatcherEnabled = false
+            StartupRestore.CLEAR_PREFERENCE -> prefs.refreshWatcherEnabled = false
+            StartupRestore.NONE -> Unit
+        }
+        when (StartupPolicy.overlay(prefs.overlayEnabled, SpecialAccess.canDrawOverlays(this))) {
+            StartupRestore.START -> runCatching { FpsOverlayService.start(this) }
+            // The overlay grant can be revoked in Android's settings too; the
+            // switch must follow it instead of claiming a readout is on screen.
+            StartupRestore.CLEAR_PREFERENCE -> prefs.overlayEnabled = false
+            StartupRestore.NONE -> Unit
         }
     }
 
