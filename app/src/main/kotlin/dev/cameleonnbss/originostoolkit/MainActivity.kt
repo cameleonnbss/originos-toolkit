@@ -170,16 +170,16 @@ class MainActivity : ComponentActivity() {
         val prefs = (application as OriginOsApp).container.prefs
         when (StartupPolicy.watcher(prefs.refreshWatcherEnabled, SpecialAccess.hasUsageAccess(this))) {
             StartupRestore.START -> runCatching { PerAppRefreshService.start(this) }
-            // Revoked from Android's settings: do not keep a switch on that
-            // points at a watcher which cannot see the foreground app.
-            StartupRestore.CLEAR_PREFERENCE -> prefs.refreshWatcherEnabled = false
+            // Revoked from Android's settings: keep the saved choice so the
+            // watcher starts again (and restores its originals) once the grant
+            // is given back. Turning it off here lost both.
+            StartupRestore.WAIT_FOR_GRANT -> Unit
             StartupRestore.NONE -> Unit
         }
         when (StartupPolicy.overlay(prefs.overlayEnabled, SpecialAccess.canDrawOverlays(this))) {
             StartupRestore.START -> runCatching { FpsOverlayService.start(this) }
-            // The overlay grant can be revoked in Android's settings too; the
-            // switch must follow it instead of claiming a readout is on screen.
-            StartupRestore.CLEAR_PREFERENCE -> prefs.overlayEnabled = false
+            // Same rule for the overlay: the saved choice waits for the grant.
+            StartupRestore.WAIT_FOR_GRANT -> Unit
             StartupRestore.NONE -> Unit
         }
     }

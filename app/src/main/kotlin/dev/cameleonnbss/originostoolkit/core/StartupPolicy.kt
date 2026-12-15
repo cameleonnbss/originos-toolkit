@@ -5,8 +5,12 @@ enum class StartupRestore {
     /** Start the service again. */
     START,
 
-    /** The grant is gone: turn the saved switch off instead of lying. */
-    CLEAR_PREFERENCE,
+    /**
+     * The grant is gone: keep the saved switch, do not start the service yet.
+     * When the grant comes back, the next [START] resumes the work and restores
+     * any original values the watcher still holds.
+     */
+    WAIT_FOR_GRANT,
 
     /** The user never turned this on. */
     NONE,
@@ -16,8 +20,9 @@ enum class StartupRestore {
  * The startup rules for the two foreground services.
  *
  * A foreground service does not survive a reboot or a force-stop. The saved
- * preference records what the user asked for, so opening the app has to either
- * start the service again or clear the switch when its grant was revoked.
+ * preference records what the user asked for, so opening the app has to start
+ * the service again when its grant is there, and keep the choice untouched
+ * while a revoked grant is missing.
  */
 object StartupPolicy {
 
@@ -30,6 +35,6 @@ object StartupPolicy {
     private fun restore(enabled: Boolean, allowed: Boolean): StartupRestore = when {
         !enabled -> StartupRestore.NONE
         allowed -> StartupRestore.START
-        else -> StartupRestore.CLEAR_PREFERENCE
+        else -> StartupRestore.WAIT_FOR_GRANT
     }
 }
