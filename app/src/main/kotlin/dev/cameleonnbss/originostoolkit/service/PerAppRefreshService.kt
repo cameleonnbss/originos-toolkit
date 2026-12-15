@@ -13,6 +13,7 @@ import androidx.core.content.ContextCompat
 import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.WatcherOriginals
 import dev.cameleonnbss.originostoolkit.core.WatcherPolicy
 import dev.cameleonnbss.originostoolkit.core.WatcherSettings
 import dev.cameleonnbss.originostoolkit.core.WatcherStep
@@ -189,13 +190,21 @@ class PerAppRefreshService : Service() {
         ) {
             WatcherStep.Idle -> Unit
             WatcherStep.Restore -> {
-                restoreOriginals()
-                appliedPackage = null
-                appliedRate = 0
-                notify(
-                    getString(R.string.refresh_watcher_on),
-                    getString(R.string.dash_system_default),
-                )
+                if (restoreOriginals()) {
+                    appliedPackage = null
+                    appliedRate = 0
+                    notify(
+                        getString(R.string.refresh_watcher_on),
+                        getString(R.string.dash_system_default),
+                    )
+                } else {
+                    // Keep appliedPackage/appliedRate so the next poll retries
+                    // the restore instead of claiming the system default.
+                    notify(
+                        getString(R.string.refresh_watcher_no_write_title),
+                        getString(R.string.refresh_watcher_no_write_text),
+                    )
+                }
             }
             is WatcherStep.Apply -> if (applyRate(step.hz)) {
                 appliedPackage = step.packageName
@@ -280,28 +289,8 @@ class PerAppRefreshService : Service() {
         return peak.ok && min.ok
     }
 
-    private fun restoreOriginals() {
-        val peak = container.prefs.watcherOriginalPeak
-        val min = container.prefs.watcherOriginalMin
-        if (peak != null) {
-            val call = if (peak.isEmpty() || peak == "null") {
-                WatcherSettings.delete(WatcherSettings.PEAK)
-            } else {
-                WatcherSettings.put(WatcherSettings.PEAK, peak)
-            }
-            container.shell.exec(call)
-        }
-        if (min != null) {
-            val call = if (min.isEmpty() || min == "null") {
-                WatcherSettings.delete(WatcherSettings.MIN)
-            } else {
-                WatcherSettings.put(WatcherSettings.MIN, min)
-            }
-            container.shell.exec(call)
-        }
-        container.prefs.watcherOriginalPeak = null
-        container.prefs.watcherOriginalMin = null
-    }
+    private fun restoreOriginals(): Boolean =
+        WatcherOriginals.restore(container.shell, container.prefs)
 
     // -- notification ------------------------------------------------------
 

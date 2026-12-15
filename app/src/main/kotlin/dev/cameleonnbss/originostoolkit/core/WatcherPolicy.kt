@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.core
 
 import dev.cameleonnbss.originostoolkit.core.ops.ShellCall
+import dev.cameleonnbss.originostoolkit.core.shell.ShellRunner
 
 /**
  * The typed `settings` calls the per-app watcher runs.
@@ -23,6 +24,41 @@ object WatcherSettings {
 
     fun delete(key: String): ShellCall.Argv =
         ShellCall.Argv(listOf("settings", "delete", "system", key))
+}
+
+/**
+ * Restores the two refresh-rate values captured before the watcher started.
+ *
+ * A saved original is cleared only when its restore command succeeded. The
+ * previous code dropped both originals even when the write was refused (for
+ * example after the modify-system-settings grant was revoked), so the phone's
+ * own rates were lost for good and every later restore had nothing to put
+ * back.
+ */
+object WatcherOriginals {
+
+    /** Returns true when every saved original was restored (or none was saved). */
+    fun restore(shell: ShellRunner, prefs: Prefs): Boolean {
+        var restored = true
+        val peak = prefs.watcherOriginalPeak
+        if (peak != null) {
+            val ok = shell.exec(restoreCall(peak, WatcherSettings.PEAK)).ok
+            if (ok) prefs.watcherOriginalPeak = null else restored = false
+        }
+        val min = prefs.watcherOriginalMin
+        if (min != null) {
+            val ok = shell.exec(restoreCall(min, WatcherSettings.MIN)).ok
+            if (ok) prefs.watcherOriginalMin = null else restored = false
+        }
+        return restored
+    }
+
+    private fun restoreCall(original: String, key: String): ShellCall.Argv =
+        if (original.isEmpty() || original == "null") {
+            WatcherSettings.delete(key)
+        } else {
+            WatcherSettings.put(key, original)
+        }
 }
 
 /**
