@@ -291,6 +291,20 @@ internal fun PageHeader(
 }
 
 /**
+ * Runs [onResume] every time the lifecycle reaches `RESUMED` again.
+ *
+ * Extracted so a lifecycle test can prove the return from a system settings
+ * screen triggers the read without mounting the whole navigation graph.
+ */
+@Composable
+internal fun OnResumeRefresh(onResume: () -> Unit) {
+    LifecycleResumeEffect(onResume) {
+        onResume()
+        onPauseOrDispose { }
+    }
+}
+
+/**
  * The navigation surface: five daily-use tabs, plus Discover, which is a
  * reference list rather than something you open every day.
  *
@@ -331,6 +345,11 @@ fun AppNav(
     // the top than the navigation handler, so the arrow closes Appearance first.
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val firstStepsProgress = state.firstStepsProgress()
+
+    // Granting a permission in Android's own settings screens pauses this
+    // activity. Re-read the device state on every return to the foreground so
+    // the new grant, access level and refresh values appear immediately.
+    OnResumeRefresh { viewModel.refresh() }
 
     // One automatic visit: once shown, or once all three steps are true, About
     // is the only way back. Waiting for the first device read prevents a false
