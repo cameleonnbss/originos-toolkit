@@ -1,5 +1,30 @@
 package dev.cameleonnbss.originostoolkit.core
 
+import dev.cameleonnbss.originostoolkit.core.ops.ShellCall
+
+/**
+ * The typed `settings` calls the per-app watcher runs.
+ *
+ * [ShellCall.Argv] is deliberate: the Shizuku-free path goes through
+ * `SettingsShell`, which only accepts typed argv calls to the `system`
+ * namespace. Raw strings were refused with "needs the shell user", so the
+ * watcher could not read, apply or restore a rate with only the "modify system
+ * settings" grant.
+ */
+object WatcherSettings {
+    const val PEAK = "peak_refresh_rate"
+    const val MIN = "min_refresh_rate"
+
+    fun get(key: String): ShellCall.Argv =
+        ShellCall.Argv(listOf("settings", "get", "system", key))
+
+    fun put(key: String, value: String): ShellCall.Argv =
+        ShellCall.Argv(listOf("settings", "put", "system", key, value))
+
+    fun delete(key: String): ShellCall.Argv =
+        ShellCall.Argv(listOf("settings", "delete", "system", key))
+}
+
 /**
  * What one poll of the per-app watcher should do.
  *

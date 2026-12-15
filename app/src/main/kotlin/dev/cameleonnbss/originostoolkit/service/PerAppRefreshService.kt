@@ -14,6 +14,7 @@ import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.WatcherPolicy
+import dev.cameleonnbss.originostoolkit.core.WatcherSettings
 import dev.cameleonnbss.originostoolkit.core.WatcherStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -264,17 +265,18 @@ class PerAppRefreshService : Service() {
     private fun captureOriginals() {
         if (container.prefs.watcherOriginalPeak == null) {
             container.prefs.watcherOriginalPeak =
-                container.shell.exec("settings get system peak_refresh_rate").stdout.trim()
+                container.shell.exec(WatcherSettings.get(WatcherSettings.PEAK)).stdout.trim()
         }
         if (container.prefs.watcherOriginalMin == null) {
             container.prefs.watcherOriginalMin =
-                container.shell.exec("settings get system min_refresh_rate").stdout.trim()
+                container.shell.exec(WatcherSettings.get(WatcherSettings.MIN)).stdout.trim()
         }
     }
 
     private fun applyRate(rate: Int): Boolean {
-        val peak = container.shell.exec("settings put system peak_refresh_rate ${rate}.0")
-        val min = container.shell.exec("settings put system min_refresh_rate ${rate}.0")
+        val value = "${rate}.0"
+        val peak = container.shell.exec(WatcherSettings.put(WatcherSettings.PEAK, value))
+        val min = container.shell.exec(WatcherSettings.put(WatcherSettings.MIN, value))
         return peak.ok && min.ok
     }
 
@@ -282,18 +284,20 @@ class PerAppRefreshService : Service() {
         val peak = container.prefs.watcherOriginalPeak
         val min = container.prefs.watcherOriginalMin
         if (peak != null) {
-            if (peak.isEmpty() || peak == "null") {
-                container.shell.exec("settings delete system peak_refresh_rate")
+            val call = if (peak.isEmpty() || peak == "null") {
+                WatcherSettings.delete(WatcherSettings.PEAK)
             } else {
-                container.shell.exec("settings put system peak_refresh_rate $peak")
+                WatcherSettings.put(WatcherSettings.PEAK, peak)
             }
+            container.shell.exec(call)
         }
         if (min != null) {
-            if (min.isEmpty() || min == "null") {
-                container.shell.exec("settings delete system min_refresh_rate")
+            val call = if (min.isEmpty() || min == "null") {
+                WatcherSettings.delete(WatcherSettings.MIN)
             } else {
-                container.shell.exec("settings put system min_refresh_rate $min")
+                WatcherSettings.put(WatcherSettings.MIN, min)
             }
+            container.shell.exec(call)
         }
         container.prefs.watcherOriginalPeak = null
         container.prefs.watcherOriginalMin = null
