@@ -376,9 +376,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.29.0
+### Updating from 1.15.0 through 1.30.0
 
-1.30.0 installs over the earlier builds. Android accepts the update because every APK
+1.30.1 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -400,11 +400,14 @@ carries the same signing key and the version code goes up:
 | 1.28.0 | 41 | 1.28.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.29.0 | 42 | 1.29.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.0 | 43 | 1.30.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.1 | 44 | 1.30.1 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.0 release APK is **1,653,380 bytes** with SHA-256
-`f5d5e87215e595a7b4e9925ed92b58919f3e0e44afbbdea1543c13a2643fc30b`.
-`main` now carries the **1.30.1 beta** (versionCode 44): restart fixes and the
-dedicated **À propos** page. It is not a GitHub release yet.
+The published 1.30.1 release APK is **1,653,948 bytes** with SHA-256
+`59fe6e4d6e32e4569f055f179390bd395988b693ae2c0ecd1eea2fcb4c699f61`.
+`main` now carries the **1.30.2 beta** (versionCode 45): permissions refresh
+when the app resumes, the refresh watcher works with only the settings grant,
+and a refused restore keeps the original refresh rates. It is not a GitHub
+release yet. The About page shows the installed version and **Canal : Bêta**.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -414,10 +417,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.1-release.apk
 ```
 
-The script installs 1.29.0, then 1.30.0 over it with `adb install -r`, and checks the version
+The script installs 1.29.0, then 1.30.1 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

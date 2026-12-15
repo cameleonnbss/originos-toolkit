@@ -4,10 +4,59 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.2] — 2026-12-15
+
+Beta follow-up on `main`: three runtime corrections found after 1.30.1. This
+is not a GitHub release yet.
+
+### Fixed
+
+- **Permissions and device state refresh on return.** Returning from Android's
+  settings screens paused the activity without re-reading the ViewModel state,
+  so a new modify-system-settings or usage grant stayed invisible. `OnResumeRefresh`
+  in `AppNav` now calls `viewModel.refresh()` on every `RESUMED` transition.
+  `ResumeRefreshTest` moves a lifecycle through CREATED → RESUMED → STARTED →
+  RESUMED and checks the refresh runs once per foreground visit.
+- **Refresh watcher works without Shizuku.** `PerAppRefreshService` sent raw
+  command strings, which `SettingsShell` refuses because it only accepts typed
+  argv calls. With only the modify-system-settings grant, the watcher could not
+  read, apply or restore a refresh rate. `WatcherSettings` now builds typed
+  `ShellCall.Argv` calls for get, put and delete; `WatcherSettingsTest` runs them
+  through the real `SettingsShell` and checks the device values.
+- **Original refresh rates survive a failed restore.** `restoreOriginals`
+  cleared the saved peak and min values even when the writes were refused, so
+  the phone's own rates were lost. `WatcherOriginals.restore` clears each
+  original only after its command succeeds, and the service retries a failed
+  restore on the next poll. `WatcherOriginalsTest` covers a refused restore
+  followed by a granted one.
+
+### Changed
+
+- Version `1.30.2`, version code 45, channel **Bêta**. The About page reads the
+  current version and still shows the beta channel.
+- `AboutInfoTest` checks the current `BuildConfig.VERSION_NAME` and
+  `VERSION_CODE` (1.30.2 / 45), and builds the release-notes URL from that
+  version instead of a hard-coded tag.
+
+### Verified
+
+- **460 JVM tests, 0 failures** (457 in 1.30.1, 3 added): `ResumeRefreshTest`,
+  `WatcherSettingsTest`, `WatcherOriginalsTest`.
+- Local unsigned release: **1,645,756 bytes**, **354,244 bytes under the
+  2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
+  reports 0 errors. The byte size is identical to 1.30.1 because the version
+  strings keep the same length and the fixes add no resource or dependency.
+
+### Not verified
+
+- No phone and no KVM: returning from a real Android settings screen, the real
+  watcher with only the settings grant, a reboot or force-stop, and real
+  TalkBack on the About page still need the test phone.
+
 ## [1.30.1] — 2026-12-15
 
-Beta follow-up on `main`: the real restart and persistence fixes, plus a
-dedicated About page. This is not a GitHub release yet.
+The first follow-up release: restart and persistence fixes plus a dedicated
+About page. Published as `v1.30.1`.
 
 ### Added
 
@@ -59,7 +108,16 @@ dedicated About page. This is not a GitHub release yet.
   (2), `StartupPolicyTest` (3), `RestartPersistenceTest` (3).
 - Local unsigned release: **1,645,756 bytes**, **354,244 bytes under the
   2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
-  reports 0 errors. No signed 1.30.1 asset yet.
+  reports 0 errors.
+- **GitHub release `v1.30.1` published**, tag at `15bf486`. The signed asset
+  `originos-toolkit-1.30.1-release.apk` is **1,653,948 bytes** (346,052 bytes
+  under the 2,000,000-byte gate), SHA-256
+  `59fe6e4d6e32e4569f055f179390bd395988b693ae2c0ecd1eea2fcb4c699f61`,
+  versionCode **44**, versionName **1.30.1**. `apksigner verify --print-certs`
+  on the downloaded asset shows the same certificate as 1.22.0–1.30.0
+  (`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+  The signed file is 8,192 bytes larger than the local unsigned build (signature
+  block and alignment).
 - The About page renders are recorded in `docs/screenshots/release126/` for
   the three looks in light and dark.
 
