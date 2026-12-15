@@ -148,11 +148,16 @@ fun SettingsScreen(
     onRequestOverlayAccess: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     permissions: PermissionsState,
+    initialPane: String? = null,
 ) {
     // Saved across the activity recreation that a look change performs. Without
     // this, choosing a look from Appearance landed the user back on the Settings
     // index and the back route no longer matched where they were.
-    var pane by rememberSaveable { mutableStateOf(Pane.ROOT) }
+    var pane by rememberSaveable {
+        mutableStateOf(
+            Pane.entries.firstOrNull { it.name.equals(initialPane, ignoreCase = true) } ?: Pane.ROOT,
+        )
+    }
     var iconOutcome by remember { mutableStateOf<IconOutcome?>(null) }
 
     val context = LocalContext.current

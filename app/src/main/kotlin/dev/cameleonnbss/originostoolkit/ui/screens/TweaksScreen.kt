@@ -400,7 +400,7 @@ internal fun RecentSearches(
                     onClick = { onSelect(search) },
                     modifier = Modifier.testTag("search.recent.$index"),
                 ) {
-                    Text(search, maxLines = 1)
+                    Text(search)
                 }
             }
         }

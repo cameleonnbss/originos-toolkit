@@ -162,11 +162,7 @@ fun ConsoleScreen(
                     // leaves TalkBack with an unnamed edit box. The label stays.
                     label = { Text(stringResource(R.string.console_command_label)) },
                     placeholder = {
-                        Text(
-                            stringResource(R.string.console_placeholder),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Text(stringResource(R.string.console_placeholder))
                     },
                     textStyle = MaterialTheme.typography.bodyMedium.copy(
                         fontFamily = FontFamily.Monospace,

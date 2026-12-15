@@ -457,10 +457,6 @@ fun KeyValueRow(label: String, value: String, mono: Boolean = false) {
             fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
             fontWeight = FontWeight.Medium,
             textAlign = TextAlign.End,
-            // At 200 % a package name or a long numeric value needs more than
-            // two lines; cutting it hides the value the row exists to show.
-            maxLines = 4,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
     }
@@ -529,10 +525,6 @@ fun Badge(text: String, color: Color) {
         style = MaterialTheme.typography.labelSmall,
         color = color,
         fontWeight = FontWeight.SemiBold,
-        // At 200 % a longer label such as "needs Shizuku" is wider than the
-        // card. Let it take a second line instead of cutting the end off.
-        maxLines = 2,
-        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .background(color.copy(alpha = 0.14f), shape)
             .padding(horizontal = 8.dp, vertical = 3.dp),
@@ -578,7 +570,7 @@ fun SearchField(
             .testTag("search.field")
             .semantics { contentDescription = placeholder },
         singleLine = true,
-        placeholder = { Text(hint, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        placeholder = { Text(hint) },
         leadingIcon = {
             Icon(
                 Icons.Filled.Search,
@@ -829,17 +821,11 @@ fun BrandLockup(modifier: Modifier = Modifier) {
                 stringResource(R.string.app_name),
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.SemiBold,
-                // At a large font a one-line wordmark is cut. Give it two lines
-                // instead of letting the tail run under the icon or the edge.
-                maxLines = if (stacked) 2 else 1,
-                overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.app_tagline),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = if (stacked) 3 else 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

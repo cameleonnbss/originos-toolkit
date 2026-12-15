@@ -189,8 +189,7 @@ class OverflowAuditTest {
         )
     }
 
-    @Test
-    fun settings() = audit("settings") { localized ->
+    private fun settingsAudit(name: String, pane: String? = null) = audit(name) { localized ->
         val lifecycleOwner = object : LifecycleOwner {
             override val lifecycle: Lifecycle =
                 LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.RESUMED }
@@ -212,9 +211,31 @@ class OverflowAuditTest {
                 onRequestOverlayAccess = {},
                 onRequestUsageAccess = {},
                 permissions = dev.cameleonnbss.originostoolkit.ui.screens.PermissionsState(false, false),
+                initialPane = pane,
             )
         }
     }
+
+    @Test
+    fun settings() = settingsAudit("settings")
+
+    @Test
+    fun settingsAppearance() = settingsAudit("settings-appearance", "APPEARANCE")
+
+    @Test
+    fun settingsAccess() = settingsAudit("settings-access", "ACCESS")
+
+    @Test
+    fun settingsBehaviour() = settingsAudit("settings-behaviour", "BEHAVIOUR")
+
+    @Test
+    fun settingsLanguage() = settingsAudit("settings-language", "LANGUAGE")
+
+    @Test
+    fun settingsTools() = settingsAudit("settings-tools", "TOOLS")
+
+    @Test
+    fun settingsMaintenance() = settingsAudit("settings-maintenance", "MAINTENANCE")
 
     @Test
     fun awesome() = audit("awesome") { localized ->

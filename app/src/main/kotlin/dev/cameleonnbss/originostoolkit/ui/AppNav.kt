@@ -207,8 +207,6 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
                     Text(
                         stringResource(destination.labelRes),
                         style = MaterialTheme.typography.labelSmall,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             } else {
@@ -271,7 +269,6 @@ internal fun PageHeader(
             },
             color = MaterialTheme.colorScheme.onBackground,
             fontWeight = FontWeight.SemiBold,
-            maxLines = 3,
         )
         IconButton(onClick = onAwesome) {
             Icon(
