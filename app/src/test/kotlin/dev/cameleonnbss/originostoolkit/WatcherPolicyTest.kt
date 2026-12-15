@@ -19,6 +19,7 @@ class WatcherPolicyTest {
         appliedPackage: String? = null,
         appliedHz: Int = 0,
         targetHz: Int = 120,
+        originalsPending: Boolean = false,
     ) = WatcherPolicy.next(
         screenOn = screenOn,
         foreground = foreground,
@@ -26,6 +27,7 @@ class WatcherPolicyTest {
         appliedPackage = appliedPackage,
         appliedHz = appliedHz,
         targetHz = targetHz,
+        originalsPending = originalsPending,
     )
 
     @Test
@@ -80,6 +82,52 @@ class WatcherPolicyTest {
         assertEquals(
             WatcherStep.Apply("com.game", 90),
             next(appliedPackage = "com.game", appliedHz = 120, targetHz = 90),
+        )
+    }
+
+    @Test
+    fun `a pending original is restored when the app follows the system`() {
+        assertEquals(WatcherStep.Restore, next(targetHz = 0, originalsPending = true))
+    }
+
+    @Test
+    fun `a pending original is restored with the screen off`() {
+        assertEquals(
+            WatcherStep.Restore,
+            next(screenOn = false, originalsPending = true),
+        )
+    }
+
+    @Test
+    fun `a pending original is restored when no foreground is known`() {
+        assertEquals(
+            WatcherStep.Restore,
+            next(foreground = null, originalsPending = true),
+        )
+    }
+
+    @Test
+    fun `a pinned app is not restored just because an original is pending`() {
+        assertEquals(
+            WatcherStep.Idle,
+            next(
+                appliedPackage = "com.game",
+                appliedHz = 120,
+                targetHz = 120,
+                originalsPending = true,
+            ),
+        )
+    }
+
+    @Test
+    fun `the toolkit keeps a pinned app rate while an original is pending`() {
+        assertEquals(
+            WatcherStep.Idle,
+            next(
+                foreground = "dev.cameleonnbss.originostoolkit",
+                appliedHz = 120,
+                originalsPending = true,
+            ),
         )
     }
 }

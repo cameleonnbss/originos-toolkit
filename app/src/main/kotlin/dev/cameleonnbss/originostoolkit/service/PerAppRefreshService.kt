@@ -123,7 +123,6 @@ class PerAppRefreshService : Service() {
             ),
         )
 
-        captureOriginals()
         if (screenOn) {
             startPolling()
         } else {
@@ -186,6 +185,7 @@ class PerAppRefreshService : Service() {
                 appliedPackage = appliedPackage,
                 appliedHz = appliedRate,
                 targetHz = target,
+                originalsPending = WatcherOriginals.pending(container.prefs),
             )
         ) {
             WatcherStep.Idle -> Unit
@@ -247,10 +247,15 @@ class PerAppRefreshService : Service() {
     private fun pause() {
         pollJob?.cancel()
         pollJob = null
-        if (appliedPackage != null || appliedRate != 0) {
-            restoreOriginals()
-            appliedPackage = null
-            appliedRate = 0
+        if (appliedPackage != null || appliedRate != 0 || WatcherOriginals.pending(container.prefs)) {
+            // Keep the pin when the restore is refused. Clearing it here made
+            // the next poll believe the phone was already back on its own
+            // values, so a revoked grant could leave the pinned rate in place
+            // until the service was destroyed.
+            if (restoreOriginals()) {
+                appliedPackage = null
+                appliedRate = 0
+            }
         }
         notify(
             getString(R.string.refresh_watcher_paused_title),
@@ -258,10 +263,9 @@ class PerAppRefreshService : Service() {
         )
     }
 
-    /** Screen on: read the originals again, then pin what is in front at once. */
+    /** Screen on: pin what is in front at once, capturing originals lazily. */
     private fun resume() {
         if (!screenOn) return
-        captureOriginals()
         notify(getString(R.string.refresh_watcher_on), getString(R.string.refresh_watcher_on))
         startPolling()
         // The next poll would wait 2.5 s; the first frame after unlock should
@@ -271,22 +275,24 @@ class PerAppRefreshService : Service() {
 
     // -- writing -----------------------------------------------------------
 
-    private fun captureOriginals() {
-        if (container.prefs.watcherOriginalPeak == null) {
-            container.prefs.watcherOriginalPeak =
-                container.shell.exec(WatcherSettings.get(WatcherSettings.PEAK)).stdout.trim()
-        }
-        if (container.prefs.watcherOriginalMin == null) {
-            container.prefs.watcherOriginalMin =
-                container.shell.exec(WatcherSettings.get(WatcherSettings.MIN)).stdout.trim()
-        }
-    }
-
     private fun applyRate(rate: Int): Boolean {
+        // Capture immediately before the first write. A failed read must stop
+        // the write: without the original, a later restore would have nothing
+        // to put back. Keeping the capture lazy also means a saved original
+        // always signals that a write may have happened, even after a crash.
+        if (!WatcherOriginals.capture(container.shell, container.prefs)) return false
         val value = "${rate}.0"
         val peak = container.shell.exec(WatcherSettings.put(WatcherSettings.PEAK, value))
+        if (!peak.ok) return false
         val min = container.shell.exec(WatcherSettings.put(WatcherSettings.MIN, value))
-        return peak.ok && min.ok
+        if (!min.ok) {
+            // Do not leave one key pinned while the other is not. If the
+            // rollback is refused too, the saved originals stay pending and
+            // the next poll retries the restore.
+            restoreOriginals()
+            return false
+        }
+        return true
     }
 
     private fun restoreOriginals(): Boolean =

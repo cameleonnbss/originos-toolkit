@@ -37,6 +37,32 @@ object WatcherSettings {
  */
 object WatcherOriginals {
 
+    /**
+     * Saves the two values that are on the phone before the first write.
+     *
+     * A failed read is not an original. The old code stored the empty stdout
+     * of a refused read, and a later restore then deleted the real setting
+     * instead of putting it back. Nothing is written here, and a value that is
+     * already saved is never overwritten.
+     */
+    fun capture(shell: ShellRunner, prefs: Prefs): Boolean {
+        if (prefs.watcherOriginalPeak == null) {
+            val peak = shell.exec(WatcherSettings.get(WatcherSettings.PEAK))
+            if (!peak.ok) return false
+            prefs.watcherOriginalPeak = peak.stdout.trim().ifEmpty { "null" }
+        }
+        if (prefs.watcherOriginalMin == null) {
+            val min = shell.exec(WatcherSettings.get(WatcherSettings.MIN))
+            if (!min.ok) return false
+            prefs.watcherOriginalMin = min.stdout.trim().ifEmpty { "null" }
+        }
+        return true
+    }
+
+    /** True while at least one original has not been put back yet. */
+    fun pending(prefs: Prefs): Boolean =
+        prefs.watcherOriginalPeak != null || prefs.watcherOriginalMin != null
+
     /** Returns true when every saved original was restored (or none was saved). */
     fun restore(shell: ShellRunner, prefs: Prefs): Boolean {
         var restored = true
@@ -96,19 +122,33 @@ object WatcherPolicy {
         appliedPackage: String?,
         appliedHz: Int,
         targetHz: Int,
+        originalsPending: Boolean = false,
     ): WatcherStep {
         // With the screen off nothing is drawn: a pinned rate buys nothing and
-        // the lock screen should not inherit the rate chosen for a game.
-        if (!screenOn) return if (appliedHz != 0) WatcherStep.Restore else WatcherStep.Idle
+        // the lock screen should not inherit the rate chosen for a game. A
+        // saved original also means a write may have happened, even when the
+        // in-memory pin was lost with a previous process.
+        if (!screenOn) {
+            return if (appliedHz != 0 || originalsPending) WatcherStep.Restore else WatcherStep.Idle
+        }
 
         // The toolkit's own screen is not the app whose rate the user wants.
         // Leaving the last app pinned until another one is known is deliberate:
         // a momentarily unreadable usage log is not a reason to drop the rate.
-        if (foreground == null || foreground == self) return WatcherStep.Idle
+        // If nothing is pinned but an original is still saved, retry the
+        // restore instead of waiting for an app that may never come.
+        if (foreground == null || foreground == self) {
+            return if (appliedHz == 0 && originalsPending) {
+                WatcherStep.Restore
+            } else {
+                WatcherStep.Idle
+            }
+        }
 
         if (targetHz <= 0) {
-            // "System default" for the app in front: give it back.
-            return if (appliedHz != 0) WatcherStep.Restore else WatcherStep.Idle
+            // "System default" for the app in front: give it back. A pending
+            // original covers a partial write whose pin was never recorded.
+            return if (appliedHz != 0 || originalsPending) WatcherStep.Restore else WatcherStep.Idle
         }
         if (foreground == appliedPackage && appliedHz == targetHz) return WatcherStep.Idle
         return WatcherStep.Apply(foreground, targetHz)
