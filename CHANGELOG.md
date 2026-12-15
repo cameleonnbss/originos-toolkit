@@ -47,6 +47,14 @@ Published as `v1.30.3`.
 - Local unsigned release: **1,645,756 bytes**, **354,244 bytes under the
   2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
   reports 0 errors.
+- **GitHub release `v1.30.3` published**, tag at `0ad11b2`. The signed asset
+  `originos-toolkit-1.30.3-release.apk` is **1,653,948 bytes** (346,052 bytes
+  under the gate), SHA-256
+  `c0b47c4de56fd7b754d94b8282a31bedf5d478f3a234e6c7246e37524feeb57a`,
+  versionCode **46**, versionName **1.30.3**. The downloaded asset passes
+  `apksigner verify --print-certs` with the same certificate as 1.22.0–1.30.2.
+  The debug asset is 17,506,946 bytes, and the notes carry the same SHA-256 and
+  size. CI run `49674996806` passed the build/test/lint job and the publish job.
 
 ### Not verified
 
