@@ -34,6 +34,7 @@
     <string name="profiles_entry_title">配置文件（JSON）</string>
     <string name="profiles_entry_desc">导出配置或当前选择，然后导入并查看哪些项目被忽略。</string>
     <string name="profiles_section_selection">当前选择</string>
+    <string name="profiles_export_empty">此设备上没有可用的目录配置。请改为导出当前选择。</string>
     <string name="profiles_selection_caption">本机已应用的调校项，不包含设备数值。</string>
     <string name="profiles_selection_title">导出当前选择</string>
     <string name="profiles_selection_meta">将写入 %1$d 个已应用的调校项。</string>

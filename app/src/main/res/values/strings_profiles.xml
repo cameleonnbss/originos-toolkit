@@ -34,6 +34,7 @@
     <string name="profiles_entry_title">Profile files (JSON)</string>
     <string name="profiles_entry_desc">Export a profile or the current selection, then import it and see what is ignored.</string>
     <string name="profiles_section_selection">Current selection</string>
+    <string name="profiles_export_empty">No catalog profile is available on this phone. Export the current selection instead.</string>
     <string name="profiles_selection_caption">The tweaks applied on this phone, with no device values.</string>
     <string name="profiles_selection_title">Export the current selection</string>
     <string name="profiles_selection_meta">%1$d applied tweak(s) will be written.</string>

@@ -235,4 +235,27 @@
     <string name="vm_needs_shell">此操作需要 Shizuku（shell 权限）。打开帮助进行设置。</string>
     <string name="vm_preview_failed">无法生成命令预览。</string>
     <string name="console_needs_shell">没有 shell 用户：此命令需要 Shizuku。打开帮助进行设置。</string>
+    <string name="island_picker_empty">尚未找到可启动的应用。下拉刷新，或安装要投送的应用。</string>
+    <string name="vm_revert_empty">日志为空。</string>
+    <string name="vm_revert_done">已回滚 %1$d 项调整。</string>
+    <string name="vm_revert_partial">已回滚 %2$d 项调整中的 %1$d 项；%3$d 项无法回滚，仍保留在日志中。</string>
+    <string name="vm_lock_released">已解除刷新率锁定。</string>
+    <string name="vm_lock_pinned">屏幕已锁定在 %1$d Hz。</string>
+    <string name="vm_helper_restarted">shell 助手已重新运行。</string>
+    <string name="vm_helper_failed">助手仍无法启动。请重启 Shizuku 或重启设备一次：启动到一半的 Shizuku 会一直保留到被终止。</string>
+    <string name="vm_packages_empty">设备没有返回任何软件包，这通常不会发生：应用会自行列出。请下拉刷新，若仍为空请反馈。</string>
+    <string name="vm_default_rate">默认刷新率已设为 %1$d Hz。</string>
+    <string name="vm_per_app_rate">已保存 %1$s 的刷新率。</string>
+    <string name="vm_per_app_cleared">已清除 %1$s 的刷新率。</string>
+    <string name="vm_rates_cleared">已清除各应用的刷新率。</string>
+    <string name="vm_overlay_on">已显示刷新率悬浮层。</string>
+    <string name="vm_overlay_off">已隐藏刷新率悬浮层。</string>
+    <string name="vm_watcher_on">已开启按应用刷新率监视。</string>
+    <string name="vm_watcher_off">已关闭按应用刷新率监视。</string>
+    <string name="vm_package_enabled">已启用 %1$s。</string>
+    <string name="vm_package_disabled">已停用 %1$s。</string>
+    <string name="vm_animation_applied">动画速度已设为 %1$s。</string>
+    <string name="vm_animation_failed">无法更改动画速度。详情见结果。</string>
+    <string name="vm_console_cleared">控制台已清空。</string>
+    <string name="vm_profile_applied">已应用 %1$d 项调整。</string>
 </resources>

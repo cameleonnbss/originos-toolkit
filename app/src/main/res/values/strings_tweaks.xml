@@ -67,4 +67,5 @@
     <string name="discover_no_root_title">No-root entries only</string>
     <string name="discover_no_root_summary">Hides the tools that need root, Magisk or LSPosed.</string>
     <string name="discover_missing">The curated list is missing from the catalog assets.</string>
+    <string name="discover_no_root_empty">No no-root tool in this list yet. Turn “No-root entries only” off to see every entry.</string>
 </resources>

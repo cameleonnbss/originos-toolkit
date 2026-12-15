@@ -53,6 +53,7 @@ import dev.cameleonnbss.originostoolkit.core.OriginIsland
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.service.OriginIslandSender
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
+import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import kotlinx.coroutines.Dispatchers
@@ -284,6 +285,10 @@ private fun AppPickerChips(
     }
     val ordered = picked.mapNotNull { pkg -> visible.firstOrNull { it.pkg == pkg } } +
         visible.filter { it.pkg !in picked }
+    if (ordered.isEmpty()) {
+        EmptyHint(stringResource(R.string.island_picker_empty))
+        return
+    }
 
     Row(
         Modifier.horizontalScroll(rememberScrollState()),
@@ -315,8 +320,6 @@ private fun AppPickerChips(
                 Text(
                     app.label,
                     style = MaterialTheme.typography.labelSmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(horizontal = 2.dp),
                 )
                 if (isPicked) {

@@ -549,6 +549,8 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 lastResult = if (tweaks.isNotEmpty()) combined else it.lastResult,
                 message = if (failed > 0) {
                     container.appContext.getString(R.string.vm_profile_failed, failed, tweaks.size)
+                } else if (tweaks.isNotEmpty()) {
+                    container.appContext.getString(R.string.vm_profile_applied, tweaks.size)
                 } else {
                     null
                 },
@@ -651,12 +653,19 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 lastResult = results.firstOrNull(),
                 message = when {
-                    results.isEmpty() -> "The journal is empty."
+                    results.isEmpty() -> container.appContext.getString(R.string.vm_revert_empty)
                     // A revert that failed used to be dropped on the floor, so
                     // the app claimed a clean undo it had not performed.
-                    failed == 0 -> "Reverted ${results.size} tweak(s)."
-                    else -> "Reverted ${results.size - failed} of ${results.size} tweak(s); " +
-                        "$failed could not be undone and stay in the journal."
+                    failed == 0 -> container.appContext.getString(
+                        R.string.vm_revert_done,
+                        results.size,
+                    )
+                    else -> container.appContext.getString(
+                        R.string.vm_revert_partial,
+                        results.size - failed,
+                        results.size,
+                        failed,
+                    )
                 },
             )
         }
@@ -683,6 +692,15 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             it.copy(
                 lastResult = result,
                 animationScale = AnimationScale.read(container.appContext),
+                message = if (result.ok) {
+                    container.appContext.getString(
+                        R.string.vm_animation_applied,
+                        AnimationScale.label(scale),
+                    )
+                } else {
+                    result.errors.firstOrNull()
+                        ?: container.appContext.getString(R.string.vm_animation_failed)
+                },
             )
         }
         refreshJournal()
@@ -716,9 +734,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 lastResult = result ?: it.lastResult,
                 frameLockHz = container.prefs.frameLockHz,
                 message = if (hz == null || hz <= 0) {
-                    "Frame-rate lock released."
+                    container.appContext.getString(R.string.vm_lock_released)
                 } else {
-                    "Panel pinned at $hz Hz."
+                    container.appContext.getString(R.string.vm_lock_pinned, hz)
                 },
             )
         }
@@ -834,7 +852,12 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun clearConsole() {
         container.prefs.clearConsoleHistory()
-        _state.update { it.copy(console = emptyList()) }
+        _state.update {
+            it.copy(
+                console = emptyList(),
+                message = container.appContext.getString(R.string.vm_console_cleared),
+            )
+        }
     }
 
     // -- selection files ---------------------------------------------------
@@ -879,12 +902,9 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 runnerLabel = container.shell.label,
                 accessLevel = container.accessLevel,
                 writeSettingsGranted = container.writeSettingsGranted(),
-                message = if (started) {
-                    "The shell helper is running again."
-                } else {
-                    "The helper still will not start. Restart Shizuku, or reboot once: " +
-                        "a half-started Shizuku survives until it is killed."
-                },
+                message = container.appContext.getString(
+                    if (started) R.string.vm_helper_restarted else R.string.vm_helper_failed,
+                ),
             )
         }
     }
@@ -967,8 +987,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 packagesLoaded = installed.isNotEmpty(),
                 packagesViaShell = shellInstalled.isNotEmpty(),
                 message = if (installed.isEmpty()) {
-                    "This phone returned no packages at all, which normally cannot happen: " +
-                        "the app lists them itself. Pull to refresh, and report it if it stays empty."
+                    container.appContext.getString(R.string.vm_packages_empty)
                 } else {
                     null
                 },
@@ -991,7 +1010,10 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             current.copy(
                 disabled = disabled,
                 message = if (result.ok) {
-                    null
+                    container.appContext.getString(
+                        if (enabled) R.string.vm_package_enabled else R.string.vm_package_disabled,
+                        packageName,
+                    )
                 } else {
                     // An empty stderr used to leave the switch in place with no
                     // explanation. Name the missing access instead.
@@ -1107,17 +1129,35 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
 
     fun setDefaultRefreshRate(rate: Int) = background {
         container.prefs.defaultRefreshRate = rate
-        _state.update { it.copy(defaultRefreshRate = rate) }
+        _state.update {
+            it.copy(
+                defaultRefreshRate = rate,
+                message = container.appContext.getString(R.string.vm_default_rate, rate),
+            )
+        }
     }
 
     fun setPerAppRate(packageName: String, rate: Int?) = background {
         container.prefs.setPerAppRate(packageName, rate)
-        _state.update { it.copy(perAppRates = container.prefs.perAppRates()) }
+        _state.update {
+            it.copy(
+                perAppRates = container.prefs.perAppRates(),
+                message = container.appContext.getString(
+                    if (rate == null) R.string.vm_per_app_cleared else R.string.vm_per_app_rate,
+                    packageName,
+                ),
+            )
+        }
     }
 
     fun clearPerAppRates() = background {
         container.prefs.clearPerAppRates()
-        _state.update { it.copy(perAppRates = emptyMap()) }
+        _state.update {
+            it.copy(
+                perAppRates = emptyMap(),
+                message = container.appContext.getString(R.string.vm_rates_cleared),
+            )
+        }
     }
 
     fun toggleOverlay(): Boolean {
@@ -1134,7 +1174,14 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             FpsOverlayService.stop(container.appContext)
         }
         container.prefs.overlayEnabled = enable
-        _state.update { it.copy(overlayEnabled = enable) }
+        _state.update {
+            it.copy(
+                overlayEnabled = enable,
+                message = container.appContext.getString(
+                    if (enable) R.string.vm_overlay_on else R.string.vm_overlay_off,
+                ),
+            )
+        }
         return true
     }
 
@@ -1160,7 +1207,14 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             PerAppRefreshService.stop(container.appContext)
         }
         container.prefs.refreshWatcherEnabled = enable
-        _state.update { it.copy(watcherEnabled = enable) }
+        _state.update {
+            it.copy(
+                watcherEnabled = enable,
+                message = container.appContext.getString(
+                    if (enable) R.string.vm_watcher_on else R.string.vm_watcher_off,
+                ),
+            )
+        }
         return true
     }
 

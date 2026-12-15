@@ -227,4 +227,27 @@
     <string name="vm_needs_shell">Cette action demande Shizuku (accès shell). Ouvrez l\'aide pour le configurer.</string>
     <string name="vm_preview_failed">L\'aperçu des commandes n\'a pas pu être construit.</string>
     <string name="console_needs_shell">Pas d\'utilisateur shell : cette commande demande Shizuku. Ouvrez l\'aide pour le configurer.</string>
+    <string name="island_picker_empty">Aucune appli lançable trouvée pour l\'instant. Tirez pour actualiser, ou installez l\'appli à caster.</string>
+    <string name="vm_revert_empty">Le journal est vide.</string>
+    <string name="vm_revert_done">%1$d réglage(s) annulé(s).</string>
+    <string name="vm_revert_partial">%1$d réglage(s) sur %2$d annulé(s) ; %3$d n\'ont pas pu l\'être et restent dans le journal.</string>
+    <string name="vm_lock_released">Verrou de fréquence relâché.</string>
+    <string name="vm_lock_pinned">Panneau fixé à %1$d Hz.</string>
+    <string name="vm_helper_restarted">L\'assistant shell fonctionne de nouveau.</string>
+    <string name="vm_helper_failed">L\'assistant refuse encore de démarrer. Redémarrez Shizuku, ou redémarrez le téléphone : un Shizuku à moitié lancé survit jusqu\'à son arrêt.</string>
+    <string name="vm_packages_empty">Le téléphone n\'a renvoyé aucun paquet, ce qui ne devrait pas arriver : l\'appli les liste elle-même. Tirez pour actualiser, et signalez-le si la liste reste vide.</string>
+    <string name="vm_default_rate">Fréquence par défaut réglée à %1$d Hz.</string>
+    <string name="vm_per_app_rate">Fréquence enregistrée pour %1$s.</string>
+    <string name="vm_per_app_cleared">Fréquence effacée pour %1$s.</string>
+    <string name="vm_rates_cleared">Fréquences par appli effacées.</string>
+    <string name="vm_overlay_on">Superposition de fréquence affichée.</string>
+    <string name="vm_overlay_off">Superposition de fréquence masquée.</string>
+    <string name="vm_watcher_on">Surveillance de fréquence activée.</string>
+    <string name="vm_watcher_off">Surveillance de fréquence désactivée.</string>
+    <string name="vm_package_enabled">%1$s activée.</string>
+    <string name="vm_package_disabled">%1$s désactivée.</string>
+    <string name="vm_animation_applied">Vitesse des animations réglée à %1$s.</string>
+    <string name="vm_animation_failed">La vitesse des animations n\'a pas pu être modifiée. Le détail est dans le résultat.</string>
+    <string name="vm_console_cleared">Console effacée.</string>
+    <string name="vm_profile_applied">%1$d réglage(s) appliqué(s).</string>
 </resources>

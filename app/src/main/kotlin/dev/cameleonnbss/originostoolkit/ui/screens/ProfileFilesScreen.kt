@@ -42,6 +42,7 @@ import dev.cameleonnbss.originostoolkit.core.SelectionTransfer
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.DangerCopy
+import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRow
 import dev.cameleonnbss.originostoolkit.ui.components.GroupRowLast
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
@@ -186,6 +187,9 @@ fun ProfileFilesScreen(
         }
 
         SectionGroup(title = stringResource(R.string.profiles_section_export)) {
+            if (state.catalog.profiles.isEmpty()) {
+                EmptyHint(stringResource(R.string.profiles_export_empty))
+            }
             state.catalog.profiles.forEachIndexed { index, profile ->
                 val file = ProfileFileCodec.build(profile, state.catalog, state::canRun)
                 val row: @Composable () -> Unit = {

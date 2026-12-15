@@ -96,9 +96,11 @@ fun AwesomeScreen(
             return@Column
         }
 
+        var shown = 0
         state.catalog.awesome.forEach { section ->
             val entries = section.entries.filter { !noRootOnly || it.access != "root" }
             if (entries.isEmpty()) return@forEach
+            shown += entries.size
 
             SectionCard(title = section.name, subtitle = section.blurb.ifBlank { null }) {
                 entries.forEach { entry ->
@@ -106,6 +108,9 @@ fun AwesomeScreen(
                     Spacer(Modifier.height(10.dp))
                 }
             }
+        }
+        if (shown == 0) {
+            EmptyHint(stringResource(R.string.discover_no_root_empty))
         }
 
         Spacer(Modifier.height(8.dp))
@@ -130,8 +135,6 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
                     entry.name,
                     style = MaterialTheme.typography.titleSmall,
                     fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
                 )
                 Spacer(Modifier.height(6.dp))
                 badge()
@@ -141,8 +144,6 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
                         entry.name,
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
                     Spacer(Modifier.width(8.dp))

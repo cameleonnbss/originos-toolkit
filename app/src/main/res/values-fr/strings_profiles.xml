@@ -34,6 +34,7 @@
     <string name="profiles_entry_title">Fichiers de profil (JSON)</string>
     <string name="profiles_entry_desc">Exportez un profil ou la sélection actuelle, puis importez-le et voyez ce qui est ignoré.</string>
     <string name="profiles_section_selection">Sélection actuelle</string>
+    <string name="profiles_export_empty">Aucun profil du catalogue n\'est disponible sur ce téléphone. Exportez plutôt la sélection actuelle.</string>
     <string name="profiles_selection_caption">Les réglages appliqués sur ce téléphone, sans aucune valeur de l’appareil.</string>
     <string name="profiles_selection_title">Exporter la sélection actuelle</string>
     <string name="profiles_selection_meta">%1$d réglage(s) appliqué(s) seront écrits.</string>

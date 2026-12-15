@@ -67,4 +67,5 @@
     <string name="discover_no_root_title">Entrées sans root uniquement</string>
     <string name="discover_no_root_summary">Masque les outils qui demandent root, Magisk ou LSPosed.</string>
     <string name="discover_missing">La liste sélectionnée est absente des ressources du catalogue.</string>
+    <string name="discover_no_root_empty">Aucun outil sans root dans cette liste pour l\'instant. Désactivez « Entrées sans root uniquement » pour tout voir.</string>
 </resources>

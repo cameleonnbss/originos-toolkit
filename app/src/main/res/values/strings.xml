@@ -239,4 +239,27 @@
     <string name="vm_needs_shell">This needs Shizuku (shell access). Open Help to set it up.</string>
     <string name="vm_preview_failed">The command preview could not be built.</string>
     <string name="console_needs_shell">No shell user: this command needs Shizuku. Open Help to set it up.</string>
+    <string name="island_picker_empty">No launchable app found yet. Pull down to refresh, or install the app you want to cast.</string>
+    <string name="vm_revert_empty">The journal is empty.</string>
+    <string name="vm_revert_done">Reverted %1$d tweak(s).</string>
+    <string name="vm_revert_partial">Reverted %1$d of %2$d tweak(s); %3$d could not be undone and stay in the journal.</string>
+    <string name="vm_lock_released">Frame-rate lock released.</string>
+    <string name="vm_lock_pinned">Panel pinned at %1$d Hz.</string>
+    <string name="vm_helper_restarted">The shell helper is running again.</string>
+    <string name="vm_helper_failed">The helper still will not start. Restart Shizuku, or reboot once: a half-started Shizuku survives until it is killed.</string>
+    <string name="vm_packages_empty">This phone returned no packages at all, which normally cannot happen: the app lists them itself. Pull to refresh, and report it if it stays empty.</string>
+    <string name="vm_default_rate">Default refresh rate set to %1$d Hz.</string>
+    <string name="vm_per_app_rate">Refresh rate saved for %1$s.</string>
+    <string name="vm_per_app_cleared">Refresh rate cleared for %1$s.</string>
+    <string name="vm_rates_cleared">Per-app refresh rates cleared.</string>
+    <string name="vm_overlay_on">Frame-rate overlay shown.</string>
+    <string name="vm_overlay_off">Frame-rate overlay hidden.</string>
+    <string name="vm_watcher_on">Per-app refresh watcher on.</string>
+    <string name="vm_watcher_off">Per-app refresh watcher off.</string>
+    <string name="vm_package_enabled">%1$s enabled.</string>
+    <string name="vm_package_disabled">%1$s disabled.</string>
+    <string name="vm_animation_applied">Animation speed set to %1$s.</string>
+    <string name="vm_animation_failed">The animation speed could not be changed. The details are in the result.</string>
+    <string name="vm_console_cleared">Console cleared.</string>
+    <string name="vm_profile_applied">%1$d tweak(s) applied.</string>
 </resources>
