@@ -4,7 +4,12 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.activity.OnBackPressedDispatcher
 import androidx.activity.OnBackPressedDispatcherOwner
+import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.compose.LocalOnBackPressedDispatcherOwner
+import androidx.activity.result.ActivityResultRegistry
+import androidx.activity.result.ActivityResultRegistryOwner
+import androidx.activity.result.contract.ActivityResultContract
+import androidx.core.app.ActivityOptionsCompat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -198,8 +203,19 @@ class OverflowAuditTest {
             override val onBackPressedDispatcher = OnBackPressedDispatcher()
             override val lifecycle: Lifecycle get() = lifecycleOwner.lifecycle
         }
+        val resultOwner = object : ActivityResultRegistryOwner {
+            override val activityResultRegistry = object : ActivityResultRegistry() {
+                override fun <I, O> onLaunch(
+                    requestCode: Int,
+                    contract: ActivityResultContract<I, O>,
+                    input: I,
+                    options: ActivityOptionsCompat?,
+                ) = Unit
+            }
+        }
         CompositionLocalProvider(
             LocalOnBackPressedDispatcherOwner provides backOwner,
+            LocalActivityResultRegistryOwner provides resultOwner,
             LocalLifecycleOwner provides lifecycleOwner,
         ) {
             SettingsScreen(

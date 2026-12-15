@@ -82,6 +82,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.BuildConfig
@@ -562,22 +564,41 @@ private fun AppearancePane(
                 )
             },
             content = {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Two stacked labelled fields instead of a floating label in a
+                // half-width box: at 200 % text the floating label used to sit
+                // on top of the time value in every theme and language.
+                val startLabel = stringResource(R.string.prefs_dark_start)
+                val endLabel = stringResource(R.string.prefs_dark_end)
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        startLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     OutlinedTextField(
                         value = darkStart,
                         onValueChange = { darkStart = it; darkError = false },
-                        label = { Text(stringResource(R.string.prefs_dark_start)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions.Default,
-                        modifier = Modifier.weight(1f).testTag("prefs.dark.start"),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prefs.dark.start")
+                            .semantics { contentDescription = startLabel },
+                    )
+                    Text(
+                        endLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                     OutlinedTextField(
                         value = darkEnd,
                         onValueChange = { darkEnd = it; darkError = false },
-                        label = { Text(stringResource(R.string.prefs_dark_end)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions.Default,
-                        modifier = Modifier.weight(1f).testTag("prefs.dark.end"),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("prefs.dark.end")
+                            .semantics { contentDescription = endLabel },
                     )
                 }
                 if (darkError) {
