@@ -154,7 +154,7 @@
     <string name="backup_row_export_desc">把你的设置保存到你选择的文件。无需权限：由系统文件选择器写入。</string>
     <string name="backup_action_export">导出</string>
     <string name="backup_row_restore">从文件恢复</string>
-    <string name="backup_row_restore_desc">文件中的设置会替换当前设置。逐应用刷新率和日志条目将被添加。外观和语言在重启后生效。</string>
+    <string name="backup_row_restore_desc">文件中的设置会替换当前设置。逐应用刷新率和日志条目将被添加。外观、语言和启动器图标会立即生效。</string>
     <string name="backup_action_restore">恢复</string>
     <string name="backup_confirm_title">恢复此备份？</string>
     <string name="backup_confirm_body">文件中的设置会替换当前设置，逐应用刷新率和日志条目将被添加。不会删除任何内容。回退时日志会执行命令，因此请只恢复你自己导出的文件。</string>
@@ -191,6 +191,10 @@
     <string name="prefs_group_version">版本</string>
     <string name="prefs_group_version_caption">目录随 APK 一同发布，因此应用与命令行工具对调校行为的描述永不会冲突。</string>
     <string name="prefs_row_version">版本</string>
+    <string name="about_version_badge">版本 %1$s</string>
+    <string name="about_channel_label">渠道</string>
+    <string name="about_channel_badge">渠道：%1$s</string>
+    <string name="about_channel_beta">测试版</string>
     <string name="prefs_row_version_code">版本号</string>
     <string name="prefs_row_package">包名</string>
     <string name="prefs_row_build_date">构建日期</string>

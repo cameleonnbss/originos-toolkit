@@ -97,6 +97,7 @@ import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.UpdateChecker
+import dev.cameleonnbss.originostoolkit.ui.AppRoutes
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -132,7 +133,7 @@ data class PermissionsState(val overlay: Boolean, val usage: Boolean)
  * do I change the icon?" answerable without reading five hundred words of
  * caption.
  */
-private enum class Pane { ROOT, APPEARANCE, ACCESS, BEHAVIOUR, LANGUAGE, TOOLS, MAINTENANCE, ABOUT }
+private enum class Pane { ROOT, APPEARANCE, ACCESS, BEHAVIOUR, LANGUAGE, TOOLS, MAINTENANCE }
 
 /** What the icon picker last reported, kept as data so it can be translated. */
 private data class IconOutcome(val icon: LauncherIcon, val ok: Boolean)
@@ -147,7 +148,6 @@ fun SettingsScreen(
     onRequestOverlayAccess: () -> Unit,
     onRequestUsageAccess: () -> Unit,
     permissions: PermissionsState,
-    onOpenFirstSteps: () -> Unit = {},
 ) {
     // Saved across the activity recreation that a look change performs. Without
     // this, choosing a look from Appearance landed the user back on the Settings
@@ -237,7 +237,6 @@ fun SettingsScreen(
                 onOpenDiagnostic = { onNavigate("diagnostic") },
             )
 
-            Pane.ABOUT -> AboutPane(onOpenUrl, onOpenFirstSteps)
         }
 
         Spacer(Modifier.height(8.dp))
@@ -416,7 +415,7 @@ private fun SettingsIndex(
             ),
             leading = { RowIcon(Icons.Filled.Info, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             trailing = { Chevron() },
-            onClick = { onOpen(Pane.ABOUT) },
+            onClick = { onNavigate(AppRoutes.ABOUT) },
         )
     }
 
@@ -1493,7 +1492,28 @@ internal fun AboutPane(
     onOpenFirstSteps: () -> Unit = {},
 ) {
     SectionGroup(title = stringResource(R.string.prefs_group_build)) {
-        Box(Modifier.padding(18.dp)) { BrandLockup() }
+        Column(
+            Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            BrandLockup()
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Badge(
+                    text = stringResource(R.string.about_version_badge, BuildConfig.VERSION_NAME),
+                    color = MaterialTheme.colorScheme.primary,
+                )
+                Badge(
+                    text = stringResource(
+                        R.string.about_channel_badge,
+                        stringResource(R.string.about_channel_beta),
+                    ),
+                    color = BrandSweep[3],
+                )
+            }
+        }
     }
 
     SectionGroup(
@@ -1503,6 +1523,15 @@ internal fun AboutPane(
         GroupRow(
             title = stringResource(R.string.prefs_row_version),
             trailing = { Text(BuildConfig.VERSION_NAME, style = MaterialTheme.typography.bodyMedium) },
+        )
+        GroupRow(
+            title = stringResource(R.string.about_channel_label),
+            trailing = {
+                Text(
+                    stringResource(R.string.about_channel_beta),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
         )
         GroupRow(
             title = stringResource(R.string.prefs_row_version_code),

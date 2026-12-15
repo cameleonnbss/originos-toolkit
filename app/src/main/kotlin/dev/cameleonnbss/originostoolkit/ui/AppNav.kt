@@ -71,7 +71,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppContainer
+import dev.cameleonnbss.originostoolkit.core.AppTheme
 import dev.cameleonnbss.originostoolkit.core.FirstSteps
+import dev.cameleonnbss.originostoolkit.core.LauncherIcon
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
 import dev.cameleonnbss.originostoolkit.core.TweakFilter
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
@@ -88,6 +90,7 @@ import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
 import dev.cameleonnbss.originostoolkit.ui.theme.panelLook
+import dev.cameleonnbss.originostoolkit.ui.screens.AboutScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.AwesomeScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
@@ -130,6 +133,7 @@ private fun titleRes(route: String): Int = when (route) {
     "profiles" -> R.string.profiles_title
     "emergency" -> R.string.emergency_title
     "journal" -> R.string.journal_title
+    AppRoutes.ABOUT -> R.string.prefs_entry_about
     "firststeps" -> R.string.firststeps_title
     "diagnostic" -> R.string.diag_screen_title
     "settings" -> R.string.nav_settings
@@ -345,6 +349,18 @@ fun AppNav(
             container.prefs.firstStepsAutoShown = true
             navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
         }
+    }
+
+    // A backup restore can change the look, the language or the launcher icon.
+    // Apply the icon alias, then recreate once so the new look and locale are
+    // read from disk, instead of asking the user to restart the app by hand.
+    LaunchedEffect(state.restoreRestartPending) {
+        if (!state.restoreRestartPending) return@LaunchedEffect
+        runCatching {
+            LauncherIcon.apply(context, container.prefs, LauncherIcon.current(container.prefs))
+        }
+        viewModel.consumeRestoreRestart()
+        AppTheme.apply(context, container.prefs)
     }
 
     LaunchedEffect(startRoute, startRequest) {
@@ -615,6 +631,14 @@ fun AppNav(
                     onOpenHelp = help,
                 )
             }
+            composable(AppRoutes.ABOUT) {
+                AboutScreen(
+                    onOpenUrl = openUrl,
+                    onOpenFirstSteps = {
+                        navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+                    },
+                )
+            }
             composable("diagnostic") {
                 val status = remember(
                     state.shizuku,
@@ -658,9 +682,6 @@ fun AppNav(
                     onRequestOverlayAccess = overlayAccess,
                     onRequestUsageAccess = usageAccess,
                     permissions = permissions,
-                    onOpenFirstSteps = {
-                        navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
-                    },
                 )
             }
         }

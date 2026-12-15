@@ -154,7 +154,7 @@
     <string name="backup_row_export_desc">Enregistre vos réglages dans un fichier que vous choisissez. Aucune autorisation : le sélecteur du système écrit le fichier.</string>
     <string name="backup_action_export">Exporter</string>
     <string name="backup_row_restore">Restaurer depuis un fichier</string>
-    <string name="backup_row_restore_desc">Les réglages du fichier remplacent les réglages actuels. Les fréquences par app et les lignes de journal sont ajoutées. Le look et la langue s\'appliquent après un redémarrage.</string>
+    <string name="backup_row_restore_desc">Les réglages du fichier remplacent les réglages actuels. Les fréquences par app et les lignes de journal sont ajoutées. Le look, la langue et l\'icône du lanceur s\'appliquent tout de suite.</string>
     <string name="backup_action_restore">Restaurer</string>
     <string name="backup_confirm_title">Restaurer cette sauvegarde ?</string>
     <string name="backup_confirm_body">Les réglages du fichier remplacent les réglages actuels ; les fréquences par app et les lignes de journal sont ajoutées. Rien n\'est supprimé. Le journal peut exécuter des commandes lors d\'un retour arrière : ne restaurez qu\'un fichier exporté par vous-même.</string>
@@ -191,6 +191,10 @@
     <string name="prefs_group_version">Version</string>
     <string name="prefs_group_version_caption">Le catalogue est embarqué dans l\'APK : l\'app et la CLI ne peuvent jamais diverger sur ce que fait un réglage.</string>
     <string name="prefs_row_version">Version</string>
+    <string name="about_version_badge">Version %1$s</string>
+    <string name="about_channel_label">Canal</string>
+    <string name="about_channel_badge">Canal : %1$s</string>
+    <string name="about_channel_beta">Bêta</string>
     <string name="prefs_row_version_code">Code de version</string>
     <string name="prefs_row_package">Paquet</string>
     <string name="prefs_row_build_date">Date de build</string>
