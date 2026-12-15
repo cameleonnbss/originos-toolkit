@@ -401,6 +401,11 @@ carries the same signing key and the version code goes up:
 | 1.29.0 | 42 | 1.29.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.0 | 43 | 1.30.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
+The published 1.30.0 release APK is **1,653,380 bytes** with SHA-256
+`f5d5e87215e595a7b4e9925ed92b58919f3e0e44afbbdea1543c13a2643fc30b`.
+`main` now carries the **1.30.1 beta** (versionCode 44): restart fixes and the
+dedicated **À propos** page. It is not a GitHub release yet.
+
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
 package manager will replace the old app instead of refusing the install. Keeping the app's

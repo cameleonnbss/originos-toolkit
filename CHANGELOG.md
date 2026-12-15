@@ -4,7 +4,73 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.30.0] — 2026-12-14
+## [1.30.1] — 2026-12-15
+
+Beta follow-up on `main`: the real restart and persistence fixes, plus a
+dedicated About page. This is not a GitHub release yet.
+
+### Added
+
+- **Dedicated About page.** Settings → **À propos** now opens its own route
+  (`AppRoutes.ABOUT`) with its own header, back arrow and scroll, showing the
+  same facts as before: version, version code, package id, build date, release
+  notes link, update check, **Premiers pas**, licence and links. The top badges
+  show `Version 1.30.1` and `Canal : Bêta`, and the Version group has a
+  **Canal** row set to **Bêta** (English **Beta**, Chinese **测试版**).
+  `AboutPageUiTest` mounts the real page in French and checks the version, the
+  beta channel, **Premiers pas** and the back-arrow route.
+- **Startup rules for both foreground services.** `StartupPolicy` decides
+  whether the refresh watcher and the FPS overlay start again or clear their
+  saved switch when the permission was revoked. `StartupPolicyTest` covers the
+  on/granted, never-on and revoked cases for both.
+
+### Fixed
+
+- **Safety snapshots load at launch.** `ToolkitUiState.snapshots` is now filled
+  from disk at start and on every state refresh, instead of staying empty until
+  an unrelated action. `RestartPersistenceTest` checks the saved snapshots are
+  in the initial state.
+- **Restoring a backup applies look, language and icon.** When the restored
+  preferences change `themeStyle`, `themeMode`, `languageTag` or `iconStyle`,
+  `RestoreReport.restartRequired` is true; the app applies the launcher icon
+  alias, consumes the flag and recreates once. A restore with no visual change
+  does not recreate. `RestartPersistenceTest` covers both paths.
+- **Favorites redraw on star.** `toggleFavorite` now calls
+  `WidgetUpdater.refreshAll` and `FavoriteTileService.requestRefresh`, so the
+  widget and quick-settings tile follow a star immediately.
+- **Watcher and overlay restart on app start.** `MainActivity.onStart` restarts
+  `PerAppRefreshService` and `FpsOverlayService` when their switch is on and
+  the permission is still granted; it clears the switch when Android revoked
+  the grant.
+- **No duplicate vsync loop.** `FpsOverlayService.onStartCommand` posts the
+  `Choreographer` callback only once when the running service is started
+  again.
+- The restore row in settings now says that look, language and icon apply
+  immediately.
+
+### Changed
+
+- Version `1.30.1`, version code 44, channel **Bêta**.
+- `AboutInfoTest` now expects `1.30.1` and code `44`.
+
+### Verified
+
+- **457 JVM tests, 0 failures** (449 in 1.30.0, 8 added): `AboutPageUiTest`
+  (2), `StartupPolicyTest` (3), `RestartPersistenceTest` (3).
+- Local unsigned release: **1,645,756 bytes**, **354,244 bytes under the
+  2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
+  reports 0 errors. No signed 1.30.1 asset yet.
+- The About page renders are recorded in `docs/screenshots/release126/` for
+  the three looks in light and dark.
+
+### Not verified
+
+- No phone and no KVM: the recreated activity on a real device, a real
+  process restart, the real widget and quick-settings tile refresh, the
+  overlay and watcher restart after a real reboot, and real TalkBack on the
+  new About page still need the test phone.
+
+## [1.30.0] — 2026-12-15
 
 The guidance release: every tweak says whether it fits the phone, the journal
 can search and filter itself, and a first-steps page explains the setup once.
@@ -54,9 +120,25 @@ can search and filter itself, and a first-steps page explains the setup once.
 
 ### Verified
 
-- **449 JVM tests, 0 failures** (420 in 1.29.0, 29 added).
+- **449 JVM tests, 0 failures** (420 in 1.29.0, 29 added), in GitHub Actions
+  on `main` (`ecc549e`).
 - Local unsigned release: **1,645,188 bytes**, **354,812 bytes under the
   2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes.
+- **GitHub release `v1.30.0` published**, tag at `ecc549e`. The signed asset
+  `originos-toolkit-1.30.0-release.apk` is **1,653,380 bytes** (346,620 bytes
+  under the 2,000,000-byte gate), SHA-256
+  `f5d5e87215e595a7b4e9925ed92b58919f3e0e44afbbdea1543c13a2643fc30b`,
+  versionCode **43**, versionName **1.30.0**. `apksigner verify --print-certs`
+  on the downloaded asset shows the certificate
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`.
+  The signed file is 8,192 bytes larger than the local unsigned one (signature
+  block and alignment); that is why its SHA-256 differs from the local
+  unsigned SHA-256
+  `cf3e6d8ba9bd503386fee2cd45248642f5826af9eb154714dfc783a415dae5e5`.
+- The four GitHub secrets (`RELEASE_KEYSTORE_BASE64`,
+  `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, `RELEASE_KEY_PASSWORD`)
+  were already present; none was missing. CI built with them, verified the
+  signature, the version, the APK size and every JVM test.
 - Captures are in `docs/screenshots/release130/` at 200 %.
 
 ### Not verified
@@ -64,8 +146,6 @@ can search and filter itself, and a first-steps page explains the setup once.
 - No phone and no KVM: the real warning spoken by TalkBack, a real Shizuku
   reconnect, the permission screen returning to the app and the automatic
   first-steps visit across a real reinstall still need the test phone.
-- The signed APK and the GitHub release were not produced in this run. The
-  signed file will be a few kilobytes larger than the unsigned local file.
 
 ## [1.29.0] — 2026-12-14
 

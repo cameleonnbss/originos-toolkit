@@ -29,16 +29,45 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.30.0 — this release
+### 1.30.0 — published release
 
 Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the local
-build. No signed APK was produced in this run.
+unsigned build; the signed numbers were measured on the downloaded GitHub
+release asset `originos-toolkit-1.30.0-release.apk` with `wc -c`, `sha256sum`,
+`apksigner verify --print-certs` and `aapt dump badging`.
 
-| Metric | 1.29.0 signed | 1.30.0 local unsigned |
+| Metric | 1.29.0 signed | 1.30.0 local unsigned | 1.30.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 1,627,696 | 1,645,188 | **1,653,380** |
+| APK MiB | 1.55 | 1.57 | **1.58** |
+| Headroom under 2,000,000 | — | 354,812 | **346,620** |
+| SHA-256 | `9444e049…25e04a7f` | `cf3e6d8b…15dae5e5` | `f5d5e872…2643fc30b` |
+
+The signed SHA-256 is
+`f5d5e87215e595a7b4e9925ed92b58919f3e0e44afbbdea1543c13a2643fc30b`.
+The signed file is 8,192 bytes larger than the local unsigned build (signature
+block and alignment), which explains why its hash differs from the local
+unsigned hash
+`cf3e6d8ba9bd503386fee2cd45248642f5826af9eb154714dfc783a415dae5e5`.
+It reports versionCode **43**, versionName **1.30.0**, and the same certificate
+as 1.22.0–1.29.0
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+
+### 1.30.1 — beta on main, not released
+
+Source: local unsigned build only. `versionName` **1.30.1**, `versionCode`
+**44**. This row will be replaced with the signed asset numbers once 1.30.1 is
+published as a GitHub release.
+
+| Metric | 1.30.0 signed | 1.30.1 local unsigned |
 | --- | ---: | ---: |
-| APK bytes | 1,627,696 | **1,645,188** |
-| APK MiB | 1.55 | **1.57** |
-| Headroom under 2,000,000 | — | **354,812** |
+| APK bytes | 1,653,380 | **1,645,756** |
+| APK MiB | 1.58 | **1.57** |
+| Headroom under 2,000,000 | 346,620 | **354,244** |
+
+The local unsigned 1.30.1 build is 568 bytes larger than the 1.30.0
+unsigned build (1,645,188 bytes). `:app:verifyReleaseApkSize` passes and
+`lintDebug` reports 0 errors.
 
 The dependency set did not change. The new code is four pure models, three
 screens and their strings and tests. The 2,000,000-byte gate is stricter than
