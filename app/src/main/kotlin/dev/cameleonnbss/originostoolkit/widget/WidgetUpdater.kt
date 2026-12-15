@@ -194,11 +194,11 @@ object WidgetUpdater {
         views.setInt(
             R.id.widget_refresh_chip,
             "setBackgroundResource",
-            if (acts) R.drawable.widget_action else R.drawable.widget_chip,
+            if (acts) lookAction(context) else lookChip(context),
         )
         views.setTextColor(
             R.id.widget_refresh_chip,
-            context.getColor(if (acts) R.color.widget_action_text else R.color.widget_muted),
+            if (acts) lookActionText(context) else context.getColor(R.color.widget_muted),
         )
 
         views.setOnClickPendingIntent(
@@ -237,6 +237,9 @@ object WidgetUpdater {
             context.getString(if (pinned) R.string.widget_quick_unpin else R.string.widget_quick_max),
         )
         views.setTextViewText(R.id.widget_quick_undo, context.getString(R.string.widget_quick_undo))
+        listOf(R.id.widget_quick_cap, R.id.widget_quick_max, R.id.widget_quick_undo).forEach { id ->
+            views.setInt(id, "setBackgroundResource", lookChip(context))
+        }
 
         val status = buildList {
             if (capped) add("60 Hz")
@@ -273,6 +276,14 @@ object WidgetUpdater {
     fun shortcutsViews(context: Context): RemoteViews {
         val views = RemoteViews(context.packageName, R.layout.widget_shortcuts)
         views.setInt(R.id.widget_shortcuts_root, "setBackgroundResource", lookCard(context))
+        listOf(
+            R.id.widget_shortcuts_tweaks,
+            R.id.widget_shortcuts_island,
+            R.id.widget_shortcuts_refresh,
+            R.id.widget_shortcuts_debloat,
+        ).forEach { id ->
+            views.setInt(id, "setBackgroundResource", lookChip(context))
+        }
         views.setOnClickPendingIntent(
             R.id.widget_shortcuts_tweaks,
             openApp(context, "tweaks", REQUEST_OPEN_TWEAKS),
@@ -310,7 +321,7 @@ object WidgetUpdater {
         views.setTextViewText(R.id.widget_notif_count, if (access) countText(count) else UNKNOWN)
         views.setTextColor(
             R.id.widget_notif_count,
-            context.getColor(if (count > 0) R.color.widget_accent else R.color.widget_muted),
+            context.getColor(if (count > 0) lookAccent(context) else R.color.widget_muted),
         )
 
         when {
@@ -423,7 +434,7 @@ object WidgetUpdater {
         views.setTextViewText(R.id.widget_toolkit_access, accessLabel(context, state.level))
         views.setTextColor(
             R.id.widget_toolkit_access,
-            context.getColor(if (state.level == AccessLevel.NONE) R.color.widget_muted else R.color.widget_accent),
+            context.getColor(if (state.level == AccessLevel.NONE) R.color.widget_muted else lookAccent(context)),
         )
         views.setOnClickPendingIntent(
             R.id.widget_toolkit_root,
@@ -468,13 +479,43 @@ object WidgetUpdater {
      * tile whose fill changed but whose text did not is exactly the kind of
      * half-themed surface that ends up unreadable in one of the two modes.
      */
-    internal fun lookCard(context: Context): Int = when (
+    internal fun lookStyle(context: Context): ThemeStyle =
         ThemeStyle.fromId(container(context)?.prefs?.themeStyle)
-    ) {
+
+    internal fun lookCard(context: Context): Int = when (lookStyle(context)) {
         ThemeStyle.ORIGIN -> R.drawable.widget_card
         ThemeStyle.EXPRESSIVE -> R.drawable.widget_card_expressive
         ThemeStyle.GLASS -> R.drawable.widget_card_glass
     }
+
+    /** The one accent fill a widget uses when a chip is active. */
+    internal fun lookAction(context: Context): Int = when (lookStyle(context)) {
+        ThemeStyle.ORIGIN -> R.drawable.widget_action
+        ThemeStyle.EXPRESSIVE -> R.drawable.widget_action_expressive
+        ThemeStyle.GLASS -> R.drawable.widget_action_glass
+    }
+
+    /** The quiet wash a widget uses when a chip is not active. */
+    internal fun lookChip(context: Context): Int = when (lookStyle(context)) {
+        ThemeStyle.ORIGIN -> R.drawable.widget_chip
+        ThemeStyle.EXPRESSIVE -> R.drawable.widget_chip_expressive
+        ThemeStyle.GLASS -> R.drawable.widget_chip_glass
+    }
+
+    /** The accent colour for small labels such as a favorite's ON state. */
+    internal fun lookAccent(context: Context): Int = when (lookStyle(context)) {
+        ThemeStyle.ORIGIN -> R.color.widget_accent
+        ThemeStyle.EXPRESSIVE -> R.color.widget_accent_expressive
+        ThemeStyle.GLASS -> R.color.widget_accent_glass
+    }
+
+    internal fun lookActionText(context: Context): Int = context.getColor(
+        when (lookStyle(context)) {
+            ThemeStyle.ORIGIN -> R.color.widget_action_text
+            ThemeStyle.EXPRESSIVE -> R.color.widget_action_text_expressive
+            ThemeStyle.GLASS -> R.color.widget_action_text_glass
+        },
+    )
 
     /** The strongest identity the toolkit currently has, by the app's own rules. */
     fun accessLevel(context: Context): AccessLevel = when {
@@ -505,11 +546,11 @@ object WidgetUpdater {
         views.setInt(
             id,
             "setBackgroundResource",
-            if (on) R.drawable.widget_action else R.drawable.widget_chip,
+            if (on) lookAction(context) else lookChip(context),
         )
         views.setTextColor(
             id,
-            context.getColor(if (on) R.color.widget_action_text else R.color.widget_text),
+            if (on) lookActionText(context) else context.getColor(R.color.widget_text),
         )
     }
 

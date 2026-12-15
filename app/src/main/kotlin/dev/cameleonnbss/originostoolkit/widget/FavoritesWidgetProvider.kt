@@ -133,6 +133,8 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
                 val onId = onIds[index]
                 val offId = offIds[index]
                 val openId = openIds[index]
+                views.setTextColor(onId, context.getColor(WidgetUpdater.lookAccent(context)))
+                views.setTextColor(openId, context.getColor(WidgetUpdater.lookAccent(context)))
                 views.setTextViewText(titleId, row.title)
                 views.setTextViewTextSize(
                     titleId,

@@ -42,6 +42,13 @@
     <color name="widget_chip">#14101418</color>
     <color name="widget_accent">#FF1A6DFF</color>
     <color name="widget_action_text">#FFFFFFFF</color>
+    <!-- Expressive violet and Glass azure accents, used by widget drawables. -->
+    <color name="widget_accent_expressive">#FF6750A4</color>
+    <color name="widget_chip_expressive">#1F6750A4</color>
+    <color name="widget_action_text_expressive">#FFFFFFFF</color>
+    <color name="widget_accent_glass">#FF0A84FF</color>
+    <color name="widget_chip_glass">#1F0A84FF</color>
+    <color name="widget_action_text_glass">#FFFFFFFF</color>
 
     <!-- The two themed plates. Light values here; values-night overrides them. -->
     <color name="widget_expressive_card">#F2E8FF</color>
