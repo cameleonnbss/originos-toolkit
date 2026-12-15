@@ -4,10 +4,60 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.3] — 2026-12-15
+
+Follow-up on `main`: the remaining refresh-rate edge cases, the last theme
+leak in the favorites widget, and large-font text in About and Discover.
+Published as `v1.30.3`.
+
+### Fixed
+
+- **No refresh-rate original is lost.** A refused settings read used to be
+  stored as an empty original, which a later restore turned into a delete.
+  `WatcherOriginals.capture` now stops on a failed read and never overwrites a
+  saved value. A partial apply rolls back, a failed pause keeps the pin, and a
+  pending original makes the next poll retry the restore even when the app
+  follows the system or no foreground app is known. `WatcherOriginalsTest`
+  covers a failed read and a partial restore; `WatcherPolicyTest` covers the
+  pending-original retries.
+- **The favorites widget follows the chosen look.** The other five home-screen
+  components already read the saved style, but the favorites plate kept the
+  OriginOS card in every theme. It now uses the same card, and changing the look
+  redraws placed widgets immediately. `FavoritesWidgetRemoteViewsTest` checks
+  all three card drawables.
+- **Long labels stay whole at 200 % text.** The two About badges were measured
+  in a plain Row, so the channel badge was squeezed to 110 px and ellipsised;
+  a FlowRow now gives each badge the card width. Discover repository paths were
+  cut after two lines and now take the lines they need. `OverflowAuditTest`
+  mounts twelve screens in all three looks and fr/en/zh at 200 % text and fails
+  on ellipsis, height overflow or overlapping text.
+
+### Changed
+
+- Version `1.30.3`, version code 46, channel **Bêta**. The About page reads the
+  current version and still shows the beta channel.
+- `AboutInfoTest` checks the current `BuildConfig.VERSION_NAME` and
+  `VERSION_CODE` (1.30.3 / 46).
+
+### Verified
+
+- **480 JVM tests, 0 failures** (460 in 1.30.2, 20 added): `WatcherOriginalsTest`
+  (2), `WatcherPolicyTest` (5), `FavoritesWidgetRemoteViewsTest` (1) and
+  `OverflowAuditTest` (12).
+- Local unsigned release: **1,645,756 bytes**, **354,244 bytes under the
+  2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
+  reports 0 errors.
+
+### Not verified
+
+- No phone and no KVM: the real watcher with a revoked grant, a reboot or
+  force-stop, a real launcher widget, and real TalkBack at 200 % text still need
+  the test phone.
+
 ## [1.30.2] — 2026-12-15
 
-Beta follow-up on `main`: three runtime corrections found after 1.30.1. This
-is not a GitHub release yet.
+Published as `v1.30.2` on 2026-12-15: three runtime corrections found after
+1.30.1.
 
 ### Fixed
 
@@ -46,6 +96,14 @@ is not a GitHub release yet.
   2,000,000-byte gate**. `:app:verifyReleaseApkSize` passes and `lintDebug`
   reports 0 errors. The byte size is identical to 1.30.1 because the version
   strings keep the same length and the fixes add no resource or dependency.
+- **GitHub release `v1.30.2` published**, tag at `e7991e8`. The signed asset
+  `originos-toolkit-1.30.2-release.apk` is **1,653,948 bytes** (346,052 bytes
+  under the gate), SHA-256
+  `40285320051fea1cf0f5cdfa915b0a1bb28cdc3b4b7c5c27ac9a2171871d0154`,
+  versionCode **45**, versionName **1.30.2**. The downloaded asset passes
+  `apksigner verify --print-certs` with the same certificate as 1.22.0–1.30.1.
+  CI run `49668456087` passed 460 tests, lint, the signed build, the size gate,
+  the signature check, the version check and the release job.
 
 ### Not verified
 

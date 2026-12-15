@@ -29,22 +29,41 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.30.2 — beta on main, not released
+### 1.30.3 — local build for the next release
 
-Source: local unsigned build only. `versionName` **1.30.2**, `versionCode`
-**45**. This row will be replaced with the signed asset numbers after a
-release.
+Source: local unsigned build. `versionName` **1.30.3**, `versionCode` **46**.
+The signed numbers are added after the release job publishes the asset.
 
-| Metric | 1.30.1 signed | 1.30.2 local unsigned |
+| Metric | 1.30.2 signed | 1.30.3 local unsigned |
 | --- | ---: | ---: |
 | APK bytes | 1,653,948 | **1,645,756** |
 | APK MiB | 1.58 | **1.57** |
 | Headroom under 2,000,000 | 346,052 | **354,244** |
 
-The local unsigned 1.30.2 build has the same byte size as the 1.30.1 unsigned
-build (1,645,756 bytes): the version name and code use the same byte length,
-and the three fixes add no resource or dependency. `:app:verifyReleaseApkSize`
-passes and `lintDebug` reports 0 errors.
+The three fixes are pure code, tests and documentation; no dependency changed.
+`:app:verifyReleaseApkSize` passes and `lintDebug` reports 0 errors.
+
+### 1.30.2 — published release
+
+Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the
+local unsigned build; the signed numbers were measured on the downloaded
+GitHub release asset `originos-toolkit-1.30.2-release.apk` with `wc -c`,
+`sha256sum`, `apksigner verify --print-certs` and `aapt dump badging`.
+
+| Metric | 1.30.1 signed | 1.30.2 local unsigned | 1.30.2 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 1,653,948 | 1,645,756 | **1,653,948** |
+| APK MiB | 1.58 | 1.57 | **1.58** |
+| Headroom under 2,000,000 | 346,052 | 354,244 | **346,052** |
+| SHA-256 | `59fe6e4d…c699f61` | — | `40285320…1d0154` |
+
+The signed SHA-256 is
+`40285320051fea1cf0f5cdfa915b0a1bb28cdc3b4b7c5c27ac9a2171871d0154`.
+The signed file is 8,192 bytes larger than the local unsigned build (signature
+block and alignment). It reports versionCode **45**, versionName **1.30.2**, and
+the same certificate as 1.22.0–1.30.1
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+CI run `49668456087` built and published it.
 
 ### 1.30.1 — published release
 
