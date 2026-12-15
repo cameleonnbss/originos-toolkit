@@ -156,14 +156,14 @@ private fun EntryRow(entry: AwesomeEntry, onOpenUrl: (String) -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(6.dp))
-            // A repository path has no spaces: give it a second line so the
-            // tail is not cut off at 2x font. It still ellipsises after two.
+            // A repository path has no spaces and can be 67 characters long.
+            // Two lines were not enough at 200 % text: the tail was ellipsised
+            // on every long entry. Let the path take the lines it needs; the
+            // card grows instead of hiding where the link goes.
             Text(
                 entry.repo.ifBlank { entry.url.removePrefix("https://github.com/") },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
             )
         }
     }

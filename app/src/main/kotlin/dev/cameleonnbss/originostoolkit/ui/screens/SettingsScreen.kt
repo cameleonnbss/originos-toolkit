@@ -1486,6 +1486,7 @@ private fun MaintenancePane(
 // About
 // ---------------------------------------------------------------------------
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AboutPane(
     onOpenUrl: (String) -> Unit,
@@ -1497,9 +1498,14 @@ internal fun AboutPane(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             BrandLockup()
-            Row(
+            // Two badges in a plain Row were measured against the remaining
+            // width of the first one. At 200 % text the channel badge was
+            // squeezed to 110 px and ellipsised inside its own plate. A FlowRow
+            // gives each badge the full card width and wraps the second one
+            // below the first when the font is large.
+            FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Badge(
                     text = stringResource(R.string.about_version_badge, BuildConfig.VERSION_NAME),
