@@ -4,6 +4,8 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.test.core.app.ApplicationProvider
+import dev.cameleonnbss.originostoolkit.core.Prefs
+import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.widget.FavoriteWidgetAction
 import dev.cameleonnbss.originostoolkit.widget.FavoriteWidgetRow
 import dev.cameleonnbss.originostoolkit.widget.FavoritesWidgetModel
@@ -14,6 +16,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -70,6 +73,25 @@ class FavoritesWidgetRemoteViewsTest {
             ),
             view.findViewById<View>(R.id.widget_favorites_row_2).contentDescription,
         )
+    }
+
+    @Test
+    fun thePlateFollowsTheSavedLook() {
+        val prefs = Prefs(context)
+        val expected = mapOf(
+            ThemeStyle.ORIGIN to R.drawable.widget_card,
+            ThemeStyle.EXPRESSIVE to R.drawable.widget_card_expressive,
+            ThemeStyle.GLASS to R.drawable.widget_card_glass,
+        )
+        expected.forEach { (style, drawable) ->
+            prefs.themeStyle = style.id
+            val view = apply(250)
+            assertEquals(
+                "the favorites plate must use the ${style.id} card",
+                drawable,
+                shadowOf(view.background).createdFromResId,
+            )
+        }
     }
 
     @Test

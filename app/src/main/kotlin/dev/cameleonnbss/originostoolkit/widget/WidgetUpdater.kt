@@ -468,7 +468,7 @@ object WidgetUpdater {
      * tile whose fill changed but whose text did not is exactly the kind of
      * half-themed surface that ends up unreadable in one of the two modes.
      */
-    private fun lookCard(context: Context): Int = when (
+    internal fun lookCard(context: Context): Int = when (
         ThemeStyle.fromId(container(context)?.prefs?.themeStyle)
     ) {
         ThemeStyle.ORIGIN -> R.drawable.widget_card

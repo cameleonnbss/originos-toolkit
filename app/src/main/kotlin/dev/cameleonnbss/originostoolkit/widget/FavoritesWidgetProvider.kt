@@ -96,6 +96,14 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
         ): RemoteViews {
             val style = SizeStyle.from(minWidthDp)
             val views = RemoteViews(context.packageName, R.layout.widget_favorites)
+            // The other five home-screen components already read the saved
+            // look. This one kept the OriginOS plate in every theme, so a Glass
+            // or Expressive app still had one flat white widget on the launcher.
+            views.setInt(
+                R.id.widget_favorites_root,
+                "setBackgroundResource",
+                WidgetUpdater.lookCard(context),
+            )
             val padH = (style.horizontalPaddingDp * context.resources.displayMetrics.density).toInt()
             val padV = (style.verticalPaddingDp * context.resources.displayMetrics.density).toInt()
             views.setViewPadding(R.id.widget_favorites_root, padH, padV, padH, padV)

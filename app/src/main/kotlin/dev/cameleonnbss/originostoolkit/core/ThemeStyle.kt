@@ -2,6 +2,7 @@ package dev.cameleonnbss.originostoolkit.core
 
 import android.app.Activity
 import android.content.Context
+import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
 
 /**
  * The three looks the app can wear, chosen in Settings → Appearance.
@@ -57,6 +58,10 @@ object AppTheme {
     ) {
         style?.let { prefs.themeStyle = it.id }
         mode?.let { prefs.themeMode = it.id }
+        // Home-screen components are drawn by the launcher, not by the activity
+        // that is about to be recreated. Redraw them now so a placed widget
+        // does not keep the previous look until the next unrelated update.
+        if (style != null) runCatching { WidgetUpdater.refreshAll(context) }
         (context as? Activity)?.recreate()
     }
 }
