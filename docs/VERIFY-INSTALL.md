@@ -48,6 +48,59 @@ $ ./scripts/verify-install.sh \
 The baseline line then shows `34 / 1.21.0`. The expected new values stay
 `48 / 1.30.5`.
 
+## Vérifier la migration 1.30.4 → 1.30.5 (les données restent)
+
+`verify-install.sh` vérifie seulement les versions. La commande suivante
+vérifie que les **données** écrites par 1.30.4 sont toujours là après
+l'installation de 1.30.5 : réglages, fréquences par appli, favoris, journal,
+instantanés, historique des modifications et échecs.
+
+```console
+$ ./scripts/verify-migration.sh
+```
+
+Ce que fait la commande :
+
+1. elle construit un APK **debug** depuis les tags `v1.30.4` et `v1.30.5`
+   (ou utilise `--old-apk` / `--new-apk`). Le stockage est le même que dans
+   les APK release ; le drapeau debug permet seulement à `adb run-as` de lire
+   les `SharedPreferences` sans root ;
+2. elle installe 1.30.4, efface ses données, puis écrit les fichiers réels de
+   `app/src/test/resources/migration/v1304/shared_prefs/` (les mêmes que
+   ceux du test JVM `Migration1305Test`) ;
+3. elle lance 1.30.4 sur ces données et vérifie qu'il démarre sans crash ;
+4. elle installe 1.30.5 par-dessus avec `adb install -r` (sans désinstaller ni
+   effacer) ;
+5. elle relance l'appli, relit les fichiers avec `adb run-as`, compare chaque
+   valeur avant/après, puis ouvre l'écran **Journal** et vérifie que la ligne
+   migrée « Afficher les appuis tactiles » s'affiche (sautée avec `--skip-ui`
+   si le téléphone bloque `uiautomator`).
+
+Sortie attendue :
+
+```text
+Data kept: 28 settings, 2 journal rows, 1 snapshot, 2 history rows, 1 failure row
+History screen shows the migrated row.
+
+PASS
+  baseline: 47 / 1.30.4, seeded with the real 1.30.4 data formats
+  after:    48 / 1.30.5, installed with `adb install -r` (data kept)
+  checked:  settings, journal, snapshots, modification history, failures
+```
+
+Options utiles : `--serial SERIAL`, `--old-ref` / `--new-ref` pour un autre
+couple de tags, `--expect-code` / `--expect-name` pour vérifier 1.30.6
+(`--new-ref v1.30.6 --expect-code 49 --expect-name 1.30.6`), `--skip-ui`. Il
+faut un téléphone de test : la commande efface les données de ce paquet et
+remplace l'appli installée. Si une version release signée est déjà installée,
+désinstallez-la une fois (la clé de signature diffère de la clé debug). Si
+les tags manquent : `git fetch --tags origin`. Le test JVM équivalent tourne
+sans téléphone :
+
+```console
+$ ./gradlew :app:testDebugUnitTest --tests "dev.cameleonnbss.originostoolkit.Migration1305Test"
+```
+
 ## Reprise après redémarrage, force-stop ou révocation
 
 Cette procédure se fait sur un téléphone réel, avec `adb` et l'APK release

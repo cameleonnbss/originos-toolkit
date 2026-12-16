@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="payload">{"snapshots":[{"id":"11111111-1111-4111-8111-111111111111","at":"2026-12-15T18:42:00","label":"Avant Show touches","entries":[{"tweakId":"clock-24-hour","name":"Horloge sur 24 heures"}]}]}</string>
+</map>

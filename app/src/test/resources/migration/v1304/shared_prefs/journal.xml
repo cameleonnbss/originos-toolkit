@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="payload">{"journalVersion":1,"entries":[{"tweakId":"show-touches","name":"Afficher les appuis tactiles","appliedAt":"2026-12-15T18:42:10","note":"essai","inverse":[{"op":"settings_put","ns":"system","key":"show_touches","value":"0"}]},{"tweakId":"clock-24-hour","name":"Horloge sur 24 heures","appliedAt":"2026-12-15T18:45:03","note":"","inverse":[{"op":"settings_put","ns":"system","key":"time_12_24","value":"12"}]}]}</string>
+</map>

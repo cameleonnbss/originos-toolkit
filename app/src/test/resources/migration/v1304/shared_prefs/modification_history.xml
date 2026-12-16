@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="payload">{"historyVersion":1,"entries":[{"id":"22222222-2222-4222-8222-222222222222","tweakId":"show-touches","tweakName":"Afficher les appuis tactiles","kind":"apply","at":"2026-12-15T18:42:10","oldValue":"0","newValue":"1","undo":[{"op":"settings_put","ns":"system","key":"show_touches","value":"0"}],"redo":[{"op":"settings_put","ns":"system","key":"show_touches","value":"1"}]},{"id":"33333333-3333-4333-8333-333333333333","tweakId":"show-touches","tweakName":"Afficher les appuis tactiles","kind":"undo","at":"2026-12-15T18:50:00","oldValue":"1","newValue":"0","undo":[],"redo":[]}]}</string>
+</map>

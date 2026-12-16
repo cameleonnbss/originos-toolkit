@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <boolean name="experimental_enabled" value="true" />
+    <boolean name="verified_only" value="true" />
+    <boolean name="advanced_mode" value="true" />
+    <boolean name="overlay_enabled" value="true" />
+    <boolean name="first_steps_shown" value="true" />
+    <boolean name="first_steps_completed" value="true" />
+    <boolean name="refresh_watcher_enabled" value="true" />
+    <int name="default_refresh_rate" value="144" />
+    <int name="last_refresh_target_hz" value="120" />
+    <string name="per_app_rates">{"com.example.game":144,"com.android.settings":60}</string>
+    <string name="watcher_original_peak">120.0</string>
+    <string name="watcher_original_min">60.0</string>
+    <string name="interface_language">fr</string>
+    <string name="console_history">[{"command":"dumpsys SurfaceFlinger --latency","stdout":"ok","stderr":"","exitCode":0,"durationMs":42,"atMillis":1765870000000}]</string>
+    <string name="theme_style">expressive</string>
+    <string name="theme_mode">dark</string>
+    <boolean name="dark_schedule_enabled" value="true" />
+    <int name="dark_schedule_start" value="1320" />
+    <int name="dark_schedule_end" value="420" />
+    <string name="launcher_icon">glass</string>
+    <int name="frame_rate_lock" value="60" />
+    <boolean name="island_recast_enabled" value="true" />
+    <string name="island_apps">["com.tencent.mm","com.android.settings"]</string>
+    <string name="island_app_templates">{"com.tencent.mm":2,"com.android.settings":1}</string>
+    <string name="recent_searches">["appuis","frequence"]</string>
+    <string name="legacy_unknown_key">keep-me</string>
+    <set name="dismissed_suggestions">
+        <string>pin-refresh-120</string>
+    </set>
+    <set name="favorite_tweaks">
+        <string>show-touches</string>
+        <string>clock-24-hour</string>
+    </set>
+</map>
