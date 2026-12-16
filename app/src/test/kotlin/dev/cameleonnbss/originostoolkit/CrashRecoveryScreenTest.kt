@@ -3,11 +3,11 @@ package dev.cameleonnbss.originostoolkit
 import android.app.AlertDialog
 import android.content.DialogInterface
 import android.content.Intent
+import android.net.Uri
 import android.os.Looper
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
-import androidx.core.content.FileProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import dev.cameleonnbss.originostoolkit.core.CrashLog
@@ -163,18 +163,17 @@ class CrashRecoveryScreenTest {
                 assertTrue(title.startsWith("originos-journal-"))
                 assertTrue(title.endsWith(".txt"))
 
+                // A plain file URI keeps this test independent of FileProvider's
+                // static path cache, which is keyed by authority and would point
+                // at an earlier Robolectric cache directory for later test classes.
+                // The real content:// path of the system picker is covered by
+                // JournalExportSafTest.
                 val directory = File(activity.cacheDir, "shared").apply { mkdirs() }
                 val file = File(directory, "originos-journal-crash-test.txt")
-                val uri = FileProvider.getUriForFile(
-                    activity,
-                    "${BuildConfig.APPLICATION_ID}.files",
-                    file,
-                )
+                val uri = Uri.fromFile(file)
                 activity.exportTo(uri)
 
-                val exported = activity.contentResolver.openInputStream(uri)!!.use { input ->
-                    input.readBytes().toString(Charsets.UTF_8)
-                }
+                val exported = file.readText(Charsets.UTF_8)
                 assertTrue(exported.contains(activity.getString(R.string.journal_export_header)))
                 assertTrue(exported.contains("Show taps"))
                 assertTrue(exported.contains("Ancien tweak"))
