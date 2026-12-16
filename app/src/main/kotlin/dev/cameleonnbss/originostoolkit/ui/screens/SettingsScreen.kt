@@ -151,6 +151,7 @@ fun SettingsScreen(
     onRequestUsageAccess: () -> Unit,
     permissions: PermissionsState,
     initialPane: String? = null,
+    onOpenFirstSteps: () -> Unit = {},
 ) {
     // Saved across the activity recreation that a look change performs. Without
     // this, choosing a look from Appearance landed the user back on the Settings
@@ -191,6 +192,7 @@ fun SettingsScreen(
                 onOpen = { pane = it },
                 onNavigate = onNavigate,
                 onRetryShizuku = { viewModel.retryShizuku() },
+                onOpenFirstSteps = onOpenFirstSteps,
             )
 
             Pane.APPEARANCE -> AppearancePane(
@@ -328,6 +330,7 @@ private fun SettingsIndex(
     onOpen: (Pane) -> Unit,
     onNavigate: (String) -> Unit,
     onRetryShizuku: () -> Unit,
+    onOpenFirstSteps: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val currentStyle = ThemeStyle.fromId(prefs.themeStyle)
@@ -430,6 +433,13 @@ private fun SettingsIndex(
         title = stringResource(R.string.prefs_group_shortcuts),
         caption = stringResource(R.string.prefs_group_shortcuts_caption),
     ) {
+        GroupRow(
+            title = stringResource(R.string.firststeps_review_title),
+            description = stringResource(R.string.firststeps_review_desc),
+            leading = { RowIcon(Icons.Filled.Check) },
+            trailing = { Chevron() },
+            onClick = onOpenFirstSteps,
+        )
         GroupRow(
             title = stringResource(R.string.prefs_shortcut_refresh),
             description = stringResource(R.string.prefs_shortcut_refresh_desc),

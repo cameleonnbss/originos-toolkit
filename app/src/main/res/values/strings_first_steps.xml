@@ -4,11 +4,11 @@
     <string name="firststeps_intro">Three concrete steps. Each one shows the real state of this phone.</string>
     <string name="firststeps_progress">%1$d of 3 done</string>
     <string name="firststeps_helper_title">Install or connect the helper</string>
-    <string name="firststeps_helper_body">Shizuku gives the app the shell user for the tweaks that need it. Start it over wireless debugging, then connect it here.</string>
+    <string name="firststeps_helper_body">Shizuku gives the app the shell user for the tweaks that need it. Install it, start it over wireless debugging, then connect it here with the button below.</string>
     <string name="firststeps_helper_action">Open the Shizuku guide</string>
     <string name="firststeps_helper_retry">Retry connection</string>
     <string name="firststeps_permission_title">Grant modify system settings</string>
-    <string name="firststeps_permission_body">This one permission lets the app write the system settings without Shizuku. Shizuku also covers it.</string>
+    <string name="firststeps_permission_body">Tap the button below, turn on “Allow modifying system settings”, then come back here: the state updates by itself. Shizuku also covers this step.</string>
     <string name="firststeps_permission_action">Open the permission</string>
     <string name="firststeps_tweak_title">Try a first tweak</string>
     <string name="firststeps_tweak_body">Open the tweak list, choose a low-risk setting, read the compatibility line, then apply it. The journal keeps the way back.</string>
@@ -19,4 +19,9 @@
     <string name="firststeps_finish">Finish</string>
     <string name="firststeps_about_title">First steps</string>
     <string name="firststeps_about_desc">The helper, the permission and a first tweak, with their real state.</string>
+    <string name="firststeps_what_title">What the app does</string>
+    <string name="firststeps_what_body">It changes system settings on this phone: screen refresh rate, comfort and system apps. Every change goes into the journal and can be undone. Nothing starts by itself after a reboot; the app resumes your choices when you open it.</string>
+    <string name="firststeps_order">Follow the steps from the top. Each one ticks itself as soon as the phone is ready.</string>
+    <string name="firststeps_review_title">Review first steps</string>
+    <string name="firststeps_review_desc">What the app does, what to do first and how to grant each right.</string>
 </resources>

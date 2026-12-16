@@ -4,11 +4,11 @@
     <string name="firststeps_intro">Trois étapes concrètes. Chacune montre l’état réel de ce téléphone.</string>
     <string name="firststeps_progress">%1$d sur 3 fait</string>
     <string name="firststeps_helper_title">Installer ou connecter le helper</string>
-    <string name="firststeps_helper_body">Shizuku donne à l’appli le compte shell pour les tweaks qui en ont besoin. Démarrez-le par le débogage sans fil, puis connectez-le ici.</string>
+    <string name="firststeps_helper_body">Shizuku donne à l’appli le compte shell pour les tweaks qui en ont besoin. Installez-le, démarrez-le par le débogage sans fil, puis connectez-le ici avec le bouton ci-dessous.</string>
     <string name="firststeps_helper_action">Ouvrir le guide Shizuku</string>
     <string name="firststeps_helper_retry">Réessayer</string>
     <string name="firststeps_permission_title">Accorder les réglages système</string>
-    <string name="firststeps_permission_body">Cette permission suffit pour écrire les réglages système sans Shizuku. Shizuku peut aussi la remplacer.</string>
+    <string name="firststeps_permission_body">Appuyez sur le bouton ci-dessous, activez « Autoriser la modification des réglages système », puis revenez ici : l’état se met à jour tout seul. Shizuku couvre aussi cette étape.</string>
     <string name="firststeps_permission_action">Ouvrir la permission</string>
     <string name="firststeps_tweak_title">Essayer un premier tweak</string>
     <string name="firststeps_tweak_body">Ouvrez la liste des tweaks, choisissez un réglage à faible risque, lisez la ligne de compatibilité, puis appliquez-le. Le journal garde le retour arrière.</string>
@@ -19,4 +19,9 @@
     <string name="firststeps_finish">Terminer</string>
     <string name="firststeps_about_title">Premiers pas</string>
     <string name="firststeps_about_desc">Le helper, la permission et un premier tweak, avec leur état réel.</string>
+    <string name="firststeps_what_title">Ce que fait l’appli</string>
+    <string name="firststeps_what_body">Elle modifie des réglages système de ce téléphone : fréquence d’écran, confort et applis système. Chaque changement est inscrit dans le journal et peut être annulé. Rien ne démarre tout seul au redémarrage ; l’appli reprend vos choix à son ouverture.</string>
+    <string name="firststeps_order">Suivez les étapes depuis le haut. Chacune se coche dès que le téléphone est prêt.</string>
+    <string name="firststeps_review_title">Revoir les premiers pas</string>
+    <string name="firststeps_review_desc">Ce que fait l’appli, quoi faire en premier et comment donner chaque droit.</string>
 </resources>

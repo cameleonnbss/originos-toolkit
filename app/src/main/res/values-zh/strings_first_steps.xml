@@ -4,11 +4,11 @@
     <string name="firststeps_intro">三个具体步骤，每一步都显示这台手机的真实状态。</string>
     <string name="firststeps_progress">已完成 %1$d / 3</string>
     <string name="firststeps_helper_title">安装或连接 helper</string>
-    <string name="firststeps_helper_body">Shizuku 为需要 shell 权限的调校项提供 shell 用户。请通过无线调试启动它，然后在此连接。</string>
+    <string name="firststeps_helper_body">Shizuku 为需要 shell 权限的调校项提供 shell 用户。安装它，通过无线调试启动，然后用下面的按钮在此连接。</string>
     <string name="firststeps_helper_action">打开 Shizuku 指南</string>
     <string name="firststeps_helper_retry">重新连接</string>
     <string name="firststeps_permission_title">授予修改系统设置权限</string>
-    <string name="firststeps_permission_body">这个权限让应用无需 Shizuku 即可写入系统设置。Shizuku 也可以代替它。</string>
+    <string name="firststeps_permission_body">点按下面的按钮，打开“允许修改系统设置”，然后回到这里：状态会自动更新。Shizuku 也可以完成这一步。</string>
     <string name="firststeps_permission_action">打开权限设置</string>
     <string name="firststeps_tweak_title">试用第一个调校项</string>
     <string name="firststeps_tweak_body">打开调校列表，选择一个低风险设置，查看兼容性说明，然后应用。日志会保留还原方法。</string>
@@ -19,4 +19,9 @@
     <string name="firststeps_finish">完成</string>
     <string name="firststeps_about_title">快速开始</string>
     <string name="firststeps_about_desc">helper、权限和第一个调校项的真实状态。</string>
+    <string name="firststeps_what_title">这个应用做什么</string>
+    <string name="firststeps_what_body">它会修改这台手机的系统设置：屏幕刷新率、舒适功能和系统应用。每次更改都会记入日志并可撤销。重启后不会自行启动；打开应用时会恢复你的选择。</string>
+    <string name="firststeps_order">请从上到下依次完成，手机准备好后每一步会自动打勾。</string>
+    <string name="firststeps_review_title">重新查看快速开始</string>
+    <string name="firststeps_review_desc">应用做什么、先做什么以及如何授予各项权限。</string>
 </resources>

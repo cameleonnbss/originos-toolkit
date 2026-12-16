@@ -698,6 +698,9 @@ fun AppNav(
                     onRequestOverlayAccess = overlayAccess,
                     onRequestUsageAccess = usageAccess,
                     permissions = permissions,
+                    onOpenFirstSteps = {
+                        navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+                    },
                 )
             }
         }
