@@ -15,7 +15,6 @@
     <string name="comp_search_short">搜索</string>
     <string name="comp_filter_all">全部</string>
     <string name="comp_preview_title">%1$s 的命令</string>
-    <string name="comp_ok">确定</string>
     <string name="comp_cancel">取消</string>
     <string name="comp_raw_output">原始输出</string>
     <string name="comp_reverted_title">已撤销：%1$s</string>

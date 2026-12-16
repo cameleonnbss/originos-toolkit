@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.ui.screens
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -30,6 +31,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -244,6 +249,7 @@ fun RefreshScreen(
                     else -> stringResource(R.string.refresh_watcher_off)
                 },
                 trailing = {
+                    val watcherLabel = stringResource(R.string.refresh_watcher_row)
                     Switch(
                         checked = state.watcherEnabled,
                         enabled = state.canWrite,
@@ -252,6 +258,7 @@ fun RefreshScreen(
                         } else {
                             null
                         },
+                        modifier = Modifier.semantics { contentDescription = watcherLabel },
                     )
                 },
             )
@@ -316,6 +323,7 @@ fun RefreshScreen(
                     GroupRow(
                         title = app.displayLabel(),
                         description = app.packageName,
+                        modifier = Modifier.testTag("refresh.app.${app.packageName}"),
                         divider = index != ordered.take(120).lastIndex,
                         onClick = if (state.canWrite) {
                             { editing = app }
@@ -370,13 +378,22 @@ private fun RatePickerDialog(
                 listOf(null to systemDefault) + rates.distinct().sorted().map { it to "$it Hz" }
             // Scrolls inside the dialog. At 2x font the list is taller than the
             // dialog and used to push the cancel button off the bottom.
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(
+                Modifier
+                    .selectableGroup()
+                    .verticalScroll(rememberScrollState()),
+            ) {
                 options.forEach { option ->
                     val selected = option.first == current
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clickable { onPick(option.first) }
+                            .selectable(
+                                selected = selected,
+                                role = Role.RadioButton,
+                                onClick = { onPick(option.first) },
+                            )
+                            .testTag("rate.option.${option.first ?: "system"}")
                             .padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {

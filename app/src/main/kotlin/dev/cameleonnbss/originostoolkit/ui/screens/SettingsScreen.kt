@@ -11,7 +11,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -564,6 +563,7 @@ private fun AppearancePane(
             ),
             leading = { RowIcon(Icons.Filled.DarkMode) },
             trailing = {
+                val scheduleLabel = stringResource(R.string.prefs_dark_schedule)
                 Switch(
                     checked = darkAuto,
                     onCheckedChange = { checked ->
@@ -571,6 +571,7 @@ private fun AppearancePane(
                         prefs.darkScheduleEnabled = checked
                         AppTheme.apply(context, prefs)
                     },
+                    modifier = Modifier.semantics { contentDescription = scheduleLabel },
                 )
             },
             content = {
@@ -647,11 +648,26 @@ private fun AppearancePane(
         Column(Modifier.padding(16.dp)) {
             // The real icons, not three words. A launcher icon is a picture; a
             // picker that only names it is asking the user to imagine the result.
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                Modifier.selectableGroup(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 LauncherIcon.values().forEach { option ->
                     val chosen = option == icon
+                    val optionLabel = iconLabel(option)
+                    val optionBlurb = iconBlurb(option)
                     Column(
-                        Modifier.weight(1f).clickable { onIconPicked(option) },
+                        Modifier
+                            .weight(1f)
+                            .selectable(
+                                selected = chosen,
+                                role = Role.RadioButton,
+                                onClick = { onIconPicked(option) },
+                            )
+                            .testTag("prefs.icon.${option.id}")
+                            .semantics {
+                                contentDescription = "$optionLabel. $optionBlurb"
+                            },
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Box(
@@ -1106,9 +1122,11 @@ private fun BehaviourPane(
             description = stringResource(R.string.prefs_row_experimental_desc),
             leading = { RowIcon(Icons.Filled.Tune) },
             trailing = {
+                val label = stringResource(R.string.prefs_row_experimental)
                 Switch(
                     checked = state.experimentalEnabled,
                     onCheckedChange = { viewModel.setExperimental(it) },
+                    modifier = Modifier.semantics { contentDescription = label },
                 )
             },
         )
@@ -1117,9 +1135,11 @@ private fun BehaviourPane(
             description = stringResource(R.string.prefs_row_verified_desc),
             leading = { RowIcon(Icons.Filled.Check) },
             trailing = {
+                val label = stringResource(R.string.prefs_row_verified)
                 Switch(
                     checked = state.verifiedOnly,
                     onCheckedChange = { viewModel.setVerifiedOnly(it) },
+                    modifier = Modifier.semantics { contentDescription = label },
                 )
             },
         )
@@ -1128,9 +1148,11 @@ private fun BehaviourPane(
             description = stringResource(R.string.prefs_row_advanced_desc),
             leading = { RowIcon(Icons.Filled.Terminal) },
             trailing = {
+                val label = stringResource(R.string.prefs_row_advanced)
                 Switch(
                     checked = state.advancedMode,
                     onCheckedChange = { viewModel.setAdvancedMode(it) },
+                    modifier = Modifier.semantics { contentDescription = label },
                 )
             },
         )

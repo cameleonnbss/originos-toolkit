@@ -15,7 +15,6 @@
     <string name="comp_search_short">Search</string>
     <string name="comp_filter_all">All</string>
     <string name="comp_preview_title">Commands for %1$s</string>
-    <string name="comp_ok">OK</string>
     <string name="comp_cancel">Cancel</string>
     <string name="comp_raw_output">Raw output</string>
     <string name="comp_reverted_title">Reverted: %1$s</string>

@@ -24,7 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.text.TextLayoutResult
@@ -90,6 +94,9 @@ class OverflowAuditTest {
         listOf("fr", "en", "zh").map { Case(style, it) }
     }
 
+    private fun <T> SemanticsNode.optional(key: SemanticsPropertyKey<T>): T? =
+        if (config.contains(key)) config[key] else null
+
     private fun localized(context: Context, tag: String): Context {
         val config = Configuration(context.resources.configuration)
         config.setLocale(Locale.forLanguageTag(tag))
@@ -140,6 +147,39 @@ class OverflowAuditTest {
                     if (bounds.width > 0f && bounds.height > 0f) {
                         laidOut += layout.layoutInput.text.toString() to bounds
                     }
+                }
+            }
+            val genericShortLabels = setOf("ok", "okay", "x", "✓", "—", "-", "...")
+            val interactive = compose.onAllNodes(
+                SemanticsMatcher.keyIsDefined(SemanticsActions.OnClick),
+                useUnmergedTree = false,
+            ).fetchSemanticsNodes()
+            interactive.forEach { node ->
+                val bounds = node.boundsInRoot
+                if (bounds.width <= 0f || bounds.height <= 0f) return@forEach
+                val text = node.optional(SemanticsProperties.Text)
+                    ?.joinToString(" ") { it.text }.orEmpty()
+                val description = node.optional(SemanticsProperties.ContentDescription)
+                    ?.joinToString(" ").orEmpty()
+                val editable = node.optional(SemanticsProperties.EditableText)?.text.orEmpty()
+                val state = node.optional(SemanticsProperties.StateDescription).orEmpty()
+                val label = listOf(text, description, editable, state)
+                    .map { it.trim() }
+                    .filter { it.isNotEmpty() }
+                    .distinct()
+                    .joinToString(" · ")
+                val cleaned = label.replace(Regex("[\\s·.,:;!?()\\[\\]]"), "")
+                if (cleaned.isEmpty()) {
+                    failures += "${next.style.id}/${next.locale}: clickable without label " +
+                        "role=${node.optional(SemanticsProperties.Role)} bounds=$bounds"
+                } else if (cleaned.length < 2 || cleaned.lowercase() in genericShortLabels) {
+                    failures += "${next.style.id}/${next.locale}: clickable label too short: “$label” bounds=$bounds"
+                }
+                val role = node.optional(SemanticsProperties.Role)
+                val stateful = node.optional(SemanticsProperties.Selected) != null ||
+                    node.optional(SemanticsProperties.ToggleableState) != null
+                if ((role == Role.Switch || role == Role.Checkbox || role == Role.RadioButton) && !stateful) {
+                    failures += "${next.style.id}/${next.locale}: $role without selected/toggle state: “$label”"
                 }
             }
             for (i in laidOut.indices) {

@@ -4,7 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,8 +42,12 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
@@ -227,7 +231,12 @@ private fun RecastCard(
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = recastOn, onCheckedChange = onToggle)
+            val recastLabel = stringResource(R.string.island_recast_switch)
+            Switch(
+                checked = recastOn,
+                onCheckedChange = onToggle,
+                modifier = Modifier.semantics { contentDescription = recastLabel },
+            )
         }
         if (recastOn && !listenerGranted) {
             TextButton(onClick = onGrantListener) {
@@ -267,7 +276,7 @@ private fun RecastCard(
 }
 
 @Composable
-private fun AppPickerChips(
+internal fun AppPickerChips(
     picked: List<String>,
     onPick: (String) -> Unit,
     onTemplateRequest: (String) -> Unit,
@@ -299,7 +308,13 @@ private fun AppPickerChips(
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
-                    .clickable { onPick(app.pkg) }
+                    .selectable(
+                        selected = isPicked,
+                        role = Role.Checkbox,
+                        onClick = { onPick(app.pkg) },
+                    )
+                    .testTag("island.app.${app.pkg}")
+                    .semantics { contentDescription = app.label }
                     .background(
                         MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = if (isPicked) 0.9f else 0.45f),
                         RoundedCornerShape(16.dp),
@@ -460,7 +475,7 @@ private fun templateLabel(template: OriginIsland.OriginIslandTemplate): String =
 }
 
 /** One app in the picker: package plus the label the chip shows. */
-private data class AppRow(val pkg: String, val label: String)
+internal data class AppRow(val pkg: String, val label: String)
 
 private fun loadApps(context: android.content.Context): List<AppRow> {
     val manager = context.packageManager

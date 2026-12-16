@@ -51,6 +51,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -284,9 +286,11 @@ fun DashboardScreen(
                 description = stringResource(R.string.dash_overlay_desc),
                 leading = { RowIcon(Icons.Filled.Speed) },
                 trailing = {
+                    val overlayLabel = stringResource(R.string.dash_overlay_title)
                     Switch(
                         checked = state.overlayEnabled,
                         onCheckedChange = { if (!viewModel.toggleOverlay()) onRequestOverlayAccess() },
+                        modifier = Modifier.semantics { contentDescription = overlayLabel },
                     )
                 },
             )
@@ -299,6 +303,7 @@ fun DashboardScreen(
                 },
                 leading = { RowIcon(Icons.Filled.Settings) },
                 trailing = {
+                    val watcherLabel = stringResource(R.string.dash_watcher_title)
                     Switch(
                         checked = state.watcherEnabled,
                         enabled = state.canWrite,
@@ -307,6 +312,7 @@ fun DashboardScreen(
                         } else {
                             null
                         },
+                        modifier = Modifier.semantics { contentDescription = watcherLabel },
                     )
                 },
                 content = if (state.canWrite) {
