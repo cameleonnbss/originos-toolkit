@@ -27,11 +27,16 @@ object StartupRecovery {
         canDrawOverlays: Boolean,
         startWatcher: () -> Unit,
         startOverlay: () -> Unit,
+        refreshWidgets: () -> Unit = {},
     ): StartupOutcome {
         val watcherStarted = StartupPolicy.watcher(prefs.refreshWatcherEnabled, hasUsageAccess) ==
             StartupRestore.START && runCatching(startWatcher).isSuccess
         val overlayStarted = StartupPolicy.overlay(prefs.overlayEnabled, canDrawOverlays) ==
             StartupRestore.START && runCatching(startOverlay).isSuccess
+        // Widgets read the same persisted choices. Redrawing them here means a
+        // reboot or a force-stop cannot leave the launcher on an old snapshot,
+        // even when a grant is missing and the services wait.
+        runCatching(refreshWidgets)
         return StartupOutcome(watcherStarted = watcherStarted, overlayStarted = overlayStarted)
     }
 }

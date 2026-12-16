@@ -34,6 +34,7 @@ import dev.cameleonnbss.originostoolkit.ui.AppNav
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.theme.AuraBackground
 import dev.cameleonnbss.originostoolkit.ui.theme.ToolkitTheme
+import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -176,6 +177,7 @@ class MainActivity : ComponentActivity() {
             canDrawOverlays = SpecialAccess.canDrawOverlays(this),
             startWatcher = { PerAppRefreshService.start(this) },
             startOverlay = { FpsOverlayService.start(this) },
+            refreshWidgets = { WidgetUpdater.refreshAll(this) },
         )
     }
 

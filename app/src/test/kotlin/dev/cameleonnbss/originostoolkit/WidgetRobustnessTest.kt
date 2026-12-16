@@ -7,6 +7,7 @@ import android.content.res.Configuration
 import android.os.Bundle
 import android.os.Process
 import android.view.View
+import android.view.View.MeasureSpec
 import android.widget.FrameLayout
 import android.widget.RemoteViews
 import android.widget.TextView
@@ -14,6 +15,7 @@ import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.FavoriteTileCopy
 import dev.cameleonnbss.originostoolkit.core.FavoriteTileModel
 import dev.cameleonnbss.originostoolkit.core.Prefs
+import dev.cameleonnbss.originostoolkit.core.StartupRecovery
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.widget.FavoriteWidgetAction
 import dev.cameleonnbss.originostoolkit.widget.FavoriteWidgetRow
@@ -35,6 +37,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.xmlpull.v1.XmlPullParser
 
 /**
  * Widgets and the quick-settings tile in the configurations a real launcher
@@ -297,6 +300,12 @@ class WidgetRobustnessTest {
                 putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, -1)
             }, 250, 120).let { it.widthDp != 250 || it.heightDp != 120 },
         )
+        val maxOnly = Bundle().apply {
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 300)
+            putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 150)
+        }
+        assertEquals(300, WidgetUpdater.sizeOf(maxOnly, 250, 120).widthDp)
+        assertEquals(150, WidgetUpdater.sizeOf(maxOnly, 250, 120).heightDp)
     }
 
     @Test
@@ -359,6 +368,165 @@ class WidgetRobustnessTest {
         }
         val notif = views(WidgetUpdater.notifViews(context, 180, 110))
         assertTrue(notif.findViewById<TextView>(R.id.widget_notif_headline).text.isNotBlank())
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun providersWriteTheDarkPaletteIntoTheLauncherTree() {
+        val prefs = Prefs(context)
+        prefs.favoriteTweaks = setOf("show-touches")
+        val manager = AppWidgetManager.getInstance(context)
+        val shadow = shadowOf(manager)
+
+        val refreshId = shadow.createWidget(RefreshWidgetProvider::class.java, R.layout.widget_refresh)
+        RefreshWidgetProvider().onUpdate(context, manager, intArrayOf(refreshId))
+        val refresh = shadow.getViewFor(refreshId)
+        assertEquals(
+            R.drawable.widget_card_dark,
+            background(refresh.findViewById(R.id.widget_refresh_root)),
+        )
+        assertEquals(
+            context.getColor(R.color.widget_text_dark),
+            refresh.findViewById<TextView>(R.id.widget_refresh_value).currentTextColor,
+        )
+
+        val favId = shadow.createWidget(FavoritesWidgetProvider::class.java, R.layout.widget_favorites)
+        FavoritesWidgetProvider().onUpdate(context, manager, intArrayOf(favId))
+        val fav = shadow.getViewFor(favId)
+        assertEquals(
+            R.drawable.widget_card_dark,
+            background(fav.findViewById(R.id.widget_favorites_root)),
+        )
+        assertEquals(
+            context.getColor(R.color.widget_text_dark),
+            fav.findViewById<TextView>(R.id.widget_favorites_title_0).currentTextColor,
+        )
+    }
+
+    @Test
+    fun openingTheAppAfterARebootRefreshesPlacedWidgetsFromSavedChoices() {
+        val prefs = Prefs(context)
+        prefs.themeStyle = ThemeStyle.ORIGIN.id
+        val manager = AppWidgetManager.getInstance(context)
+        val shadow = shadowOf(manager)
+        val id = shadow.createWidget(ToolkitWidgetProvider::class.java, R.layout.widget_toolkit)
+        ToolkitWidgetProvider().onUpdate(context, manager, intArrayOf(id))
+        assertEquals(
+            R.drawable.widget_card_light,
+            background(shadow.getViewFor(id).findViewById(R.id.widget_toolkit_root)),
+        )
+
+        // The choice was saved before the reboot, then a fresh Prefs reads it.
+        Prefs(context).themeStyle = ThemeStyle.GLASS.id
+        var refreshes = 0
+        StartupRecovery.resume(
+            prefs = Prefs(context),
+            hasUsageAccess = true,
+            canDrawOverlays = true,
+            startWatcher = {},
+            startOverlay = {},
+            refreshWidgets = {
+                refreshes++
+                WidgetUpdater.refreshAll(context)
+            },
+        )
+        assertEquals("the startup path asks for a widget refresh", 1, refreshes)
+        assertEquals(
+            R.drawable.widget_card_glass_light,
+            background(shadow.getViewFor(id).findViewById(R.id.widget_toolkit_root)),
+        )
+    }
+
+    @Test
+    fun everyProviderIsReadableAtItsDeclaredMinimumResizeSize() {
+        data class MinCase(
+            val xml: Int,
+            val name: String,
+            val default: RemoteViews,
+            val textId: Int,
+            val at: (Int, Int) -> RemoteViews,
+        )
+        val cases = listOf(
+            MinCase(
+                R.xml.widget_refresh_info,
+                "refresh",
+                WidgetUpdater.refreshViews(context),
+                R.id.widget_refresh_value,
+            ) { w, h -> WidgetUpdater.refreshViews(context, w, h) },
+            MinCase(
+                R.xml.widget_quick_info,
+                "quick",
+                WidgetUpdater.quickViews(context),
+                R.id.widget_quick_cap,
+            ) { w, h -> WidgetUpdater.quickViews(context, w, h) },
+            MinCase(
+                R.xml.widget_shortcuts_info,
+                "shortcuts",
+                WidgetUpdater.shortcutsViews(context),
+                R.id.widget_shortcuts_label_tweaks,
+            ) { w, h -> WidgetUpdater.shortcutsViews(context, w, h) },
+            MinCase(
+                R.xml.widget_toolkit_info,
+                "toolkit",
+                WidgetUpdater.toolkitViews(context),
+                R.id.widget_toolkit_title,
+            ) { w, h -> WidgetUpdater.toolkitViews(context, w, h) },
+            MinCase(
+                R.xml.widget_notif_info,
+                "notif",
+                WidgetUpdater.notifViews(context),
+                R.id.widget_notif_headline,
+            ) { w, h -> WidgetUpdater.notifViews(context, w, h) },
+            MinCase(
+                R.xml.widget_favorites_info,
+                "favorites",
+                favorites(),
+                R.id.widget_favorites_on_0,
+            ) { w, h -> favorites(w, h) },
+        )
+        val density = context.resources.displayMetrics.density
+        cases.forEach { case ->
+            val (minW, minH) = declaredMinSize(case.xml)
+            assertTrue("${case.name} declares a positive min width", minW > 0)
+            assertTrue("${case.name} declares a positive min height", minH > 0)
+            val compact = case.at(minW, minH)
+            val defaultView = views(case.default)
+            val minView = views(compact)
+            val defaultText = defaultView.findViewById<TextView>(case.textId)
+            val minText = minView.findViewById<TextView>(case.textId)
+            assertTrue("${case.name} keeps its main label", minText.text.isNotBlank())
+            assertTrue(
+                "${case.name} shrinks its type at ${minW}x$minH",
+                minText.textSize < defaultText.textSize,
+            )
+            val widthPx = (minW * density).toInt().coerceAtLeast(1)
+            val heightPx = (minH * density).toInt().coerceAtLeast(1)
+            minView.measure(
+                MeasureSpec.makeMeasureSpec(widthPx, MeasureSpec.EXACTLY),
+                MeasureSpec.makeMeasureSpec(heightPx, MeasureSpec.EXACTLY),
+            )
+            minView.layout(0, 0, widthPx, heightPx)
+            assertEquals("${case.name} fills its minimum width", widthPx, minView.measuredWidth)
+            assertEquals("${case.name} fills its minimum height", heightPx, minView.measuredHeight)
+            assertTrue("${case.name} keeps its label on screen", minText.height > 0 && minText.width > 0)
+        }
+    }
+
+    private fun declaredMinSize(xmlRes: Int): Pair<Int, Int> {
+        val parser = context.resources.getXml(xmlRes)
+        val values = mutableMapOf<String, Int>()
+        while (parser.next() != XmlPullParser.END_DOCUMENT) {
+            if (parser.eventType == XmlPullParser.START_TAG && parser.name == "appwidget-provider") {
+                for (index in 0 until parser.attributeCount) {
+                    val raw = parser.getAttributeValue(index) ?: continue
+                    val number = Regex("\\d+").find(raw)?.value?.toIntOrNull() ?: continue
+                    values[parser.getAttributeName(index)] = number
+                }
+            }
+        }
+        val width = values["minResizeWidth"]?.takeIf { it > 0 } ?: values["minWidth"] ?: 0
+        val height = values["minResizeHeight"]?.takeIf { it > 0 } ?: values["minHeight"] ?: 0
+        return width to height
     }
 
     // -- quick-settings tile ------------------------------------------------

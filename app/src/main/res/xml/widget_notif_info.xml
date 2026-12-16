@@ -11,7 +11,7 @@
     android:initialLayout="@layout/widget_notif"
     android:minHeight="110dp"
     android:minResizeHeight="110dp"
-    android:minResizeWidth="250dp"
+    android:minResizeWidth="180dp"
     android:minWidth="250dp"
     android:previewLayout="@layout/widget_notif"
     android:resizeMode="horizontal"

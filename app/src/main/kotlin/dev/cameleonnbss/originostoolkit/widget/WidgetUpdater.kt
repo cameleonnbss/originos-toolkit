@@ -24,6 +24,7 @@ import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.core.TweakResult
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
+import dev.cameleonnbss.originostoolkit.service.FavoriteTileService
 
 /**
  * Draws the home-screen components and handles the one thing they do.
@@ -104,6 +105,11 @@ object WidgetUpdater {
         update(context, ShortcutsWidgetProvider::class.java, 250, 110) { c, w, h -> shortcutsViews(c, w, h) }
         FavoritesWidgetProvider.refreshAll(context)
         refreshNotifications(context)
+        // The quick-settings tile reads the same journal and saved look. Ask
+        // SystemUI to redraw it after every app-side change, a system dark-mode
+        // switch or a restart, so a third-party launcher and the tile never
+        // disagree about what is applied.
+        runCatching { FavoriteTileService.requestRefresh(context) }
     }
 
     /**
@@ -200,12 +206,24 @@ object WidgetUpdater {
     /** Pure size parser, also used by tests and the providers. */
     fun sizeOf(options: Bundle?, defaultWidth: Int, defaultHeight: Int): WidgetSize {
         if (options == null) return WidgetSize(defaultWidth, defaultHeight)
-        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, defaultWidth)
-        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, defaultHeight)
         return WidgetSize(
-            widthDp = if (width > 0) width else defaultWidth,
-            heightDp = if (height > 0) height else defaultHeight,
+            widthDp = sizeFrom(options, AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, defaultWidth),
+            heightDp = sizeFrom(options, AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, defaultHeight),
         )
+    }
+
+    /**
+     * Third-party launchers do not all fill the same options bundle. Some
+     * report only the max size, or a zero min width while the widget is still
+     * being laid out; falling back to max and then the default keeps the tree
+     * readable instead of rendering the full-width layout in one cell.
+     */
+    private fun sizeFrom(options: Bundle, minKey: String, maxKey: String, fallback: Int): Int {
+        val min = options.getInt(minKey, 0)
+        if (min > 0) return min
+        val max = options.getInt(maxKey, 0)
+        if (max > 0) return max
+        return fallback
     }
 
     // -- views -------------------------------------------------------------
