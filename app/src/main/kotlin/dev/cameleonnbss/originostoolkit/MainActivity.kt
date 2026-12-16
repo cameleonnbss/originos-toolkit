@@ -24,8 +24,7 @@ import dev.cameleonnbss.originostoolkit.core.Appearance
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.SpecialAccess
-import dev.cameleonnbss.originostoolkit.core.StartupPolicy
-import dev.cameleonnbss.originostoolkit.core.StartupRestore
+import dev.cameleonnbss.originostoolkit.core.StartupRecovery
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.service.FavoriteTileService
@@ -168,20 +167,16 @@ class MainActivity : ComponentActivity() {
     override fun onStart() {
         super.onStart()
         val prefs = (application as OriginOsApp).container.prefs
-        when (StartupPolicy.watcher(prefs.refreshWatcherEnabled, SpecialAccess.hasUsageAccess(this))) {
-            StartupRestore.START -> runCatching { PerAppRefreshService.start(this) }
-            // Revoked from Android's settings: keep the saved choice so the
-            // watcher starts again (and restores its originals) once the grant
-            // is given back. Turning it off here lost both.
-            StartupRestore.WAIT_FOR_GRANT -> Unit
-            StartupRestore.NONE -> Unit
-        }
-        when (StartupPolicy.overlay(prefs.overlayEnabled, SpecialAccess.canDrawOverlays(this))) {
-            StartupRestore.START -> runCatching { FpsOverlayService.start(this) }
-            // Same rule for the overlay: the saved choice waits for the grant.
-            StartupRestore.WAIT_FOR_GRANT -> Unit
-            StartupRestore.NONE -> Unit
-        }
+        // One rule for reboot, force-stop and a revoked grant: start a service
+        // whose grant is present, keep the saved choice when the grant is
+        // missing, and do nothing when the user never turned it on.
+        StartupRecovery.resume(
+            prefs = prefs,
+            hasUsageAccess = SpecialAccess.hasUsageAccess(this),
+            canDrawOverlays = SpecialAccess.canDrawOverlays(this),
+            startWatcher = { PerAppRefreshService.start(this) },
+            startOverlay = { FpsOverlayService.start(this) },
+        )
     }
 
     /**
