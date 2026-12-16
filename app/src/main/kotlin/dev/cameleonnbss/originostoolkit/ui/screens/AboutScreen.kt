@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import dev.cameleonnbss.originostoolkit.core.AboutFacts
 
 /**
  * The dedicated About page.
@@ -23,6 +24,7 @@ import androidx.compose.ui.unit.dp
 fun AboutScreen(
     onOpenUrl: (String) -> Unit,
     onOpenFirstSteps: () -> Unit = {},
+    facts: AboutFacts? = null,
 ) {
     Column(
         Modifier
@@ -32,6 +34,6 @@ fun AboutScreen(
             .testTag("about.root"),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        AboutPane(onOpenUrl = onOpenUrl, onOpenFirstSteps = onOpenFirstSteps)
+        AboutPane(onOpenUrl = onOpenUrl, onOpenFirstSteps = onOpenFirstSteps, facts = facts)
     }
 }

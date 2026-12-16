@@ -37,6 +37,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.LifecycleRegistry
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import dev.cameleonnbss.originostoolkit.core.AboutFacts
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.ConsoleRun
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
@@ -224,7 +225,18 @@ class OverflowAuditTest {
     )
 
     @Test
-    fun about() = audit("about") { AboutScreen(onOpenUrl = {}) }
+    fun about() = audit("about") {
+        AboutScreen(
+            onOpenUrl = {},
+            facts = AboutFacts(
+                versionName = "1.30.6",
+                versionCode = 49,
+                certificateSha256 = "DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:" +
+                    "94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D",
+                apkSha256 = "68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5",
+            ),
+        )
+    }
 
     @Test
     fun dashboard() = audit("dashboard") { localized ->

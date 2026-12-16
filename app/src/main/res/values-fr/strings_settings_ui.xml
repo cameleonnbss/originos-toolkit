@@ -219,4 +219,11 @@
     <string name="update_uptodate">Vous avez la dernière version (%1$s).</string>
     <string name="update_no_network">Pas de réseau. Vérifiez la connexion et réessayez.</string>
     <string name="update_failed">GitHub n\'a pas répondu. Réessayez plus tard.</string>
+    <string name="prefs_group_signature">Signature de l’installation</string>
+    <string name="prefs_group_signature_caption">Le certificat de signature et l’empreinte de l’APK installé sur ce téléphone.</string>
+    <string name="prefs_row_certificate">Certificat de signature (SHA-256)</string>
+    <string name="prefs_row_apk_sha256">SHA-256 de l’APK installé</string>
+    <string name="about_sha_copy">Copier le SHA-256</string>
+    <string name="about_sha_copied">SHA-256 copié dans le presse-papiers.</string>
+    <string name="about_fact_unavailable">Indisponible</string>
 </resources>

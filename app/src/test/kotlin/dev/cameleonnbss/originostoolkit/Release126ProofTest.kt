@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import com.android.resources.Density
+import dev.cameleonnbss.originostoolkit.core.AboutFacts
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
 import dev.cameleonnbss.originostoolkit.core.ThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.components.QuickUndoBar
@@ -44,6 +45,14 @@ class Release126ProofTest {
         theme = "android:Theme.Material.Light.NoActionBar",
     )
 
+    private val sampleFacts = AboutFacts(
+        versionName = BuildConfig.VERSION_NAME,
+        versionCode = BuildConfig.VERSION_CODE,
+        certificateSha256 = "DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:" +
+            "94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D",
+        apkSha256 = "68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5",
+    )
+
     @Test
     fun aboutRecentSearchesAndQuickUndoAcrossTheThreeLooks() {
         ThemeStyle.values().forEach { style ->
@@ -59,7 +68,7 @@ class Release126ProofTest {
                                     .verticalScroll(rememberScrollState())
                                     .padding(16.dp),
                             ) {
-                                AboutPane(onOpenUrl = {})
+                                AboutPane(onOpenUrl = {}, facts = sampleFacts)
                             }
                         }
                     }

@@ -224,4 +224,11 @@
     <string name="update_uptodate">You have the latest version (%1$s).</string>
     <string name="update_no_network">No network. Check your connection and try again.</string>
     <string name="update_failed">GitHub did not answer. Try again later.</string>
+    <string name="prefs_group_signature">Installed build signature</string>
+    <string name="prefs_group_signature_caption">The signing certificate and APK hash Android reports for this installed build.</string>
+    <string name="prefs_row_certificate">Signing certificate (SHA-256)</string>
+    <string name="prefs_row_apk_sha256">Installed APK SHA-256</string>
+    <string name="about_sha_copy">Copy SHA-256</string>
+    <string name="about_sha_copied">SHA-256 copied to the clipboard.</string>
+    <string name="about_fact_unavailable">Unavailable</string>
 </resources>

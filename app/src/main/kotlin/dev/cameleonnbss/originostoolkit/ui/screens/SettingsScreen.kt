@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.DeveloperMode
@@ -80,13 +81,18 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.AboutFacts
+import dev.cameleonnbss.originostoolkit.core.AboutFactsReader
 import dev.cameleonnbss.originostoolkit.core.AboutInfo
 import dev.cameleonnbss.originostoolkit.core.AnimationScale
 import dev.cameleonnbss.originostoolkit.core.AppLanguage
@@ -1549,7 +1555,10 @@ private fun MaintenancePane(
 internal fun AboutPane(
     onOpenUrl: (String) -> Unit,
     onOpenFirstSteps: () -> Unit = {},
+    facts: AboutFacts? = null,
 ) {
+    val context = LocalContext.current
+    val resolved = remember(facts) { facts ?: AboutFactsReader.read(context) }
     SectionGroup(title = stringResource(R.string.prefs_group_build)) {
         Column(
             Modifier.padding(18.dp),
@@ -1639,6 +1648,8 @@ internal fun AboutPane(
         )
     }
 
+    SignatureSection(resolved)
+
     UpdateSection(onOpenUrl)
 
     SectionGroup(title = stringResource(R.string.prefs_group_links)) {
@@ -1724,6 +1735,105 @@ private fun UpdateSection(onOpenUrl: (String) -> Unit) {
                     }
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun SignatureSection(facts: AboutFacts) {
+    val context = LocalContext.current
+    var copied by remember(facts.apkSha256) { mutableStateOf(false) }
+    val certificate = facts.certificateSha256
+    val apkSha256 = facts.apkSha256
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_signature),
+        caption = stringResource(R.string.prefs_group_signature_caption),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            AboutFactBlock(
+                label = stringResource(R.string.prefs_row_certificate),
+                value = certificate?.let(AboutInfo::fingerprintLines)
+                    ?: stringResource(R.string.about_fact_unavailable),
+                mono = certificate != null,
+                tag = "about.fact.certificate",
+            )
+            AboutFactBlock(
+                label = stringResource(R.string.prefs_row_apk_sha256),
+                value = apkSha256?.let(AboutInfo::sha256Lines)
+                    ?: stringResource(R.string.about_fact_unavailable),
+                mono = apkSha256 != null,
+                tag = "about.fact.apk.sha256",
+            )
+            if (apkSha256 != null) {
+                OutlinedButton(
+                    onClick = {
+                        runCatching {
+                            val clipboard = context.getSystemService(ClipboardManager::class.java)
+                                ?: return@runCatching
+                            clipboard.setPrimaryClip(
+                                ClipData.newPlainText(
+                                    context.getString(R.string.prefs_row_apk_sha256),
+                                    apkSha256,
+                                ),
+                            )
+                            copied = true
+                        }
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("about.copy.sha256"),
+                ) {
+                    Icon(
+                        Icons.Filled.ContentCopy,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.about_sha_copy))
+                }
+                if (copied) {
+                    Text(
+                        stringResource(R.string.about_sha_copied),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .testTag("about.sha.copied")
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AboutFactBlock(
+    label: String,
+    value: String,
+    mono: Boolean,
+    tag: String,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .testTag(tag),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            value,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
+            color = MaterialTheme.colorScheme.onSurface,
         )
     }
 }
