@@ -25,6 +25,7 @@ fun AboutScreen(
     onOpenUrl: (String) -> Unit,
     onOpenFirstSteps: () -> Unit = {},
     facts: AboutFacts? = null,
+    diagnosticReport: (() -> String)? = null,
 ) {
     Column(
         Modifier
@@ -34,6 +35,11 @@ fun AboutScreen(
             .testTag("about.root"),
         verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        AboutPane(onOpenUrl = onOpenUrl, onOpenFirstSteps = onOpenFirstSteps, facts = facts)
+        AboutPane(
+            onOpenUrl = onOpenUrl,
+            onOpenFirstSteps = onOpenFirstSteps,
+            facts = facts,
+            diagnosticReport = diagnosticReport,
+        )
     }
 }

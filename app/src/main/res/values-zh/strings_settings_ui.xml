@@ -226,4 +226,9 @@
     <string name="about_sha_copy">复制 SHA-256</string>
     <string name="about_sha_copied">已将 SHA-256 复制到剪贴板。</string>
     <string name="about_fact_unavailable">不可用</string>
+    <string name="prefs_group_diagnostic">诊断</string>
+    <string name="prefs_group_diagnostic_caption">复制文本报告：版本、渠道、设备、密度、主题、语言和日志最后 20 行。</string>
+    <string name="about_diag_copy">诊断</string>
+    <string name="about_diag_copied">已复制诊断报告。</string>
+    <string name="about_diag_failed">无法复制诊断报告。</string>
 </resources>

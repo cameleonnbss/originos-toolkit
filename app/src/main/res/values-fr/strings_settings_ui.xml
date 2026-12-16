@@ -226,4 +226,9 @@
     <string name="about_sha_copy">Copier le SHA-256</string>
     <string name="about_sha_copied">SHA-256 copié dans le presse-papiers.</string>
     <string name="about_fact_unavailable">Indisponible</string>
+    <string name="prefs_group_diagnostic">Diagnostic</string>
+    <string name="prefs_group_diagnostic_caption">Copie un rapport texte : version, canal, appareil, densité, thème, langue et les 20 dernières lignes du journal.</string>
+    <string name="about_diag_copy">Diagnostic</string>
+    <string name="about_diag_copied">Rapport de diagnostic copié.</string>
+    <string name="about_diag_failed">Impossible de copier le rapport de diagnostic.</string>
 </resources>

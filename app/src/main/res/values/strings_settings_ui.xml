@@ -231,4 +231,9 @@
     <string name="about_sha_copy">Copy SHA-256</string>
     <string name="about_sha_copied">SHA-256 copied to the clipboard.</string>
     <string name="about_fact_unavailable">Unavailable</string>
+    <string name="prefs_group_diagnostic">Diagnostic</string>
+    <string name="prefs_group_diagnostic_caption">Copy a text report: version, channel, device, density, theme, language and the last 20 journal lines.</string>
+    <string name="about_diag_copy">Diagnostic</string>
+    <string name="about_diag_copied">Diagnostic report copied.</string>
+    <string name="about_diag_failed">Could not copy the diagnostic report.</string>
 </resources>

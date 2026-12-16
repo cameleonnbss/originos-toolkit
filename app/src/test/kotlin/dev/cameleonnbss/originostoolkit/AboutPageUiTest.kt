@@ -7,6 +7,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import dev.cameleonnbss.originostoolkit.core.AboutFacts
 import dev.cameleonnbss.originostoolkit.core.AboutInfo
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
@@ -92,6 +93,37 @@ class AboutPageUiTest {
         )
         compose.onNodeWithTag("about.sha.copied").assertExists()
         compose.onNodeWithText("SHA-256 copié dans le presse-papiers.").assertExists()
+    }
+
+    @Test
+    fun theDiagnosticButtonCopiesTheReportAndConfirmsIt() {
+        val report = "OriginOS Toolkit diagnostic report\n" +
+            "Version: ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})\n" +
+            "Journal (last 20 lines, oldest first):\n" +
+            "- 2026-12-16T12:00:00 · APPLY · Show taps [show-touches] · 0 → 1"
+        compose.setContent {
+            ToolkitTheme(ThemeStyle.ORIGIN, ThemeMode.LIGHT) {
+                AboutScreen(
+                    onOpenUrl = {},
+                    onOpenFirstSteps = {},
+                    facts = facts,
+                    diagnosticReport = { report },
+                )
+            }
+        }
+
+        compose.onNodeWithTag("about.diagnostic.button")
+            .performScrollTo()
+            .assertHasClickAction()
+            .performClick()
+
+        val clipboard = context.getSystemService(ClipboardManager::class.java)
+        assertEquals(
+            report,
+            clipboard?.primaryClip?.getItemAt(0)?.text?.toString(),
+        )
+        compose.onNodeWithTag("about.diagnostic.result").assertExists()
+        compose.onNodeWithText("Rapport de diagnostic copié.").assertExists()
     }
 
     @Test

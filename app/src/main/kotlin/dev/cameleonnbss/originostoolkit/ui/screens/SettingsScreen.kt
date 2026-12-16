@@ -91,6 +91,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.BuildConfig
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.AboutDiagnosticReader
 import dev.cameleonnbss.originostoolkit.core.AboutFacts
 import dev.cameleonnbss.originostoolkit.core.AboutFactsReader
 import dev.cameleonnbss.originostoolkit.core.AboutInfo
@@ -1556,6 +1557,7 @@ internal fun AboutPane(
     onOpenUrl: (String) -> Unit,
     onOpenFirstSteps: () -> Unit = {},
     facts: AboutFacts? = null,
+    diagnosticReport: (() -> String)? = null,
 ) {
     val context = LocalContext.current
     val resolved = remember(facts) { facts ?: AboutFactsReader.read(context) }
@@ -1649,6 +1651,8 @@ internal fun AboutPane(
     }
 
     SignatureSection(resolved)
+
+    DiagnosticSection(diagnosticReport)
 
     UpdateSection(onOpenUrl)
 
@@ -1835,6 +1839,63 @@ private fun AboutFactBlock(
             fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
             color = MaterialTheme.colorScheme.onSurface,
         )
+    }
+}
+
+@Composable
+private fun DiagnosticSection(report: (() -> String)?) {
+    val context = LocalContext.current
+    var copyResult by remember { mutableStateOf<Boolean?>(null) }
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_diagnostic),
+        caption = stringResource(R.string.prefs_group_diagnostic_caption),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            OutlinedButton(
+                onClick = {
+                    copyResult = runCatching {
+                        val clipboard = context.getSystemService(ClipboardManager::class.java)
+                            ?: return@runCatching false
+                        val text = report?.invoke() ?: AboutDiagnosticReader.build(context)
+                        clipboard.setPrimaryClip(
+                            ClipData.newPlainText(
+                                context.getString(R.string.prefs_group_diagnostic),
+                                text,
+                            ),
+                        )
+                        true
+                    }.getOrDefault(false)
+                },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("about.diagnostic.button"),
+            ) {
+                Icon(
+                    Icons.Filled.BugReport,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp),
+                )
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.about_diag_copy))
+            }
+            copyResult?.let { ok ->
+                Text(
+                    stringResource(
+                        if (ok) R.string.about_diag_copied else R.string.about_diag_failed,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
+                    modifier = Modifier
+                        .testTag("about.diagnostic.result")
+                        .semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
+        }
     }
 }
 
