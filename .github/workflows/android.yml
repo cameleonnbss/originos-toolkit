@@ -273,12 +273,14 @@ jobs:
             -camera-back none -no-snapshot
           script: ./scripts/emulator-journey.sh
 
-      - name: Upload journey logs
+      - name: Upload journey logs and screenshot
         if: always()
         uses: actions/upload-artifact@v7
         with:
           name: emulator-journey
-          path: /tmp/emulator-journey.log
+          path: |
+            /tmp/emulator-journey.log
+            /tmp/emulator-journey.png
           if-no-files-found: ignore
 
   release:

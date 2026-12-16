@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.util.Log
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
@@ -71,7 +72,11 @@ class EmulatorJourneyTest {
 
         // 1. The app starts for real: either the first-steps screen opens on a
         // fresh install, or the dashboard is already visible on a rerun.
-        compose.waitUntil(20_000) { hasTag("firststeps.root") || hasText(homeLabel) }
+        try {
+            compose.waitUntil(30_000) { hasTag("firststeps.root") || hasText(homeLabel) }
+        } catch (error: Throwable) {
+            throw AssertionError(startupDiagnostics(homeLabel), error)
+        }
         if (hasTag("firststeps.root")) {
             compose.onNodeWithTag("firststeps.later").performClick()
             compose.waitUntil(10_000) { !hasTag("firststeps.root") }
@@ -130,6 +135,27 @@ class EmulatorJourneyTest {
         compose.waitUntil(20_000) {
             hasText(context.getString(R.string.journal_export_ok))
         }
+    }
+
+    /** 
+     * What the screen shows when the first wait times out: the window tree
+     * and the foreground package separate an app problem from a system dialog.
+     */
+    private fun startupDiagnostics(homeLabel: String): String {
+        val device = UiDevice.getInstance(instrumentation)
+        val hierarchy = runCatching {
+            java.io.ByteArrayOutputStream().also { device.dumpWindowHierarchy(it) }
+                .toString("UTF-8")
+        }.getOrDefault("<no window hierarchy>")
+        val message = buildString {
+            append("startup wait failed (homeLabel='").append(homeLabel).append("')")
+            append("; currentPackage=").append(runCatching { device.currentPackageName }.getOrNull())
+            append("; firststeps=").append(hasTag("firststeps.root"))
+            append("; crashTitle=").append(hasText(context.getString(R.string.crash_title)))
+            append("\nwindow hierarchy:\n").append(hierarchy.take(6000))
+        }
+        Log.e("EmulatorJourney", message)
+        return message
     }
 
     private fun openShortcut(name: String) {

@@ -9,20 +9,26 @@ PACKAGE="dev.cameleonnbss.originostoolkit.debug"
 APK="app/build/outputs/apk/debug/app-debug.apk"
 TEST_APK="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -name '*.apk' | head -n1)"
 JOURNEY_CLASS="dev.cameleonnbss.originostoolkit.EmulatorJourneyTest"
+JOURNEY_LOG="/tmp/emulator-journey.log"
 
 [[ -f "$APK" ]] || { echo "debug APK not found: $APK (run ./gradlew :app:assembleDebug)" >&2; exit 1; }
 [[ -f "$TEST_APK" ]] || { echo "androidTest APK not found (run ./gradlew :app:assembleDebugAndroidTest)" >&2; exit 1; }
 command -v adb >/dev/null || { echo "adb is not on PATH" >&2; exit 1; }
 
-dump_on_failure() {
+on_exit() {
     status=$?
     if (( status != 0 )); then
-        echo "--- emulator journey failed (exit $status) ---" >&2
-        adb logcat -d -t 400 >&2 || true
+        echo "--- journey failed (exit $status): device diagnostics ---" >> "$JOURNEY_LOG" 2>&1 || true
+        adb shell dumpsys activity activities >> "$JOURNEY_LOG" 2>&1 || true
+        echo "--- logcat tail ---" >> "$JOURNEY_LOG" 2>&1 || true
+        adb logcat -d -t 1200 >> "$JOURNEY_LOG" 2>&1 || true
+        # A picture of the screen is the quickest way to see a system dialog
+        # that intercepted the journey.
+        adb exec-out screencap -p > /tmp/emulator-journey.png 2>/dev/null || true
     fi
     exit "$status"
 }
-trap dump_on_failure EXIT
+trap on_exit EXIT
 
 echo "Waiting for the emulator to finish booting..."
 adb wait-for-device
@@ -47,15 +53,35 @@ adb uninstall "$PACKAGE.test" >/dev/null 2>&1 || true
 adb install "$APK"
 adb install "$TEST_APK"
 
-echo "Granting modify-system-settings and widget binding for the journey..."
+echo "Granting modify-system-settings, notifications and widget binding for the journey..."
 adb shell pm clear "$PACKAGE" >/dev/null || true
+# Without this grant Android 13+ puts the runtime notification permission
+# dialog over the first screen at launch, and the journey would be testing
+# the system dialog instead of the app.
+adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS || true
 adb shell appops set "$PACKAGE" android:write_settings allow || true
-adb shell appwidget grantbind --package "$PACKAGE" --user current \
-    || echo "warning: appwidget grantbind failed; the journey will try shell permission adoption"
+if ! adb shell appwidget grantbind --package "$PACKAGE" --user 0; then
+    echo "warning: appwidget grantbind failed; the journey will try shell permission adoption"
+fi
 
+adb logcat -c || true
 echo "Running EmulatorJourneyTest..."
+set +e
 adb shell am instrument -w -r -e class "$JOURNEY_CLASS" \
-    "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" | tee /tmp/emulator-journey.log
+    "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee "$JOURNEY_LOG"
+instrument_status=${PIPESTATUS[0]}
+set -e
+
+# `am instrument` has returned exit code 0 even when JUnit printed FAILURES!!!
+# in some emulator images. Read its report instead of trusting only the shell
+# status, so a failed journey can never turn the CI job green.
+if (( instrument_status != 0 )) \
+    || grep -q 'FAILURES!!!' "$JOURNEY_LOG" \
+    || grep -q 'INSTRUMENTATION_FAILED' "$JOURNEY_LOG" \
+    || ! grep -Eq 'OK \([0-9]+ tests?\)' "$JOURNEY_LOG"; then
+    echo "EmulatorJourneyTest did not pass (instrument exit $instrument_status)" >&2
+    exit 1
+fi
 
 echo "Exported files on the emulator:"
 adb shell 'find /storage/emulated/0 -maxdepth 4 -name "originos-journal-*.txt" 2>/dev/null || true'
