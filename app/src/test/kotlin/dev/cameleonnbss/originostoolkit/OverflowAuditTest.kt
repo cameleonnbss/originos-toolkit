@@ -475,8 +475,8 @@ class OverflowAuditTest {
                 helper = ShizukuState(binderAlive = true, permissionGranted = true),
                 helperVersion = 13,
                 helperUid = 2000,
-                appVersion = "1.30.5",
-                appVersionCode = 48,
+                appVersion = "1.30.6",
+                appVersionCode = 49,
                 androidRelease = "15",
                 sdk = 35,
                 permissions = DiagnosticPermissions(

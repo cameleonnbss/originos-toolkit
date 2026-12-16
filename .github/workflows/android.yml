@@ -272,11 +272,12 @@ jobs:
 
             ### Proven in CI, without a phone
 
-            - `StartupRecoveryTest`: simulates a reboot, a force-stop and a revoked-then-granted permission with a fresh `Prefs`; the watcher and overlay resume, the saved rates, theme, language and favorites stay, and the pending originals are restored.
-            - `WidgetRobustnessTest`: mounts all six widgets with the system dark and the host launcher light (and the reverse), checks explicit dark/light plates and text colours, shrinks type and padding at minimum size, checks fr/en/zh labels, checks every provider's resize callback, and checks the tile's short label and state copy in every language.
+            - `StartupRecoveryTest`: simulates a reboot, a force-stop and a revoked-then-granted permission with a fresh `Prefs`; the watcher and overlay resume, the saved rates, theme, language and favorites stay, the pending originals are restored, and the start path asks placed widgets and the quick-settings tile to refresh.
+            - `WidgetRobustnessTest`: mounts all six widgets with the system dark and the host launcher light (and the reverse), checks explicit dark/light plates and text colours, shrinks type and padding at minimum size, checks the declared minimum size and the min → max → default fallback, checks fr/en/zh labels, checks every provider's resize callback, checks the startup refresh path redraws a placed widget from the newly saved look after a simulated reboot, and checks the tile's short label and state copy in every language.
             - `FirstStepsUiTest`: the first-steps page explains what the app does, the order and how to grant the right; Settings and About both reopen it.
-            - `JournalExportTest` / `JournalScreenTest`: the activity history exports a readable localised `.txt` file with date, action, tweak, before/after, undo state and active filters; the Journal offers an enabled **Exporter** button.
-            - `OverflowAuditTest`: all 21 surfaces (all 15 screens, including the six extra settings panes) in three looks and fr/en/zh at 200 % text, with no ellipsised line, clipped height or overlap.
+            - `JournalExportTest` / `JournalScreenTest` / `JournalExportSafTest`: the activity history exports a readable localised `.txt` file with date, action, tweak, before/after, undo state and active filters; the Journal offers an enabled **Exporter** button and uses the Android Storage Access Framework; `JournalExportSafTest` runs on Android 10 (SDK 29) and Android 14 (SDK 34), checks the `CreateDocument` MIME type and title, and writes then overwrites a longer file through a `content://` URI, checking that the old content is truncated.
+            - `OverflowAuditTest`: all 21 surfaces (all 15 screens, including the six extra settings panes) in three looks and fr/en/zh at 200 % text, with no ellipsised line, clipped height or overlap; every clickable node must have a useful label and a checked/selected state where it applies.
+            - `TalkBackJourneyTest`: nine scenarios drive real switches, radio selectors, the icon picker, the rate dialog, island app chips and message dialogs; every control carries its spoken name and state and dialogs close with **Fermer**.
             - `QuickUndoSnackbarTest`: applies `show-touches` (0 → 1), mounts the real bottom bar with **Annuler**, taps it, and checks the device value is back to 0.
             - `SearchHistoryTest` / `SearchHistoryUiTest`: five entries maximum, newest first, duplicates moved to the front, a new `Prefs` reads the same list, a chip fills the field, and **Effacer l'historique** empties it.
             - `SafetySnapshotTest`: applies three tweaks, restores the snapshot taken before the first one, checks all three original values, the empty journal, the `RESTORE` row and the **Avant Tout restaurer** snapshot.
@@ -292,8 +293,9 @@ jobs:
             - `DiagnosticStatusTest` / `DiagnosticScreenTest`: an absent helper exposes no version and NONE; a present one exposes Shizuku 13, uid 2000 → ADB, the app version, Android 15 (SDK 35), and the French page renders those values.
             - `RestoreNoticeTest`: applies three tweaks, restores an empty snapshot, then restores the newest **Avant Tout restaurer** snapshot exactly as the notification receiver does, and all three values return.
             - `UpdateBannerTest`: 1.28.0 against 1.28.0 and UpToDate show no banner; 1.29.0 shows one with its URL; offline and failed stay silent.
-            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries the current version / code / build date, and an offline check returns the clear `NoNetwork` outcome.
-            - `AboutPageUiTest` / `StartupPolicyTest` / `RestartPersistenceTest`: the dedicated About page shows the version and **Canal : Bêta** and has a back arrow; both foreground services restart when their grant is there and keep their saved switch untouched while a grant is missing; safety snapshots load at launch and a visual restore recreates once.
+            - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries the current version / code / build date, the certificate fingerprint is uppercase colon bytes wrapped eight per line, the SHA-256 is hashed from a file and wrapped four lines of 16, and an offline check returns the clear `NoNetwork` outcome.
+            - `AboutPageUiTest` / `StartupPolicyTest` / `RestartPersistenceTest`: the dedicated About page shows the version, **Canal : Bêta**, the signing certificate, the APK SHA-256 and a **Copier le SHA-256** button that copies the raw hash and announces the confirmation; both foreground services restart when their grant is there and keep their saved switch untouched while a grant is missing; safety snapshots load at launch and a visual restore recreates once.
+            - `Migration1305Test`: real 1.30.4 `SharedPreferences` fixtures (settings, journal, config snapshots, modification history, failures) are loaded through the 1.30.5 stores, then a theme change and a backup export keep every saved value; `scripts/verify-migration.sh` repeats the check on a USB phone with `adb install -r` and the History screen.
             - `ResumeRefreshTest` / `WatcherSettingsTest` / `WatcherOriginalsTest`: returning from Android settings triggers a fresh read; the refresh watcher reads, writes and deletes rates through `SettingsShell` with only the settings grant; a refused read is never stored as an empty original, a partial restore keeps the key that failed, and a refused restore keeps the original rates until a retry succeeds.
             - `WatcherPolicyTest`: a pending original is restored when the app follows the system, the screen is off or no foreground app is known; a pinned app stays pinned.
             - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
@@ -316,20 +318,26 @@ jobs:
 
             ### Still needs a phone
 
-            Installing this APK over 1.30.4 or 1.21.0, a real launcher long-press menu, the
-            Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
-            rotation or language change, the in-flight Shizuku helper and a real process restart
-            were **not** run here. The RemoteViews widget at 2×1 and 4×1, a real system light/dark
-            switch with the app closed, the long-press menu spoken by TalkBack, the Android
-            **Remove animations** switch while the app is open, the scheduled dark switch at 23:00
-            and at noon, the quick-settings tile, the restore notification and its **Annuler la
-            restauration** action, and the whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.30.4, then this one over it, and checks the
+            Installing this APK over 1.30.5 or 1.21.0, a real launcher long-press menu, the
+            Android share sheet, a file manager sending `ACTION_VIEW`, the real Android document
+            picker on Android 10 and 14, the on-phone migration script, real TalkBack at 200 %,
+            a hardware rotation or language change, the in-flight Shizuku helper and a real
+            process restart were **not** run here. The RemoteViews widget at 2×1 and 4×1 on a
+            third-party launcher, a real system light/dark switch with the app closed, the
+            long-press menu spoken by TalkBack, the Android **Remove animations** switch while
+            the app is open, the scheduled dark switch at 23:00 and at noon, the quick-settings
+            tile, the restore notification and its **Annuler la restauration** action, and the
+            whole-state restore on the device also need the phone.
+            On the test phone, one command installs 1.30.5, then this one over it, and checks the
             version code and name:
 
             ```console
             ./scripts/verify-install.sh --apk originos-toolkit-${{ steps.version.outputs.version }}-release.apk
             ```
+
+            To replay the 1.30.4 → 1.30.5 data migration on the test phone, see the documented
+            `./scripts/verify-migration.sh` command in
+            [`docs/VERIFY-INSTALL.md`](https://github.com/${{ github.repository }}/blob/main/docs/VERIFY-INSTALL.md).
 
             The cold-start Macrobenchmark was **not executed**; no startup time is claimed. The
             measurable release facts are in [`docs/RELEASE-METRICS.md`](https://github.com/${{ github.repository }}/blob/main/docs/RELEASE-METRICS.md).

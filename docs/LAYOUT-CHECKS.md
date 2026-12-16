@@ -490,6 +490,15 @@ sample text. The About captures in
 [`screenshots/release126/`](screenshots/release126/) were re-recorded for
 version 1.30.5 / code 48.
 
+## 1.30.6: About certificate and APK SHA-256
+
+`OverflowAuditTest` keeps the 21-surface 200 % audit and now feeds the About
+screen a full signing certificate and 64-char APK hash; the two values wrap
+inside the card without ellipsis or clipping, and the copy button is checked
+for a useful label. `Release126ProofTest` mounts both values plus the button;
+the About captures in [`screenshots/release126/`](screenshots/release126/) were
+re-recorded for version 1.30.6 / code 49.
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,

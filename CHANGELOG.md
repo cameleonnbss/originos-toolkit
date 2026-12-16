@@ -4,6 +4,101 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.6] — 2026-12-16
+
+Follow-up on `main`: widgets and the quick-settings tile stay usable on a
+third-party launcher, the journal export goes through the Android document
+picker on Android 10 and 14, the 1.30.4 → 1.30.5 upgrade is checked with real
+data and a phone command, the TalkBack path and 200 % text are audited, and
+About shows the signing certificate, the APK SHA-256 and a copy button.
+
+### Added
+
+- **Journal export through the Storage Access Framework.** `JournalExport`
+  now declares `text/plain` and writes only to the `content://` URI returned by
+  the system document picker through `ContentResolver.openOutputStream`, in
+  `"wt"` mode so an older, longer file is truncated; it never opens a
+  filesystem path of its own. `JournalScreen` passes the URI from
+  `CreateDocument` directly to `JournalExport.write`. The backup writer uses the
+  same truncating mode, and the app's receiver registration uses
+  `RECEIVER_NOT_EXPORTED` on Android 13+ while keeping the API 29–32 signature.
+  `JournalExportSafTest` runs four tests on SDK 29 (Android 10) and SDK 34
+  (Android 14): the picker action, MIME type and suggested title, plus a write
+  and overwrite through a `content://` URI that checks the old text is gone.
+- **Real 1.30.4 → 1.30.5 migration check.** Five real 1.30.4
+  `SharedPreferences` fixtures (`settings`, `journal`, `config_snapshots`,
+  `modification_history`, `failures`) live in
+  `app/src/test/resources/migration/v1304/shared_prefs/`. `Migration1305Test`
+  replays the upgrade with four tests: every preference is still read, the
+  journal, snapshots, history and failures survive, a normal theme change keeps
+  everything else, and an export after the upgrade carries the old choices and
+  journal. On a phone, `scripts/verify-migration.sh` builds debug APKs from the
+  `v1.30.4` and `v1.30.5` tags, seeds the same files with `adb run-as`, installs
+  1.30.5 over 1.30.4 with `adb install -r`, compares every value and opens the
+  **Journal** screen to see the migrated row. The command and expected output
+  are in `docs/VERIFY-INSTALL.md`.
+- **TalkBack and 200 % text path completed.** Nine `Switch` controls now carry
+  their row name (Dashboard ×2, Settings ×4, Refresh, Origin Island, Awesome),
+  the icon picker and the refresh-rate dialog expose a radio group with a
+  selected state, the island app chips are named checkboxes, and refresh rows
+  are tagged per package. `comp_ok` is gone: dialogs close with **Fermer** /
+  **Close** / **关闭**. `TalkBackJourneyTest` adds nine scenarios for switches,
+  radio choices, chips and dialogs; `OverflowAuditTest` now also requires every
+  clickable node to have a useful label and a state for
+  Switch/RadioButton/Checkbox, across 21 surfaces × 3 looks × 3 languages at
+  200 %.
+- **About shows the installed signature and APK SHA-256.**
+  `AboutFactsReader` reads the signing certificate through `PackageManager` and
+  hashes the installed APK from `ApplicationInfo.sourceDir`. The About page has
+  a **Signature de l’installation** section with the certificate fingerprint
+  (uppercase colon bytes, eight per line), the 64-char APK SHA-256 (four lines
+  of 16) and a **Copier le SHA-256** button that copies the unbroken lowercase
+  hash and shows a politely announced confirmation. Missing facts show
+  **Indisponible** with no copy button. `AboutInfoTest` checks the formatting
+  and a known file digest; `AboutPageUiTest` checks the certificate, the hash,
+  the clipboard content and the confirmation. The certificate is
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`.
+
+### Fixed
+
+- **Widgets and the tile refresh reliably after a reboot.** `MainActivity.onStart`
+  passes a widget-refresh callback to `StartupRecovery.resume`, so the saved
+  look and state are redrawn after a reboot or force-stop even when a fresh
+  process opens the app. `WidgetUpdater.refreshAll` also asks
+  `FavoriteTileService.requestRefresh`, and the missing-size path now tries the
+  declared minimum, then maximum, then the default. `widget_notif_info.xml`
+  declares a 180 dp minimum resize width. `WidgetRobustnessTest` adds three
+  checks: providers write the dark palette when the launcher context stays
+  light, opening the app after a simulated reboot redraws a placed widget from
+  the newly saved look, and every provider is readable at its declared minimum
+  size with the `MAX` fallback. No `RECEIVE_BOOT_COMPLETED` permission is added.
+
+### Changed
+
+- Version `1.30.6`, version code 49, channel **Bêta**. `AboutInfoTest`, the
+  diagnostic fixture in `OverflowAuditTest` and the six About captures in
+  `docs/screenshots/release126/` read 1.30.6 / 49.
+- `scripts/verify-install.sh` expects 49 / 1.30.6 over the 1.30.5 baseline (48).
+  `scripts/verify-migration.sh` and the migration section of
+  `docs/VERIFY-INSTALL.md` keep the 1.30.4 → 1.30.5 pair by default.
+
+### Verified
+
+- **546 JVM tests, 0 failures** (520 in 1.30.5, 26 added): `WidgetRobustnessTest`
+  (+3), `JournalExportSafTest` (4), `Migration1305Test` (4),
+  `TalkBackJourneyTest` (9), `AboutInfoTest` (+3) and `AboutPageUiTest` (+3).
+  `lintDebug` reports **0 errors** (181 warnings).
+- Local unsigned release: **1,681,600 bytes**, **318,400 bytes under the
+  2,000,000-byte gate**; `:app:verifyReleaseApkSize` passes.
+
+### Not verified
+
+- No phone and no KVM: real third-party launcher widgets and quick-settings
+  tile under the real system dark mode, the real Android document picker on
+  Android 10 and 14, `scripts/verify-migration.sh` and `adb install -r` on a USB
+  phone, real TalkBack speech at 200 %, and reading the certificate and APK
+  hash from a real installed signed APK still need the test phone.
+
 ## [1.30.5] — 2026-12-16
 
 Follow-up on `main`: the recovery path after a restart is testable, widgets and

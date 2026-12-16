@@ -14,18 +14,21 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
 | The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the real engine, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
-| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.5, `VERSION_CODE` 48 and the non-blank build date, and checks the release-notes URL is exactly the current version's tag. |
-| About is its own page with version and beta channel | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.5**, **Canal : Bêta**, **Premiers pas** and the `about.root` tag, and checks the route is in the back-arrow routes. |
+| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.6, `VERSION_CODE` 49 and the non-blank build date, checks the release-notes URL is exactly the current version's tag, formats a certificate fingerprint (`DB:D2:…`, eight bytes per line), folds a 64-char SHA-256 into four lines, and hashes `abc` to the known SHA-256. |
+| About is its own page with version, channel, certificate and SHA-256 | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.6**, **Canal : Bêta**, **Premiers pas**, the wrapped signing certificate and APK SHA-256, taps **Copier le SHA-256** and checks the clipboard holds the unbroken lowercase hash plus the spoken confirmation; missing facts show **Indisponible** with no copy button. |
 | A revoked grant keeps the saved service switch | `StartupPolicyTest` | With the switch on and its grant missing, the policy returns `WAIT_FOR_GRANT` instead of clearing the preference; with the grant back it returns `START` for both the watcher and the overlay. |
 | Reboot, force-stop and revoked grant recover the saved choices | `StartupRecoveryTest` | A fresh `Prefs` simulates a new process after reboot and force-stop, and a revoked then restored grant: the saved watcher and overlay choices, per-app rates, default rate, theme, language and favorites stay, and the pending originals are restored when the service starts again. |
-| Widgets stay readable in dark mode, at minimum size and in another launcher | `WidgetRobustnessTest` | Mounts all six widgets under a dark system with a light launcher context and the reverse, checks the explicit dark/light plates and text colours, compares type sizes and padding at minimum width/height, checks all three languages and that every provider re-renders on resize. |
+| Widgets stay readable in dark mode, at minimum size and in another launcher | `WidgetRobustnessTest` | Mounts all six widgets under a dark system with a light launcher context and the reverse, checks the explicit dark/light plates and text colours, compares type sizes and padding at minimum width/height, checks the declared minimum size and the min → max → default size fallback, checks all three languages, checks every provider re-renders on resize, and checks the startup refresh path redraws a placed widget from the newly saved look after a simulated reboot. |
 | The quick-settings tile keeps a short truthful label | `WidgetRobustnessTest` | Builds `FavoriteTileCopy` from the real catalog in English, French, Chinese and night mode: the label is just the tweak name, the subtitle and content description carry the state, and the empty state says so in every language. |
 | First steps say what the app does, what to do first and how to grant the right | `FirstStepsUiTest` | Mounts the real page, finds the "Ce que fait l’appli" card, the order line and the exact permission instructions, and clicks **Revoir les premiers pas** in the Settings root. |
 | The journal exports a readable localised text file | `JournalExportTest`, `JournalScreenTest` | Formats two rows and checks the header, date, localised action, tweak name, before/after, undo availability, active filters and empty list; checks the French wording and the timestamped `.txt` name; the mounted Journal offers an enabled **Exporter** button. |
+| Journal export uses the system document picker on Android 10 and 14 | `JournalExportSafTest` | Runs on SDK 29 and SDK 34: checks the `CreateDocument` contract (`text/plain`, title), then writes and overwrites a longer file through a `content://` URI with the same `JournalExport.write` path the picker result uses, checking that the old content is truncated. |
 | Every widget follows the chosen look | `WidgetThemeAccentTest` | Mounts the refresh, quick, shortcuts, notification, toolkit and favorites RemoteViews in Origin, Expressive and Glass, and checks each card, quiet chip, action drawable and favorite accent colour. |
 | Empty lists explain themselves | `EmptyScreensTest` | Turns on the Discover no-root filter when only root entries exist and checks the empty message and the way back; mounts Profile Files with no catalog profile and checks the empty message and the import row. |
 | Actions answer in the user's language | `LocalizedFeedbackTest` | Checks 25 feedback messages (rates, watcher, overlay, packages, animation, profile, console, revert, lock, helper, empty lists) are non-blank and different from English in both French and Chinese. |
-| Every settings pane survives 200 % text | `OverflowAuditTest` | Twenty-one surfaces (all 15 screens, with the six extra settings panes) in all three looks and fr/en/zh at 200 %: no ellipsised line, clipped height or overlapping text; it caught the dark-schedule label overlap fixed in 1.30.4. |
+| Every settings pane survives 200 % text and every control is labelled | `OverflowAuditTest` | Twenty-one surfaces (all 15 screens, with the six extra settings panes) in all three looks and fr/en/zh at 200 %: no ellipsised line, clipped height or overlapping text; each clickable node must carry a useful label (not empty, not the raw id) and a state for Switch/RadioButton/Checkbox. |
+| TalkBack path for switches, radio choices, chips and dialogs | `TalkBackJourneyTest` | Nine Robolectric scenarios drive the real screens: switches carry their names and checked state, icon and rate selectors expose a radio role and selection, island app chips expose a checkbox role, refresh rows are tagged per package, and long dialogs use **Fermer** instead of **OK**. |
+| Upgrade 1.30.4 → 1.30.5 keeps every saved value | `Migration1305Test` | Loads the real 1.30.4 `SharedPreferences` fixtures (settings, journal, config snapshots, modification history, failures), reads them through the 1.30.5 stores, changes the theme and exports a backup, and checks every value is intact; `scripts/verify-migration.sh` replays the same files on a phone with `adb install -r`. |
 | Settings panes have current captures | `SettingsPanesPreviewTest` | Records Appearance, Access, Behaviour, Language, Tools and Maintenance in French in all three looks, 18 images in `docs/screenshots/settings/`. |
 | Returning from Android settings refreshes the state | `ResumeRefreshTest` | Moves a real `LifecycleRegistry` through CREATED → RESUMED → STARTED → RESUMED and checks the refresh callback runs once per foreground visit, not while stopped. |
 | The watcher works with only the settings grant | `WatcherSettingsTest` | Grants only `WRITE_SETTINGS` through AppOps, runs `WatcherSettings` put, get and delete through the real `SettingsShell`, and checks both refresh-rate keys and their values. |
@@ -116,12 +119,20 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
   no `app_process`.
 - **Installing over the previous release.** `scripts/verify-install.sh` is ready
   for a phone but is not run in CI. See [VERIFY-INSTALL.md](VERIFY-INSTALL.md).
+- **The real Android document picker and `adb install -r` on the device.**
+  `JournalExportSafTest` proves the contract and write path on SDK 29 and 34,
+  and `Migration1305Test` proves the 1.30.4 → 1.30.5 data formats; the system
+  picker on a phone and `scripts/verify-migration.sh` on USB still need the
+  test phone.
 
 ## The phone checks, in one command each
 
 ```console
-# Install 1.30.5 over 1.30.4, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.5-release.apk
+# Install 1.30.6 over 1.30.5, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.6-release.apk
+
+# Replay the 1.30.4 -> 1.30.5 data migration on a USB test phone.
+$ ./scripts/verify-migration.sh
 
 # Optional cold-start number, after the install.
 $ ./gradlew :benchmark:connectedBenchmarkAndroidTest

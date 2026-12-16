@@ -376,9 +376,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.5
+### Updating from 1.15.0 through 1.30.6
 
-1.30.5 installs over the earlier builds. Android accepts the update because every APK
+1.30.6 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -405,13 +405,14 @@ carries the same signing key and the version code goes up:
 | 1.30.3 | 46 | 1.30.3 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.4 | 47 | 1.30.4 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.6 | 49 | 1.30.6 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 The published 1.30.5 release APK is **1,688,428 bytes** with SHA-256
 `68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5`.
 It carries the tested startup recovery, widgets and tile robust to dark mode,
 small sizes and another launcher, clearer first steps with a button to reopen
 them, a readable journal text export, and the 200 % text audit on all 21
-surfaces. The About page shows the installed version and **Canal : Bêta**.
+surfaces. The About page shows the installed version, **Canal : Bêta**, the signing certificate and the installed APK SHA-256, with a button that copies the hash.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -421,10 +422,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.5-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.6-release.apk
 ```
 
-The script installs 1.30.4, then 1.30.5 over it with `adb install -r`, and checks the version
+The script installs 1.30.5, then 1.30.6 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 
