@@ -84,12 +84,24 @@ class EmulatorJourneyTest {
      * action fall back to an injected tap.
      */
     private fun SemanticsNodeInteraction.activate() {
-        val actions = fetchSemanticsNode().config
-        if (actions.contains(SemanticsActions.OnClick)) {
+        val node = fetchSemanticsNode()
+        val actions = node.config
+        val clickable = actions.contains(SemanticsActions.OnClick)
+        Log.i(
+            "EmulatorJourney",
+            "activate bounds=" + node.boundsInRoot + " semanticClick=" + clickable +
+                " actions=" + actions,
+        )
+        if (clickable) {
             performSemanticsAction(SemanticsActions.OnClick)
         } else {
             performClick()
         }
+        compose.waitForIdle()
+        val dashboard = runCatching {
+            compose.onNodeWithTag("tab.dashboard").fetchSemanticsNode().config.toString()
+        }.getOrNull()
+        Log.i("EmulatorJourney", "after activate dashboard=$dashboard")
     }
 
     @Test
@@ -113,6 +125,7 @@ class EmulatorJourneyTest {
         } catch (error: Throwable) {
             throw AssertionError(startupDiagnostics(homeLabel), error)
         }
+        Log.i("EmulatorJourney", "startup firststeps=" + hasTag("firststeps.root"))
         if (hasTag("firststeps.root")) {
             // The three step cards push the Later button below the fold on a
             // phone screen; scroll the lazy list to it before tapping.

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -363,6 +364,7 @@ fun AppNav(
             completedBefore = container.prefs.firstStepsCompleted,
             progress = firstStepsProgress,
         )
+        Log.i("OriginNav", "firstSteps shouldShow=$shouldShow route=$currentRoute complete=${firstStepsProgress.complete}")
         if (shouldShow && currentRoute == AppRoutes.DASHBOARD) {
             container.prefs.firstStepsAutoShown = true
             navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
@@ -388,6 +390,7 @@ fun AppNav(
         if (route != null && route != currentRoute) {
             navController.navigate(route) { launchSingleTop = true }
         }
+        Log.i("OriginNav", "startRoute=$startRoute current=$currentRoute page=$currentPage")
         // A one-shot request must stay one-shot: keeping it would send the app
         // back to the tile's tab after every recreation (rotation, theme change).
         onRouteHandled()
@@ -482,12 +485,14 @@ fun AppNav(
                         NavigationItems(
                             currentRoute = currentPage,
                             onSelect = { destination ->
+                                Log.i("OriginNav", "select ${destination.route} from $currentPage")
                                 if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
                                     }
                                 }
+                                Log.i("OriginNav", "top now ${navController.currentBackStackEntry?.destination?.route}")
                             },
                         )
                     }
@@ -504,12 +509,14 @@ fun AppNav(
                         NavigationItems(
                             currentRoute = currentPage,
                             onSelect = { destination ->
+                                Log.i("OriginNav", "select ${destination.route} from $currentPage")
                                 if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
                                     }
                                 }
+                                Log.i("OriginNav", "top now ${navController.currentBackStackEntry?.destination?.route}")
                             },
                         )
                     }
