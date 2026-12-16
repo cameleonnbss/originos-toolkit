@@ -288,7 +288,7 @@ jobs:
             - `RestoreNoticeTest`: applies three tweaks, restores an empty snapshot, then restores the newest **Avant Tout restaurer** snapshot exactly as the notification receiver does, and all three values return.
             - `UpdateBannerTest`: 1.28.0 against 1.28.0 and UpToDate show no banner; 1.29.0 shows one with its URL; offline and failed stay silent.
             - `AboutInfoTest` / `UpdateCheckerTest`: the release-notes URL is the exact tag, BuildConfig carries the current version / code / build date, and an offline check returns the clear `NoNetwork` outcome.
-            - `AboutPageUiTest` / `StartupPolicyTest` / `RestartPersistenceTest`: the dedicated About page shows the version and **Canal : Bêta** and has a back arrow; both foreground services restart or clear their switch at startup; safety snapshots load at launch and a visual restore recreates once.
+            - `AboutPageUiTest` / `StartupPolicyTest` / `RestartPersistenceTest`: the dedicated About page shows the version and **Canal : Bêta** and has a back arrow; both foreground services restart when their grant is there and keep their saved switch untouched while a grant is missing; safety snapshots load at launch and a visual restore recreates once.
             - `ResumeRefreshTest` / `WatcherSettingsTest` / `WatcherOriginalsTest`: returning from Android settings triggers a fresh read; the refresh watcher reads, writes and deletes rates through `SettingsShell` with only the settings grant; a refused read is never stored as an empty original, a partial restore keeps the key that failed, and a refused restore keeps the original rates until a retry succeeds.
             - `WatcherPolicyTest`: a pending original is restored when the app follows the system, the screen is off or no foreground app is known; a pinned app stays pinned.
             - `ModificationHistoryTest`: applies `show-touches` (0 → 1), undoes that row, checks the device value is 0, reads the log through a new store and finds the apply and undo rows in order; reapply is a separate row with its own inverse chain. `JournalScreenTest` clicks that row's button and verifies it receives the row.
@@ -297,7 +297,10 @@ jobs:
             - `EmptyStateUiTest`: in French, a no-match search and an empty filter both show a working **Effacer la recherche** / **Réinitialiser les filtres** action that brings the row back.
             - `InteractiveLabelsTest`: the search field, star, apply/revert/commands buttons, details chevron and four quick tiles have useful TalkBack labels; the raw tweak id is never the label.
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide. Home and Diagnostic are also mounted at 200 % and must keep every laid-out line whole.
-            - `OverflowAuditTest`: twelve screens in all three looks and fr/en/zh at 200 % text; no ellipsised line, clipped height or overlapping text.
+            - `OverflowAuditTest`: eighteen screens including all six settings panes, in all three looks and fr/en/zh at 200 % text; no ellipsised line, clipped height or overlapping text.
+            - `WidgetThemeAccentTest`: all six widgets use the Origin, Expressive or Glass card, quiet chip, active action and accent colour saved in `Prefs`.
+            - `EmptyScreensTest` / `LocalizedFeedbackTest`: the Discover filter, Profile Files and Island picker have clear empty states, and 25 action results answer in French and Chinese instead of staying silent or English.
+            - `SettingsPanesPreviewTest`: Appearance, Access, Behaviour, Language, Tools and Maintenance rendered in French in all three looks (`docs/screenshots/settings/`).
             - `FavoritesWidgetRemoteViewsTest`: the favorites plate uses the OriginOS, Expressive or Glass card saved in `Prefs`.
             - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
             - `:app:verifyReleaseApkSize`: this APK is under the new 2,000,000-byte budget; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
@@ -308,7 +311,7 @@ jobs:
 
             ### Still needs a phone
 
-            Installing this APK over 1.29.0 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK over 1.30.3 or 1.21.0, a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, real TalkBack, a hardware
             rotation or language change, the in-flight Shizuku helper and a real process restart
             were **not** run here. The RemoteViews widget at 2×1 and 4×1, a real system light/dark
@@ -316,7 +319,7 @@ jobs:
             **Remove animations** switch while the app is open, the scheduled dark switch at 23:00
             and at noon, the quick-settings tile, the restore notification and its **Annuler la
             restauration** action, and the whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.29.0, then this one over it, and checks the
+            On the test phone, one command installs 1.30.3, then this one over it, and checks the
             version code and name:
 
             ```console

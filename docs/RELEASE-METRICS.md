@@ -29,6 +29,21 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
+### 1.30.4 — release
+
+Source: `:app:verifyReleaseApkSize` on the local unsigned build; the signed
+numbers are added from the downloaded GitHub release asset after publication.
+
+| Metric | 1.30.3 signed | 1.30.4 local unsigned | 1.30.4 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 1,653,948 | **1,653,385** | pending |
+| APK MiB | 1.58 | **1.58** | pending |
+| Headroom under 2,000,000 | 346,052 | **346,615** | pending |
+| SHA-256 | `c0b47c4d…4feeb57a` | — | pending |
+
+It reports versionCode **47**, versionName **1.30.4**. The five code commits
+add no dependency.
+
 ### 1.30.3 — published release
 
 Source: `:app:verifyReleaseApkSize` and `scripts/release-metrics.sh` on the

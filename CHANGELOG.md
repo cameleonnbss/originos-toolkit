@@ -4,6 +4,68 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.4] — 2026-12-15
+
+Follow-up on `main`: complete theme accents on the home screen, clearer empty
+states and action results, a saved switch that survives a revoked grant, and
+captures for all six settings panes.
+
+### Fixed
+
+- **A revoked grant no longer loses the watcher or overlay choice.** Opening
+  the app with a missing permission cleared `refreshWatcherEnabled` or
+  `overlayEnabled`, forgetting what the user asked for and the originals the
+  watcher still held. `StartupPolicy` now returns `WAIT_FOR_GRANT` and leaves
+  the saved switch untouched; when the grant comes back, the next start
+  resumes the service and restores the pending originals. `StartupPolicyTest`
+  checks both the waiting and the resumed case.
+- **All six widgets use every accent of the chosen look.** Expressive and Glass
+  cards already changed, but their chips, action fills and favorite status still
+  used the blue OriginOS accent. Widgets now pick their card, quiet chip, active
+  action, action text and accent colour from the saved style, day and night.
+  `WidgetThemeAccentTest` mounts every component in all three looks and checks
+  the drawables and accent colour.
+- **Every list has an empty state and every action answers.** Discover says when
+  the no-root filter leaves nothing, profile files says when the catalog has no
+  profile, and the Island picker explains when no launchable app is loaded.
+  Rate, watcher, overlay, package, animation, console, profile and revert
+  actions now show a localized done or failed sentence instead of staying
+  silent or answering in hard-coded English. `EmptyScreensTest` drives the
+  filter and profile empty states; `LocalizedFeedbackTest` checks all 25 new
+  messages differ from English in French and Chinese.
+- **Long text wraps everywhere and the dark-schedule labels no longer overlap.**
+  Remaining line caps on page headers, badges, key/value rows, brand text,
+  quick tiles, console hints and recent-search chips are gone. The two dark
+  schedule time fields moved their labels above the fields because the floating
+  labels covered the value at 200 % in all three looks and languages.
+  `OverflowAuditTest` now also mounts all six settings panes, for 18 screens × 3
+  looks × fr/en/zh at 200 % text.
+
+### Changed
+
+- Version `1.30.4`, version code 47, channel **Bêta**. `AboutInfoTest` and the
+  About captures now read 1.30.4 / 47.
+- **Settings captures added.** `SettingsPanesPreviewTest` records Appearance,
+  Access, Behaviour, Language, Tools and Maintenance in French in all three
+  looks; the 18 images are in [`docs/screenshots/settings/`](docs/screenshots/settings/)
+  and linked from [docs/LAYOUT-CHECKS.md](docs/LAYOUT-CHECKS.md).
+
+### Verified
+
+- **492 JVM tests, 0 failures** (480 in 1.30.3, 12 added): `WidgetThemeAccentTest`
+  (2), `EmptyScreensTest` (2), `LocalizedFeedbackTest` (1),
+  `SettingsPanesPreviewTest` (1), and `OverflowAuditTest` grew from 12 to 18
+  cases. `lintDebug` reports 0 errors.
+- Local unsigned release: **1,653,385 bytes**, **346,615 bytes under the
+  2,000,000-byte gate**. The signed GitHub release numbers are recorded in
+  [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md).
+
+### Not verified
+
+- No phone and no KVM: the watcher after a real reboot, force-stop or revoked
+  permission, real launcher widgets and tiles, genuine TalkBack at 200 % text,
+  and `adb install -r` over 1.30.3 still need the test phone.
+
 ## [1.30.3] — 2026-12-15
 
 Follow-up on `main`: the remaining refresh-rate edge cases, the last theme

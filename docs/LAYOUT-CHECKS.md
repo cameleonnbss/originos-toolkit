@@ -458,6 +458,28 @@ each title stays inside the plate and never overlaps its state label.
 search field and both pill rows, and the first-steps page with one step done.
 The captures are in [`screenshots/release130/`](screenshots/release130/).
 
+## 1.30.4: the six settings panes in every look
+
+`SettingsPanesPreviewTest` records the six settings panes that had no capture
+before 1.30.4, in French and in all three looks: Appearance, Access, Behaviour,
+Language, Tools and Maintenance (18 images in
+[`screenshots/settings/`](screenshots/settings/)).
+
+| Pane | OriginOS | Liquid Glass | Expressive |
+| --- | --- | --- | --- |
+| Appearance | ![Appearance OriginOS](screenshots/settings/settings-appearance-origin.png) | ![Appearance Liquid Glass](screenshots/settings/settings-appearance-glass.png) | ![Appearance Expressive](screenshots/settings/settings-appearance-expressive.png) |
+| Access | ![Access OriginOS](screenshots/settings/settings-access-origin.png) | ![Access Liquid Glass](screenshots/settings/settings-access-glass.png) | ![Access Expressive](screenshots/settings/settings-access-expressive.png) |
+| Behaviour | ![Behaviour OriginOS](screenshots/settings/settings-behaviour-origin.png) | ![Behaviour Liquid Glass](screenshots/settings/settings-behaviour-glass.png) | ![Behaviour Expressive](screenshots/settings/settings-behaviour-expressive.png) |
+| Language | ![Language OriginOS](screenshots/settings/settings-language-origin.png) | ![Language Liquid Glass](screenshots/settings/settings-language-glass.png) | ![Language Expressive](screenshots/settings/settings-language-expressive.png) |
+| Console & developer options | ![Tools OriginOS](screenshots/settings/settings-tools-origin.png) | ![Tools Liquid Glass](screenshots/settings/settings-tools-glass.png) | ![Tools Expressive](screenshots/settings/settings-tools-expressive.png) |
+| Maintenance | ![Maintenance OriginOS](screenshots/settings/settings-maintenance-origin.png) | ![Maintenance Liquid Glass](screenshots/settings/settings-maintenance-glass.png) | ![Maintenance Expressive](screenshots/settings/settings-maintenance-expressive.png) |
+
+`OverflowAuditTest` also mounts all six panes at 200 % text, in all three looks
+and in fr/en/zh, and caught the dark-schedule labels that covered their time
+fields (fixed in 1.30.4). The About captures in
+[`screenshots/release126/`](screenshots/release126/) were re-recorded for
+version 1.30.4 / code 47.
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
@@ -477,5 +499,7 @@ report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens 
 ./gradlew :app:recordPaparazziDebug --tests '*PreviewTest*'
 ```
 
-The Settings render includes the version name, so re-record the goldens when the version
-changes.
+The About render includes the version name, so re-record `Release126ProofTest` when the
+version changes. `SettingsPanesPreviewTest` records the six settings panes; re-run
+`recordPaparazziDebug --tests '*SettingsPanesPreviewTest'` after a pane layout change and
+copy its images from `app/src/test/snapshots/images/` to `docs/screenshots/settings/`.
