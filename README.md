@@ -406,12 +406,12 @@ carries the same signing key and the version code goes up:
 | 1.30.4 | 47 | 1.30.4 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.4 release APK is **1,661,577 bytes** with SHA-256
-`9b62d64f3d24cc28208040c57cb9295af8abd2192bea62b2a680118d1df6b90b`.
-It carries the complete three-look widget accents, clear empty states and
-localized action results, a saved watcher/overlay switch that survives a revoked
-grant, wrapping labels on every settings pane, and the new settings captures.
-The About page shows the installed version and **Canal : Bêta**.
+The published 1.30.5 release APK is **1,688,428 bytes** with SHA-256
+`68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5`.
+It carries the tested startup recovery, widgets and tile robust to dark mode,
+small sizes and another launcher, clearer first steps with a button to reopen
+them, a readable journal text export, and the 200 % text audit on all 21
+surfaces. The About page shows the installed version and **Canal : Bêta**.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the

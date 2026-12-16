@@ -66,13 +66,24 @@ file, and all screens pass the 200 % text audit.
   0 errors, and `:app:verifyReleaseApkSize` passes.
 - Local unsigned release: **1,680,236 bytes**, **319,764 bytes under the
   2,000,000-byte gate**.
+- **Published signed release** `v1.30.5`
+  ([release](https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.30.5),
+  CI run `49690129668`): **1,688,428 bytes** (311,572 bytes under the gate),
+  SHA-256
+  `68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5`.
+  Measured on the downloaded asset with `wc -c`, `sha256sum`,
+  `apksigner verify --print-certs` and `aapt dump badging`: versionCode **48**,
+  versionName **1.30.5**, certificate
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`.
+  The release notes carry the same size and SHA-256.
 
 ### Not verified
 
 - No phone and no KVM: the real procedure in `docs/VERIFY-INSTALL.md` (reboot,
   force-stop, revoked permission), real launcher widgets and tile on a third-party
-  launcher, TalkBack at 200 %, the Android document picker for the journal export
-  and `adb install -r` over 1.30.4 still need the test phone.
+  launcher or under a real dark system, TalkBack at 200 %, the Android document
+  picker for the journal export and `adb install -r` over 1.30.4 still need the
+  test phone.
 
 ## [1.30.4] — 2026-12-15
 
