@@ -1,0 +1,262 @@
+package dev.cameleonnbss.originostoolkit
+
+import android.Manifest
+import android.appwidget.AppWidgetHost
+import android.appwidget.AppWidgetHostView
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.os.ParcelFileDescriptor
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
+import dev.cameleonnbss.originostoolkit.core.ShortcutRoutes
+import dev.cameleonnbss.originostoolkit.widget.ToolkitWidgetProvider
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.util.regex.Pattern
+
+/**
+ * The real-device journey that CI runs on a headless Android emulator.
+ *
+ * It proves what Robolectric cannot: the Activity actually starts, a settings
+ * tweak is written through Android's Settings provider, a real AppWidgetHost
+ * binds the widget through AppWidgetManager, and the journal goes through the
+ * system document picker and creates a readable file on the emulator's storage.
+ */
+@RunWith(AndroidJUnit4::class)
+class EmulatorJourneyTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    private val instrumentation get() = InstrumentationRegistry.getInstrumentation()
+    private val context: Context get() = instrumentation.targetContext
+
+    private fun hasTag(tag: String): Boolean =
+        runCatching { compose.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+            .getOrDefault(false)
+
+    private fun hasText(text: String): Boolean =
+        runCatching {
+            compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
+        }.getOrDefault(false)
+
+    private fun waitForTag(tag: String, timeoutMillis: Long = 20_000) {
+        compose.waitUntil(timeoutMillis) { hasTag(tag) }
+    }
+
+    @Test
+    fun realJourneyStartupScreenWidgetAndJournalExport() {
+        val homeLabel = context.getString(R.string.nav_home)
+
+        // 1. The app starts for real: either the first-steps screen opens on a
+        // fresh install, or the dashboard is already visible on a rerun.
+        compose.waitUntil(20_000) { hasTag("firststeps.root") || hasText(homeLabel) }
+        if (hasTag("firststeps.root")) {
+            compose.onNodeWithTag("firststeps.later").performClick()
+            compose.waitUntil(10_000) { !hasTag("firststeps.root") }
+        }
+        assertTrue("dashboard did not appear after startup", hasText(homeLabel))
+
+        // 2. A real widget is bound through the system AppWidgetManager and
+        // inflated by a real AppWidgetHost, as a launcher would do.
+        placeAndRenderWidget()
+
+        // 3. Open the search shortcut, find a real settings tweak, apply it
+        // through the real Settings provider (write_settings granted by CI).
+        openShortcut("search")
+        waitForTag("search.field")
+        compose.onNodeWithTag("search.field").performTextInput("show-touches")
+        waitForTag("tweaks.list")
+        compose.onNodeWithTag("tweaks.list")
+            .performScrollToNode(hasTestTag("tweak.apply.show-touches"))
+        compose.onNodeWithTag("tweak.apply.show-touches").performClick()
+
+        compose.waitUntil(15_000) {
+            hasTag("tweak.unsupported.dialog") || hasTag("tweak.revert.show-touches")
+        }
+        if (hasTag("tweak.unsupported.dialog")) {
+            compose.onNodeWithTag("tweak.unsupported.confirm").performClick()
+        }
+        compose.waitUntil(20_000) {
+            hasTag("tweak.revert.show-touches") || hasTag("tweak.apply.show-touches")
+        }
+        assertTrue(
+            "show-touches was not applied; journal did not get a row",
+            hasTag("tweak.revert.show-touches"),
+        )
+        assertEquals(
+            "Settings.System.SHOW_TOUCHES was not written",
+            1,
+            Settings.System.getInt(context.contentResolver, "show_touches", 0),
+        )
+
+        // 4. Open the journal shortcut and export through the real system picker.
+        openShortcut("journal")
+        compose.waitUntil(20_000) { hasTag("journal.export") || hasTag("journal.empty") }
+        assertTrue(
+            "the journal has no Exporter button (empty-state or missing row)",
+            hasTag("journal.export"),
+        )
+        compose.onNodeWithTag("journal.list")
+            .performScrollToNode(hasTestTag("journal.export"))
+        compose.onNodeWithTag("journal.export").performClick()
+
+        acceptSystemSaveDialog()
+        val exported = waitForExportedFile()
+        assertTrue("exported file is empty", exported.isNotBlank())
+        assertTrue("exported file is not the journal header", exported.contains("OriginOS Toolkit"))
+        assertTrue("exported file does not name the applied tweak", exported.contains("Show taps", ignoreCase = true))
+        compose.waitUntil(20_000) {
+            hasText(context.getString(R.string.journal_export_ok))
+        }
+    }
+
+    private fun openShortcut(name: String) {
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.startActivity(
+                Intent(activity, MainActivity::class.java).apply {
+                    action = Intent.ACTION_VIEW
+                    data = ShortcutRoutes.uri(name)
+                },
+            )
+        }
+        compose.waitForIdle()
+    }
+
+    private fun placeAndRenderWidget() {
+        val appContext = context.applicationContext
+        val manager = AppWidgetManager.getInstance(appContext)
+        val component = ComponentName(appContext, ToolkitWidgetProvider::class.java)
+        val host = AppWidgetHost(appContext, HOST_ID)
+        var widgetId = -1
+        try {
+            instrumentation.runOnMainSync {
+                host.startListening()
+                widgetId = host.allocateAppWidgetId()
+            }
+            val bound = manager.bindAppWidgetIdIfAllowed(widgetId, component) ||
+                bindWithShellPermission(manager, widgetId, component)
+            assertTrue(
+                "AppWidgetManager refused the bind; emulator-journey.sh must run " +
+                    "'appwidget grantbind --package ${appContext.packageName} --user current'",
+                bound,
+            )
+            compose.waitUntil(15_000) { manager.getAppWidgetIds(component).contains(widgetId) }
+            val info = manager.getAppWidgetInfo(widgetId)
+            assertNotNull("no AppWidgetProviderInfo for the bound widget", info)
+
+            var hostView: AppWidgetHostView? = null
+            compose.activityRule.scenario.onActivity { activity ->
+                hostView = host.createView(activity, widgetId, info)
+                val container = FrameLayout(activity)
+                activity.addContentView(container, ViewGroup.LayoutParams(1, 1))
+                container.addView(hostView)
+                hostView!!.measure(
+                    View.MeasureSpec.makeMeasureSpec(560, View.MeasureSpec.AT_MOST),
+                    View.MeasureSpec.makeMeasureSpec(240, View.MeasureSpec.AT_MOST),
+                )
+                hostView!!.layout(0, 0, 560, 240)
+            }
+            assertNotNull("AppWidgetHost could not create the widget view", hostView)
+            compose.waitUntil(15_000) { (hostView?.childCount ?: 0) > 0 }
+        } finally {
+            runCatching {
+                instrumentation.runOnMainSync {
+                    if (widgetId >= 0) host.deleteAppWidgetId(widgetId)
+                    host.stopListening()
+                    host.deleteHost()
+                }
+            }
+        }
+    }
+
+    private fun bindWithShellPermission(
+        manager: AppWidgetManager,
+        widgetId: Int,
+        component: ComponentName,
+    ): Boolean {
+        val automation = instrumentation.uiAutomation ?: return false
+        automation.adoptShellPermissionIdentity(Manifest.permission.BIND_APPWIDGET)
+        return try {
+            manager.bindAppWidgetIdIfAllowed(widgetId, component)
+        } finally {
+            runCatching { automation.dropShellPermissionIdentity() }
+        }
+    }
+
+    private fun acceptSystemSaveDialog() {
+        val device = UiDevice.getInstance(instrumentation)
+        val deadline = SystemClock.uptimeMillis() + 25_000
+        while (SystemClock.uptimeMillis() < deadline) {
+            val save = device.findObject(By.text("Save"))
+                ?: device.findObject(By.text("Enregistrer"))
+                ?: device.findObject(By.text("保存"))
+                ?: device.findObject(By.res("android:id/button1"))
+                ?: device.findObject(
+                    By.res(
+                        Pattern.compile(
+                            ".*(action_menu_save|button_save|save_button).*",
+                            Pattern.CASE_INSENSITIVE,
+                        ),
+                    ),
+                )
+            if (save != null) {
+                save.click()
+                return
+            }
+            Thread.sleep(300)
+        }
+        throw AssertionError(
+            "System document picker did not show a Save button (current package: ${device.currentPackageName})",
+        )
+    }
+
+    private fun waitForExportedFile(): String {
+        val deadline = SystemClock.uptimeMillis() + 20_000
+        var lastDiscovery = ""
+        while (SystemClock.uptimeMillis() < deadline) {
+            val listing = runCatching {
+                shell("find /storage/emulated/0 -maxdepth 4 -name 'originos-journal-*.txt' 2>/dev/null")
+            }.getOrDefault("")
+            lastDiscovery = listing
+            val path = listing.lineSequence().map { it.trim() }.firstOrNull { it.endsWith(".txt") }
+            if (path != null) {
+                val content = runCatching { shell("cat '$path'") }.getOrDefault("")
+                if (content.isNotBlank()) return content
+            }
+            Thread.sleep(400)
+        }
+        throw AssertionError("no exported journal file found under /storage/emulated/0: $lastDiscovery")
+    }
+
+    private fun shell(command: String): String {
+        val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
+        return ParcelFileDescriptor.AutoCloseInputStream(descriptor)
+            .use { input -> input.readBytes().toString(Charsets.UTF_8) }
+    }
+
+    private companion object {
+        const val HOST_ID = 0x1307
+    }
+}

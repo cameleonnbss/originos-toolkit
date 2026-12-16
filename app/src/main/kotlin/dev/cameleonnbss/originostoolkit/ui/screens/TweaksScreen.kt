@@ -177,7 +177,7 @@ fun TweaksScreen(
     val selectedBlurb = state.catalog.categories.firstOrNull { it.id == category }?.blurb
 
     LazyColumn(
-        Modifier.fillMaxSize(),
+        Modifier.fillMaxSize().testTag("tweaks.list"),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

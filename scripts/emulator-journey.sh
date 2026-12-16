@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# Runs the real-device journey on an already booted Android emulator or phone.
+# The CI emulator job calls this after android-emulator-runner has booted the
+# device and built the debug + androidTest APKs.
+set -euo pipefail
+
+PACKAGE="dev.cameleonnbss.originostoolkit.debug"
+APK="app/build/outputs/apk/debug/app-debug.apk"
+TEST_APK="$(find app/build/outputs/apk/androidTest/debug -maxdepth 1 -name '*.apk' | head -n1)"
+JOURNEY_CLASS="dev.cameleonnbss.originostoolkit.EmulatorJourneyTest"
+
+[[ -f "$APK" ]] || { echo "debug APK not found: $APK (run ./gradlew :app:assembleDebug)" >&2; exit 1; }
+[[ -f "$TEST_APK" ]] || { echo "androidTest APK not found (run ./gradlew :app:assembleDebugAndroidTest)" >&2; exit 1; }
+command -v adb >/dev/null || { echo "adb is not on PATH" >&2; exit 1; }
+
+dump_on_failure() {
+    status=$?
+    if (( status != 0 )); then
+        echo "--- emulator journey failed (exit $status) ---" >&2
+        adb logcat -d -t 400 >&2 || true
+    fi
+    exit "$status"
+}
+trap dump_on_failure EXIT
+
+echo "Waiting for the emulator to finish booting..."
+adb wait-for-device
+for _ in $(seq 1 120); do
+    if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]]; then
+        break
+    fi
+    sleep 2
+done
+[[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" == "1" ]] || {
+    echo "emulator did not finish booting" >&2
+    exit 1
+}
+adb shell input keyevent 82 || true
+adb shell settings put global window_animation_scale 0 || true
+adb shell settings put global transition_animation_scale 0 || true
+adb shell settings put global animator_duration_scale 0 || true
+
+echo "Installing the app and the instrumented journey APK..."
+adb uninstall "$PACKAGE" >/dev/null 2>&1 || true
+adb uninstall "$PACKAGE.test" >/dev/null 2>&1 || true
+adb install "$APK"
+adb install "$TEST_APK"
+
+echo "Granting modify-system-settings and widget binding for the journey..."
+adb shell pm clear "$PACKAGE" >/dev/null || true
+adb shell appops set "$PACKAGE" android:write_settings allow || true
+adb shell appwidget grantbind --package "$PACKAGE" --user current \
+    || echo "warning: appwidget grantbind failed; the journey will try shell permission adoption"
+
+echo "Running EmulatorJourneyTest..."
+adb shell am instrument -w -r -e class "$JOURNEY_CLASS" \
+    "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" | tee /tmp/emulator-journey.log
+
+echo "Exported files on the emulator:"
+adb shell 'find /storage/emulated/0 -maxdepth 4 -name "originos-journal-*.txt" 2>/dev/null || true'
