@@ -258,9 +258,11 @@ class NoShizukuFilterTests(CliTestCase):
     def test_catalog_no_shizuku_lists_only_shell_free_tweaks(self) -> None:
         code, out = run("catalog", "--catalog", str(CATALOG_DIR), "--no-shizuku")
         self.assertEqual(code, EXIT_OK, out)
-        self.assertIn("force-max-refresh-rate", out)
+        self.assertIn("clock-24-hour", out)
         # A pm/device_config tweak cannot run in-process, so it must be gone.
         self.assertNotIn("debloat-vivo-store", out)
+        # Private system keys need the shell user even with modify-system-settings.
+        self.assertNotIn("force-max-refresh-rate", out)
 
     def test_catalog_no_shizuku_json_flags_each_tweak(self) -> None:
         code, out = run("catalog", "--catalog", str(CATALOG_DIR), "--no-shizuku", "--json")
@@ -271,13 +273,13 @@ class NoShizukuFilterTests(CliTestCase):
         self.assertTrue(all(row["requires"] == "settings" for row in rows))
 
     def test_show_explains_that_no_shizuku_is_needed(self) -> None:
-        code, out = run("show", "--catalog", str(CATALOG_DIR), "force-max-refresh-rate")
+        code, out = run("show", "--catalog", str(CATALOG_DIR), "clock-24-hour")
         self.assertEqual(code, EXIT_OK, out)
         self.assertIn("access", out)
         self.assertIn("no Shizuku needed", out)
 
     def test_show_names_the_shell_requirement_for_the_others(self) -> None:
-        code, out = run("show", "--catalog", str(CATALOG_DIR), "dark-mode-always")
+        code, out = run("show", "--catalog", str(CATALOG_DIR), "force-max-refresh-rate")
         self.assertEqual(code, EXIT_OK, out)
         self.assertIn("needs the shell user", out)
 

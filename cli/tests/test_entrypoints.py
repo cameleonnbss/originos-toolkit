@@ -72,9 +72,11 @@ class EntryPointTests(unittest.TestCase):
             "--no-shizuku",
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("force-max-refresh-rate", result.stdout)
+        self.assertIn("clock-24-hour", result.stdout)
         # A ui/pm tweak cannot run in-process, so it must not be listed.
         self.assertNotIn("dark-mode-always", result.stdout)
+        # Private system keys need the shell user on modern Android.
+        self.assertNotIn("force-max-refresh-rate", result.stdout)
         self.assertIn("need no Shizuku", result.stdout)
 
     def test_an_unknown_tweak_fails_loudly(self) -> None:

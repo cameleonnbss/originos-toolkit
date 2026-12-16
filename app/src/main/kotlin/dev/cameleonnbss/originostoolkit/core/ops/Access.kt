@@ -51,6 +51,70 @@ object Access {
     const val APP_WRITABLE_NAMESPACE = "system"
 
     /**
+     * The `system` keys Android lets an ordinary app with WRITE_SETTINGS mutate.
+     *
+     * Mirrors `Settings.System.PUBLIC_SETTINGS` in AOSP. On Android 12+ (and
+     * in fact since Android 6 for apps targeting M+) SettingsProvider rejects
+     * every other `system` key with `IllegalArgumentException`, even after the
+     * user granted *modify system settings*: private keys such as
+     * `peak_refresh_rate`, `min_refresh_rate`, `show_refresh_rate`,
+     * `show_touches` or `status_bar_show_battery_percent` need the shell user
+     * (Shizuku or adb, which hold WRITE_SECURE_SETTINGS).
+     *
+     * Kept in lockstep with `PUBLIC_SYSTEM_SETTINGS` in `cli/originos_toolkit/ops.py`.
+     */
+    val PUBLIC_SYSTEM_SETTINGS = setOf(
+        "accelerometer_rotation",
+        "alarm_alert",
+        "apply_ramping_ringer",
+        "auto_caps",
+        "auto_punctuate",
+        "auto_replace",
+        "bluetooth_discoverability",
+        "bluetooth_discoverability_timeout",
+        "date_format",
+        "dim_screen",
+        "dtmf_tone",
+        "end_button_behavior",
+        "font_scale",
+        "haptic_feedback_enabled",
+        "mode_ringer_streams_affected",
+        "mute_streams_affected",
+        "next_alarm_formatted",
+        "notification_sound",
+        "ringtone",
+        "screen_brightness",
+        "screen_brightness_float",
+        "screen_brightness_mode",
+        "screen_off_timeout",
+        "setup_wizard_has_run",
+        "show_password",
+        "show_web_suggestions",
+        "SHOW_GTALK_SERVICE_STATUS",
+        "sound_effects_enabled",
+        "system_locales",
+        "time_12_24",
+        "user_rotation",
+        "vibrate_on",
+        "vibrate_when_ringing",
+        "volume_alarm",
+        "volume_assistant",
+        "volume_bluetooth_sco",
+        "volume_music",
+        "volume_notification",
+        "volume_ring",
+        "volume_system",
+        "volume_voice",
+        "wallpaper_activity",
+        "wifi_static_dns1",
+        "wifi_static_dns2",
+        "wifi_static_gateway",
+        "wifi_static_ip",
+        "wifi_static_netmask",
+        "wifi_use_static_ip",
+    )
+
+    /**
      * The rule, in one place:
      *
      *  * a write to the `system` namespace needs the settings grant ([SETTINGS]);
@@ -63,7 +127,11 @@ object Access {
         val systemNamespace = action.namespace == APP_WRITABLE_NAMESPACE
 
         if (action.op in SETTINGS_WRITE_OPS) {
-            return if (systemNamespace) AccessLevel.SETTINGS else AccessLevel.SHELL
+            return if (systemNamespace && action.settingKey in PUBLIC_SYSTEM_SETTINGS) {
+                AccessLevel.SETTINGS
+            } else {
+                AccessLevel.SHELL
+            }
         }
         if (action.op == "settings_get") {
             return if (systemNamespace) AccessLevel.NONE else AccessLevel.SHELL

@@ -159,14 +159,19 @@ class CatalogTest {
     }
 
     @Test
-    fun `the three 1_21 tweaks are settings-only and reversible`() {
+    fun `the three 1_21 tweaks declare the access Android actually allows`() {
         mapOf(
-            "show-touches" to "show_touches",
-            "show-battery-percentage" to "status_bar_show_battery_percent",
-            "clock-24-hour" to "time_12_24",
-        ).forEach { (id, key) ->
+            "show-touches" to ("show_touches" to Requirement.SHIZUKU),
+            "show-battery-percentage" to ("status_bar_show_battery_percent" to Requirement.SHIZUKU),
+            "clock-24-hour" to ("time_12_24" to Requirement.SETTINGS),
+        ).forEach { (id, expected) ->
+            val (key, requirement) = expected
             val tweak = requireNotNull(catalog.tweak(id)) { "$id is missing" }
-            assertEquals("$id must not need Shizuku", Requirement.SETTINGS, tweak.requires)
+            assertEquals(
+                "$id access must match SettingsProvider's public-key allowlist",
+                requirement,
+                tweak.requires,
+            )
             assertTrue("$id must be reversible", tweak.reversible)
             assertFalse("$id must be marked unverified until tested on a phone", tweak.verified)
             assertTrue(

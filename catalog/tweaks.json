@@ -58,11 +58,11 @@
       "name": "Force maximum refresh rate (120 / 144 / 165 Hz)",
       "category": "display",
       "risk": "low",
-      "requires": "settings",
+      "requires": "shizuku",
       "verified": true,
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Pins Android's peak and minimum refresh rate to the panel maximum, so every app — not just the whitelisted ones — runs at 120/144/165 Hz.",
-      "details": "OriginOS ships a per-app high-refresh whitelist. Apps that are not on it are silently clamped to 60/90 Hz even when the panel supports more. Writing `peak_refresh_rate` and `min_refresh_rate` in the `system` namespace overrides the clamp process-wide.\n\nSide effects: 10–20 % extra battery drain, and a few video apps (Netflix, Prime Video) may lose frame-rate matching. Revert restores your previous values exactly, including the case where the key did not exist before.",
+      "details": "OriginOS ships a per-app high-refresh whitelist. Apps that are not on it are silently clamped to 60/90 Hz even when the panel supports more. Writing `peak_refresh_rate` and `min_refresh_rate` in the `system` namespace overrides the clamp process-wide.\n\n`peak_refresh_rate` and `min_refresh_rate` are not public `Settings.System` keys: Android refuses the write from an ordinary app even after *modify system settings* is granted, so this tweak needs Shizuku (or adb).\n\nSide effects: 10–20 % extra battery drain, and a few video apps (Netflix, Prime Video) may lose frame-rate matching. Revert restores your previous values exactly, including the case where the key did not exist before.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "peak_refresh_rate", "value": "144.0" },
         { "op": "settings_put", "ns": "system", "key": "min_refresh_rate", "value": "144.0" }
@@ -76,11 +76,11 @@
       "name": "Show live refresh rate overlay",
       "category": "display",
       "risk": "low",
-      "requires": "settings",
+      "requires": "shizuku",
       "verified": true,
       "originOs": ["originos3", "originos4", "originos5", "originos6"],
       "summary": "Enables the developer overlay that displays the current refresh rate in the corner of the screen — the honest way to check whether a tweak actually worked.",
-      "details": "Toggles the same flag the hidden Developer options switch uses. Handy to prove that `force-max-refresh-rate` is really holding 144 Hz inside games.",
+      "details": "Toggles the same flag the hidden Developer options switch uses. Handy to prove that `force-max-refresh-rate` is really holding 144 Hz inside games. `show_refresh_rate` is not a public `Settings.System` key, so Android refuses the write without Shizuku or adb.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "show_refresh_rate", "value": "1" }
       ]
@@ -90,11 +90,11 @@
       "name": "Show battery percentage",
       "category": "display",
       "risk": "low",
-      "requires": "settings",
+      "requires": "shizuku",
       "verified": false,
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Shows the exact battery percentage next to the battery icon in the status bar.",
-      "details": "Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, so it works without Shizuku. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.",
+      "details": "Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, but it is not a public `Settings.System` key, so Android refuses the write from an ordinary app without Shizuku or adb. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "status_bar_show_battery_percent", "value": "1" }
       ]
@@ -543,11 +543,11 @@
       "name": "Show taps and swipes",
       "category": "system",
       "risk": "low",
-      "requires": "settings",
+      "requires": "shizuku",
       "verified": false,
       "originOs": ["originos2", "originos3", "originos4", "originos5", "originos6", "funtouch13", "funtouch14", "funtouch15"],
       "summary": "Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.",
-      "details": "Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.",
+      "details": "Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. `show_touches` is a private system key: Android refuses the write from an ordinary app, so it needs Shizuku or adb. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.",
       "actions": [
         { "op": "settings_put", "ns": "system", "key": "show_touches", "value": "1" }
       ]

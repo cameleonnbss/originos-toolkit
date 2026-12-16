@@ -310,6 +310,67 @@ SETTINGS_WRITE_OPS = frozenset({"settings_put", "settings_delete"})
 #: The only namespace a non-privileged app may write with WRITE_SETTINGS.
 APP_WRITABLE_NAMESPACE = "system"
 
+#: The ``system`` keys an ordinary app with WRITE_SETTINGS may mutate.
+#:
+#: Mirrors ``Settings.System.PUBLIC_SETTINGS`` in AOSP. SettingsProvider
+#: rejects every other system key from a non-privileged app targeting M+,
+#: even after the user granted *modify system settings*: private keys like
+#: ``peak_refresh_rate``, ``show_refresh_rate`` or ``show_touches`` need the
+#: shell user (Shizuku or adb). Kept in lockstep with
+#: ``Access.PUBLIC_SYSTEM_SETTINGS`` in ``core/ops/Access.kt``.
+PUBLIC_SYSTEM_SETTINGS = frozenset(
+    {
+        "accelerometer_rotation",
+        "alarm_alert",
+        "apply_ramping_ringer",
+        "auto_caps",
+        "auto_punctuate",
+        "auto_replace",
+        "bluetooth_discoverability",
+        "bluetooth_discoverability_timeout",
+        "date_format",
+        "dim_screen",
+        "dtmf_tone",
+        "end_button_behavior",
+        "font_scale",
+        "haptic_feedback_enabled",
+        "mode_ringer_streams_affected",
+        "mute_streams_affected",
+        "next_alarm_formatted",
+        "notification_sound",
+        "ringtone",
+        "screen_brightness",
+        "screen_brightness_float",
+        "screen_brightness_mode",
+        "screen_off_timeout",
+        "setup_wizard_has_run",
+        "show_password",
+        "show_web_suggestions",
+        "SHOW_GTALK_SERVICE_STATUS",
+        "sound_effects_enabled",
+        "system_locales",
+        "time_12_24",
+        "user_rotation",
+        "vibrate_on",
+        "vibrate_when_ringing",
+        "volume_alarm",
+        "volume_assistant",
+        "volume_bluetooth_sco",
+        "volume_music",
+        "volume_notification",
+        "volume_ring",
+        "volume_system",
+        "volume_voice",
+        "wallpaper_activity",
+        "wifi_static_dns1",
+        "wifi_static_dns2",
+        "wifi_static_gateway",
+        "wifi_static_ip",
+        "wifi_static_netmask",
+        "wifi_use_static_ip",
+    }
+)
+
 #: Weakest access that can run an action. Ordered weakest to strongest.
 REQUIREMENT_ORDER = ("none", "settings", "shell")
 
@@ -319,8 +380,9 @@ def action_requirement(action: Action) -> str:
 
     The rule, in one place:
 
-    * a write to the ``system`` namespace needs the WRITE_SETTINGS special
-      access (``settings``) — nowhere else is app-writable, so that is ``shell``;
+    * a write to a *public* ``system`` key (``Settings.System.PUBLIC_SETTINGS``)
+      needs only the WRITE_SETTINGS special access (``settings``); every other
+      system key, and every other namespace, needs the shell user (``shell``);
     * a read never needs a grant of its own: the app reads ``system`` through its
       own resolver (``none``), and ``secure``/``global`` are routed through the
       shell (``shell``) because the app implements no in-process access to them.
@@ -330,7 +392,10 @@ def action_requirement(action: Action) -> str:
     """
 
     if action.op in SETTINGS_WRITE_OPS:
-        if action.get("ns") == APP_WRITABLE_NAMESPACE:
+        if (
+            action.get("ns") == APP_WRITABLE_NAMESPACE
+            and action.get("key") in PUBLIC_SYSTEM_SETTINGS
+        ):
             return "settings"
         return "shell"
 

@@ -11,11 +11,8 @@ Nothing here requires root.
 
 ## Works without Shizuku
 
-**11 of 42 tweaks never need the shell user.** They only touch the `system` namespace, which an ordinary app may write once you grant *Settings → Apps → Special access → Modify system settings*. That grant is a single toggle, so these work with no Shizuku, no root and no computer — this is the path to take if you would rather not install Shizuku at all.
+**7 of 42 tweaks never need the shell user.** They only touch the `system` namespace, which an ordinary app may write once you grant *Settings → Apps → Special access → Modify system settings*. That grant is a single toggle, so these work with no Shizuku, no root and no computer — this is the path to take if you would rather not install Shizuku at all.
 
-- `force-max-refresh-rate` — Pins Android's peak and minimum refresh rate to the panel maximum, so every app — not just the whitelisted ones — runs at 120/144/165 Hz.
-- `refresh-rate-overlay` — Enables the developer overlay that displays the current refresh rate in the corner of the screen — the honest way to check whether a tweak actually worked.
-- `show-battery-percentage` — Shows the exact battery percentage next to the battery icon in the status bar.
 - `clock-24-hour` — Switches the status-bar and lock-screen clocks from AM/PM to 24-hour time.
 - `lock-rotation-portrait` — Disables the accelerometer auto-rotate and pins the display portrait. Great for reading in bed.
 - `font-scale-compact` — Shrinks text 15 % to fit more rows of content on screen.
@@ -23,15 +20,14 @@ Nothing here requires root.
 - `disable-adaptive-brightness` — Stops the ambient-light-driven brightness hunting that keeps waking the sensor hub.
 - `disable-touch-sounds` — Kills key-click, touch and screen-lock audio feedback.
 - `disable-haptics` — Turns off UI vibration feedback. On iQOO's oversized linear motors this is a noticeable battery and comfort change.
-- `show-touches` — Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.
 
 ## Index
 
 | Tweak | Category | Risk | Needs | Verified | Undo |
 | --- | --- | --- | --- | --- | --- |
-| [`force-max-refresh-rate`](#force-max-refresh-rate) | Display & Refresh rate | 🟢 low | settings | yes | automatic |
-| [`refresh-rate-overlay`](#refresh-rate-overlay) | Display & Refresh rate | 🟢 low | settings | yes | automatic |
-| [`show-battery-percentage`](#show-battery-percentage) | Display & Refresh rate | 🟢 low | settings | **no** | automatic |
+| [`force-max-refresh-rate`](#force-max-refresh-rate) | Display & Refresh rate | 🟢 low | shizuku | yes | automatic |
+| [`refresh-rate-overlay`](#refresh-rate-overlay) | Display & Refresh rate | 🟢 low | shizuku | yes | automatic |
+| [`show-battery-percentage`](#show-battery-percentage) | Display & Refresh rate | 🟢 low | shizuku | **no** | automatic |
 | [`clock-24-hour`](#clock-24-hour) | Display & Refresh rate | 🟢 low | settings | **no** | automatic |
 | [`dark-mode-always`](#dark-mode-always) | Display & Refresh rate | 🟢 low | shizuku | yes | explicit |
 | [`animation-speed-fast`](#animation-speed-fast) | Display & Refresh rate | 🟢 low | shizuku | yes | automatic |
@@ -61,7 +57,7 @@ Nothing here requires root.
 | [`confirm-immersive-mode`](#confirm-immersive-mode) | Navigation, Audio & Haptics | 🟢 low | shizuku | yes | automatic |
 | [`disable-touch-sounds`](#disable-touch-sounds) | Navigation, Audio & Haptics | 🟢 low | settings | yes | automatic |
 | [`disable-haptics`](#disable-haptics) | Navigation, Audio & Haptics | 🟢 low | settings | yes | automatic |
-| [`show-touches`](#show-touches) | System & Developer | 🟢 low | settings | **no** | automatic |
+| [`show-touches`](#show-touches) | System & Developer | 🟢 low | shizuku | **no** | automatic |
 | [`enable-developer-options`](#enable-developer-options) | System & Developer | 🟢 low | shizuku | yes | automatic |
 | [`enable-wireless-debugging`](#enable-wireless-debugging) | System & Developer | 🟡 medium | shizuku | yes | automatic |
 | [`stay-awake-charging`](#stay-awake-charging) | System & Developer | 🟢 low | shizuku | yes | automatic |
@@ -89,11 +85,13 @@ Nothing here requires root.
 
 ### force-max-refresh-rate
 
-**Force maximum refresh rate (120 / 144 / 165 Hz)** — 🟢 low risk · needs `settings` *(no Shizuku)* · verified on hardware
+**Force maximum refresh rate (120 / 144 / 165 Hz)** — 🟢 low risk · needs `shizuku` · verified on hardware
 
 Pins Android's peak and minimum refresh rate to the panel maximum, so every app — not just the whitelisted ones — runs at 120/144/165 Hz.
 
 OriginOS ships a per-app high-refresh whitelist. Apps that are not on it are silently clamped to 60/90 Hz even when the panel supports more. Writing `peak_refresh_rate` and `min_refresh_rate` in the `system` namespace overrides the clamp process-wide.
+
+`peak_refresh_rate` and `min_refresh_rate` are not public `Settings.System` keys: Android refuses the write from an ordinary app even after *modify system settings* is granted, so this tweak needs Shizuku (or adb).
 
 Side effects: 10–20 % extra battery drain, and a few video apps (Netflix, Prime Video) may lose frame-rate matching. Revert restores your previous values exactly, including the case where the key did not exist before.
 
@@ -112,11 +110,11 @@ Side effects: 10–20 % extra battery drain, and a few video apps (Netflix, Prim
 
 ### refresh-rate-overlay
 
-**Show live refresh rate overlay** — 🟢 low risk · needs `settings` *(no Shizuku)* · verified on hardware
+**Show live refresh rate overlay** — 🟢 low risk · needs `shizuku` · verified on hardware
 
 Enables the developer overlay that displays the current refresh rate in the corner of the screen — the honest way to check whether a tweak actually worked.
 
-Toggles the same flag the hidden Developer options switch uses. Handy to prove that `force-max-refresh-rate` is really holding 144 Hz inside games.
+Toggles the same flag the hidden Developer options switch uses. Handy to prove that `force-max-refresh-rate` is really holding 144 Hz inside games. `show_refresh_rate` is not a public `Settings.System` key, so Android refuses the write without Shizuku or adb.
 
 **OriginOS compatibility:** `originos3`, `originos4`, `originos5`, `originos6`
 
@@ -131,11 +129,11 @@ Toggles the same flag the hidden Developer options switch uses. Handy to prove t
 
 ### show-battery-percentage
 
-**Show battery percentage** — 🟢 low risk · needs `settings` *(no Shizuku)* · **community-submitted, unverified**
+**Show battery percentage** — 🟢 low risk · needs `shizuku` · **community-submitted, unverified**
 
 Shows the exact battery percentage next to the battery icon in the status bar.
 
-Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, so it works without Shizuku. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.
+Writes `status_bar_show_battery_percent=1` in the `system` namespace. This is the same flag AOSP SystemUI reads, but it is not a public `Settings.System` key, so Android refuses the write from an ordinary app without Shizuku or adb. Some OriginOS builds keep their own status-bar control; if the icon does not change, revert and use Settings → Notification & status bar. Revert restores the previous value, or removes the key when it did not exist before.
 
 **OriginOS compatibility:** `originos2`, `originos3`, `originos4`, `originos5`, `originos6`, `funtouch13`, `funtouch14`, `funtouch15`
 
@@ -723,11 +721,11 @@ Only affects system UI feedback and Android's own haptics API; in-game vibration
 
 ### show-touches
 
-**Show taps and swipes** — 🟢 low risk · needs `settings` *(no Shizuku)* · **community-submitted, unverified**
+**Show taps and swipes** — 🟢 low risk · needs `shizuku` · **community-submitted, unverified**
 
 Draws a white circle where you touch the screen — useful for screen recordings, demos and checking a touch problem.
 
-Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.
+Toggles the Developer options `Show taps` overlay through `show_touches=1` in the `system` namespace. It only draws over the screen; it does not change touch input, gestures or app behaviour. `show_touches` is a private system key: Android refuses the write from an ordinary app, so it needs Shizuku or adb. Revert removes the overlay. Recording apps capture it, so turn it off when the recording is finished.
 
 **OriginOS compatibility:** `originos2`, `originos3`, `originos4`, `originos5`, `originos6`, `funtouch13`, `funtouch14`, `funtouch15`
 

@@ -44,10 +44,32 @@ class AccessTest {
     // -- the classifier ----------------------------------------------------
 
     @Test
-    fun `system namespace writes need only the settings grant`() {
+    fun `public system writes need only the settings grant`() {
         listOf("settings_put", "settings_delete").forEach { op ->
-            val need = Access.of(action(op, "ns" to "system", "key" to "peak_refresh_rate", "value" to "144.0"))
-            assertEquals("$op should be writable in-process", AccessLevel.SETTINGS, need)
+            listOf("time_12_24", "screen_off_timeout", "font_scale").forEach { key ->
+                val need = Access.of(action(op, "ns" to "system", "key" to key, "value" to "1"))
+                assertEquals("$op $key should be writable in-process", AccessLevel.SETTINGS, need)
+            }
+        }
+    }
+
+    @Test
+    fun `private system keys need the shell user`() {
+        listOf(
+            "peak_refresh_rate",
+            "min_refresh_rate",
+            "show_refresh_rate",
+            "show_touches",
+            "status_bar_show_battery_percent",
+        ).forEach { key ->
+            listOf("settings_put", "settings_delete").forEach { op ->
+                val need = Access.of(action(op, "ns" to "system", "key" to key, "value" to "1"))
+                assertEquals(
+                    "$op $key is rejected by SettingsProvider without the shell user",
+                    AccessLevel.SHELL,
+                    need,
+                )
+            }
         }
     }
 
@@ -84,7 +106,7 @@ class AccessTest {
     @Test
     fun `the revert side counts`() {
         val tweak = fakeTweak(
-            actions = listOf(action("settings_put", "ns" to "system", "key" to "k", "value" to "1")),
+            actions = listOf(action("settings_put", "ns" to "system", "key" to "time_12_24", "value" to "24")),
             revert = listOf(action("settings_put", "ns" to "global", "key" to "k", "value" to "0")),
         )
         assertEquals(AccessLevel.SHELL, Access.of(tweak))
@@ -118,17 +140,22 @@ class AccessTest {
     }
 
     @Test
-    fun `forcing the refresh rate works without Shizuku`() {
+    fun `the refresh rate tweak needs Shizuku because its system keys are private`() {
         val tweak = catalog.tweak("force-max-refresh-rate")
         assertNotNull(tweak)
-        assertTrue(Access.runsWithoutShizuku(tweak!!))
-        assertEquals("settings", tweak.requires.id)
+        assertEquals(AccessLevel.SHELL, Access.of(tweak!!))
+        assertFalse(Access.runsWithoutShizuku(tweak))
+        assertEquals("shizuku", tweak.requires.id)
     }
 
     @Test
     fun `several tweaks work without Shizuku`() {
         val usable = catalog.tweaks.filter { Access.runsWithoutShizuku(it) }
-        assertTrue("expected at least 8, got ${usable.size}", usable.size >= 8)
+        assertTrue("expected at least 7, got ${usable.size}", usable.size >= 7)
+        listOf("clock-24-hour", "screen-timeout-30s", "disable-touch-sounds").forEach { id ->
+            val tweak = requireNotNull(catalog.tweak(id))
+            assertTrue("$id should still run with only the settings grant", Access.runsWithoutShizuku(tweak))
+        }
     }
 
     @Test
@@ -188,7 +215,7 @@ class AccessTest {
     fun `a settings-only runner can run a system-namespace tweak`() {
         val engine = engineWith(StaticShell(AccessLevel.SETTINGS, canWrite = true))
         val tweak = fakeTweak(
-            listOf(action("settings_put", "ns" to "system", "key" to "k", "value" to "1")),
+            listOf(action("settings_put", "ns" to "system", "key" to "time_12_24", "value" to "24")),
         )
         assertNull(engine.refusalFor(tweak))
         assertTrue(engine.canRun(tweak))
@@ -221,7 +248,7 @@ class AccessTest {
     fun `a write attempt without the grant is refused with the exact next step`() {
         val engine = engineWith(StaticShell(AccessLevel.SETTINGS, canWrite = false))
         val tweak = fakeTweak(
-            listOf(action("settings_put", "ns" to "system", "key" to "k", "value" to "1")),
+            listOf(action("settings_put", "ns" to "system", "key" to "time_12_24", "value" to "24")),
         )
         val refusal = engine.refusalFor(tweak)
         assertNotNull(refusal)
