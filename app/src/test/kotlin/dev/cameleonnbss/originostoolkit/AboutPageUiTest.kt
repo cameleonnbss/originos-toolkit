@@ -39,7 +39,7 @@ class AboutPageUiTest {
         "DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:" +
             "94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D"
     private val apkSha256 =
-        "68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5"
+        "c91ab0224b01b80bab05b6d7aa6e4fe4e1a44d1645828e542483a4fbe71d6c4b"
 
     private val facts = AboutFacts(
         versionName = BuildConfig.VERSION_NAME,

@@ -407,12 +407,13 @@ carries the same signing key and the version code goes up:
 | 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.6 | 49 | 1.30.6 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.5 release APK is **1,688,428 bytes** with SHA-256
-`68163209c76de8ea221d0b11267540c39eef009266fc9272c0722bf9891882c5`.
-It carries the tested startup recovery, widgets and tile robust to dark mode,
-small sizes and another launcher, clearer first steps with a button to reopen
-them, a readable journal text export, and the 200 % text audit on all 21
-surfaces. The About page shows the installed version, **Canal : Bêta**, the signing certificate and the installed APK SHA-256, with a button that copies the hash.
+The published 1.30.6 release APK is **1,689,792 bytes** with SHA-256
+`c91ab0224b01b80bab05b6d7aa6e4fe4e1a44d1645828e542483a4fbe71d6c4b`.
+It carries the journal export through the Android Storage Access Framework,
+widgets and the quick-settings tile that refresh after a reboot, the real
+1.30.4 → 1.30.5 migration check, the TalkBack and 200 % text fixes, and the
+About page with the installed version, **Canal : Bêta**, the signing
+certificate, the installed APK SHA-256 and a button that copies the hash.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the

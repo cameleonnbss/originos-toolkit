@@ -90,6 +90,16 @@ About shows the signing certificate, the APK SHA-256 and a copy button.
   `lintDebug` reports **0 errors** (181 warnings).
 - Local unsigned release: **1,681,600 bytes**, **318,400 bytes under the
   2,000,000-byte gate**; `:app:verifyReleaseApkSize` passes.
+- **Published signed release** `v1.30.6`
+  ([release](https://github.com/cameleonnbss/originos-toolkit/releases/tag/v1.30.6),
+  CI run `49699480092`): **1,689,792 bytes** (310,208 bytes under the gate),
+  SHA-256
+  `c91ab0224b01b80bab05b6d7aa6e4fe4e1a44d1645828e542483a4fbe71d6c4b`.
+  Measured on the downloaded asset with `wc -c`, `sha256sum`,
+  `apksigner verify --print-certs` and `aapt dump badging`: versionCode **49**,
+  versionName **1.30.6**, certificate
+  `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`.
+  The release notes carry the same size and SHA-256.
 
 ### Not verified
 
