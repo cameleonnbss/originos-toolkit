@@ -5,7 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import androidx.core.content.ContextCompat
+import android.os.Build
 import dev.cameleonnbss.originostoolkit.core.AppContainer
 import dev.cameleonnbss.originostoolkit.core.CrashLog
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
@@ -53,11 +53,16 @@ class OriginOsApp : Application() {
         ShizukuBridge.refresh()
 
         runCatching { Notifications.ensureChannels(this) }
-        ContextCompat.registerReceiver(
-            this,
-            configurationChanged,
-            IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED),
-            ContextCompat.RECEIVER_NOT_EXPORTED,
-        )
+        val configurationFilter = IntentFilter(Intent.ACTION_CONFIGURATION_CHANGED)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(configurationChanged, configurationFilter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            // CONFIGURATION_CHANGED is a protected broadcast: only the system
+            // can send it. Avoid ContextCompat's extra signature permission on
+            // Android 10–12, which crashed at launch when the permission was not
+            // granted yet.
+            @Suppress("UnspecifiedRegisterReceiverFlag")
+            registerReceiver(configurationChanged, configurationFilter)
+        }
     }
 }

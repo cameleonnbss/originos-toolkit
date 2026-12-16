@@ -98,12 +98,14 @@ fun JournalScreen(
     var pendingExport by remember { mutableStateOf<String?>(null) }
     pendingExport?.let { text ->
         val exportLauncher = rememberLauncherForActivityResult(
-            ActivityResultContracts.CreateDocument("text/plain"),
+            ActivityResultContracts.CreateDocument(JournalExport.MIME_TYPE),
         ) { uri ->
             pendingExport = null
             if (uri == null) return@rememberLauncherForActivityResult
             scope.launch {
-                val written = withContext(Dispatchers.IO) { writeBackupFile(context, uri, text) }
+                val written = withContext(Dispatchers.IO) {
+                    JournalExport.write(context, uri, text)
+                }
                 viewModel.note(
                     if (written) R.string.journal_export_ok else R.string.journal_export_failed,
                 )

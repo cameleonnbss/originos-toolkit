@@ -1,6 +1,7 @@
 package dev.cameleonnbss.originostoolkit.core
 
 import android.content.Context
+import android.net.Uri
 import dev.cameleonnbss.originostoolkit.R
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -15,6 +16,24 @@ import java.util.Locale
  * text file opens everywhere without a special tool, which is the point.
  */
 object JournalExport {
+
+    /** MIME type offered to the system Storage Access Framework picker. */
+    const val MIME_TYPE = "text/plain"
+
+    /**
+     * Writes the export to the document the user picked in the system picker.
+     *
+     * It never opens a path of its own: the only destination is the content URI
+     * returned by `ACTION_CREATE_DOCUMENT`. Mode `wt` truncates an existing
+     * document so a shorter second export cannot keep the tail of the first,
+     * which behaves the same on Android 10 and Android 14.
+     */
+    fun write(context: Context, uri: Uri, text: String): Boolean = runCatching {
+        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
+            output.write(text.toByteArray(Charsets.UTF_8))
+            output.flush()
+        } != null
+    }.getOrDefault(false)
 
     /** `originos-journal-20261216-1452.txt`, offered in the save dialog. */
     fun suggestedName(now: Long): String {
