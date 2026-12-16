@@ -1,0 +1,99 @@
+# Parcours réel sur émulateur Android
+
+La CI ne se contente plus de Robolectric : le job **Real journey on Android
+emulator** construit l'APK debug et l'APK de test instrumenté, démarre un
+émulateur Android headless avec `reactivecircus/android-emulator-runner@v2`,
+installe les deux APK, puis exécute
+`app/src/androidTest/kotlin/.../EmulatorJourneyTest.kt` via
+`scripts/emulator-journey.sh`.
+
+## Ce que le parcours fait réellement
+
+1. **Démarrage** : lance `MainActivity` et attend le premier écran réel
+   (`firststeps.root` sur une installation neuve, ou le tableau de bord),
+   ferme les premiers pas avec « Plus tard ».
+2. **Widget posé** : crée un vrai `AppWidgetHost`, réserve un id avec
+   `allocateAppWidgetId`, lie `ToolkitWidgetProvider` avec
+   `AppWidgetManager.bindAppWidgetIdIfAllowed` (ou en adoptant la permission
+   shell `BIND_APPWIDGET`), vérifie que le provider est lié, gonfle la vue avec
+   `AppWidgetHost.createView` et attend que le widget ait réellement des vues
+   enfants.
+3. **Écran et réglage réel** : ouvre le raccourci `search`, tape
+   `show-touches` dans le champ de recherche, fait défiler la liste jusqu'au
+   réglage, l'applique (confirme le dialogue « non pris en charge » s'il
+   apparaît sur l'émulateur non Vivo), attend le bouton d'annulation et
+   vérifie que `Settings.System.show_touches` vaut bien `1` dans le vrai
+   `Settings` provider Android.
+4. **Export du journal** : ouvre le raccourci `journal`, vérifie la présence
+   du bouton d'export, clique, valide le sélecteur de documents système
+   (DocumentsUI), retrouve le fichier `originos-journal-*.txt` créé sous
+   `/storage/emulated/0` avec `find`, lit son contenu et vérifie l'en-tête
+   ainsi que le nom du réglage appliqué.
+
+Le script accorde avant le test `android:write_settings` et la permission de
+notification (sinon la boîte de dialogue système recouvre le premier écran) et
+tente `appwidget grantbind`. Il lit le rapport JUnit de `am instrument` et
+échoue si le rapport ne contient pas `OK (n tests)` : un `FAILURES!!!` ne peut
+plus laisser le job vert.
+
+En cas d'échec, l'artefact **emulator-journey** contient
+`/tmp/emulator-journey.log` (sortie d'instrumentation, activité, logcat) et
+une capture d'écran `/tmp/emulator-journey.png`.
+
+## KVM dans la CI
+
+Les runners GitHub-hosted `ubuntu-latest` (x86_64) exposent `/dev/kvm` mais
+l'utilisateur du runner n'a pas le droit de l'ouvrir. Le job ajoute la règle
+udev documentée par `android-emulator-runner` :
+
+```
+KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
+```
+
+puis recharge udev et vérifie que `/dev/kvm` est lisible et inscriptible.
+
+- **KVM disponible** : l'émulateur est `x86_64`, API 34, image
+  `google_apis`, profil `pixel_5`, avec accélération matérielle.
+- **KVM absent** : le job émet un avertissement et bascule sur l'étape
+  `arm64-v8a`, API 29, image `google_apis`, profil `pixel_2`, avec un délai de
+  démarrage de 30 minutes. C'est un appareil émulé logiciellement, beaucoup
+  plus lent ; si le runner ne sait pas exécuter cette image, le job échoue et
+  l'artefact ci-dessus montre pourquoi. Pour un résultat fiable sur une machine
+  sans KVM, utilisez l'image Docker ci-dessous sur un hôte Linux avec KVM.
+
+`/dev/kvm` n'existe pas dans la VM de développement de ce dépôt (pas de
+virtualisation imbriquée, pas de Docker installé) : le parcours ne peut donc
+pas y être exécuté. Il tourne dans GitHub Actions ou via l'image Docker.
+
+## Image Docker reproductible
+
+Le fichier `docker/emulator/Dockerfile` construit une image Ubuntu 24.04 avec
+JDK 17, les command-line tools Android épinglés, `platform-tools`, `emulator`,
+la plateforme 35, les build-tools 35.0.0 et l'image système
+`android-34;google_apis;x86_64`, puis crée un AVD `journey`. Le point
+d'entrée construit les APK depuis le dépôt monté, démarre l'émulateur en
+headless et appelle `scripts/emulator-journey.sh`.
+
+Prérequis : un hôte Linux avec KVM accessible (`ls -l /dev/kvm`) et Docker.
+
+```bash
+docker build -f docker/emulator/Dockerfile -t originos-emulator .
+docker run --rm --device /dev/kvm -v "$PWD":/workspace originos-emulator
+```
+
+Sous Docker Desktop (macOS/Windows), `/dev/kvm` n'est pas transmis : lancez
+l'image sur une machine Linux avec KVM, ou sur un runner GitHub Actions avec
+KVM. Le conteneur s'arrête avec un message clair si `/dev/kvm` manque.
+
+L'image n'a pas pu être construite dans la VM de développement (Docker n'y est
+pas installé) ; le job CI reste la preuve exécutée du parcours.
+
+## Ce qui reste hors de portée
+
+- Un vrai téléphone Vivo / OriginOS (comportement des réglages constructeur,
+  Shizuku avec un appareil physique).
+- Le lanceur réel : le test lie le widget avec un `AppWidgetHost` de test, pas
+  avec le lanceur du système.
+- Les gestes manuels, TalkBack et le rendu exact des écrans : ils restent
+  couverts par Robolectric/Paparazzi et les vérifications sans téléphone de
+  `docs/PROVEN-WITHOUT-A-PHONE.md`.
