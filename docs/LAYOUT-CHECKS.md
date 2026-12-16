@@ -480,6 +480,16 @@ fields (fixed in 1.30.4). The About captures in
 [`screenshots/release126/`](screenshots/release126/) were re-recorded for
 version 1.30.4 / code 47.
 
+## 1.30.5: all screens at 200 % and About 1.30.5
+
+`OverflowAuditTest` now mounts 21 surfaces in all three looks and in fr/en/zh at
+200 % text: it adds Profile Files, Emergency Rollback and Origin Island to the
+18 earlier surfaces. On Origin Island the floating field labels became labels
+above multi-line fields, and the decorative preview no longer truncates its
+sample text. The About captures in
+[`screenshots/release126/`](screenshots/release126/) were re-recorded for
+version 1.30.5 / code 48.
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,

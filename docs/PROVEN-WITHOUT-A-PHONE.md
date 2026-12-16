@@ -14,13 +14,18 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
 | The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the real engine, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
-| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.4, `VERSION_CODE` 47 and the non-blank build date, and checks the release-notes URL is exactly the current version's tag. |
-| About is its own page with version and beta channel | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.4**, **Canal : Bêta**, **Premiers pas** and the `about.root` tag, and checks the route is in the back-arrow routes. |
+| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.5, `VERSION_CODE` 48 and the non-blank build date, and checks the release-notes URL is exactly the current version's tag. |
+| About is its own page with version and beta channel | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.5**, **Canal : Bêta**, **Premiers pas** and the `about.root` tag, and checks the route is in the back-arrow routes. |
 | A revoked grant keeps the saved service switch | `StartupPolicyTest` | With the switch on and its grant missing, the policy returns `WAIT_FOR_GRANT` instead of clearing the preference; with the grant back it returns `START` for both the watcher and the overlay. |
+| Reboot, force-stop and revoked grant recover the saved choices | `StartupRecoveryTest` | A fresh `Prefs` simulates a new process after reboot and force-stop, and a revoked then restored grant: the saved watcher and overlay choices, per-app rates, default rate, theme, language and favorites stay, and the pending originals are restored when the service starts again. |
+| Widgets stay readable in dark mode, at minimum size and in another launcher | `WidgetRobustnessTest` | Mounts all six widgets under a dark system with a light launcher context and the reverse, checks the explicit dark/light plates and text colours, compares type sizes and padding at minimum width/height, checks all three languages and that every provider re-renders on resize. |
+| The quick-settings tile keeps a short truthful label | `WidgetRobustnessTest` | Builds `FavoriteTileCopy` from the real catalog in English, French, Chinese and night mode: the label is just the tweak name, the subtitle and content description carry the state, and the empty state says so in every language. |
+| First steps say what the app does, what to do first and how to grant the right | `FirstStepsUiTest` | Mounts the real page, finds the "Ce que fait l’appli" card, the order line and the exact permission instructions, and clicks **Revoir les premiers pas** in the Settings root. |
+| The journal exports a readable localised text file | `JournalExportTest`, `JournalScreenTest` | Formats two rows and checks the header, date, localised action, tweak name, before/after, undo availability, active filters and empty list; checks the French wording and the timestamped `.txt` name; the mounted Journal offers an enabled **Exporter** button. |
 | Every widget follows the chosen look | `WidgetThemeAccentTest` | Mounts the refresh, quick, shortcuts, notification, toolkit and favorites RemoteViews in Origin, Expressive and Glass, and checks each card, quiet chip, action drawable and favorite accent colour. |
 | Empty lists explain themselves | `EmptyScreensTest` | Turns on the Discover no-root filter when only root entries exist and checks the empty message and the way back; mounts Profile Files with no catalog profile and checks the empty message and the import row. |
 | Actions answer in the user's language | `LocalizedFeedbackTest` | Checks 25 feedback messages (rates, watcher, overlay, packages, animation, profile, console, revert, lock, helper, empty lists) are non-blank and different from English in both French and Chinese. |
-| Every settings pane survives 200 % text | `OverflowAuditTest` | Eighteen screens including the six settings panes in all three looks and fr/en/zh at 200 %: no ellipsised line, clipped height or overlapping text; it caught the dark-schedule label overlap fixed in 1.30.4. |
+| Every settings pane survives 200 % text | `OverflowAuditTest` | Twenty-one surfaces (all 15 screens, with the six extra settings panes) in all three looks and fr/en/zh at 200 %: no ellipsised line, clipped height or overlapping text; it caught the dark-schedule label overlap fixed in 1.30.4. |
 | Settings panes have current captures | `SettingsPanesPreviewTest` | Records Appearance, Access, Behaviour, Language, Tools and Maintenance in French in all three looks, 18 images in `docs/screenshots/settings/`. |
 | Returning from Android settings refreshes the state | `ResumeRefreshTest` | Moves a real `LifecycleRegistry` through CREATED → RESUMED → STARTED → RESUMED and checks the refresh callback runs once per foreground visit, not while stopped. |
 | The watcher works with only the settings grant | `WatcherSettingsTest` | Grants only `WRITE_SETTINGS` through AppOps, runs `WatcherSettings` put, get and delete through the real `SettingsShell`, and checks both refresh-rate keys and their values. |
@@ -66,7 +71,7 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | No text is truncated at 1.0 / 1.3 / 2.0× | `FontScaleAccessibilityTest` | Lays out the real tweaks screen at 320 dp, expands a long card, and fails on an ellipsised last line or a clipped height at each scale. The apply and commands buttons must not intersect. |
 | The page title wraps | `FontScaleAccessibilityTest.headerAt*` | “Retour d’urgence” at 1.0, 1.3 and 2.0×, with the back and action targets still present. |
 | The quick panel does not collide | `FontScaleAccessibilityTest.quickPanelAt200` | At 2×, checks every tile pair's bounds and all text. |
-| Every screen survives 200 % text in every look and language | `OverflowAuditTest` | Mounts twelve screens in OriginOS, Expressive and Glass, in French, English and Chinese at 2× text, and fails on an ellipsised line, a clipped height or overlapping text. |
+| Every screen survives 200 % text in every look and language | `OverflowAuditTest` | Mounts twenty-one surfaces in OriginOS, Expressive and Glass, in French, English and Chinese at 2× text, and fails on an ellipsised line, a clipped height or overlapping text. |
 | Borders clear 3:1 over the aura | `ThemeContrastTest.controlsAndCaptionsStayReadableOverTheAura` | Composites each real aura glow peak (coral, violet, gold or blue) over the page and checks the outline, caption and inactive star. |
 | Query, category and filter survive recreation | `ConfigurationChangeTest` | `StateRestorationTester` replays saved instance state after a query, **Affichage** and **Favoris** are selected; all three and the fixture are still there. |
 | Favorites survive a new ViewModel | `InFlightApplyTest.favoritesSurviveANewViewModel` | Toggles a star, clears the `ViewModelStore`, creates a new ViewModel, and reads the star back through the real `Prefs`. |
@@ -115,8 +120,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 ## The phone checks, in one command each
 
 ```console
-# Install 1.29.0 over 1.28.0, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.29.0-release.apk
+# Install 1.30.5 over 1.30.4, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.5-release.apk
 
 # Optional cold-start number, after the install.
 $ ./gradlew :benchmark:connectedBenchmarkAndroidTest

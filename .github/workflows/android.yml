@@ -272,6 +272,11 @@ jobs:
 
             ### Proven in CI, without a phone
 
+            - `StartupRecoveryTest`: simulates a reboot, a force-stop and a revoked-then-granted permission with a fresh `Prefs`; the watcher and overlay resume, the saved rates, theme, language and favorites stay, and the pending originals are restored.
+            - `WidgetRobustnessTest`: mounts all six widgets with the system dark and the host launcher light (and the reverse), checks explicit dark/light plates and text colours, shrinks type and padding at minimum size, checks fr/en/zh labels, checks every provider's resize callback, and checks the tile's short label and state copy in every language.
+            - `FirstStepsUiTest`: the first-steps page explains what the app does, the order and how to grant the right; Settings and About both reopen it.
+            - `JournalExportTest` / `JournalScreenTest`: the activity history exports a readable localised `.txt` file with date, action, tweak, before/after, undo state and active filters; the Journal offers an enabled **Exporter** button.
+            - `OverflowAuditTest`: all 21 surfaces (all 15 screens, including the six extra settings panes) in three looks and fr/en/zh at 200 % text, with no ellipsised line, clipped height or overlap.
             - `QuickUndoSnackbarTest`: applies `show-touches` (0 → 1), mounts the real bottom bar with **Annuler**, taps it, and checks the device value is back to 0.
             - `SearchHistoryTest` / `SearchHistoryUiTest`: five entries maximum, newest first, duplicates moved to the front, a new `Prefs` reads the same list, a chip fills the field, and **Effacer l'historique** empties it.
             - `SafetySnapshotTest`: applies three tweaks, restores the snapshot taken before the first one, checks all three original values, the empty journal, the `RESTORE` row and the **Avant Tout restaurer** snapshot.

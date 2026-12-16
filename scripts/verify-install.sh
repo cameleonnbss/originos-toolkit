@@ -10,9 +10,9 @@ PACKAGE="dev.cameleonnbss.originostoolkit"
 NEW_APK=""
 PREVIOUS_APK=""
 SERIAL=""
-PREVIOUS_VERSION="1.30.3"
-EXPECT_CODE="47"
-EXPECT_NAME="1.30.4"
+PREVIOUS_VERSION="1.30.4"
+EXPECT_CODE="48"
+EXPECT_NAME="1.30.5"
 
 usage() {
     cat <<'EOF'
@@ -21,15 +21,15 @@ Usage:
 
 Options:
   --apk FILE              New signed release APK to install (required).
-  --previous FILE         Previous release APK. Default: download 1.30.3.
-  --previous-version TAG  Version label for the default download (default: 1.30.3).
+  --previous FILE         Previous release APK. Default: download 1.30.4.
+  --previous-version TAG  Version label for the default download (default: 1.30.4).
   --serial SERIAL         adb device serial. Default: the only connected device.
-  --expect-code CODE      Expected versionCode after the new install (default: 47).
-  --expect-name NAME      Expected versionName after the new install (default: 1.30.4).
+  --expect-code CODE      Expected versionCode after the new install (default: 48).
+  --expect-name NAME      Expected versionName after the new install (default: 1.30.5).
   -h, --help              Show this help.
 
 One command, from the repository root:
-  ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.4-release.apk
+  ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.5-release.apk
 
 The script uses `adb install -r` so app data is kept. It installs the previous
 APK first with `-d` only to allow a downgrade when a newer build is already on

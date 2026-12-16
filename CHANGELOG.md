@@ -4,6 +4,76 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.5] — 2026-12-16
+
+Follow-up on `main`: the recovery path after a restart is testable, widgets and
+the tile survive dark mode, small sizes and another launcher, first steps
+explain the app and reopen from Settings, the journal exports a readable text
+file, and all screens pass the 200 % text audit.
+
+### Added
+
+- **Startup recovery as a testable coordinator.** `StartupRecovery.resume`
+  applies `StartupPolicy` to the watcher and the overlay: start when the saved
+  switch is on and the grant is present, wait without clearing the switch when
+  the grant is missing, do nothing when it was never on. `MainActivity.onStart`
+  calls it. `StartupRecoveryTest` simulates a reboot and a force-stop with a
+  fresh `Prefs` plus a revoked-then-restored grant, checking the saved rates,
+  theme, language, favorites and the restoration of pending originals.
+  `docs/VERIFY-INSTALL.md` now has the exact on-phone procedure with `adb`
+  commands, the three cases and the expected results; it still adds no
+  `RECEIVE_BOOT_COMPLETED`.
+- **Widgets and tile robust to dark mode, small sizes and another launcher.**
+  `WidgetSkin` chooses explicit light/dark plates and literal colours from the
+  phone's night mode, so a launcher whose own configuration differs still gets
+  a readable widget. All six widgets read the host width and height,
+  re-render in `onAppWidgetOptionsChanged` and shrink type and padding at their
+  minimum size. `FavoriteTileCopy` gives the quick-settings tile a short label
+  (the tweak name) with state in the active colour, subtitle and TalkBack
+  description. `WidgetRobustnessTest` covers dark/light cross-host, minimum
+  sizes, fr/en/zh and the tile copy.
+- **First steps clarified.** The page now opens with **Ce que fait l’appli**,
+  the order to follow and the exact permission steps, including turning on
+  *Allow modifying system settings* and coming back. A **Revoir les premiers
+  pas** row in the Settings root reopens it, next to the existing About row.
+  `FirstStepsUiTest` checks the new content and the Settings button.
+- **Readable journal export.** `JournalExport` writes a localised UTF-8 text
+  file with the export date, active filters, each row’s date, action, tweak
+  name, before/after values and undo availability. The Journal has an
+  **Exporter** button; its document picker is composed only after the tap.
+  `JournalExportTest` checks the content in English and French, and
+  `JournalScreenTest` checks the button.
+
+### Fixed
+
+- **Origin Island fields no longer truncate or overlap at 200 %.** The title
+  and content fields put their labels above multi-line fields, and the
+  decorative island preview stops cutting its sample text. `OverflowAuditTest`
+  now mounts all 21 surfaces (all 15 screens, with the six extra settings
+  panes) in three looks and fr/en/zh at 200 % text: it adds Profile Files,
+  Emergency Rollback and Origin Island.
+
+### Changed
+
+- Version `1.30.5`, version code 48, channel **Bêta**. `AboutInfoTest`, the
+  diagnostic fixture and the six About captures in
+  `docs/screenshots/release126/` read 1.30.5 / 48.
+- `scripts/verify-install.sh` expects 48 / 1.30.5 over the 1.30.4 baseline (47).
+
+### Verified
+
+- **520 JVM tests, 0 failures** (492 in 1.30.4, 28 added), `lintDebug` reports
+  0 errors, and `:app:verifyReleaseApkSize` passes.
+- Local unsigned release: **1,680,236 bytes**, **319,764 bytes under the
+  2,000,000-byte gate**.
+
+### Not verified
+
+- No phone and no KVM: the real procedure in `docs/VERIFY-INSTALL.md` (reboot,
+  force-stop, revoked permission), real launcher widgets and tile on a third-party
+  launcher, TalkBack at 200 %, the Android document picker for the journal export
+  and `adb install -r` over 1.30.4 still need the test phone.
+
 ## [1.30.4] — 2026-12-15
 
 Follow-up on `main`: complete theme accents on the home screen, clearer empty

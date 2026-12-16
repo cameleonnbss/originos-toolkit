@@ -376,9 +376,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.4
+### Updating from 1.15.0 through 1.30.5
 
-1.30.4 installs over the earlier builds. Android accepts the update because every APK
+1.30.5 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -404,6 +404,7 @@ carries the same signing key and the version code goes up:
 | 1.30.2 | 45 | 1.30.2 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.3 | 46 | 1.30.3 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.4 | 47 | 1.30.4 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 The published 1.30.4 release APK is **1,661,577 bytes** with SHA-256
 `9b62d64f3d24cc28208040c57cb9295af8abd2192bea62b2a680118d1df6b90b`.
@@ -420,10 +421,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.4-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.5-release.apk
 ```
 
-The script installs 1.30.3, then 1.30.4 over it with `adb install -r`, and checks the version
+The script installs 1.30.4, then 1.30.5 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 
