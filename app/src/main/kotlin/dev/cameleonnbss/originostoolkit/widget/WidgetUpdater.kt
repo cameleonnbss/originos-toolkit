@@ -6,8 +6,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.Bundle
 import android.provider.Settings
 import android.text.format.DateUtils
+import android.util.TypedValue
 import android.view.View
 import android.widget.RemoteViews
 import dev.cameleonnbss.originostoolkit.MainActivity
@@ -24,7 +26,7 @@ import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
 import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
 
 /**
- * Draws the two home-screen components and handles the one thing they do.
+ * Draws the home-screen components and handles the one thing they do.
  *
  * The state they show is read here, with the app's own APIs only:
  *
@@ -39,6 +41,11 @@ import dev.cameleonnbss.originostoolkit.core.shell.ShizukuBridge
  * process to draw a label. A home-screen tile must be free to render, and the
  * one place a binder is genuinely needed — applying the tweak — is on the other
  * side of an explicit tap.
+ *
+ * Every colour and plate is written explicitly from [WidgetSkin] using the
+ * phone's night mode, and every text size and padding follows the width and
+ * height the launcher reports. A host that stays light while the system is dark,
+ * or that resizes a tile down to its minimum, still gets readable content.
  */
 object WidgetUpdater {
 
@@ -91,10 +98,10 @@ object WidgetUpdater {
 
     /** Redraws every placed component. Cheap and safe to call when none exists. */
     fun refreshAll(context: Context) {
-        update(context, RefreshWidgetProvider::class.java, ::refreshViews)
-        update(context, ToolkitWidgetProvider::class.java, ::toolkitViews)
-        update(context, QuickActionsWidgetProvider::class.java, ::quickViews)
-        update(context, ShortcutsWidgetProvider::class.java, ::shortcutsViews)
+        update(context, RefreshWidgetProvider::class.java, 250, 120) { c, w, h -> refreshViews(c, w, h) }
+        update(context, ToolkitWidgetProvider::class.java, 250, 110) { c, w, h -> toolkitViews(c, w, h) }
+        update(context, QuickActionsWidgetProvider::class.java, 250, 60) { c, w, h -> quickViews(c, w, h) }
+        update(context, ShortcutsWidgetProvider::class.java, 250, 110) { c, w, h -> shortcutsViews(c, w, h) }
         FavoritesWidgetProvider.refreshAll(context)
         refreshNotifications(context)
     }
@@ -103,12 +110,12 @@ object WidgetUpdater {
      * Redraws only the notifications tile.
      *
      * The notification listener calls this for every posted or removed
-     * notification. Rebuilding the other four tiles at that rate would be work
-     * for nothing, and `update` already returns before building anything when
-     * the tile is not placed.
+     * notification. Rebuilding the other tiles at that rate would be work for
+     * nothing, and `update` already returns before building anything when the
+     * tile is not placed.
      */
     fun refreshNotifications(context: Context) {
-        update(context, NotifWidgetProvider::class.java, ::notifViews)
+        update(context, NotifWidgetProvider::class.java, 250, 110) { c, w, h -> notifViews(c, w, h) }
     }
 
     /**
@@ -176,30 +183,76 @@ object WidgetUpdater {
         }.getOrNull()
     }
 
+    // -- sizes -------------------------------------------------------------
+
+    /** Reads one placed widget's size, falling back when the host reports none. */
+    fun sizeOf(
+        manager: AppWidgetManager,
+        widgetId: Int,
+        options: Bundle?,
+        defaultWidth: Int,
+        defaultHeight: Int,
+    ): WidgetSize {
+        val bundle = options ?: runCatching { manager.getAppWidgetOptions(widgetId) }.getOrNull()
+        return sizeOf(bundle, defaultWidth, defaultHeight)
+    }
+
+    /** Pure size parser, also used by tests and the providers. */
+    fun sizeOf(options: Bundle?, defaultWidth: Int, defaultHeight: Int): WidgetSize {
+        if (options == null) return WidgetSize(defaultWidth, defaultHeight)
+        val width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, defaultWidth)
+        val height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, defaultHeight)
+        return WidgetSize(
+            widthDp = if (width > 0) width else defaultWidth,
+            heightDp = if (height > 0) height else defaultHeight,
+        )
+    }
+
     // -- views -------------------------------------------------------------
 
-    fun refreshViews(context: Context): RemoteViews {
+    private fun RemoteViews.sp(id: Int, value: Float) =
+        setTextViewTextSize(id, TypedValue.COMPLEX_UNIT_SP, value)
+
+    fun refreshViews(context: Context, widthDp: Int = 250, heightDp: Int = 120): RemoteViews {
         val state = refreshState(context)
+        val palette = WidgetSkin.palette(context, lookStyle(context))
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val compact = widthDp < 200 || heightDp < 100
         val views = RemoteViews(context.packageName, R.layout.widget_refresh)
-        views.setInt(R.id.widget_refresh_root, "setBackgroundResource", lookCard(context))
+        views.setInt(R.id.widget_refresh_root, "setBackgroundResource", palette.card)
+        val pad = dp(if (compact) 8 else 14)
+        views.setViewPadding(R.id.widget_refresh_root, pad, pad, pad, pad)
 
         views.setTextViewText(R.id.widget_refresh_value, state.headline)
         views.setTextViewText(
             R.id.widget_refresh_summary,
             context.getString(R.string.widget_refresh_summary, state.panelText, state.minText),
         )
+        views.setTextColor(R.id.widget_refresh_label, palette.muted)
+        views.setTextColor(R.id.widget_refresh_value, palette.text)
+        views.setTextColor(R.id.widget_refresh_unit, palette.muted)
+        views.setTextColor(R.id.widget_refresh_summary, palette.muted)
+        views.sp(R.id.widget_refresh_label, if (compact) 8f else 9f)
+        views.sp(R.id.widget_refresh_value, if (compact) 26f else 34f)
+        views.sp(R.id.widget_refresh_unit, if (compact) 11f else 13f)
+        views.sp(R.id.widget_refresh_summary, if (compact) 9f else 10f)
 
         val acts = state.action != WidgetAction.NONE
         views.setTextViewText(R.id.widget_refresh_chip, chipLabel(context, state.action))
+        views.sp(R.id.widget_refresh_chip, if (compact) 8f else 9f)
         views.setInt(
             R.id.widget_refresh_chip,
             "setBackgroundResource",
-            if (acts) lookAction(context) else lookChip(context),
+            if (acts) palette.action else palette.chip,
         )
         views.setTextColor(
             R.id.widget_refresh_chip,
-            if (acts) lookActionText(context) else context.getColor(R.color.widget_muted),
+            if (acts) palette.actionText else palette.muted,
         )
+        val chipH = dp(if (compact) 7 else 9)
+        val chipV = dp(if (compact) 3 else 4)
+        views.setViewPadding(R.id.widget_refresh_chip, chipH, chipV, chipH, chipV)
 
         views.setOnClickPendingIntent(
             R.id.widget_refresh_root,
@@ -218,16 +271,26 @@ object WidgetUpdater {
         return views
     }
 
-    fun quickViews(context: Context): RemoteViews {
+    fun quickViews(context: Context, widthDp: Int = 250, heightDp: Int = 60): RemoteViews {
         val container = container(context)
         val capped = container?.prefs?.frameLockHz == 60
         val pinned = runCatching {
             container?.engine?.isApplied(FORCE_MAX_TWEAK) == true
         }.getOrDefault(false)
         val undoable = runCatching { container?.engine?.journal?.size ?: 0 }.getOrDefault(0)
+        val palette = WidgetSkin.palette(context, lookStyle(context))
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val compact = widthDp < 230 || heightDp < 52
 
         val views = RemoteViews(context.packageName, R.layout.widget_quick)
-        views.setInt(R.id.widget_quick_root, "setBackgroundResource", lookCard(context))
+        views.setInt(R.id.widget_quick_root, "setBackgroundResource", palette.card)
+        val pad = dp(if (compact) 8 else 12)
+        views.setViewPadding(R.id.widget_quick_root, pad, pad, pad, pad)
+        views.setTextColor(R.id.widget_quick_title, palette.muted)
+        views.setTextColor(R.id.widget_quick_state, palette.accent)
+        views.sp(R.id.widget_quick_title, if (compact) 8f else 9f)
+        views.sp(R.id.widget_quick_state, if (compact) 9f else 10f)
         views.setTextViewText(
             R.id.widget_quick_cap,
             context.getString(if (capped) R.string.widget_quick_uncap else R.string.widget_quick_cap),
@@ -237,9 +300,16 @@ object WidgetUpdater {
             context.getString(if (pinned) R.string.widget_quick_unpin else R.string.widget_quick_max),
         )
         views.setTextViewText(R.id.widget_quick_undo, context.getString(R.string.widget_quick_undo))
+        val startPad = dp(if (compact) 8 else 12)
+        val endPad = dp(if (compact) 6 else 8)
         listOf(R.id.widget_quick_cap, R.id.widget_quick_max, R.id.widget_quick_undo).forEach { id ->
-            views.setInt(id, "setBackgroundResource", lookChip(context))
+            views.setInt(id, "setBackgroundResource", palette.chip)
+            views.setTextColor(id, palette.text)
+            views.sp(id, if (compact) 9f else 10f)
+            views.setViewPadding(id, startPad, 0, endPad, 0)
         }
+        views.setInt(R.id.widget_quick_undo, "setBackgroundResource", palette.action)
+        views.setTextColor(R.id.widget_quick_undo, palette.actionText)
 
         val status = buildList {
             if (capped) add("60 Hz")
@@ -273,16 +343,43 @@ object WidgetUpdater {
      * Nothing is read from the device: these are pure navigation, so the tile
      * renders identically before the first refresh and after a reboot.
      */
-    fun shortcutsViews(context: Context): RemoteViews {
+    fun shortcutsViews(context: Context, widthDp: Int = 250, heightDp: Int = 110): RemoteViews {
+        val palette = WidgetSkin.palette(context, lookStyle(context))
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val compact = widthDp < 230 || heightDp < 100
         val views = RemoteViews(context.packageName, R.layout.widget_shortcuts)
-        views.setInt(R.id.widget_shortcuts_root, "setBackgroundResource", lookCard(context))
-        listOf(
+        views.setInt(R.id.widget_shortcuts_root, "setBackgroundResource", palette.card)
+        val pad = dp(if (compact) 8 else 12)
+        views.setViewPadding(R.id.widget_shortcuts_root, pad, pad, pad, pad)
+        views.setTextColor(R.id.widget_shortcuts_title, palette.muted)
+        views.sp(R.id.widget_shortcuts_title, if (compact) 8f else 9f)
+        val chipIds = listOf(
             R.id.widget_shortcuts_tweaks,
             R.id.widget_shortcuts_island,
             R.id.widget_shortcuts_refresh,
             R.id.widget_shortcuts_debloat,
-        ).forEach { id ->
-            views.setInt(id, "setBackgroundResource", lookChip(context))
+        )
+        val labelIds = listOf(
+            R.id.widget_shortcuts_label_tweaks,
+            R.id.widget_shortcuts_label_island,
+            R.id.widget_shortcuts_label_refresh,
+            R.id.widget_shortcuts_label_debloat,
+        )
+        val iconIds = listOf(
+            R.id.widget_shortcuts_icon_tweaks,
+            R.id.widget_shortcuts_icon_island,
+            R.id.widget_shortcuts_icon_refresh,
+            R.id.widget_shortcuts_icon_debloat,
+        )
+        val startPad = dp(if (compact) 8 else 12)
+        val endPad = dp(if (compact) 6 else 8)
+        chipIds.forEachIndexed { index, id ->
+            views.setInt(id, "setBackgroundResource", palette.chip)
+            views.setViewPadding(id, startPad, 0, endPad, 0)
+            views.setInt(iconIds[index], "setColorFilter", palette.muted)
+            views.setTextColor(labelIds[index], palette.text)
+            views.sp(labelIds[index], if (compact) 10f else 12f)
         }
         views.setOnClickPendingIntent(
             R.id.widget_shortcuts_tweaks,
@@ -311,17 +408,33 @@ object WidgetUpdater {
      * and its tap opens the grant screen. The four switches stay live either
      * way, because torch and the shade need no grant at all.
      */
-    fun notifViews(context: Context): RemoteViews {
+    fun notifViews(context: Context, widthDp: Int = 250, heightDp: Int = 110): RemoteViews {
         val access = notificationsGranted(context)
         val latest = if (access) NotificationDigest.snapshot().firstOrNull() else null
         val count = if (access) NotificationDigest.count() else 0
+        val palette = WidgetSkin.palette(context, lookStyle(context))
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val compact = widthDp < 230 || heightDp < 96
 
         val views = RemoteViews(context.packageName, R.layout.widget_notif)
-        views.setInt(R.id.widget_notif_root, "setBackgroundResource", lookCard(context))
+        views.setInt(R.id.widget_notif_root, "setBackgroundResource", palette.card)
+        val pad = dp(if (compact) 6 else 8)
+        views.setViewPadding(R.id.widget_notif_root, pad, pad, pad, pad)
+        views.setTextColor(R.id.widget_notif_title, palette.muted)
+        views.sp(R.id.widget_notif_title, if (compact) 8f else 9f)
+        views.setTextColor(R.id.widget_notif_app, palette.muted)
+        views.setTextColor(R.id.widget_notif_age, palette.muted)
+        views.sp(R.id.widget_notif_app, if (compact) 8f else 9f)
+        views.sp(R.id.widget_notif_age, if (compact) 8f else 9f)
+        views.setTextColor(R.id.widget_notif_text, palette.muted)
+        views.sp(R.id.widget_notif_text, if (compact) 9f else 10f)
+        views.sp(R.id.widget_notif_headline, if (compact) 11f else 12f)
+        views.sp(R.id.widget_notif_count, if (compact) 10f else 11f)
         views.setTextViewText(R.id.widget_notif_count, if (access) countText(count) else UNKNOWN)
         views.setTextColor(
             R.id.widget_notif_count,
-            context.getColor(if (count > 0) lookAccent(context) else R.color.widget_muted),
+            if (count > 0) palette.accent else palette.muted,
         )
 
         when {
@@ -332,7 +445,7 @@ object WidgetUpdater {
                     R.id.widget_notif_headline,
                     context.getString(R.string.widget_notif_access_hint),
                 )
-                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_muted))
+                views.setTextColor(R.id.widget_notif_headline, palette.muted)
                 views.setOnClickPendingIntent(
                     R.id.widget_notif_latest,
                     openNotificationAccess(context),
@@ -347,7 +460,7 @@ object WidgetUpdater {
                     R.id.widget_notif_headline,
                     context.getString(R.string.widget_notif_empty),
                 )
-                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_muted))
+                views.setTextColor(R.id.widget_notif_headline, palette.muted)
                 views.setOnClickPendingIntent(R.id.widget_notif_latest, shade(context))
             }
 
@@ -355,14 +468,14 @@ object WidgetUpdater {
                 val headline = latest.title.ifBlank { latest.text }
                 showAppLine(views, appLabel(context, latest.packageName), ageText(context, latest.postedAt))
                 views.setTextViewText(R.id.widget_notif_headline, headline)
-                views.setTextColor(R.id.widget_notif_headline, context.getColor(R.color.widget_text))
+                views.setTextColor(R.id.widget_notif_headline, palette.text)
                 // The body repeats the title when a notification has one and nothing
                 // else; printing it twice would look like the doubled text again.
                 val body = if (latest.title.isBlank() || latest.text == headline) "" else latest.text
                 views.setTextViewText(R.id.widget_notif_text, body)
                 views.setViewVisibility(
                     R.id.widget_notif_text,
-                    if (body.isBlank()) View.GONE else View.VISIBLE,
+                    if (body.isBlank() || compact) View.GONE else View.VISIBLE,
                 )
                 views.setOnClickPendingIntent(
                     R.id.widget_notif_latest,
@@ -371,11 +484,22 @@ object WidgetUpdater {
             }
         }
 
-        bindChip(views, context, R.id.widget_notif_torch, Toggles.torchOn(context))
-        bindChip(views, context, R.id.widget_notif_dnd, Toggles.dndOn(context))
-        bindChip(views, context, R.id.widget_notif_wifi, Toggles.wifiOn(context) == true)
+        bindChip(views, palette, R.id.widget_notif_torch, Toggles.torchOn(context))
+        bindChip(views, palette, R.id.widget_notif_dnd, Toggles.dndOn(context))
+        bindChip(views, palette, R.id.widget_notif_wifi, Toggles.wifiOn(context) == true)
         // The shade chip is a one-shot action, never "on".
-        bindChip(views, context, R.id.widget_notif_shade, false)
+        bindChip(views, palette, R.id.widget_notif_shade, false)
+        val startPad = dp(if (compact) 6 else 8)
+        val endPad = dp(if (compact) 2 else 3)
+        listOf(
+            R.id.widget_notif_torch,
+            R.id.widget_notif_dnd,
+            R.id.widget_notif_wifi,
+            R.id.widget_notif_shade,
+        ).forEach { id ->
+            views.setViewPadding(id, startPad, 0, endPad, 0)
+            views.sp(id, if (compact) 8f else 9f)
+        }
 
         views.setOnClickPendingIntent(
             R.id.widget_notif_torch,
@@ -418,10 +542,16 @@ object WidgetUpdater {
         }
     }
 
-    fun toolkitViews(context: Context): RemoteViews {
+    fun toolkitViews(context: Context, widthDp: Int = 250, heightDp: Int = 110): RemoteViews {
         val state = toolkitState(context)
+        val palette = WidgetSkin.palette(context, lookStyle(context))
+        val density = context.resources.displayMetrics.density
+        fun dp(value: Int) = (value * density + 0.5f).toInt()
+        val compact = widthDp < 230 || heightDp < 100
         val views = RemoteViews(context.packageName, R.layout.widget_toolkit)
-        views.setInt(R.id.widget_toolkit_root, "setBackgroundResource", lookCard(context))
+        views.setInt(R.id.widget_toolkit_root, "setBackgroundResource", palette.card)
+        val pad = dp(if (compact) 8 else 14)
+        views.setViewPadding(R.id.widget_toolkit_root, pad, pad, pad, pad)
 
         views.setTextViewText(R.id.widget_toolkit_title, state.model)
         views.setTextViewText(
@@ -432,10 +562,31 @@ object WidgetUpdater {
         views.setTextViewText(R.id.widget_toolkit_panel_value, state.panelText)
         views.setTextViewText(R.id.widget_toolkit_applied_value, state.appliedText)
         views.setTextViewText(R.id.widget_toolkit_access, accessLabel(context, state.level))
+        views.setTextColor(R.id.widget_toolkit_title, palette.text)
+        views.setTextColor(R.id.widget_toolkit_subtitle, palette.muted)
+        views.setTextColor(R.id.widget_toolkit_density_value, palette.text)
+        views.setTextColor(R.id.widget_toolkit_panel_value, palette.text)
+        views.setTextColor(R.id.widget_toolkit_applied_value, palette.text)
+        views.setTextColor(R.id.widget_toolkit_density_label, palette.muted)
+        views.setTextColor(R.id.widget_toolkit_panel_label, palette.muted)
+        views.setTextColor(R.id.widget_toolkit_applied_label, palette.muted)
         views.setTextColor(
             R.id.widget_toolkit_access,
-            context.getColor(if (state.level == AccessLevel.NONE) R.color.widget_muted else lookAccent(context)),
+            if (state.level == AccessLevel.NONE) palette.muted else palette.accent,
         )
+        views.setInt(R.id.widget_toolkit_access, "setBackgroundResource", palette.chip)
+        views.sp(R.id.widget_toolkit_title, if (compact) 10f else 12f)
+        views.sp(R.id.widget_toolkit_subtitle, if (compact) 8f else 10f)
+        views.sp(R.id.widget_toolkit_density_value, if (compact) 13f else 15f)
+        views.sp(R.id.widget_toolkit_panel_value, if (compact) 13f else 15f)
+        views.sp(R.id.widget_toolkit_applied_value, if (compact) 13f else 15f)
+        views.sp(R.id.widget_toolkit_density_label, if (compact) 8f else 9f)
+        views.sp(R.id.widget_toolkit_panel_label, if (compact) 8f else 9f)
+        views.sp(R.id.widget_toolkit_applied_label, if (compact) 8f else 9f)
+        views.sp(R.id.widget_toolkit_access, if (compact) 8f else 9f)
+        val accessH = dp(if (compact) 6 else 8)
+        val accessV = dp(if (compact) 2 else 3)
+        views.setViewPadding(R.id.widget_toolkit_access, accessH, accessV, accessH, accessV)
         views.setOnClickPendingIntent(
             R.id.widget_toolkit_root,
             openApp(context, MainActivity.ROUTE_HOME, REQUEST_OPEN_HOME),
@@ -471,51 +622,18 @@ object WidgetUpdater {
         )
     }
 
-    /**
-     * The plate a tile is drawn on, following the look chosen in Settings.
-     *
-     * Text colours are deliberately *not* touched: the layouts already resolve
-     * `widget_text`/`widget_muted` from the phone's light or dark mode, and a
-     * tile whose fill changed but whose text did not is exactly the kind of
-     * half-themed surface that ends up unreadable in one of the two modes.
-     */
     internal fun lookStyle(context: Context): ThemeStyle =
         ThemeStyle.fromId(container(context)?.prefs?.themeStyle)
 
-    internal fun lookCard(context: Context): Int = when (lookStyle(context)) {
-        ThemeStyle.ORIGIN -> R.drawable.widget_card
-        ThemeStyle.EXPRESSIVE -> R.drawable.widget_card_expressive
-        ThemeStyle.GLASS -> R.drawable.widget_card_glass
-    }
+    internal fun lookCard(context: Context): Int = WidgetSkin.palette(context, lookStyle(context)).card
 
-    /** The one accent fill a widget uses when a chip is active. */
-    internal fun lookAction(context: Context): Int = when (lookStyle(context)) {
-        ThemeStyle.ORIGIN -> R.drawable.widget_action
-        ThemeStyle.EXPRESSIVE -> R.drawable.widget_action_expressive
-        ThemeStyle.GLASS -> R.drawable.widget_action_glass
-    }
+    internal fun lookChip(context: Context): Int = WidgetSkin.palette(context, lookStyle(context)).chip
 
-    /** The quiet wash a widget uses when a chip is not active. */
-    internal fun lookChip(context: Context): Int = when (lookStyle(context)) {
-        ThemeStyle.ORIGIN -> R.drawable.widget_chip
-        ThemeStyle.EXPRESSIVE -> R.drawable.widget_chip_expressive
-        ThemeStyle.GLASS -> R.drawable.widget_chip_glass
-    }
+    internal fun lookAction(context: Context): Int = WidgetSkin.palette(context, lookStyle(context)).action
 
-    /** The accent colour for small labels such as a favorite's ON state. */
-    internal fun lookAccent(context: Context): Int = when (lookStyle(context)) {
-        ThemeStyle.ORIGIN -> R.color.widget_accent
-        ThemeStyle.EXPRESSIVE -> R.color.widget_accent_expressive
-        ThemeStyle.GLASS -> R.color.widget_accent_glass
-    }
+    internal fun lookAccent(context: Context): Int = WidgetSkin.palette(context, lookStyle(context)).accent
 
-    internal fun lookActionText(context: Context): Int = context.getColor(
-        when (lookStyle(context)) {
-            ThemeStyle.ORIGIN -> R.color.widget_action_text
-            ThemeStyle.EXPRESSIVE -> R.color.widget_action_text_expressive
-            ThemeStyle.GLASS -> R.color.widget_action_text_glass
-        },
-    )
+    internal fun lookActionText(context: Context): Int = WidgetSkin.palette(context, lookStyle(context)).actionText
 
     /** The strongest identity the toolkit currently has, by the app's own rules. */
     fun accessLevel(context: Context): AccessLevel = when {
@@ -542,16 +660,13 @@ object WidgetUpdater {
      * same, because swapping "Torch" for "Torch on" on a 9sp chip is how labels
      * start truncating in the languages that need the room most.
      */
-    private fun bindChip(views: RemoteViews, context: Context, id: Int, on: Boolean) {
+    private fun bindChip(views: RemoteViews, palette: WidgetPalette, id: Int, on: Boolean) {
         views.setInt(
             id,
             "setBackgroundResource",
-            if (on) lookAction(context) else lookChip(context),
+            if (on) palette.action else palette.chip,
         )
-        views.setTextColor(
-            id,
-            if (on) lookActionText(context) else context.getColor(R.color.widget_text),
-        )
+        views.setTextColor(id, if (on) palette.actionText else palette.text)
     }
 
     /** The friendly app name for the notification line, never a blank. */
@@ -618,13 +733,21 @@ object WidgetUpdater {
         AccessLevel.NONE -> context.getString(R.string.widget_access_none)
     }
 
-    private fun update(context: Context, provider: Class<*>, build: (Context) -> RemoteViews) {
+    private fun update(
+        context: Context,
+        provider: Class<*>,
+        defaultWidth: Int,
+        defaultHeight: Int,
+        build: (Context, Int, Int) -> RemoteViews,
+    ) {
         val manager = AppWidgetManager.getInstance(context)
         val ids = manager.getAppWidgetIds(ComponentName(context, provider))
         // No instance placed: do not build a RemoteViews nobody will see.
         if (ids.isEmpty()) return
-        val views = build(context)
-        ids.forEach { id -> manager.updateAppWidget(id, views) }
+        ids.forEach { id ->
+            val size = sizeOf(manager, id, null, defaultWidth, defaultHeight)
+            manager.updateAppWidget(id, build(context, size.widthDp, size.heightDp))
+        }
     }
 
     private fun quickAction(context: Context, action: String, requestCode: Int): PendingIntent {

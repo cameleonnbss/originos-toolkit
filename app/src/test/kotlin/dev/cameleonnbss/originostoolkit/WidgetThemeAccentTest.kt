@@ -37,22 +37,22 @@ class WidgetThemeAccentTest {
     fun everyComponentUsesTheLookCardAndAccent() {
         val expected = mapOf(
             ThemeStyle.ORIGIN to listOf(
-                R.drawable.widget_card,
-                R.drawable.widget_action,
-                R.drawable.widget_chip,
-                R.color.widget_accent,
+                R.drawable.widget_card_light,
+                R.drawable.widget_action_light,
+                R.drawable.widget_chip_light,
+                R.color.widget_accent_light,
             ),
             ThemeStyle.EXPRESSIVE to listOf(
-                R.drawable.widget_card_expressive,
-                R.drawable.widget_action_expressive,
-                R.drawable.widget_chip_expressive,
-                R.color.widget_accent_expressive,
+                R.drawable.widget_card_expressive_light,
+                R.drawable.widget_action_expressive_light,
+                R.drawable.widget_chip_expressive_light,
+                R.color.widget_accent_expressive_light,
             ),
             ThemeStyle.GLASS to listOf(
-                R.drawable.widget_card_glass,
-                R.drawable.widget_action_glass,
-                R.drawable.widget_chip_glass,
-                R.color.widget_accent_glass,
+                R.drawable.widget_card_glass_light,
+                R.drawable.widget_action_glass_light,
+                R.drawable.widget_chip_glass_light,
+                R.color.widget_accent_glass_light,
             ),
         )
         expected.forEach { (style, ids) ->

@@ -93,8 +93,10 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
             model: FavoritesWidgetModel,
             minWidthDp: Int,
             widgetId: Int = 0,
+            minHeightDp: Int = 120,
         ): RemoteViews {
-            val style = SizeStyle.from(minWidthDp)
+            val style = SizeStyle.from(minWidthDp, minHeightDp)
+            val palette = WidgetSkin.palette(context, WidgetUpdater.lookStyle(context))
             val views = RemoteViews(context.packageName, R.layout.widget_favorites)
             // The other five home-screen components already read the saved
             // look. This one kept the OriginOS plate in every theme, so a Glass
@@ -102,11 +104,19 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
             views.setInt(
                 R.id.widget_favorites_root,
                 "setBackgroundResource",
-                WidgetUpdater.lookCard(context),
+                palette.card,
             )
             val padH = (style.horizontalPaddingDp * context.resources.displayMetrics.density).toInt()
             val padV = (style.verticalPaddingDp * context.resources.displayMetrics.density).toInt()
             views.setViewPadding(R.id.widget_favorites_root, padH, padV, padH, padV)
+            views.setTextColor(R.id.widget_favorites_title, palette.muted)
+            views.setTextViewTextSize(
+                R.id.widget_favorites_title,
+                TypedValue.COMPLEX_UNIT_SP,
+                if (style.compact) 8f else 9f,
+            )
+            views.setTextColor(R.id.widget_favorites_empty, palette.muted)
+            views.setTextViewTextSize(R.id.widget_favorites_empty, TypedValue.COMPLEX_UNIT_SP, style.statusSp + 1f)
             views.setOnClickPendingIntent(
                 R.id.widget_favorites_root,
                 openApp(context, REQUEST_OPEN + widgetId),
@@ -133,8 +143,10 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
                 val onId = onIds[index]
                 val offId = offIds[index]
                 val openId = openIds[index]
-                views.setTextColor(onId, context.getColor(WidgetUpdater.lookAccent(context)))
-                views.setTextColor(openId, context.getColor(WidgetUpdater.lookAccent(context)))
+                views.setTextColor(onId, palette.accent)
+                views.setTextColor(openId, palette.muted)
+                views.setTextColor(offId, palette.muted)
+                views.setTextColor(titleId, palette.text)
                 views.setTextViewText(titleId, row.title)
                 views.setTextViewTextSize(
                     titleId,
@@ -183,7 +195,8 @@ class FavoritesWidgetProvider : AppWidgetProvider() {
             val bundle = options ?: runCatching { manager.getAppWidgetOptions(widgetId) }
                 .getOrDefault(Bundle.EMPTY)
             val minWidth = bundle.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 250)
-            manager.updateAppWidget(widgetId, views(context, model, minWidth, widgetId))
+            val minHeight = bundle.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
+            manager.updateAppWidget(widgetId, views(context, model, minWidth, widgetId, minHeight))
         }
 
         private fun rowDescription(context: Context, row: FavoriteWidgetRow): String {
@@ -249,10 +262,11 @@ internal data class SizeStyle(
     val statusSp: Float,
 ) {
     companion object {
-        fun from(minWidthDp: Int): SizeStyle = if (minWidthDp < 200) {
-            SizeStyle(true, horizontalPaddingDp = 6, verticalPaddingDp = 4, titleSp = 10f, statusSp = 8f)
-        } else {
-            SizeStyle(false, horizontalPaddingDp = 10, verticalPaddingDp = 7, titleSp = 13f, statusSp = 10f)
-        }
+        fun from(minWidthDp: Int, minHeightDp: Int = 120): SizeStyle =
+            if (minWidthDp < 200 || minHeightDp < 70) {
+                SizeStyle(true, horizontalPaddingDp = 6, verticalPaddingDp = 4, titleSp = 10f, statusSp = 8f)
+            } else {
+                SizeStyle(false, horizontalPaddingDp = 10, verticalPaddingDp = 7, titleSp = 13f, statusSp = 10f)
+            }
     }
 }

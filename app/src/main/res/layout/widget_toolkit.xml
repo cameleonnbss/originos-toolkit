@@ -95,6 +95,7 @@
                 tools:text="460" />
 
             <TextView
+                android:id="@+id/widget_toolkit_density_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.1"
@@ -123,6 +124,7 @@
                 tools:text="120" />
 
             <TextView
+                android:id="@+id/widget_toolkit_panel_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.1"
@@ -151,6 +153,7 @@
                 tools:text="3" />
 
             <TextView
+                android:id="@+id/widget_toolkit_applied_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:letterSpacing="0.1"

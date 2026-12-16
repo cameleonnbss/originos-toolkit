@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Explicit mode plate so a launcher with a different night mode still gets readable colours. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/widget_accent_glass_light" />
+    <corners android:radius="13dp" />
+</shape>

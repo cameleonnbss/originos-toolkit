@@ -79,9 +79,9 @@ class FavoritesWidgetRemoteViewsTest {
     fun thePlateFollowsTheSavedLook() {
         val prefs = Prefs(context)
         val expected = mapOf(
-            ThemeStyle.ORIGIN to R.drawable.widget_card,
-            ThemeStyle.EXPRESSIVE to R.drawable.widget_card_expressive,
-            ThemeStyle.GLASS to R.drawable.widget_card_glass,
+            ThemeStyle.ORIGIN to R.drawable.widget_card_light,
+            ThemeStyle.EXPRESSIVE to R.drawable.widget_card_expressive_light,
+            ThemeStyle.GLASS to R.drawable.widget_card_glass_light,
         )
         expected.forEach { (style, drawable) ->
             prefs.themeStyle = style.id

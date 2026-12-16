@@ -58,4 +58,47 @@
     <color name="widget_glass_top">#F2FFFFFF</color>
     <color name="widget_glass_bottom">#D9FFFFFF</color>
     <color name="widget_glass_hairline">#E6FFFFFF</color>
+
+    <!-- Explicit light and dark pairs for RemoteViews.
+
+         A widget is inflated in the launcher's process, whose configuration can
+         differ from the phone's night mode (a third-party launcher forced to
+         light while Android is dark, for example). The provider reads the
+         system mode itself and writes these literal colours into RemoteViews,
+         so every host gets the same readable plate. Drawables below reference
+         only these non-night names, never the auto-switching ones above. -->
+    <color name="widget_card_light">#E6FBFCFE</color>
+    <color name="widget_card_dark">#E610141A</color>
+    <color name="widget_hairline_light">#1A101418</color>
+    <color name="widget_hairline_dark">#33FFFFFF</color>
+    <color name="widget_text_light">#FF101418</color>
+    <color name="widget_text_dark">#FFE8ECF1</color>
+    <color name="widget_muted_light">#FF59616E</color>
+    <color name="widget_muted_dark">#FFAEB8C4</color>
+    <color name="widget_chip_light">#14101418</color>
+    <color name="widget_chip_dark">#26FFFFFF</color>
+    <color name="widget_accent_light">#FF1A6DFF</color>
+    <color name="widget_accent_dark">#FF5B9DFF</color>
+    <color name="widget_action_text_light">#FFFFFFFF</color>
+    <color name="widget_action_text_dark">#FF00214D</color>
+    <color name="widget_accent_expressive_light">#FF6750A4</color>
+    <color name="widget_accent_expressive_dark">#FFD0BCFF</color>
+    <color name="widget_chip_expressive_light">#1F6750A4</color>
+    <color name="widget_chip_expressive_dark">#33D0BCFF</color>
+    <color name="widget_action_text_expressive_light">#FFFFFFFF</color>
+    <color name="widget_action_text_expressive_dark">#FF2A1A4A</color>
+    <color name="widget_expressive_card_light">#F2E8FF</color>
+    <color name="widget_expressive_card_dark">#F2251C41</color>
+    <color name="widget_accent_glass_light">#FF0A84FF</color>
+    <color name="widget_accent_glass_dark">#FF64D2FF</color>
+    <color name="widget_chip_glass_light">#1F0A84FF</color>
+    <color name="widget_chip_glass_dark">#3364D2FF</color>
+    <color name="widget_action_text_glass_light">#FFFFFFFF</color>
+    <color name="widget_action_text_glass_dark">#FF00214D</color>
+    <color name="widget_glass_top_light">#F2FFFFFF</color>
+    <color name="widget_glass_top_dark">#F210161F</color>
+    <color name="widget_glass_bottom_light">#D9FFFFFF</color>
+    <color name="widget_glass_bottom_dark">#B310161F</color>
+    <color name="widget_glass_hairline_light">#E6FFFFFF</color>
+    <color name="widget_glass_hairline_dark">#66FFFFFF</color>
 </resources>

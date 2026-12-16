@@ -17,6 +17,7 @@
     android:padding="12dp">
 
     <TextView
+        android:id="@+id/widget_shortcuts_title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:letterSpacing="0.1"
@@ -48,6 +49,7 @@
             android:paddingEnd="8dp">
 
             <ImageView
+                android:id="@+id/widget_shortcuts_icon_tweaks"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
@@ -55,6 +57,7 @@
                 android:tint="@color/widget_action_text" />
 
             <TextView
+                android:id="@+id/widget_shortcuts_label_tweaks"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -79,6 +82,7 @@
             android:paddingEnd="8dp">
 
             <ImageView
+                android:id="@+id/widget_shortcuts_icon_island"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
@@ -86,6 +90,7 @@
                 android:tint="@color/widget_muted" />
 
             <TextView
+                android:id="@+id/widget_shortcuts_label_island"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -120,6 +125,7 @@
             android:paddingEnd="8dp">
 
             <ImageView
+                android:id="@+id/widget_shortcuts_icon_refresh"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
@@ -127,6 +133,7 @@
                 android:tint="@color/widget_muted" />
 
             <TextView
+                android:id="@+id/widget_shortcuts_label_refresh"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
@@ -151,6 +158,7 @@
             android:paddingEnd="8dp">
 
             <ImageView
+                android:id="@+id/widget_shortcuts_icon_debloat"
                 android:layout_width="16dp"
                 android:layout_height="16dp"
                 android:contentDescription="@null"
@@ -158,6 +166,7 @@
                 android:tint="@color/widget_muted" />
 
             <TextView
+                android:id="@+id/widget_shortcuts_label_debloat"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"

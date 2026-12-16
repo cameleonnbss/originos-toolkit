@@ -11,6 +11,7 @@ import dev.cameleonnbss.originostoolkit.MainActivity
 import dev.cameleonnbss.originostoolkit.OriginOsApp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.FavoriteTileAction
+import dev.cameleonnbss.originostoolkit.core.FavoriteTileCopy
 import dev.cameleonnbss.originostoolkit.core.FavoriteTileModel
 import dev.cameleonnbss.originostoolkit.widget.FavoritesWidgetToggle
 import dev.cameleonnbss.originostoolkit.widget.WidgetUpdater
@@ -77,34 +78,15 @@ class FavoriteTileService : TileService() {
         val model = model() ?: return
         val tile = qsTile ?: return
         // The visual state follows the device, never the tap that is possible.
-        tile.state = if (model.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        tile.label = when {
-            !model.hasFavorite -> getString(R.string.tile_favorite_none)
-            model.active -> getString(R.string.tile_favorite_on, model.title)
-            model.action == FavoriteTileAction.OPEN_APP ->
-                getString(R.string.tile_favorite_label, model.title)
-            else -> getString(R.string.tile_favorite_off, model.title)
-        }
-        tile.subtitle = when {
-            !model.hasFavorite -> getString(R.string.tile_favorite_open_hint)
-            model.action == FavoriteTileAction.OPEN_APP -> getString(R.string.tile_favorite_open_hint)
-            model.active -> getString(R.string.tile_favorite_subtitle_on)
-            else -> getString(R.string.tile_favorite_subtitle_off)
-        }
-        tile.contentDescription = when {
-            !model.hasFavorite -> getString(R.string.tile_favorite_talkback_none)
-            model.active && model.action == FavoriteTileAction.OPEN_APP ->
-                getString(R.string.tile_favorite_talkback_open_on, model.title)
-            model.action == FavoriteTileAction.OPEN_APP ->
-                getString(R.string.tile_favorite_talkback_open, model.title)
-            model.active ->
-                getString(R.string.tile_favorite_talkback_on, model.title)
-            else -> getString(R.string.tile_favorite_talkback_off, model.title)
-        }
+        val copy = FavoriteTileCopy.from(this, model)
+        tile.state = if (copy.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+        tile.label = copy.label
+        tile.subtitle = copy.subtitle
+        tile.contentDescription = copy.contentDescription
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            tile.stateDescription = tile.contentDescription
+            tile.stateDescription = copy.contentDescription
         }
-        tile.icon = Icon.createWithResource(this, R.drawable.ic_tile_favorite)
+        tile.icon = Icon.createWithResource(this, copy.iconRes)
         tile.updateTile()
     }
 
