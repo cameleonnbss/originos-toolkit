@@ -57,8 +57,15 @@ captures for all six settings panes.
   `SettingsPanesPreviewTest` (1), and `OverflowAuditTest` grew from 12 to 18
   cases. `lintDebug` reports 0 errors.
 - Local unsigned release: **1,653,385 bytes**, **346,615 bytes under the
-  2,000,000-byte gate**. The signed GitHub release numbers are recorded in
-  [docs/RELEASE-METRICS.md](docs/RELEASE-METRICS.md).
+  2,000,000-byte gate**.
+- **GitHub release `v1.30.4` published**, tag at `85dc342`. The signed asset
+  `originos-toolkit-1.30.4-release.apk` is **1,661,577 bytes** (338,423 bytes
+  under the gate), SHA-256
+  `9b62d64f3d24cc28208040c57cb9295af8abd2192bea62b2a680118d1df6b90b`,
+  versionCode **47**, versionName **1.30.4**. The downloaded asset passes
+  `apksigner verify --print-certs` with the same certificate as 1.22.0–1.30.3.
+  The debug asset is 17,515,688 bytes, and the notes carry the same SHA-256 and
+  size. CI run `49681246349` passed the build/test/lint job and the publish job.
 
 ### Not verified
 

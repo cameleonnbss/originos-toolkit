@@ -405,11 +405,12 @@ carries the same signing key and the version code goes up:
 | 1.30.3 | 46 | 1.30.3 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.4 | 47 | 1.30.4 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.3 release APK is **1,653,948 bytes** with SHA-256
-`c0b47c4de56fd7b754d94b8282a31bedf5d478f3a234e6c7246e37524feeb57a`.
-It carries the watcher fix (no refresh-rate original is lost on a failed read or
-restore), the favorites widget look and the 200 % text fixes. The About page
-shows the installed version and **Canal : Bêta**.
+The published 1.30.4 release APK is **1,661,577 bytes** with SHA-256
+`9b62d64f3d24cc28208040c57cb9295af8abd2192bea62b2a680118d1df6b90b`.
+It carries the complete three-look widget accents, clear empty states and
+localized action results, a saved watcher/overlay switch that survives a revoked
+grant, wrapping labels on every settings pane, and the new settings captures.
+The About page shows the installed version and **Canal : Bêta**.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the

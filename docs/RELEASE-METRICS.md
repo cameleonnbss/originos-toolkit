@@ -29,20 +29,28 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
-### 1.30.4 — release
+### 1.30.4 — published release
 
 Source: `:app:verifyReleaseApkSize` on the local unsigned build; the signed
-numbers are added from the downloaded GitHub release asset after publication.
+numbers were measured on the downloaded GitHub release asset
+`originos-toolkit-1.30.4-release.apk` with `wc -c`, `sha256sum`,
+`apksigner verify --print-certs` and `aapt dump badging`.
 
 | Metric | 1.30.3 signed | 1.30.4 local unsigned | 1.30.4 signed, CI |
 | --- | ---: | ---: | ---: |
-| APK bytes | 1,653,948 | **1,653,385** | pending |
-| APK MiB | 1.58 | **1.58** | pending |
-| Headroom under 2,000,000 | 346,052 | **346,615** | pending |
-| SHA-256 | `c0b47c4d…4feeb57a` | — | pending |
+| APK bytes | 1,653,948 | 1,653,385 | **1,661,577** |
+| APK MiB | 1.58 | 1.58 | **1.58** |
+| Headroom under 2,000,000 | 346,052 | 346,615 | **338,423** |
+| SHA-256 | `c0b47c4d…4feeb57a` | — | `9b62d64f…1df6b90b` |
 
-It reports versionCode **47**, versionName **1.30.4**. The five code commits
-add no dependency.
+The signed SHA-256 is
+`9b62d64f3d24cc28208040c57cb9295af8abd2192bea62b2a680118d1df6b90b`.
+The signed file is 8,192 bytes larger than the local unsigned build (signature
+block and alignment). It reports versionCode **47**, versionName **1.30.4**, and
+the same certificate as 1.22.0–1.30.3
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+CI run `49681246349` built and published it. The five code commits add no
+dependency.
 
 ### 1.30.3 — published release
 
