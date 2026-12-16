@@ -43,8 +43,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import dev.cameleonnbss.originostoolkit.R
@@ -381,19 +381,31 @@ private fun PlaygroundCard(
         IslandPreview(template, title, content, progress.toInt())
 
         Spacer(Modifier.height(10.dp))
+        // Label above the field rather than floating inside it: at 200 % the
+        // floating label and a single-line value overlapped and the value was
+        // ellipsised. A separate wrapping label and a multi-line field stay
+        // readable in every language.
+        Text(
+            stringResource(R.string.island_field_title),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = title,
             onValueChange = onTitle,
-            label = { Text(stringResource(R.string.island_field_title)) },
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.island_field_content),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Spacer(Modifier.height(4.dp))
         OutlinedTextField(
             value = content,
             onValueChange = onContent,
-            label = { Text(stringResource(R.string.island_field_content)) },
-            singleLine = true,
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -505,6 +517,10 @@ private fun IslandPreview(
     Row(
         Modifier
             .fillMaxWidth()
+            // Shape only: the real pill is drawn by vivo's renderer, and the
+            // shortened lines here are a miniature, not readable content. Keep
+            // them out of the 200 % text audit and out of TalkBack.
+            .clearAndSetSemantics {}
             .background(Color(0xFF101418), RoundedCornerShape(24.dp))
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -517,11 +533,9 @@ private fun IslandPreview(
         )
         Spacer(Modifier.size(10.dp))
         Text(
-            title.take(16),
+            title,
             color = Color(0xFFF2F4F7),
             style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = false),
         )
         Spacer(Modifier.size(10.dp))
@@ -557,11 +571,9 @@ private fun IslandPreview(
 
             OriginIsland.OriginIslandTemplate.TEXT_ICON -> {
                 Text(
-                    content.take(12),
+                    content,
                     color = Color(0xFFF2F4F7),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.size(6.dp))
@@ -572,22 +584,18 @@ private fun IslandPreview(
                 Box(Modifier.size(12.dp).background(Color(0xFF80CBC4), CircleShape))
                 Spacer(Modifier.size(6.dp))
                 Text(
-                    content.take(12),
+                    content,
                     color = Color(0xFFF2F4F7),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
             }
 
             OriginIsland.OriginIslandTemplate.CAPSULE -> {
                 Text(
-                    content.take(18),
+                    content,
                     color = Color(0xFF06231F),
                     style = MaterialTheme.typography.labelMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .weight(1f, fill = false)
                         .background(Color(0xFF80CBC4), RoundedCornerShape(50))

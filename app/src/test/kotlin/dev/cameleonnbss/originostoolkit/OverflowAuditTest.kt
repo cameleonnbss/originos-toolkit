@@ -39,7 +39,9 @@ import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.DiagnosticPermissions
 import dev.cameleonnbss.originostoolkit.core.DiagnosticStatus
 import dev.cameleonnbss.originostoolkit.core.FirstStepsProgress
+import dev.cameleonnbss.originostoolkit.core.JournalEntry
 import dev.cameleonnbss.originostoolkit.core.Modification
+import dev.cameleonnbss.originostoolkit.core.model.Action
 import dev.cameleonnbss.originostoolkit.core.ModificationKind
 import dev.cameleonnbss.originostoolkit.core.Prefs
 import dev.cameleonnbss.originostoolkit.core.ThemeMode
@@ -53,9 +55,12 @@ import dev.cameleonnbss.originostoolkit.ui.screens.ConsoleScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DashboardScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DebloatScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.DiagnosticScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.EmergencyRollbackScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.FirstStepsScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.HelpScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.JournalScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.OriginIslandScreen
+import dev.cameleonnbss.originostoolkit.ui.screens.ProfileFilesScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.RefreshScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.SettingsScreen
 import dev.cameleonnbss.originostoolkit.ui.screens.TweaksScreen
@@ -366,6 +371,49 @@ class OverflowAuditTest {
             onRequestUsageAccess = {},
             onOpenHelp = {},
         )
+    }
+
+    @Test
+    fun profiles() = audit("profiles") { localized ->
+        ProfileFilesScreen(
+            state = baseState(localized),
+            viewModel = mock(ToolkitViewModel::class.java),
+            onBack = {},
+            onOpenHelp = {},
+        )
+    }
+
+    @Test
+    fun emergency() = audit("emergency") { localized ->
+        EmergencyRollbackScreen(
+            state = baseState(localized).copy(
+                journal = listOf(
+                    JournalEntry(
+                        tweakId = "show-touches",
+                        name = "Afficher les appuis",
+                        appliedAt = "2026-12-14T20:41:03",
+                        inverse = listOf(
+                            Action(
+                                "settings_put",
+                                mapOf(
+                                    "ns" to "system",
+                                    "key" to "show_touches",
+                                    "value" to "0",
+                                ),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+            viewModel = mock(ToolkitViewModel::class.java),
+            onBack = {},
+            onOpenHelp = {},
+        )
+    }
+
+    @Test
+    fun originIsland() = audit("originisland") {
+        OriginIslandScreen()
     }
 
     @Test
