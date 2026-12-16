@@ -262,4 +262,17 @@
     <string name="vm_animation_failed">The animation speed could not be changed. The details are in the result.</string>
     <string name="vm_console_cleared">Console cleared.</string>
     <string name="vm_profile_applied">%1$d tweak(s) applied.</string>
+
+    <string name="journal_export_action">Export</string>
+    <string name="journal_export_desc">Save the visible changes in a readable text file.</string>
+    <string name="journal_export_ok">Journal exported.</string>
+    <string name="journal_export_failed">Export failed.</string>
+    <string name="journal_export_header">OriginOS Toolkit — Activity history</string>
+    <string name="journal_export_date">Exported: %1$s</string>
+    <string name="journal_export_filters">Filters: %1$s</string>
+    <string name="journal_export_before">Before: %1$s</string>
+    <string name="journal_export_after">After: %1$s</string>
+    <string name="journal_export_undo">Undo: available</string>
+    <string name="journal_export_no_undo">Undo: none</string>
+    <string name="journal_export_empty">No change.</string>
 </resources>

@@ -1,5 +1,6 @@
 package dev.cameleonnbss.originostoolkit
 
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.performClick
@@ -64,5 +65,24 @@ class JournalScreenTest {
 
         compose.onNodeWithTag("journal.undo.${row.id}").performClick()
         verify(viewModel).undoModification(row)
+    }
+
+    @Test
+    fun theListOffersAReadableTextExport() {
+        val state = ToolkitUiState(
+            catalog = Catalog(1, "", emptyList(), emptyList(), emptyList(), emptyList()),
+            shizuku = ShizukuState(binderAlive = true, permissionGranted = true),
+            history = listOf(row),
+        )
+        compose.setContent {
+            ToolkitTheme(ThemeStyle.ORIGIN, ThemeMode.LIGHT) {
+                JournalScreen(
+                    state = state,
+                    viewModel = mock(ToolkitViewModel::class.java),
+                    onOpenTweaks = {},
+                )
+            }
+        }
+        compose.onNodeWithTag("journal.export").assertIsEnabled()
     }
 }

@@ -10,23 +10,31 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.FileDownload
+import androidx.compose.material.icons.filled.Restore
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -37,6 +45,7 @@ import dev.cameleonnbss.originostoolkit.core.BackupCodec
 import dev.cameleonnbss.originostoolkit.core.ConfigImportPreview
 import dev.cameleonnbss.originostoolkit.core.ConfigSnapshot
 import dev.cameleonnbss.originostoolkit.core.JournalActionFilter
+import dev.cameleonnbss.originostoolkit.core.JournalExport
 import dev.cameleonnbss.originostoolkit.core.JournalFilterState
 import dev.cameleonnbss.originostoolkit.core.JournalPeriod
 import dev.cameleonnbss.originostoolkit.core.JournalSearch
@@ -50,7 +59,12 @@ import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.RowIcon
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Restore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * The dedicated modification screen.
@@ -75,6 +89,29 @@ fun JournalScreen(
     val filter = JournalFilterState(query = query, period = period, action = action)
     val filtered = remember(state.history, query, period, action) {
         JournalSearch.filter(state.history, filter)
+    }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    // The document launcher is composed only after a tap. Registering it up
+    // front made every preview/test without an ActivityResult owner fail, even
+    // though most visits never export.
+    var pendingExport by remember { mutableStateOf<String?>(null) }
+    pendingExport?.let { text ->
+        val exportLauncher = rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("text/plain"),
+        ) { uri ->
+            pendingExport = null
+            if (uri == null) return@rememberLauncherForActivityResult
+            scope.launch {
+                val written = withContext(Dispatchers.IO) { writeBackupFile(context, uri, text) }
+                viewModel.note(
+                    if (written) R.string.journal_export_ok else R.string.journal_export_failed,
+                )
+            }
+        }
+        LaunchedEffect(text) {
+            exportLauncher.launch(JournalExport.suggestedName(System.currentTimeMillis()))
+        }
     }
 
     if (state.history.isEmpty() && state.snapshots.isEmpty()) {
@@ -137,11 +174,64 @@ fun JournalScreen(
                 )
             }
             item {
-                Text(
-                    stringResource(R.string.journal_result_count, filtered.size),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.journal_result_count, filtered.size),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedButton(
+                        onClick = {
+                            val filters = buildList {
+                                if (query.isNotBlank()) add(query.trim())
+                                if (period != JournalPeriod.ALL) {
+                                    add(
+                                        context.getString(
+                                            when (period) {
+                                                JournalPeriod.TODAY -> R.string.journal_period_today
+                                                JournalPeriod.WEEK -> R.string.journal_period_week
+                                                JournalPeriod.ALL -> R.string.journal_period_all
+                                            },
+                                        ),
+                                    )
+                                }
+                                if (action != JournalActionFilter.ALL) {
+                                    add(
+                                        context.getString(
+                                            when (action) {
+                                                JournalActionFilter.ALL -> R.string.journal_action_all
+                                                JournalActionFilter.APPLIED -> R.string.journal_action_applied
+                                                JournalActionFilter.REVERTED -> R.string.journal_action_reverted
+                                                JournalActionFilter.UNDONE -> R.string.journal_action_undone
+                                            },
+                                        ),
+                                    )
+                                }
+                            }.joinToString(" · ").takeIf { it.isNotBlank() }
+                            val stamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault())
+                                .format(Date())
+                            pendingExport = JournalExport.format(
+                                context = context,
+                                entries = filtered,
+                                exportedAt = stamp,
+                                filterSummary = filters,
+                            )
+                        },
+                        modifier = Modifier.testTag("journal.export"),
+                    ) {
+                        Icon(
+                            Icons.Filled.FileDownload,
+                            contentDescription = null,
+                            modifier = Modifier.width(18.dp),
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(R.string.journal_export_action))
+                    }
+                }
             }
             item {
                 Text(

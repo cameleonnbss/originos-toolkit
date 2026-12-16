@@ -1731,7 +1731,7 @@ private fun suggestedDiagnosticName(now: Long): String {
 }
 
 /** Writes the backup through the document the user picked. */
-private fun writeBackupFile(context: android.content.Context, uri: Uri, text: String): Boolean =
+internal fun writeBackupFile(context: android.content.Context, uri: Uri, text: String): Boolean =
     runCatching {
         context.contentResolver.openOutputStream(uri)?.use { output ->
             output.write(text.toByteArray(Charsets.UTF_8))

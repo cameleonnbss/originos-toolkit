@@ -258,4 +258,17 @@
     <string name="vm_animation_failed">无法更改动画速度。详情见结果。</string>
     <string name="vm_console_cleared">控制台已清空。</string>
     <string name="vm_profile_applied">已应用 %1$d 项调整。</string>
+
+    <string name="journal_export_action">导出</string>
+    <string name="journal_export_desc">将当前显示的更改保存为可读文本文件。</string>
+    <string name="journal_export_ok">日志已导出。</string>
+    <string name="journal_export_failed">导出失败。</string>
+    <string name="journal_export_header">OriginOS Toolkit — 活动历史</string>
+    <string name="journal_export_date">导出时间：%1$s</string>
+    <string name="journal_export_filters">筛选：%1$s</string>
+    <string name="journal_export_before">之前：%1$s</string>
+    <string name="journal_export_after">之后：%1$s</string>
+    <string name="journal_export_undo">撤销：可用</string>
+    <string name="journal_export_no_undo">撤销：无</string>
+    <string name="journal_export_empty">没有更改。</string>
 </resources>

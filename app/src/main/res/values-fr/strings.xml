@@ -250,4 +250,17 @@
     <string name="vm_animation_failed">La vitesse des animations n\'a pas pu être modifiée. Le détail est dans le résultat.</string>
     <string name="vm_console_cleared">Console effacée.</string>
     <string name="vm_profile_applied">%1$d réglage(s) appliqué(s).</string>
+
+    <string name="journal_export_action">Exporter</string>
+    <string name="journal_export_desc">Enregistrer les modifications affichées dans un fichier texte lisible.</string>
+    <string name="journal_export_ok">Journal exporté.</string>
+    <string name="journal_export_failed">Échec de l\'export.</string>
+    <string name="journal_export_header">OriginOS Toolkit — Journal d’activité</string>
+    <string name="journal_export_date">Exporté le : %1$s</string>
+    <string name="journal_export_filters">Filtres : %1$s</string>
+    <string name="journal_export_before">Avant : %1$s</string>
+    <string name="journal_export_after">Après : %1$s</string>
+    <string name="journal_export_undo">Annulation : possible</string>
+    <string name="journal_export_no_undo">Annulation : impossible</string>
+    <string name="journal_export_empty">Aucun changement.</string>
 </resources>
