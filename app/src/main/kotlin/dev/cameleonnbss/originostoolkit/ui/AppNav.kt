@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -187,6 +188,7 @@ private fun RowScope.NavigationItems(currentRoute: String, onSelect: (Destinatio
     TABS.forEach { destination ->
         NavigationBarItem(
             selected = currentRoute == destination.route,
+            modifier = Modifier.testTag("tab.${destination.route}"),
             colors = colors,
             onClick = { onSelect(destination) },
             icon = {
@@ -277,7 +279,7 @@ internal fun PageHeader(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        IconButton(onClick = onSettings) {
+        IconButton(onClick = onSettings, modifier = Modifier.testTag("header.settings")) {
             Icon(
                 Icons.Filled.Settings,
                 contentDescription = stringResource(R.string.nav_settings),

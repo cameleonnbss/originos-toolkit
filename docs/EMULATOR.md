@@ -22,17 +22,17 @@ sans elle).
    shell `BIND_APPWIDGET`), vérifie que le provider est lié, gonfle la vue avec
    `AppWidgetHost.createView` et attend que le widget ait réellement des vues
    enfants.
-3. **Écran et réglage réel** : ouvre le raccourci `search`, tape
-   `clock-24-hour` dans le champ de recherche, fait défiler la liste jusqu'au
-   réglage, l'applique (confirme le dialogue « non pris en charge » s'il
-   apparaît sur l'émulateur non Vivo), attend le bouton d'annulation et
+3. **Écran et réglage réel** : ouvre l'onglet `Tweaks` (Réglages), fait défiler
+   la liste jusqu'au champ de recherche, tape `clock-24-hour`, fait défiler
+   jusqu'au réglage, l'applique (confirme le dialogue « non pris en charge »
+   s'il apparaît sur l'émulateur non Vivo), attend le bouton d'annulation et
    vérifie que `Settings.System time_12_24` vaut bien `24` dans le vrai
    `Settings` provider Android. C'est une clé système publique : Android
    refuse les clés privées comme `show_touches` à une application non
    privilégiée, même avec « modifier les paramètres système » (elles
    demandent Shizuku ou adb).
-4. **Export du journal** : ouvre le raccourci `journal`, vérifie la présence
-   du bouton d'export, clique, valide le sélecteur de documents système
+4. **Export du journal** : ouvre Paramètres puis le journal, vérifie la
+   présence du bouton d'export, clique, valide le sélecteur de documents système
    (DocumentsUI), retrouve le fichier `originos-journal-*.txt` créé sous
    `/storage/emulated/0` avec `ls`, lit son contenu et vérifie l'en-tête
    ainsi que le nom du réglage appliqué.

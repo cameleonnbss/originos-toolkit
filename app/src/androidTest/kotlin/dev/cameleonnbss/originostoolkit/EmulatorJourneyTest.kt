@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.Settings
@@ -19,14 +18,18 @@ import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.printToLog
+import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
-import dev.cameleonnbss.originostoolkit.core.ShortcutRoutes
 import dev.cameleonnbss.originostoolkit.widget.ToolkitWidgetProvider
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -63,7 +66,12 @@ class EmulatorJourneyTest {
         }.getOrDefault(false)
 
     private fun waitForTag(tag: String, timeoutMillis: Long = 20_000) {
-        compose.waitUntil(timeoutMillis) { hasTag(tag) }
+        try {
+            compose.waitUntil(timeoutMillis) { hasTag(tag) }
+        } catch (error: Throwable) {
+            runCatching { compose.onRoot(useUnmergedTree = true).printToLog("EmulatorJourney") }
+            throw AssertionError("tag '$tag' did not appear within ${timeoutMillis} ms", error)
+        }
     }
 
     @Test
@@ -96,16 +104,19 @@ class EmulatorJourneyTest {
         // inflated by a real AppWidgetHost, as a launcher would do.
         placeAndRenderWidget()
 
-        // 3. Open the search shortcut, find a real settings tweak, expand its
+        // 3. Open the Tweaks tab, find a real settings tweak, expand its
         // card, apply it through the real Settings provider (write_settings
         // granted by CI) and read the value back from the system. This is a
         // public system key (time_12_24): Android refuses private keys such as
         // show_touches from a non-privileged app even with that grant.
         val tweakId = "clock-24-hour"
-        openShortcut("search")
+        waitForTag("tab.tweaks")
+        compose.onNodeWithTag("tab.tweaks").performClick()
+        waitForTag("tweaks.list")
+        compose.onNodeWithTag("tweaks.list")
+            .performScrollToNode(hasTestTag("search.field"))
         waitForTag("search.field")
         compose.onNodeWithTag("search.field").performTextInput(tweakId)
-        waitForTag("tweaks.list")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("tweak.header.$tweakId"))
         compose.onNodeWithTag("tweak.header.$tweakId").performClick()
@@ -133,8 +144,16 @@ class EmulatorJourneyTest {
             Settings.System.getString(context.contentResolver, "time_12_24"),
         )
 
-        // 4. Open the journal shortcut and export through the real system picker.
-        openShortcut("journal")
+        // 4. Open Settings, then the journal, and export through the real
+        // system picker.
+        waitForTag("header.settings")
+        compose.onNodeWithTag("header.settings").performClick()
+        compose.waitUntil(10_000) {
+            hasText(context.getString(R.string.prefs_shortcut_journal))
+        }
+        compose.onNodeWithText(context.getString(R.string.prefs_shortcut_journal))
+            .performScrollTo()
+            .performClick()
         compose.waitUntil(20_000) { hasTag("journal.list") || hasTag("journal.empty") }
         assertTrue(
             "the journal screen is empty after applying a tweak",
@@ -152,6 +171,11 @@ class EmulatorJourneyTest {
             "exported file does not name the applied tweak",
             exported.contains("24-hour", ignoreCase = true),
         )
+        // Let the document picker finish returning to the app before the rule
+        // closes the activity.
+        compose.waitUntil(15_000) {
+            compose.activityRule.scenario.state == Lifecycle.State.RESUMED && hasTag("journal.list")
+        }
     }
 
     /**
@@ -173,18 +197,6 @@ class EmulatorJourneyTest {
         }
         Log.e("EmulatorJourney", message)
         return message
-    }
-
-    private fun openShortcut(name: String) {
-        compose.activityRule.scenario.onActivity { activity ->
-            activity.startActivity(
-                Intent(activity, MainActivity::class.java).apply {
-                    action = Intent.ACTION_VIEW
-                    data = ShortcutRoutes.uri(name)
-                },
-            )
-        }
-        compose.waitForIdle()
     }
 
     /**
