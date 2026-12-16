@@ -20,8 +20,11 @@ on_exit() {
     if (( status != 0 )); then
         echo "--- journey failed (exit $status): device diagnostics ---" >> "$JOURNEY_LOG" 2>&1 || true
         adb shell dumpsys activity activities >> "$JOURNEY_LOG" 2>&1 || true
+        echo "--- settings/appops ---" >> "$JOURNEY_LOG" 2>&1 || true
+        adb shell settings get system time_12_24 >> "$JOURNEY_LOG" 2>&1 || true
+        adb shell appops get "$PACKAGE" android:write_settings >> "$JOURNEY_LOG" 2>&1 || true
         echo "--- logcat tail ---" >> "$JOURNEY_LOG" 2>&1 || true
-        adb logcat -d -t 1200 >> "$JOURNEY_LOG" 2>&1 || true
+        adb logcat -d -t 5000 >> "$JOURNEY_LOG" 2>&1 || true
         # A picture of the screen is the quickest way to see a system dialog
         # that intercepted the journey.
         adb exec-out screencap -p > /tmp/emulator-journey.png 2>/dev/null || true
@@ -59,7 +62,16 @@ adb shell pm clear "$PACKAGE" >/dev/null || true
 # dialog over the first screen at launch, and the journey would be testing
 # the system dialog instead of the app.
 adb shell pm grant "$PACKAGE" android.permission.POST_NOTIFICATIONS || true
-adb shell appops set "$PACKAGE" android:write_settings allow || true
+if ! adb shell appops set "$PACKAGE" android:write_settings allow; then
+    echo "error: could not grant modify-system-settings to $PACKAGE" >&2
+    exit 1
+fi
+write_settings_op="$(adb shell appops get "$PACKAGE" android:write_settings 2>&1 | tr -d '\r')"
+echo "write_settings appop: $write_settings_op"
+if ! grep -q 'allow' <<<"$write_settings_op"; then
+    echo "error: android:write_settings is not allowed for $PACKAGE" >&2
+    exit 1
+fi
 if ! adb shell appwidget grantbind --package "$PACKAGE" --user 0; then
     echo "warning: appwidget grantbind failed; the journey will try shell permission adoption"
 fi

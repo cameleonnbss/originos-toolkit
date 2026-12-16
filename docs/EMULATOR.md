@@ -19,22 +19,26 @@ installe les deux APK, puis exécute
    `AppWidgetHost.createView` et attend que le widget ait réellement des vues
    enfants.
 3. **Écran et réglage réel** : ouvre le raccourci `search`, tape
-   `show-touches` dans le champ de recherche, fait défiler la liste jusqu'au
+   `clock-24-hour` dans le champ de recherche, fait défiler la liste jusqu'au
    réglage, l'applique (confirme le dialogue « non pris en charge » s'il
    apparaît sur l'émulateur non Vivo), attend le bouton d'annulation et
-   vérifie que `Settings.System.show_touches` vaut bien `1` dans le vrai
-   `Settings` provider Android.
+   vérifie que `Settings.System time_12_24` vaut bien `24` dans le vrai
+   `Settings` provider Android. C'est une clé système publique : Android
+   refuse les clés privées comme `show_touches` à une application non
+   privilégiée, même avec « modifier les paramètres système » (elles
+   demandent Shizuku ou adb).
 4. **Export du journal** : ouvre le raccourci `journal`, vérifie la présence
    du bouton d'export, clique, valide le sélecteur de documents système
    (DocumentsUI), retrouve le fichier `originos-journal-*.txt` créé sous
-   `/storage/emulated/0` avec `find`, lit son contenu et vérifie l'en-tête
+   `/storage/emulated/0` avec `ls`, lit son contenu et vérifie l'en-tête
    ainsi que le nom du réglage appliqué.
 
-Le script accorde avant le test `android:write_settings` et la permission de
-notification (sinon la boîte de dialogue système recouvre le premier écran) et
-tente `appwidget grantbind`. Il lit le rapport JUnit de `am instrument` et
-échoue si le rapport ne contient pas `OK (n tests)` : un `FAILURES!!!` ne peut
-plus laisser le job vert.
+Le script accorde avant le test la permission de notification (sinon la boîte
+de dialogue système recouvre le premier écran), puis accorde et vérifie
+`android:write_settings` (sinon le chemin Settings échoue avant le test), et
+enfin tente `appwidget grantbind`. Il lit le rapport JUnit de `am instrument`
+et échoue si le rapport ne contient pas `OK (n tests)` : un `FAILURES!!!` ne
+peut plus laisser le job vert.
 
 En cas d'échec, l'artefact **emulator-journey** contient
 `/tmp/emulator-journey.log` (sortie d'instrumentation, activité, logcat) et
@@ -52,8 +56,9 @@ KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
 
 puis recharge udev et vérifie que `/dev/kvm` est lisible et inscriptible.
 
-- **KVM disponible** : l'émulateur est `x86_64`, API 34, image
-  `google_apis`, profil `pixel_5`, avec accélération matérielle.
+- **KVM disponible** : l'émulateur est `x86_64`, API 34, image `default`
+  (AOSP, sans services Google qui affamaient le lanceur), profil `pixel_5`,
+  4 cœurs et 4 Go de RAM, avec accélération matérielle.
 - **KVM absent** : le job émet un avertissement et bascule sur l'étape
   `arm64-v8a`, API 29, image `google_apis`, profil `pixel_2`, avec un délai de
   démarrage de 30 minutes. C'est un appareil émulé logiciellement, beaucoup
@@ -70,9 +75,9 @@ pas y être exécuté. Il tourne dans GitHub Actions ou via l'image Docker.
 Le fichier `docker/emulator/Dockerfile` construit une image Ubuntu 24.04 avec
 JDK 17, les command-line tools Android épinglés, `platform-tools`, `emulator`,
 la plateforme 35, les build-tools 35.0.0 et l'image système
-`android-34;google_apis;x86_64`, puis crée un AVD `journey`. Le point
-d'entrée construit les APK depuis le dépôt monté, démarre l'émulateur en
-headless et appelle `scripts/emulator-journey.sh`.
+`android-34;default;x86_64`, puis crée un AVD `journey`. Le point d'entrée
+construit les APK depuis le dépôt monté, démarre l'émulateur en headless
+(4 cœurs, 4 Go) et appelle `scripts/emulator-journey.sh`.
 
 Prérequis : un hôte Linux avec KVM accessible (`ls -l /dev/kvm`) et Docker.
 

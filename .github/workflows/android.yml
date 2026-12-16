@@ -249,13 +249,13 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           profile: pixel_5
           disable-animations: true
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
-            -camera-back none -no-snapshot
+            -camera-back none -no-snapshot -cores 4 -memory 4096
           script: ./scripts/emulator-journey.sh
 
       - name: Run real journey on emulated arm64 (no KVM fallback)

@@ -27,6 +27,8 @@ emulator -avd journey \
     -no-snapshot \
     -camera-back none \
     -gpu swiftshader_indirect \
+    -cores 4 \
+    -memory 4096 \
     -accel on > /tmp/emulator.log 2>&1 &
 EMULATOR_PID=$!
 

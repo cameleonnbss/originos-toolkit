@@ -51,10 +51,10 @@ RUN sdkmanager \
         "emulator" \
         "platforms;android-${ANDROID_API}" \
         "build-tools;${BUILD_TOOLS}" \
-        "system-images;android-${EMULATOR_API};google_apis;x86_64"
+        "system-images;android-${EMULATOR_API};default;x86_64"
 RUN echo "no" | avdmanager create avd \
         --name journey \
-        --package "system-images;android-${EMULATOR_API};google_apis;x86_64" \
+        --package "system-images;android-${EMULATOR_API};default;x86_64" \
         --device pixel_5 \
         --force
 

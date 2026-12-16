@@ -69,6 +69,11 @@ class EmulatorJourneyTest {
     @Test
     fun realJourneyStartupScreenWidgetAndJournalExport() {
         val homeLabel = context.getString(R.string.nav_home)
+        assertTrue(
+            "modify-system-settings is not granted; emulator-journey.sh must run " +
+                "'appops set $PACKAGE android:write_settings allow'",
+            Settings.System.canWrite(context),
+        )
 
         // 1. The app starts for real: either the first-steps screen opens on a
         // fresh install, or the dashboard is already visible on a rerun.
@@ -93,36 +98,39 @@ class EmulatorJourneyTest {
 
         // 3. Open the search shortcut, find a real settings tweak, expand its
         // card, apply it through the real Settings provider (write_settings
-        // granted by CI) and read the value back from the system.
+        // granted by CI) and read the value back from the system. This is a
+        // public system key (time_12_24): Android refuses private keys such as
+        // show_touches from a non-privileged app even with that grant.
+        val tweakId = "clock-24-hour"
         openShortcut("search")
         waitForTag("search.field")
-        compose.onNodeWithTag("search.field").performTextInput("show-touches")
+        compose.onNodeWithTag("search.field").performTextInput(tweakId)
         waitForTag("tweaks.list")
         compose.onNodeWithTag("tweaks.list")
-            .performScrollToNode(hasTestTag("tweak.header.show-touches"))
-        compose.onNodeWithTag("tweak.header.show-touches").performClick()
-        waitForTag("tweak.apply.show-touches")
+            .performScrollToNode(hasTestTag("tweak.header.$tweakId"))
+        compose.onNodeWithTag("tweak.header.$tweakId").performClick()
+        waitForTag("tweak.apply.$tweakId")
         compose.onNodeWithTag("tweaks.list")
-            .performScrollToNode(hasTestTag("tweak.apply.show-touches"))
-        compose.onNodeWithTag("tweak.apply.show-touches").performClick()
+            .performScrollToNode(hasTestTag("tweak.apply.$tweakId"))
+        compose.onNodeWithTag("tweak.apply.$tweakId").performClick()
 
         compose.waitUntil(15_000) {
-            hasTag("tweak.unsupported.dialog") || hasTag("tweak.revert.show-touches")
+            hasTag("tweak.unsupported.dialog") || hasTag("tweak.revert.$tweakId")
         }
         if (hasTag("tweak.unsupported.dialog")) {
             compose.onNodeWithTag("tweak.unsupported.confirm").performClick()
         }
         compose.waitUntil(20_000) {
-            hasTag("tweak.revert.show-touches") || hasTag("tweak.apply.show-touches")
+            hasTag("tweak.revert.$tweakId") || hasTag("tweak.apply.$tweakId")
         }
         assertTrue(
-            "show-touches was not applied; journal did not get a row",
-            hasTag("tweak.revert.show-touches"),
+            "$tweakId was not applied; journal did not get a row",
+            hasTag("tweak.revert.$tweakId"),
         )
         assertEquals(
-            "Settings.System.SHOW_TOUCHES was not written",
-            1,
-            Settings.System.getInt(context.contentResolver, "show_touches", 0),
+            "Settings.System time_12_24 was not written",
+            "24",
+            Settings.System.getString(context.contentResolver, "time_12_24"),
         )
 
         // 4. Open the journal shortcut and export through the real system picker.
@@ -142,7 +150,7 @@ class EmulatorJourneyTest {
         assertTrue("exported file is not the journal header", exported.contains("OriginOS Toolkit"))
         assertTrue(
             "exported file does not name the applied tweak",
-            exported.contains("Show taps", ignoreCase = true),
+            exported.contains("24-hour", ignoreCase = true),
         )
     }
 
@@ -315,5 +323,6 @@ class EmulatorJourneyTest {
 
     private companion object {
         const val HOST_ID = 0x1307
+        const val PACKAGE = "dev.cameleonnbss.originostoolkit.debug"
     }
 }
