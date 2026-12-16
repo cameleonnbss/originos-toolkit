@@ -13,6 +13,8 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -23,6 +25,7 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.printToLog
 import androidx.lifecycle.Lifecycle
@@ -74,6 +77,21 @@ class EmulatorJourneyTest {
         }
     }
 
+    /**
+     * Runs the node's click action. The semantics action invokes the same
+     * handler as a tap without depending on display coordinates, which a
+     * headless emulator can shift around system bars. Nodes without a click
+     * action fall back to an injected tap.
+     */
+    private fun SemanticsNodeInteraction.activate() {
+        val actions = fetchSemanticsNode().config
+        if (actions.contains(SemanticsActions.OnClick)) {
+            performSemanticsAction(SemanticsActions.OnClick)
+        } else {
+            performClick()
+        }
+    }
+
     @Test
     fun realJourneyStartupScreenWidgetAndJournalExport() {
         val homeLabel = context.getString(R.string.nav_home)
@@ -84,9 +102,14 @@ class EmulatorJourneyTest {
         )
 
         // 1. The app starts for real: either the first-steps screen opens on a
-        // fresh install, or the dashboard is already visible on a rerun.
+        // fresh install, or the dashboard shows the device snapshot on a rerun.
+        // The header title is visible before the snapshot is read, so wait for
+        // the first-steps page or for the "reading" placeholder to disappear.
+        val readingLabel = context.getString(R.string.dash_reading)
         try {
-            compose.waitUntil(30_000) { hasTag("firststeps.root") || hasText(homeLabel) }
+            compose.waitUntil(30_000) {
+                hasTag("firststeps.root") || (hasText(homeLabel) && !hasText(readingLabel))
+            }
         } catch (error: Throwable) {
             throw AssertionError(startupDiagnostics(homeLabel), error)
         }
@@ -95,10 +118,10 @@ class EmulatorJourneyTest {
             // phone screen; scroll the lazy list to it before tapping.
             compose.onNodeWithTag("firststeps.root")
                 .performScrollToNode(hasTestTag("firststeps.later"))
-            compose.onNodeWithTag("firststeps.later").performClick()
+            compose.onNodeWithTag("firststeps.later").activate()
             compose.waitUntil(10_000) { !hasTag("firststeps.root") }
         }
-        assertTrue("dashboard did not appear after startup", hasText(homeLabel))
+        compose.waitUntil(10_000) { hasTag("quick.tweaks") && !hasText(readingLabel) }
 
         // 2. A real widget is bound through the system AppWidgetManager and
         // inflated by a real AppWidgetHost, as a launcher would do.
@@ -111,7 +134,7 @@ class EmulatorJourneyTest {
         // show_touches from a non-privileged app even with that grant.
         val tweakId = "clock-24-hour"
         waitForTag("tab.tweaks")
-        compose.onNodeWithTag("tab.tweaks").performClick()
+        compose.onNodeWithTag("tab.tweaks").activate()
         waitForTag("tweaks.list")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("search.field"))
@@ -119,17 +142,17 @@ class EmulatorJourneyTest {
         compose.onNodeWithTag("search.field").performTextInput(tweakId)
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("tweak.header.$tweakId"))
-        compose.onNodeWithTag("tweak.header.$tweakId").performClick()
+        compose.onNodeWithTag("tweak.header.$tweakId").activate()
         waitForTag("tweak.apply.$tweakId")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("tweak.apply.$tweakId"))
-        compose.onNodeWithTag("tweak.apply.$tweakId").performClick()
+        compose.onNodeWithTag("tweak.apply.$tweakId").activate()
 
         compose.waitUntil(15_000) {
             hasTag("tweak.unsupported.dialog") || hasTag("tweak.revert.$tweakId")
         }
         if (hasTag("tweak.unsupported.dialog")) {
-            compose.onNodeWithTag("tweak.unsupported.confirm").performClick()
+            compose.onNodeWithTag("tweak.unsupported.confirm").activate()
         }
         compose.waitUntil(20_000) {
             hasTag("tweak.revert.$tweakId") || hasTag("tweak.apply.$tweakId")
@@ -147,13 +170,12 @@ class EmulatorJourneyTest {
         // 4. Open Settings, then the journal, and export through the real
         // system picker.
         waitForTag("header.settings")
-        compose.onNodeWithTag("header.settings").performClick()
-        compose.waitUntil(10_000) {
-            hasText(context.getString(R.string.prefs_shortcut_journal))
-        }
-        compose.onNodeWithText(context.getString(R.string.prefs_shortcut_journal))
+        compose.onNodeWithTag("header.settings").activate()
+        val journalLabel = context.getString(R.string.prefs_shortcut_journal)
+        compose.waitUntil(10_000) { hasText(journalLabel) }
+        compose.onNodeWithText(journalLabel)
             .performScrollTo()
-            .performClick()
+            .activate()
         compose.waitUntil(20_000) { hasTag("journal.list") || hasTag("journal.empty") }
         assertTrue(
             "the journal screen is empty after applying a tweak",
@@ -161,7 +183,7 @@ class EmulatorJourneyTest {
         )
         compose.onNodeWithTag("journal.list")
             .performScrollToNode(hasTestTag("journal.export"))
-        compose.onNodeWithTag("journal.export").performClick()
+        compose.onNodeWithTag("journal.export").activate()
 
         acceptSystemSaveDialog()
         val exported = waitForExportedFile()
