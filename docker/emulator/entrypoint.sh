@@ -17,7 +17,7 @@ if [[ ! -x ./gradlew ]]; then
 fi
 
 echo "Building debug and instrumented test APKs..."
-./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+./gradlew --no-daemon -PemulatorAbi=true :app:assembleDebug :app:assembleDebugAndroidTest
 
 echo "Starting headless emulator..."
 emulator -avd journey \

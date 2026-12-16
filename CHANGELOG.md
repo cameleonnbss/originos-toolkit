@@ -4,6 +4,62 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.7] — 2026-12-16
+
+Follow-up on `main`: a real instrumented journey now runs on a headless
+Android emulator in CI, the bugs it exposed are fixed, About gains a
+**Diagnostic** button, and a startup crash shows a recovery screen instead
+of closing the app.
+
+### Added
+
+- **Real journey on an Android emulator in CI.** `EmulatorJourneyTest` runs
+  in the `emulator` job after the build: it starts `MainActivity`, closes the
+  first-steps page, binds a real widget with `AppWidgetHost`, searches and
+  applies `clock-24-hour` through the real `Settings.System` provider, checks
+  `time_12_24 = 24`, then opens the Journal and exports it through the system
+  document picker. `scripts/emulator-journey.sh` grants notifications and
+  `write_settings`, checks the AppOps value, reads the `am instrument` report
+  and fails on `FAILURES!!!`. The job uses KVM on GitHub-hosted runners
+  (x86_64 API 34 `default` image, `pixel_5`, 4 cores, 4 GB), with an arm64 API
+  29 fallback when KVM is missing. `docker/emulator/` provides a reproducible
+  Linux/KVM image and entrypoint; `docs/EMULATOR.md` documents both paths.
+- **Diagnostic button in About.** `AboutDiagnostic` builds a plain-text
+  report with the app version, channel, device model, density, theme,
+  language and the last 20 journal lines. The About page has a **Diagnostic**
+  button that copies the report and shows a confirmation. Settings also has a
+  Diagnostic section to open, export or copy the longer report.
+- **Startup recovery screen.** When the app crashes on startup,
+  `CrashReportActivity` opens in the `:crash` process with **Réinitialiser les
+  réglages** (after a confirmation, clears only `settings` and keeps the
+  journal) and **Exporter le journal** through the system document picker,
+  beside copying the trace and opening the app anyway.
+
+### Fixed
+
+- **A failed settings write is no longer journalised.** `TweakEngine.apply`
+  keeps the previous journal when every action fails; the UI no longer shows
+  a tweak as applied and then reverts it. A partial success still keeps the
+  inverse actions for the actions that worked.
+- **`SettingsShell.write` checks the real result.** It verifies the boolean
+  returned by `Settings.System.putString` and reads the value back instead of
+  ignoring a refusal.
+- **Private `system` settings require Shizuku.** Android refuses private keys
+  such as `show_touches`, `peak_refresh_rate`, `min_refresh_rate`,
+  `show_refresh_rate` and `status_bar_show_battery_percent` from a
+  non-privileged app even with *modify system settings*. `Access`, the CLI
+  `ops` module and the catalog now classify them as `shell`; the four affected
+  tweaks (`force-max-refresh-rate`, `refresh-rate-overlay`,
+  `show-battery-percentage`, `show-touches`) require Shizuku or adb.
+
+### Changed
+
+- **7 tweaks work without Shizuku**, all on public `system` keys: 24-hour
+  clock, rotation lock, font scale, screen timeout, adaptive brightness,
+  touch sounds and haptics. The *Works without Shizuku* filter, CLI catalog and
+  docs match this list.
+- Version `1.30.7`, version code 50, channel **Bêta**.
+
 ## [1.30.6] — 2026-12-16
 
 Follow-up on `main`: widgets and the quick-settings tile stay usable on a

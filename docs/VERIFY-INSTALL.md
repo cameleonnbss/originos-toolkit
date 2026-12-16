@@ -21,17 +21,17 @@ uninstalls the app.
 From the repository root, with one authorised phone connected:
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.6-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.7-release.apk
 ```
 
-The script downloads `1.30.5` as the baseline if `--previous` is not given.
+The script downloads `1.30.6` as the baseline if `--previous` is not given.
 
 Expected end of output:
 
 ```text
 PASS
-  baseline: 48 / 1.30.5
-  after:    49 / 1.30.6
+  baseline: 49 / 1.30.6
+  after:    50 / 1.30.7
   package:  /data/app/.../base.apk
 
 The app was updated with `adb install -r`; it was not uninstalled.
@@ -41,12 +41,12 @@ The app was updated with `adb install -r`; it was not uninstalled.
 
 ```console
 $ ./scripts/verify-install.sh \
-    --apk ~/Downloads/originos-toolkit-1.30.6-release.apk \
+    --apk ~/Downloads/originos-toolkit-1.30.7-release.apk \
     --previous ~/Downloads/originos-toolkit-1.21.0-release.apk
 ```
 
 The baseline line then shows `34 / 1.21.0`. The expected new values stay
-`49 / 1.30.6`.
+`50 / 1.30.7`.
 
 ## Vérifier la migration 1.30.4 → 1.30.5 (les données restent)
 
@@ -89,8 +89,8 @@ PASS
 ```
 
 Options utiles : `--serial SERIAL`, `--old-ref` / `--new-ref` pour un autre
-couple de tags, `--expect-code` / `--expect-name` pour vérifier 1.30.6
-(`--new-ref v1.30.6 --expect-code 49 --expect-name 1.30.6`), `--skip-ui`. Il
+couple de tags, `--expect-code` / `--expect-name` pour vérifier 1.30.7
+(`--new-ref v1.30.7 --expect-code 50 --expect-name 1.30.7`), `--skip-ui`. Il
 faut un téléphone de test : la commande efface les données de ce paquet et
 remplace l'appli installée. Si une version release signée est déjà installée,
 désinstallez-la une fois (la clé de signature diffère de la clé debug). Si
@@ -294,7 +294,7 @@ signaler le problème.
 | `expected one authorised device, found 2` | Add `--serial` with the serial from `adb devices`. |
 | `INSTALL_FAILED_VERSION_DOWNGRADE` | The first install lacked `-d`; use the script unchanged. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The installed app has a different signing key. Uninstall it once, then run the script again. This deletes the app data. |
-| `versionCode is ... expected ...` | The APK is not the 1.30.6 release, or the version was not bumped. Check the file name and SHA-256 in the release notes. |
+| `versionCode is ... expected ...` | The APK is not the 1.30.7 release, or the version was not bumped. Check the file name and SHA-256 in the release notes. |
 
 This script checks installation and version metadata. It does **not** check
 Shizuku, undo, favorites, filters, the launcher shortcuts, the share sheet, an

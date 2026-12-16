@@ -242,7 +242,7 @@ jobs:
             yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
             "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
           fi
-          ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+          ./gradlew --no-daemon -PemulatorAbi=true :app:assembleDebug :app:assembleDebugAndroidTest
 
       - name: Run real journey on x86_64 emulator with KVM
         if: steps.kvm.outputs.present == 'true'
@@ -365,6 +365,9 @@ jobs:
 
             ### Proven in CI, without a phone
 
+            - `EmulatorJourneyTest` (headless Android emulator job, x86_64 API 34 with KVM): starts the real `MainActivity`, binds and inflates a real widget with `AppWidgetHost`, applies `clock-24-hour` through the real `Settings.System` provider and checks `time_12_24 = 24`, then exports the journal through the system document picker and reads the file back.
+            - `AboutDiagnosticTest` / `AboutDiagnosticReaderTest` / `AboutPageUiTest`: the About **Diagnostic** button copies a plain-text report with version, channel, device, density, theme, language and the last 20 journal lines, and confirms the copy.
+            - `CrashRecoveryScreenTest`: a startup crash opens the recovery screen in the `:crash` process; **Réinitialiser les réglages** clears only `settings` and keeps the journal, and **Exporter le journal** writes through the system document picker.
             - `StartupRecoveryTest`: simulates a reboot, a force-stop and a revoked-then-granted permission with a fresh `Prefs`; the watcher and overlay resume, the saved rates, theme, language and favorites stay, the pending originals are restored, and the start path asks placed widgets and the quick-settings tile to refresh.
             - `WidgetRobustnessTest`: mounts all six widgets with the system dark and the host launcher light (and the reverse), checks explicit dark/light plates and text colours, shrinks type and padding at minimum size, checks the declared minimum size and the min → max → default fallback, checks fr/en/zh labels, checks every provider's resize callback, checks the startup refresh path redraws a placed widget from the newly saved look after a simulated reboot, and checks the tile's short label and state copy in every language.
             - `FirstStepsUiTest`: the first-steps page explains what the app does, the order and how to grant the right; Settings and About both reopen it.

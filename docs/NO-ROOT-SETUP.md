@@ -6,7 +6,7 @@ is on that list, you are done in about fifteen seconds.
 
 | Route | Setup | Covers |
 | --- | --- | --- |
-| **Option 0** — no Shizuku | One special-access switch | 11 of 42 tweaks, including forcing the max refresh rate |
+| **Option 0** — no Shizuku | One special-access switch | 7 of 42 tweaks: the public `system` settings |
 | **Option A** — Shizuku, on the phone | Wireless debugging, once per reboot | All 42 tweaks |
 | **Option B** — adb from a computer | USB cable, a few commands | All 42 tweaks, scriptable |
 
@@ -14,8 +14,11 @@ is on that list, you are done in about fifteen seconds.
 
 ## Option 0 — no Shizuku, no computer, nothing to install
 
-Some settings live in the `system` namespace, and Android lets an ordinary app write that
-namespace itself. No shell, no Shizuku, no root, no background process: just one switch.
+Some settings live in the `system` namespace, and Android lets an ordinary app write the
+*public* keys of that namespace itself. No shell, no Shizuku, no root, no background
+process: just one switch. Private keys such as `peak_refresh_rate`, `show_refresh_rate`,
+`show_touches` or `status_bar_show_battery_percent` are refused by SettingsProvider for an
+ordinary app even with this switch; they need Option A or B.
 
 ### 1. Grant *modify system settings*
 
@@ -33,8 +36,7 @@ $ originos-toolkit catalog --no-shizuku
 
 | Tweak | What it changes |
 | --- | --- |
-| `force-max-refresh-rate` | `peak_refresh_rate` / `min_refresh_rate` — the 144 Hz trick |
-| `refresh-rate-overlay` | Keeps the live refresh-rate readout in sync |
+| `clock-24-hour` | 24-hour clock (`time_12_24`) |
 | `lock-rotation-portrait` | Rotation lock |
 | `font-scale-compact` | Font scale |
 | `screen-timeout-30s` | Screen-off timeout |
@@ -44,9 +46,11 @@ $ originos-toolkit catalog --no-shizuku
 
 ### What it does *not* cover
 
-`WRITE_SETTINGS` reaches the `system` namespace and nothing else. `Settings.Secure` and
-`Settings.Global` — debloat, phone config, display density, most of the battery and privacy
-section — need the `shell` user, so for those continue with Option A or B below.
+`WRITE_SETTINGS` reaches the public keys of the `system` namespace only. Private system keys
+(`peak_refresh_rate`, `min_refresh_rate`, `show_refresh_rate`, `show_touches`,
+`status_bar_show_battery_percent`), `Settings.Secure` and `Settings.Global` — the refresh
+rate, debloat, phone config, display density, most of the battery and privacy section —
+need the `shell` user, so for those continue with Option A or B below.
 
 Every one of these tweaks is journalled and reversible exactly like the rest.
 

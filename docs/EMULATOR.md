@@ -5,7 +5,11 @@ emulator** construit l'APK debug et l'APK de test instrumenté, démarre un
 émulateur Android headless avec `reactivecircus/android-emulator-runner@v2`,
 installe les deux APK, puis exécute
 `app/src/androidTest/kotlin/.../EmulatorJourneyTest.kt` via
-`scripts/emulator-journey.sh`.
+`scripts/emulator-journey.sh`. Les APK debug sont construits avec
+`-PemulatorAbi=true` : l'APK release ne garde que les bibliothèques ARM pour
+tenir dans le budget de 2 Mo, et cette option ajoute x86_64 à l'APK debug pour
+que l'émulateur x86_64 puisse l'installer (`INSTALL_FAILED_NO_MATCHING_ABIS`
+sans elle).
 
 ## Ce que le parcours fait réellement
 

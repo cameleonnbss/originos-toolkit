@@ -53,8 +53,8 @@ adb shell settings put global animator_duration_scale 0 || true
 echo "Installing the app and the instrumented journey APK..."
 adb uninstall "$PACKAGE" >/dev/null 2>&1 || true
 adb uninstall "$PACKAGE.test" >/dev/null 2>&1 || true
-adb install "$APK"
-adb install "$TEST_APK"
+adb install "$APK" 2>&1 | tee -a "$JOURNEY_LOG"
+adb install "$TEST_APK" 2>&1 | tee -a "$JOURNEY_LOG"
 
 echo "Granting modify-system-settings, notifications and widget binding for the journey..."
 adb shell pm clear "$PACKAGE" >/dev/null || true
@@ -80,7 +80,7 @@ adb logcat -c || true
 echo "Running EmulatorJourneyTest..."
 set +e
 adb shell am instrument -w -r -e class "$JOURNEY_CLASS" \
-    "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee "$JOURNEY_LOG"
+    "$PACKAGE.test/androidx.test.runner.AndroidJUnitRunner" 2>&1 | tee -a "$JOURNEY_LOG"
 instrument_status=${PIPESTATUS[0]}
 set -e
 

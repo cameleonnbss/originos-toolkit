@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 49
-        versionName = "1.30.6"
+        versionCode = 50
+        versionName = "1.30.7"
         // Shown on About. The release date is the date this APK was built; it
         // is intentionally not part of the version contract.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")
@@ -30,8 +30,14 @@ android {
         // OriginOS phones are ARM. The only native library in the APK is
         // androidx.graphics.path, and its x86/x86_64 copies are dead weight on
         // every device this app supports; 64-bit ARM and 32-bit ARM stay.
+        // The headless emulator journey is x86_64, so it builds with
+        // -PemulatorAbi=true to add that ABI to the debug APK only. Release
+        // builds never pass the flag and keep the 2 MB budget.
         ndk {
             abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+            if (providers.gradleProperty("emulatorAbi").orNull == "true") {
+                abiFilters += "x86_64"
+            }
         }
     }
 
