@@ -84,4 +84,4 @@ if (( instrument_status != 0 )) \
 fi
 
 echo "Exported files on the emulator:"
-adb shell 'find /storage/emulated/0 -maxdepth 4 -name "originos-journal-*.txt" 2>/dev/null || true'
+adb shell 'ls -t /storage/emulated/0/Download/originos-journal-*.txt /storage/emulated/0/Documents/originos-journal-*.txt /storage/emulated/0/originos-journal-*.txt 2>/dev/null || true'

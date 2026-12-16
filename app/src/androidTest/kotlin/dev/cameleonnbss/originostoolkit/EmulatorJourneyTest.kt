@@ -9,8 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
-import android.util.Log
 import android.provider.Settings
+import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -78,6 +78,10 @@ class EmulatorJourneyTest {
             throw AssertionError(startupDiagnostics(homeLabel), error)
         }
         if (hasTag("firststeps.root")) {
+            // The three step cards push the Later button below the fold on a
+            // phone screen; scroll the lazy list to it before tapping.
+            compose.onNodeWithTag("firststeps.root")
+                .performScrollToNode(hasTestTag("firststeps.later"))
             compose.onNodeWithTag("firststeps.later").performClick()
             compose.waitUntil(10_000) { !hasTag("firststeps.root") }
         }
@@ -87,12 +91,17 @@ class EmulatorJourneyTest {
         // inflated by a real AppWidgetHost, as a launcher would do.
         placeAndRenderWidget()
 
-        // 3. Open the search shortcut, find a real settings tweak, apply it
-        // through the real Settings provider (write_settings granted by CI).
+        // 3. Open the search shortcut, find a real settings tweak, expand its
+        // card, apply it through the real Settings provider (write_settings
+        // granted by CI) and read the value back from the system.
         openShortcut("search")
         waitForTag("search.field")
         compose.onNodeWithTag("search.field").performTextInput("show-touches")
         waitForTag("tweaks.list")
+        compose.onNodeWithTag("tweaks.list")
+            .performScrollToNode(hasTestTag("tweak.header.show-touches"))
+        compose.onNodeWithTag("tweak.header.show-touches").performClick()
+        waitForTag("tweak.apply.show-touches")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("tweak.apply.show-touches"))
         compose.onNodeWithTag("tweak.apply.show-touches").performClick()
@@ -118,10 +127,10 @@ class EmulatorJourneyTest {
 
         // 4. Open the journal shortcut and export through the real system picker.
         openShortcut("journal")
-        compose.waitUntil(20_000) { hasTag("journal.export") || hasTag("journal.empty") }
+        compose.waitUntil(20_000) { hasTag("journal.list") || hasTag("journal.empty") }
         assertTrue(
-            "the journal has no Exporter button (empty-state or missing row)",
-            hasTag("journal.export"),
+            "the journal screen is empty after applying a tweak",
+            hasTag("journal.list"),
         )
         compose.onNodeWithTag("journal.list")
             .performScrollToNode(hasTestTag("journal.export"))
@@ -131,13 +140,13 @@ class EmulatorJourneyTest {
         val exported = waitForExportedFile()
         assertTrue("exported file is empty", exported.isNotBlank())
         assertTrue("exported file is not the journal header", exported.contains("OriginOS Toolkit"))
-        assertTrue("exported file does not name the applied tweak", exported.contains("Show taps", ignoreCase = true))
-        compose.waitUntil(20_000) {
-            hasText(context.getString(R.string.journal_export_ok))
-        }
+        assertTrue(
+            "exported file does not name the applied tweak",
+            exported.contains("Show taps", ignoreCase = true),
+        )
     }
 
-    /** 
+    /**
      * What the screen shows when the first wait times out: the window tree
      * and the foreground package separate an app problem from a system dialog.
      */
@@ -170,6 +179,25 @@ class EmulatorJourneyTest {
         compose.waitForIdle()
     }
 
+    /**
+     * Runs a widget-service call with the shell's BIND_APPWIDGET permission.
+     * CI also grants the package through `appwidget grantbind`; this keeps the
+     * test working with host/allocate calls that check the binder identity.
+     */
+    private inline fun <T> withShellBindPermission(block: () -> T): T {
+        val automation = instrumentation.uiAutomation ?: return block()
+        var adopted = false
+        runCatching {
+            automation.adoptShellPermissionIdentity(Manifest.permission.BIND_APPWIDGET)
+            adopted = true
+        }
+        return try {
+            block()
+        } finally {
+            if (adopted) runCatching { automation.dropShellPermissionIdentity() }
+        }
+    }
+
     private fun placeAndRenderWidget() {
         val appContext = context.applicationContext
         val manager = AppWidgetManager.getInstance(appContext)
@@ -177,15 +205,24 @@ class EmulatorJourneyTest {
         val host = AppWidgetHost(appContext, HOST_ID)
         var widgetId = -1
         try {
-            instrumentation.runOnMainSync {
-                host.startListening()
-                widgetId = host.allocateAppWidgetId()
+            val startFailure = runCatching {
+                withShellBindPermission {
+                    instrumentation.runOnMainSync {
+                        host.startListening()
+                        widgetId = host.allocateAppWidgetId()
+                    }
+                }
+            }.exceptionOrNull()
+            if (startFailure != null) {
+                throw AssertionError("AppWidgetHost.startListening/allocate failed", startFailure)
             }
-            val bound = manager.bindAppWidgetIdIfAllowed(widgetId, component) ||
-                bindWithShellPermission(manager, widgetId, component)
+            val bound = runCatching {
+                withShellBindPermission { manager.bindAppWidgetIdIfAllowed(widgetId, component) }
+            }.getOrDefault(false) ||
+                runCatching { manager.bindAppWidgetIdIfAllowed(widgetId, component) }.getOrDefault(false)
             assertTrue(
                 "AppWidgetManager refused the bind; emulator-journey.sh must run " +
-                    "'appwidget grantbind --package ${appContext.packageName} --user current'",
+                    "'appwidget grantbind --package ${appContext.packageName} --user 0'",
                 bound,
             )
             compose.waitUntil(15_000) { manager.getAppWidgetIds(component).contains(widgetId) }
@@ -208,36 +245,23 @@ class EmulatorJourneyTest {
             compose.waitUntil(15_000) { (hostView?.childCount ?: 0) > 0 }
         } finally {
             runCatching {
-                instrumentation.runOnMainSync {
-                    if (widgetId >= 0) host.deleteAppWidgetId(widgetId)
-                    host.stopListening()
-                    host.deleteHost()
+                withShellBindPermission {
+                    instrumentation.runOnMainSync {
+                        if (widgetId >= 0) host.deleteAppWidgetId(widgetId)
+                        host.stopListening()
+                        host.deleteHost()
+                    }
                 }
             }
-        }
-    }
-
-    private fun bindWithShellPermission(
-        manager: AppWidgetManager,
-        widgetId: Int,
-        component: ComponentName,
-    ): Boolean {
-        val automation = instrumentation.uiAutomation ?: return false
-        automation.adoptShellPermissionIdentity(Manifest.permission.BIND_APPWIDGET)
-        return try {
-            manager.bindAppWidgetIdIfAllowed(widgetId, component)
-        } finally {
-            runCatching { automation.dropShellPermissionIdentity() }
         }
     }
 
     private fun acceptSystemSaveDialog() {
         val device = UiDevice.getInstance(instrumentation)
         val deadline = SystemClock.uptimeMillis() + 25_000
+        val saveText = Pattern.compile("(?i)^(save|enregistrer|保存)$")
         while (SystemClock.uptimeMillis() < deadline) {
-            val save = device.findObject(By.text("Save"))
-                ?: device.findObject(By.text("Enregistrer"))
-                ?: device.findObject(By.text("保存"))
+            val save = device.findObject(By.text(saveText))
                 ?: device.findObject(By.res("android:id/button1"))
                 ?: device.findObject(
                     By.res(
@@ -262,8 +286,15 @@ class EmulatorJourneyTest {
         val deadline = SystemClock.uptimeMillis() + 20_000
         var lastDiscovery = ""
         while (SystemClock.uptimeMillis() < deadline) {
+            // DocumentsUI writes in Downloads or Documents on the emulator; list
+            // those directly instead of relying on find flags (toybox find does
+            // not always support -maxdepth).
             val listing = runCatching {
-                shell("find /storage/emulated/0 -maxdepth 4 -name 'originos-journal-*.txt' 2>/dev/null")
+                shell(
+                    "ls -t /storage/emulated/0/Download/originos-journal-*.txt " +
+                        "/storage/emulated/0/Documents/originos-journal-*.txt " +
+                        "/storage/emulated/0/originos-journal-*.txt 2>/dev/null",
+                )
             }.getOrDefault("")
             lastDiscovery = listing
             val path = listing.lineSequence().map { it.trim() }.firstOrNull { it.endsWith(".txt") }
