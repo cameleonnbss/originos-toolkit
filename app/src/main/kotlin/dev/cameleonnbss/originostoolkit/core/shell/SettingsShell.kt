@@ -81,7 +81,20 @@ class SettingsShell(private val context: Context) : ShellRunner {
         }
         return try {
             // A null value deletes the key, which is what the shell does too.
-            Settings.System.putString(context.contentResolver, key, value)
+            val resolver = context.contentResolver
+            val written = Settings.System.putString(resolver, key, value)
+            // Settings.System.putString can return true even when the
+            // provider silently refused the mutation (private system keys,
+            // for example). Read the value back before claiming success.
+            val stored = Settings.System.getString(resolver, key)
+            if (!written || stored != value) {
+                return ShellResult(
+                    command = command,
+                    stderr = "Android refused the write to '$key' " +
+                        "(read back: ${stored ?: "null"})",
+                    code = 126,
+                )
+            }
             ShellResult(command = command, stdout = "", code = 0)
         } catch (error: SecurityException) {
             ShellResult(

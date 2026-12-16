@@ -497,8 +497,8 @@ class TweakEngineTest {
     }
 
     @Test
-    fun `a failed write is reported and the journal is kept`() {
-        val (shell, engine, _) = setup(
+    fun `a failed write is reported and leaves no journal row when nothing was written`() {
+        val (shell, engine, store) = setup(
             mapOf(
                 "settings get system peak_refresh_rate" to "60.0\n",
                 "settings get system min_refresh_rate" to "null\n",
@@ -509,6 +509,26 @@ class TweakEngineTest {
 
         assertFalse(result.ok)
         assertTrue(result.errors.isNotEmpty())
-        assertNotNull(engine.journal.firstOrNull { it.tweakId == refreshTweak.id })
+        assertNull(engine.journal.firstOrNull { it.tweakId == refreshTweak.id })
+        assertTrue("the false journal row must not stay on disk either", store.entries.isEmpty())
+    }
+
+    @Test
+    fun `a partial write keeps the inverse so the changed key can still be reverted`() {
+        val (shell, engine, _) = setup(
+            mapOf(
+                "settings get system peak_refresh_rate" to "60.0\n",
+                "settings get system min_refresh_rate" to "null\n",
+            ),
+        )
+        shell.failures += "settings put system min_refresh_rate"
+        val result = engine.apply(refreshTweak)
+
+        assertFalse(result.ok)
+        assertTrue(result.errors.isNotEmpty())
+        assertNotNull(
+            "the inverse of the key that did change must survive",
+            engine.journal.firstOrNull { it.tweakId == refreshTweak.id },
+        )
     }
 }

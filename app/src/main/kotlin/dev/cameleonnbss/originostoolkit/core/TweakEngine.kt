@@ -161,6 +161,8 @@ class TweakEngine(
         val skipped = mutableListOf<String>()
         val errors = mutableListOf<String>()
         val wasApplied = isApplied(tweak.id)
+        val previousIndex = entries.indexOfFirst { it.tweakId == tweak.id }
+        val previousEntry = entries.getOrNull(previousIndex)
 
         if (wasApplied && !force && !dryRun) {
             // Re-applying would snapshot the already-modified state and quietly
@@ -216,6 +218,18 @@ class TweakEngine(
                 steps += StepOutcome(action.target, command, result.output, result.ok)
                 if (!result.ok) errors += "$command -> ${result.output}"
             }
+        }
+
+        // The inverse is persisted before writing so a partial change can be
+        // reverted. If *nothing* reached the device, however, keeping that row
+        // would make the UI claim the tweak is applied and offer a revert for
+        // a change that never happened. Restore the journal as it was.
+        if (!dryRun && errors.isNotEmpty() && steps.none { it.ok }) {
+            entries.removeAll { it.tweakId == tweak.id }
+            if (previousEntry != null) {
+                entries.add(previousIndex.coerceIn(0, entries.size), previousEntry)
+            }
+            journalStore.save(entries)
         }
 
         val changes = changesFor(tweak.actions, states)
