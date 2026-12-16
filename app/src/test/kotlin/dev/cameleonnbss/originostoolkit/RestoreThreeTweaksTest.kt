@@ -28,7 +28,7 @@ import org.robolectric.annotation.Config
 internal class ThreeKeySettings(initial: Map<String, String>) : ShellRunner {
     val values = initial.toMutableMap()
     override val label = "three-key settings"
-    override val level = AccessLevel.SETTINGS
+    override val level = AccessLevel.SHELL
     override val canWrite = true
 
     override fun isAvailable() = true
@@ -70,8 +70,10 @@ internal class ThreeKeyJournal : JournalStore {
 }
 
 /**
- * The undo proof uses three real settings-only tweaks from the shipped catalog.
- * Each one must put its own old value back, and the summary must name it.
+ * The undo proof uses three real system-settings tweaks from the shipped
+ * catalog. Each one must put its own old value back, and the summary must
+ * name it. The fake runner advertises SHELL so it can run both the public-key
+ * tweak and the two private-key ones.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(qualifiers = "fr-rFR-w400dp")

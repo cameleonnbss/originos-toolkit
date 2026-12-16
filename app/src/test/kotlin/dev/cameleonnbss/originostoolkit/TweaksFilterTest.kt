@@ -34,7 +34,7 @@ class TweaksFilterTest {
         originOs = emptyList(),
         actions = listOf(
             if (settings) {
-                Action("settings_put", mapOf("ns" to "system", "key" to id, "value" to "1"))
+                Action("settings_put", mapOf("ns" to "system", "key" to "time_12_24", "value" to "24"))
             } else {
                 Action("pm_disable", mapOf("pkg" to "com.example.$id"))
             },
@@ -63,7 +63,7 @@ class TweaksFilterTest {
         catalog = catalog,
         favorites = favorites,
         journal = applied.map {
-            JournalEntry(it, it, "", listOf(Action("settings_put", mapOf("ns" to "system", "key" to it, "value" to "0"))))
+            JournalEntry(it, it, "", listOf(Action("settings_put", mapOf("ns" to "system", "key" to "time_12_24", "value" to "12"))))
         },
     )
 

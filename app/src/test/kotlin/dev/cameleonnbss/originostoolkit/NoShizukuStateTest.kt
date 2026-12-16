@@ -44,7 +44,7 @@ class NoShizukuStateTest {
         declaredOneShot = false,
         originOs = emptyList(),
         actions = listOf(
-            Action("settings_put", mapOf("ns" to "system", "key" to "demo", "value" to "1")),
+            Action("settings_put", mapOf("ns" to "system", "key" to "time_12_24", "value" to "24")),
         ),
         revert = emptyList(),
         verify = emptyList(),

@@ -102,7 +102,7 @@ class SelectionTransferTest {
         verify = emptyList(),
     )
 
-    private val showTouches = settingTweak("show-touches", "show_touches", "1")
+    private val showTouches = settingTweak("show-touches", "time_12_24", "1")
     private val rotation = settingTweak("auto-rotate-off", "accelerometer_rotation", "0")
     private val catalog = Catalog(
         version = 1,
@@ -117,7 +117,7 @@ class SelectionTransferTest {
     fun `the exported selection is the same list on a different state`() {
         // State A: two settings already have non-default values.
         val firstSettings = StatefulSettings(
-            mapOf("show_touches" to "0", "accelerometer_rotation" to "1"),
+            mapOf("time_12_24" to "0", "accelerometer_rotation" to "1"),
         )
         val firstEngine = TweakEngine(SettingsProvider(firstSettings), SelectionJournal())
         assertTrue(firstEngine.apply(showTouches).ok)
@@ -137,7 +137,7 @@ class SelectionTransferTest {
             // State B: a fresh phone state with the opposite values and an empty
             // journal. Importing must rebuild exactly the exported selection.
             val secondSettings = StatefulSettings(
-                mapOf("show_touches" to "0", "accelerometer_rotation" to "1"),
+                mapOf("time_12_24" to "0", "accelerometer_rotation" to "1"),
             )
             val secondEngine = TweakEngine(SettingsProvider(secondSettings), SelectionJournal())
             assertTrue(secondEngine.journal.isEmpty())
@@ -153,7 +153,7 @@ class SelectionTransferTest {
             assertEquals(0, report.ignored.size)
             assertEquals(0, report.refused.size)
             assertEquals(expected, secondEngine.journal.map { it.tweakId })
-            assertEquals("1", secondSettings.values["show_touches"])
+            assertEquals("1", secondSettings.values["time_12_24"])
             assertEquals("0", secondSettings.values["accelerometer_rotation"])
         } finally {
             file.delete()
@@ -162,7 +162,7 @@ class SelectionTransferTest {
 
     @Test
     fun `the report separates applied ignored and refused`() {
-        val settings = StatefulSettings(mapOf("show_touches" to "0"))
+        val settings = StatefulSettings(mapOf("time_12_24" to "0"))
         val engine = TweakEngine(SettingsProvider(settings), SelectionJournal())
         assertTrue(engine.apply(showTouches).ok)
 
