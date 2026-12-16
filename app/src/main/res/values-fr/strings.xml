@@ -128,7 +128,7 @@
     <string name="widget_access_none">Aucun accès</string>
     <string name="widget_value_unknown">—</string>
     <string name="crash_title">L\'application a planté</string>
-    <string name="crash_hint">L\'appli s\'est arrêtée à la dernière ouverture. Voici la trace — copie-la pour signaler le bug.</string>
+    <string name="crash_hint">L’appli s’est arrêtée au démarrage. Réinitialise les réglages (le journal est conservé) ou exporte le journal avant de réessayer.</string>
     <string name="crash_copy">Copier la trace</string>
     <string name="crash_continue">Ouvrir quand même</string>
 
@@ -263,4 +263,12 @@
     <string name="journal_export_undo">Annulation : possible</string>
     <string name="journal_export_no_undo">Annulation : impossible</string>
     <string name="journal_export_empty">Aucun changement.</string>
+    <string name="crash_reset">Réinitialiser les réglages</string>
+    <string name="crash_export">Exporter le journal</string>
+    <string name="crash_reset_title">Réinitialiser les réglages ?</string>
+    <string name="crash_reset_body">Les réglages de l’appli reviennent aux valeurs par défaut. Le journal et les modifications déjà appliquées sont conservés.</string>
+    <string name="crash_cancel">Annuler</string>
+    <string name="crash_export_ok">Journal exporté.</string>
+    <string name="crash_export_failed">Impossible d’exporter le journal.</string>
+    <string name="crash_copy_done">Trace copiée.</string>
 </resources>

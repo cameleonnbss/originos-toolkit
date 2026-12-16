@@ -136,7 +136,7 @@
     <string name="widget_access_none">无权限</string>
     <string name="widget_value_unknown">—</string>
     <string name="crash_title">上次运行崩溃</string>
-    <string name="crash_hint">应用上次打开时停止了。以下是崩溃信息 — 复制后即可反馈问题。</string>
+    <string name="crash_hint">应用启动时停止。请重置设置（日志会保留）或先导出日志再重试。</string>
     <string name="crash_copy">复制信息</string>
     <string name="crash_continue">仍然打开</string>
 
@@ -271,4 +271,12 @@
     <string name="journal_export_undo">撤销：可用</string>
     <string name="journal_export_no_undo">撤销：无</string>
     <string name="journal_export_empty">没有更改。</string>
+    <string name="crash_reset">重置设置</string>
+    <string name="crash_export">导出日志</string>
+    <string name="crash_reset_title">重置设置？</string>
+    <string name="crash_reset_body">应用设置恢复默认值。日志和已应用的修改会保留。</string>
+    <string name="crash_cancel">取消</string>
+    <string name="crash_export_ok">日志已导出。</string>
+    <string name="crash_export_failed">无法导出日志。</string>
+    <string name="crash_copy_done">已复制崩溃信息。</string>
 </resources>

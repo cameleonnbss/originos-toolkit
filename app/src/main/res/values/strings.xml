@@ -160,7 +160,7 @@
     <!-- The report shown after a fatal exception, so a crash can be reported
          without a logcat. -->
     <string name="crash_title">Last run crashed</string>
-    <string name="crash_hint">The app stopped the last time it was opened. This is the trace — copy it to report the crash.</string>
+    <string name="crash_hint">The app stopped while starting. Reset the settings (the journal is kept) or export the journal before trying again.</string>
     <string name="crash_copy">Copy trace</string>
     <string name="crash_continue">Open the app anyway</string>
 
@@ -275,4 +275,12 @@
     <string name="journal_export_undo">Undo: available</string>
     <string name="journal_export_no_undo">Undo: none</string>
     <string name="journal_export_empty">No change.</string>
+    <string name="crash_reset">Reset settings</string>
+    <string name="crash_export">Export journal</string>
+    <string name="crash_reset_title">Reset settings?</string>
+    <string name="crash_reset_body">App settings return to their defaults. The journal and changes already applied are kept.</string>
+    <string name="crash_cancel">Cancel</string>
+    <string name="crash_export_ok">Journal exported.</string>
+    <string name="crash_export_failed">Could not export the journal.</string>
+    <string name="crash_copy_done">Trace copied.</string>
 </resources>

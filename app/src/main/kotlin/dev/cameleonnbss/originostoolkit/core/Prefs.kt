@@ -150,6 +150,19 @@ class Prefs(context: Context) {
 
     fun clearConsoleHistory() = prefs.edit().remove(KEY_CONSOLE_HISTORY).apply()
 
+    /**
+     * Drops every saved app setting and returns to the first-launch defaults.
+     *
+     * Only this `settings` file is cleared. The journal and modification
+     * history use their own files and stay intact, so the crash screen can
+     * offer this reset without losing what the user exported or wants to keep.
+     * Uses `commit` so the next activity reads the defaults immediately.
+     */
+    @android.annotation.SuppressLint("ApplySharedPref")
+    fun resetSettings() {
+        prefs.edit().clear().commit()
+    }
+
     /** Which of the three looks is active; see `ThemeStyle`. */
     var themeStyle: String
         get() = text(KEY_THEME_STYLE, ThemeStyle.ORIGIN.id).orEmpty()
