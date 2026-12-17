@@ -4,6 +4,64 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.32.0] — 2026-12-17
+
+A search and state-safety release on `main`: accents no longer hide results in
+Discover and the app lists, the dark-schedule draft and the refresh dialogs
+survive a recreation, and clearing the console transcript asks first. The
+emulator CI also runs `scripts/verify-install.sh` from 1.31.0 to 1.32.0 and the
+issue #19 row-band test on the signed release APK.
+
+### Added
+
+- **Search ignores accents everywhere.** Discover, the per-app refresh picker
+  and Debloat compared raw strings, so `reglages` missed `Réglages`. The NFD
+  normalisation already used by `TweakSearch` is now `SearchText.normalize`,
+  shared by all four searches. `AwesomeFilterTest`, `AppOrderTest` and
+  `DebloatAccentSearchTest` cover accented names, descriptions, tags, section
+  headings and package labels.
+- **The console asks before clearing its journal.** **Effacer** opens a
+  confirmation naming the number of commands lost; **Annuler** leaves the
+  transcript intact and **Effacer** clears it. English, French and Chinese
+  strings; `ConsoleClearConfirmTest` drives both paths.
+- **Four captures in `docs/screenshots/release132/`.** `Release132ProofTest`
+  records an accent-less Discover search finding `Écran adaptatif` in OriginOS
+  light, and the transcript confirmation in OriginOS light, Expressive light
+  and Liquid Glass dark.
+- **Emulator CI proves the upgrade and #19.** The emulator job now downloads
+  the signed release APK, runs `scripts/verify-install.sh` (1.31.0 then the new
+  APK with `adb install -r`) and runs `EmulatorJourneyTest`,
+  including `issue19DebloatInstalledRowsKeepTheirOwnBands`.
+
+### Fixed
+
+- **The dark-schedule draft survives a recreation.** `darkStart`, `darkEnd`
+  and `darkError` were plain `remember` values, so a rotation or a look change
+  erased the typed times before Apply. They are `rememberSaveable`;
+  `DarkScheduleRestoreTest` replays valid and invalid drafts and checks that
+  Apply is the only writer.
+- **Refresh dialogs stay open on their app.** The per-app rate picker and the
+  clear-all confirmation were plain `remember` booleans/objects. They now keep
+  the selected package name and the confirmation across recreation;
+  `RefreshRestoreTest` picks a rate and confirms a clear after the restore.
+
+### Changed
+
+- Version `1.32.0`, version code 54, channel **Bêta**.
+- `scripts/verify-install.sh` defaults to baseline 1.31.0 (code 53) and
+  expects 1.32.0 (code 54). Its failure log now captures stderr in CI.
+- The x86_64 API 34 emulator uses the `google_apis` image, whose ARM64 native
+  bridge can install the ARM-only signed release APK; the plain `default`
+  image refused it with `INSTALL_FAILED_NO_MATCHING_ABIS`.
+
+### Issues
+
+- Issue #19: the instrumented row-band and paging test passed on the API 34
+  emulator; the 439-package Vivo retest still needs the phone.
+- Issue #12: the helper bind timing, cold-start recovery and retry paths remain
+  covered by `ShizukuHelperTest` and `HelperRecoveryUiTest`; a real Shizuku
+  binder on a Vivo phone still needs the phone.
+
 ## [1.31.0] — 2026-12-17
 
 An ergonomics and state-restore release on `main`: Discover is searchable and

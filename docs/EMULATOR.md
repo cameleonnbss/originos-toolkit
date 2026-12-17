@@ -5,11 +5,14 @@ emulator** construit l'APK debug et l'APK de test instrumenté, démarre un
 émulateur Android headless avec `reactivecircus/android-emulator-runner@v2`,
 installe les deux APK, puis exécute
 `app/src/androidTest/kotlin/.../EmulatorJourneyTest.kt` via
-`scripts/emulator-journey.sh`. Les APK debug sont construits avec
-`-PemulatorAbi=true` : l'APK release ne garde que les bibliothèques ARM pour
-tenir dans le budget de 2 Mo, et cette option ajoute x86_64 à l'APK debug pour
-que l'émulateur x86_64 puisse l'installer (`INSTALL_FAILED_NO_MATCHING_ABIS`
-sans elle).
+`scripts/emulator-journey.sh`, et termine par `scripts/verify-install.sh` sur
+l'APK release signé (1.31.0 puis 1.32.0 avec `adb install -r`). Les APK debug
+sont construits avec `-PemulatorAbi=true` : l'APK release ne garde que les
+bibliothèques ARM pour tenir dans le budget de 2 Mo, et cette option ajoute
+x86_64 à l'APK debug pour que l'émulateur x86_64 puisse l'installer. Pour
+l'APK release ARM, l'image x86_64 `default` échoue avec
+`INSTALL_FAILED_NO_MATCHING_ABIS` ; l'image `google_apis` expose arm64-v8a via
+`libndk_translation` et accepte les deux APK signés.
 
 ## Ce que le parcours fait réellement
 
@@ -40,7 +43,11 @@ sans elle).
    repli sur `ls`/`cat` sous `/data/media/0` et `/storage/emulated/0`, lit son
    contenu et vérifie l'en-tête ainsi que le nom du réglage appliqué.
 
-Le script accorde avant le test la permission de notification (sinon la boîte
+Le deuxième test instrumenté, `issue19DebloatInstalledRowsKeepTheirOwnBands`,
+ouvre l'onglet Débloat, filtre « installés », vérifie que chaque ligne
+`debloat.pkg.*` garde sa bande verticale sans chevauchement et que le bouton
+`debloat.show_more` charge la page suivante (#19). Le script accorde avant le
+test la permission de notification (sinon la boîte
 de dialogue système recouvre le premier écran), puis accorde et vérifie
 `android:write_settings` (sinon le chemin Settings échoue avant le test), et
 enfin tente `appwidget grantbind`. Il lit le rapport JUnit de `am instrument`
@@ -48,8 +55,8 @@ et échoue si le rapport ne contient pas `OK (n tests)` : un `FAILURES!!!` ne
 peut plus laisser le job vert.
 
 L'artefact **emulator-journey** contient `/tmp/emulator-journey.log` (sortie
-d'instrumentation, activité, logcat) et une capture d'écran
-`/tmp/emulator-journey.png`. Le script prend la capture en cas d'échec pour
+d'instrumentation, activité, logcat), `/tmp/verify-install.log` (installation
+1.31.0 → 1.32.0) et une capture d'écran `/tmp/emulator-journey.png`. Le script prend la capture en cas d'échec pour
 montrer la boîte de dialogue qui a intercepté le parcours, et aussi en cas de
 succès : il relance l'activité du lanceur, attend le tableau de bord, puis
 enregistre l'image. La dernière capture d'un parcours vert est publiée dans
@@ -77,9 +84,10 @@ KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"
 
 puis recharge udev et vérifie que `/dev/kvm` est lisible et inscriptible.
 
-- **KVM disponible** : l'émulateur est `x86_64`, API 34, image `default`
-  (AOSP, sans services Google qui affamaient le lanceur), profil `pixel_5`,
-  4 cœurs et 4 Go de RAM, avec accélération matérielle.
+- **KVM disponible** : l'émulateur est `x86_64`, API 34, image `google_apis`
+  (son pont natif ARM64 permet d'installer l'APK release ARM pour
+  `verify-install.sh`), profil `pixel_5`, 4 cœurs et 4 Go de RAM, avec
+  accélération matérielle.
 - **KVM absent** : le job émet un avertissement et bascule sur l'étape
   `arm64-v8a`, API 29, image `google_apis`, profil `pixel_2`, avec un délai de
   démarrage de 30 minutes. C'est un appareil émulé logiciellement, beaucoup
@@ -96,7 +104,7 @@ pas y être exécuté. Il tourne dans GitHub Actions ou via l'image Docker.
 Le fichier `docker/emulator/Dockerfile` construit une image Ubuntu 24.04 avec
 JDK 17, les command-line tools Android épinglés, `platform-tools`, `emulator`,
 la plateforme 35, les build-tools 35.0.0 et l'image système
-`android-34;default;x86_64`, puis crée un AVD `journey`. Le point d'entrée
+`android-34;google_apis;x86_64`, puis crée un AVD `journey`. Le point d'entrée
 construit les APK depuis le dépôt monté, démarre l'émulateur en headless
 (4 cœurs, 4 Go) et appelle `scripts/emulator-journey.sh`.
 

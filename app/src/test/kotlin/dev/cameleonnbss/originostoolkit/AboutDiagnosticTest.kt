@@ -23,8 +23,8 @@ class AboutDiagnosticTest {
     )
 
     private fun input(journal: List<Modification> = emptyList()) = AboutDiagnosticInput(
-        versionName = "1.31.0",
-        versionCode = 53,
+        versionName = "1.32.0",
+        versionCode = 54,
         channel = "Bêta",
         device = "Google sdk_gphone64_x86_64",
         androidRelease = "14",
@@ -42,7 +42,7 @@ class AboutDiagnosticTest {
     @Test
     fun theReportNamesEveryRequestedFact() {
         val report = AboutDiagnostic.build(input())
-        assertTrue(report.contains("Version: 1.31.0 (53)"))
+        assertTrue(report.contains("Version: 1.32.0 (54)"))
         assertTrue(report.contains("Channel: Bêta"))
         assertTrue(
             report.contains(

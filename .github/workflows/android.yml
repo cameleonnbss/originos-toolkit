@@ -376,16 +376,20 @@ jobs:
             | SHA-256 | `${{ steps.facts.outputs.sha256 }}` |
             | Size | ${{ steps.facts.outputs.bytes }} bytes |
 
-            ### 1.31.0
+            ### 1.32.0
 
-            - **Discover is searchable.** A search field matches names, descriptions, links, access badges and tags, counts the tools still shown, hides empty sections and says when nothing matches; the query and **Entrées sans root uniquement** survive a rotation.
-            - **The console guards its input.** The typed command survives a rotation, a blank command is never sent, and the send and quick controls are disabled while an action runs.
-            - **Refresh asks before clearing everything.** **Tout effacer** opens a confirmation naming the number of apps affected; **Annuler** keeps the rates.
-            - **The Island playground keeps its preview.** Title, content, template and progress survive a rotation; an untouched content still follows the interface language.
+            - **Search ignores accents everywhere.** Discover, the per-app refresh picker and the Debloat package list normalise accents on both sides like Tweaks already did: typing `reglages` or `ecran` finds `Réglages` and `Écran`. The rule is shared in `SearchText.normalize`.
+            - **The console asks before clearing its journal.** **Effacer** opens a confirmation that names the number of commands lost; **Annuler** keeps the transcript and **Effacer** clears it. The dialog exists in English, French and Chinese.
+            - **Drafts and dialogs survive a recreation.** The dark-schedule times and their format error keep what was typed before **Appliquer**, and the refresh rate picker and the clear-all confirmation stay open on the same app across a rotation or a look change.
+            - **Emulator CI proves the upgrade.** After the instrumented journey, the emulator job runs `scripts/verify-install.sh`: it installs the signed 1.31.0 APK, then the new signed APK over it with `adb install -r`, and checks versionCode 53 → 54 and versionName 1.31.0 → 1.32.0. The x86_64 API 34 `google_apis` image carries the ARM64 native bridge needed for the ARM-only release APK. The same job runs a second instrumented test for issue #19 (80-row Debloat pages and row bands).
 
             ### Proven in CI, without a phone
 
-            - `EmulatorJourneyTest` (headless Android emulator job, x86_64 API 34 with KVM): starts the real `MainActivity`, binds and inflates a real widget with `AppWidgetHost`, applies `clock-24-hour` through the real `Settings.System` provider and checks `time_12_24 = 24`, then exports the journal through the system document picker and reads the file back.
+            - `EmulatorJourneyTest` (headless Android emulator job, x86_64 API 34 `google_apis` with KVM): starts the real `MainActivity`, binds and inflates a real widget with `AppWidgetHost`, applies `clock-24-hour` through the real `Settings.System` provider and checks `time_12_24 = 24`, then exports the journal through the system document picker and reads the file back. The second test, `issue19DebloatInstalledRowsKeepTheirOwnBands`, opens Debloat's installed list, checks every row keeps its own vertical band and **Afficher N de plus** loads the next page. `scripts/verify-install.sh` then upgrades the signed 1.31.0 APK to this one on the same emulator.
+            - `DarkScheduleRestoreTest`: replays a recreation after typing dark-schedule times and after an invalid time; the draft and the error survive, and Apply writes the times only when pressed.
+            - `AwesomeFilterTest` / `AppOrderTest` / `DebloatAccentSearchTest`: an accent-less query finds accented Discover fields and section names, accented refresh app labels, and an accented package label in the real Debloat list.
+            - `ConsoleClearConfirmTest`: **Effacer** opens the transcript confirmation, **Annuler** calls nothing and **Effacer** in the dialog calls `clearConsole()` once.
+            - `RefreshRestoreTest`: the refresh search, the per-app rate picker and the clear-all confirmation survive a recreation; the restored picker still sets the rate and the restored confirmation still clears.
             - `AboutDiagnosticTest` / `AboutDiagnosticReaderTest` / `AboutPageUiTest`: the About **Diagnostic** button copies a plain-text report with version, channel, device, density, theme, language and the last 20 journal lines, and confirms the copy.
             - `CrashRecoveryScreenTest`: a startup crash opens the recovery screen in the `:crash` process; **Réinitialiser les réglages** clears only `settings` and keeps the journal, and **Exporter le journal** writes through the system document picker.
             - `StartupRecoveryTest`: simulates a reboot, a force-stop and a revoked-then-granted permission with a fresh `Prefs`; the watcher and overlay resume, the saved rates, theme, language and favorites stay, the pending originals are restored, and the start path asks placed widgets and the quick-settings tile to refresh.
@@ -431,14 +435,14 @@ jobs:
             - `RefreshRestoreTest`: the Refresh per-app search query survives a recreation with its filtered rows.
             - `AwesomeFilterTest` / `AwesomeSearchUiTest` / `ConsoleInputRestoreTest` / `RefreshClearConfirmTest` / `IslandPreviewRestoreTest`: Discover matches names, descriptions, links, badges and tags, hides empty sections and keeps its query and no-root filter across recreation; the console restores its command and refuses blank or busy sends; clearing every per-app rate asks first and cancels safely; the Island preview restores its title, content, progress template and progress.
             - `:app:verifyReleaseApkSize`: this APK is under the new 2,000,000-byte budget; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
-            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest` / `Release131ProofTest`: the earlier French renders, the 200 % compatibility, filtered-journal and first-steps captures in `docs/screenshots/release130/`, the contrast and live tiles in `docs/screenshots/release1308/`, the helper failure and paged lists in `docs/screenshots/release1309/`, and the Discover search and clear-all confirmation in `docs/screenshots/release131/`.
+            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest` / `Release131ProofTest` and `Release132ProofTest`: the earlier French renders, the 200 % compatibility, filtered-journal and first-steps captures in `docs/screenshots/release130/`, the contrast and live tiles in `docs/screenshots/release1308/`, the helper failure and paged lists in `docs/screenshots/release1309/`, the Discover search and clear-all confirmation in `docs/screenshots/release131/`, and the accent-less Discover search and console-clear confirmation in `docs/screenshots/release132/`.`
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK over 1.30.9 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK on a real phone over 1.31.0 or 1.21.0 (the upgrade is run on the CI emulator), a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, the real Android document
             picker on Android 10 and 14, the on-phone migration script, real TalkBack at 200 %,
             a hardware rotation or language change, the in-flight Shizuku helper, a cold
@@ -448,7 +452,7 @@ jobs:
             the app is open, the scheduled dark switch at 23:00 and at noon, the quick-settings
             tile, the restore notification and its **Annuler la restauration** action, and the
             whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.30.9, then this one over it, and checks the
+            On the test phone, one command installs 1.31.0, then this one over it, and checks the
             version code and name:
 
             ```console

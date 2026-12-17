@@ -570,6 +570,24 @@ pour la version 1.31.0 / code 53.
 | --- | --- |
 | ![Aucun résultat](screenshots/release131/discover-empty-fr-expressive-light.png) | ![Confirmation d'effacement](screenshots/release131/refresh-clear-fr-origin-light.png) |
 
+## 1.32.0: accents ignorés, journal de console et brouillons conservés
+
+`Release132ProofTest` produit quatre captures 360 dp en français dans
+[`screenshots/release132/`](screenshots/release132/) : Discover avec la requête
+sans accent « ecran » qui trouve `Écran adaptatif` en OriginOS clair, et la
+confirmation avant d'effacer le journal de la console en OriginOS clair,
+Expressive clair et Liquid Glass sombre. Les captures About de
+[`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées
+pour la version 1.32.0 / code 54.
+
+| Recherche sans accent (OriginOS clair) | Confirmation du journal (OriginOS clair) |
+| --- | --- |
+| ![Discover sans accent](screenshots/release132/discover-accents-fr-origin-light.png) | ![Confirmation d'effacement du journal](screenshots/release132/console-clear-fr-origin-light.png) |
+
+| Confirmation du journal (Expressive clair) | Confirmation du journal (Liquid Glass sombre) |
+| --- | --- |
+| ![Confirmation Expressive](screenshots/release132/console-clear-fr-expressive-light.png) | ![Confirmation Liquid Glass sombre](screenshots/release132/console-clear-fr-glass-dark.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,

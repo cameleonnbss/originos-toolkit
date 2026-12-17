@@ -235,8 +235,8 @@ class OverflowAuditTest {
         AboutScreen(
             onOpenUrl = {},
             facts = AboutFacts(
-                versionName = "1.31.0",
-                versionCode = 53,
+                versionName = "1.32.0",
+                versionCode = 54,
                 certificateSha256 = "DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:" +
                     "94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D",
                 apkSha256 = "c91ab0224b01b80bab05b6d7aa6e4fe4e1a44d1645828e542483a4fbe71d6c4b",
@@ -481,8 +481,8 @@ class OverflowAuditTest {
                 helper = ShizukuState(binderAlive = true, permissionGranted = true),
                 helperVersion = 13,
                 helperUid = 2000,
-                appVersion = "1.31.0",
-                appVersionCode = 53,
+                appVersion = "1.32.0",
+                appVersionCode = 54,
                 androidRelease = "15",
                 sdk = 35,
                 permissions = DiagnosticPermissions(

@@ -59,6 +59,12 @@ What was fixed in this pass:
   keeps its typed command and disables the send and quick controls while busy;
   `OriginIslandScreen` keeps the playground title, content, template and
   progress across recreation.
+- 1.32.0: Settings → Appearance keeps the dark-schedule times and their format
+  error while they are being typed, before **Appliquer**; Refresh keeps the
+  per-app rate picker open on the same app and keeps the clear-all confirmation
+  open across recreation; the Console's **Effacer** asks before clearing a
+  transcript whose output cannot be recovered; Discover, Refresh and Debloat
+  searches ignore accents and case.
 - `PillRow` wraps at large text (already true in 1.22.0); the quick panel uses
   its 2×2 layout at `fontScale >= 1.15`.
 - Long page titles wrap instead of being cut. The previous `TopAppBar` was
