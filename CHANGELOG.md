@@ -42,6 +42,7 @@ screenshot of the passing emulator journey.
 - **High-contrast pods stay readable at 200 %.** `OverflowAuditTest` now feeds
   the real dashboard the live metrics and audits the new high-contrast section
   and tiles in all three looks and all three languages at 200 % text.
+- Version `1.30.8`, version code 51, channel **Bêta**.
 
 ### Issues
 

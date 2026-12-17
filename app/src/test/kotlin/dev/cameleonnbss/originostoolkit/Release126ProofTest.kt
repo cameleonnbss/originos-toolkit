@@ -50,7 +50,7 @@ class Release126ProofTest {
         versionCode = BuildConfig.VERSION_CODE,
         certificateSha256 = "DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:" +
             "94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D",
-        apkSha256 = "f5d7eee4d776efdd2c3512be2087fcbe57fd8fd4af2f7a745a8de7a6c4e57437",
+        apkSha256 = "71042ead2a46454eb6484827e7e43dbc2aae08b70dd448f5393cff8afda1cf74",
     )
 
     @Test

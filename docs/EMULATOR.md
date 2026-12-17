@@ -58,6 +58,11 @@ et reprise ci-dessous.
 
 ![Parcours émulateur vert, tableau de bord](screenshots/emulator/emulator-journey.png)
 
+Capture du parcours vert 1.30.8 (run CI `49982556370`, `OK (1 test)` en 12,5 s) :
+le tableau de bord affiche les trois tuiles d'état lues sur l'émulateur —
+**Battery 100 % · Charging**, **Storage 5.4 GB of 5.8 GB** et
+**Memory 2.5 GB of 3.8 GB**.
+
 ## KVM dans la CI
 
 Les runners GitHub-hosted `ubuntu-latest` (x86_64) exposent `/dev/kvm` mais

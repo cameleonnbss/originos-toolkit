@@ -432,12 +432,13 @@ carries the same signing key and the version code goes up:
 | 1.30.7 | 50 | 1.30.7 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.8 | 51 | 1.30.8 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.7 release APK is **1,692,388 bytes** with SHA-256
-`f5d7eee4d776efdd2c3512be2087fcbe57fd8fd4af2f7a745a8de7a6c4e57437`.
-It carries the real journey on a headless Android emulator in CI, the fixes
-for the three bugs it exposed, the **Diagnostic** button in About, the startup
-recovery screen, and 7 tweaks that work without Shizuku on public `system`
-keys.
+The published 1.30.8 release APK is **1,710,864 bytes** with SHA-256
+`71042ead2a46454eb6484827e7e43dbc2aae08b70dd448f5393cff8afda1cf74`.
+It adds the **Contraste renforcé** switch across all three looks, live battery,
+storage and memory tiles on Home, one shared Liquid Glass drift read only at
+draw time, app lists sorted by the visible app name, and a screenshot of the
+passing emulator journey. It keeps the 1.30.7 emulator fixes, the real journey
+in CI, the **Diagnostic** button in About and the startup recovery screen.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -447,10 +448,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.7-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.8-release.apk
 ```
 
-The script installs 1.30.6, then 1.30.7 over it with `adb install -r`, and checks the version
+The script installs 1.30.7, then 1.30.8 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 
