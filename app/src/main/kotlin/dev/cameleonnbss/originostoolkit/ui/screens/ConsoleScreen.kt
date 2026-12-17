@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,13 +93,25 @@ fun ConsoleScreen(
     onOpenUrl: (String) -> Unit,
     onOpenHelp: () -> Unit,
 ) {
-    var command by remember { mutableStateOf("") }
+    // A rotation or a look change recreates the activity: keep the command
+    // being typed instead of clearing the field under the user.
+    var command by rememberSaveable { mutableStateOf("") }
     val context = LocalContext.current
     val lastRun = state.console.lastOrNull()
     // The empty state already explains a Shizuku that is simply off. This panel
     // is for the two failures that happen while a command is in flight.
     val lastFailure = lastRun?.let(ShizukuFailureDetector::detect)
         ?.takeUnless { it == ShizukuFailure.NOT_RUNNING }
+    // One rule for every way to send: a blank command is a no-op, and a command
+    // sent while another unit of work owns the shell is silently dropped by
+    // the ViewModel. Disable the controls instead of swallowing the tap.
+    val canSend = command.isNotBlank() && !state.busy
+    val send: () -> Unit = {
+        if (canSend) {
+            viewModel.runConsoleCommand(command)
+            command = ""
+        }
+    }
 
     val openSystem: (Intent) -> Unit = { intent ->
         runCatching {
@@ -168,18 +181,11 @@ fun ConsoleScreen(
                         fontFamily = FontFamily.Monospace,
                     ),
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
-                    keyboardActions = KeyboardActions(
-                        onGo = {
-                            viewModel.runConsoleCommand(command)
-                            command = ""
-                        },
-                    ),
+                    keyboardActions = KeyboardActions(onGo = { send() }),
                     trailingIcon = {
                         IconButton(
-                            onClick = {
-                                viewModel.runConsoleCommand(command)
-                                command = ""
-                            },
+                            onClick = send,
+                            enabled = canSend,
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Filled.Send,
@@ -191,11 +197,8 @@ fun ConsoleScreen(
                 )
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                     Button(
-                        onClick = {
-                            viewModel.runConsoleCommand(command)
-                            command = ""
-                        },
-                        enabled = command.isNotBlank() && !state.busy,
+                        onClick = send,
+                        enabled = canSend,
                         modifier = Modifier.testTag("console.run"),
                     ) { Text(stringResource(R.string.console_run)) }
                 }
@@ -212,8 +215,12 @@ fun ConsoleScreen(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    QUICK_COMMANDS.forEach { quick ->
-                        TextButton(onClick = { viewModel.runConsoleCommand(quick) }) {
+                    QUICK_COMMANDS.forEachIndexed { index, quick ->
+                        TextButton(
+                            onClick = { viewModel.runConsoleCommand(quick) },
+                            enabled = !state.busy,
+                            modifier = Modifier.testTag("console.quick.$index"),
+                        ) {
                             Text(
                                 // A shell token has no spaces to break at. At 2x
                                 // font `peak_refresh_rate` was wider than the
