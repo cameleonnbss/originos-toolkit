@@ -31,6 +31,13 @@
     <string name="console_transcript_caption">Kept after the app restarts, until you clear it.</string>
     <string name="console_empty">Nothing run yet. Type a command above, or tap one of the presets.</string>
     <string name="console_clear">Clear</string>
+    <string name="console_clear_confirm_title">Clear the transcript?</string>
+    <plurals name="console_clear_confirm_body">
+        <item quantity="one">This entry will be removed from the transcript. Its output cannot be recovered.</item>
+        <item quantity="other">%1$d entries will be removed from the transcript. Their output cannot be recovered.</item>
+    </plurals>
+    <string name="console_clear_confirm_action">Clear</string>
+    <string name="console_clear_cancel">Cancel</string>
     <string name="console_command_label">Command</string>
     <string name="console_exit_code">Exit code %1$d</string>
     <string name="console_duration">Duration %1$s</string>

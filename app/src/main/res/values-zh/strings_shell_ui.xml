@@ -31,6 +31,12 @@
     <string name="console_transcript_caption">应用重启后仍保留，直到你清除。</string>
     <string name="console_empty">尚未运行任何命令。在上方输入命令，或点击一个预设。</string>
     <string name="console_clear">清空</string>
+    <string name="console_clear_confirm_title">清空记录？</string>
+    <plurals name="console_clear_confirm_body">
+        <item quantity="other">将从记录中移除 %1$d 条命令，其输出无法恢复。</item>
+    </plurals>
+    <string name="console_clear_confirm_action">清空</string>
+    <string name="console_clear_cancel">取消</string>
     <string name="console_command_label">命令</string>
     <string name="console_exit_code">退出码 %1$d</string>
     <string name="console_duration">耗时 %1$s</string>

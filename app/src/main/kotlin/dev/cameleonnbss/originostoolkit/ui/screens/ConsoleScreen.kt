@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.DeveloperMode
 import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Wifi
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -44,6 +45,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontFamily
@@ -96,6 +98,7 @@ fun ConsoleScreen(
     // A rotation or a look change recreates the activity: keep the command
     // being typed instead of clearing the field under the user.
     var command by rememberSaveable { mutableStateOf("") }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     val context = LocalContext.current
     val lastRun = state.console.lastOrNull()
     // The empty state already explains a Shizuku that is simply off. This panel
@@ -271,7 +274,10 @@ fun ConsoleScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        TextButton(onClick = { viewModel.clearConsole() }) {
+                        TextButton(
+                            onClick = { confirmClear = true },
+                            modifier = Modifier.testTag("console.clear"),
+                        ) {
                             Text(stringResource(R.string.console_clear))
                         }
                         Badge(
@@ -347,6 +353,17 @@ fun ConsoleScreen(
         }
 
         Spacer(Modifier.height(8.dp))
+    }
+
+    if (confirmClear) {
+        ConsoleClearDialog(
+            count = state.console.size,
+            onConfirm = {
+                confirmClear = false
+                viewModel.clearConsole()
+            },
+            onDismiss = { confirmClear = false },
+        )
     }
 }
 
@@ -521,3 +538,39 @@ private val QUICK_COMMANDS = listOf(
     "pm list packages -3",
     "dumpsys SurfaceFlinger --list",
 )
+
+/**
+ * The transcript is kept across restarts and its output cannot be recovered,
+ * so one stray tap on Clear asks first.
+ */
+@Composable
+internal fun ConsoleClearDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.console_clear_confirm_title)) },
+        text = {
+            Text(pluralStringResource(R.plurals.console_clear_confirm_body, count, count))
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag("console.clear.confirm"),
+            ) {
+                Text(
+                    stringResource(R.string.console_clear_confirm_action),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("console.clear.cancel"),
+            ) { Text(stringResource(R.string.console_clear_cancel)) }
+        },
+    )
+}
