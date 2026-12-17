@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppOrder
+import dev.cameleonnbss.originostoolkit.core.SearchText
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -99,6 +100,7 @@ fun DebloatScreen(
         state.packageLabels,
         catalogTargets,
     ) {
+        val needle = SearchText.normalize(query)
         val base = when (mode) {
             "catalog" -> catalogTargets
             "disabled" -> state.disabled.toList()
@@ -106,9 +108,10 @@ fun DebloatScreen(
         }.filter { packageName ->
             // Search the app's name as well as its id: nobody knows what
             // "com.vivo.gamewatch" is called, but they can spot "Game Assistant".
-            query.isBlank() ||
-                packageName.contains(query, ignoreCase = true) ||
-                state.packageLabels[packageName]?.contains(query, ignoreCase = true) == true
+            // Accents are ignored on both sides, as in the tweak search.
+            needle.isEmpty() ||
+                SearchText.normalize(packageName).contains(needle) ||
+                state.packageLabels[packageName]?.let { SearchText.normalize(it).contains(needle) } == true
         }
         if (mode == "catalog") base else AppOrder.byLabel(base, state.packageLabels)
     }

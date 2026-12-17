@@ -123,4 +123,31 @@ class AwesomeFilterTest {
         assertEquals(4, AwesomeFilter.total(sections))
         assertEquals(0, AwesomeFilter.total(emptyList()))
     }
+    @Test
+    fun aQueryWithoutAccentsMatchesAccentedSectionAndEntryFields() {
+        val accented = listOf(
+            AwesomeSection(
+                id = "fr",
+                name = "Fréquence et affichage",
+                blurb = "Réglages système",
+                entries = listOf(
+                    entry(
+                        name = "Économiseur d'écran",
+                        access = "no-root",
+                        description = "Réduit la fréquence",
+                        tags = listOf("écran"),
+                    ),
+                ),
+            ),
+        )
+        fun found(query: String) = AwesomeFilter.filter(accented, query, noRootOnly = false)
+            .flatMap { section -> section.entries }
+            .map { entry -> entry.name }
+
+        assertEquals(listOf("Économiseur d'écran"), found("economiseur"))
+        assertEquals(listOf("Économiseur d'écran"), found("ECRAN"))
+        assertEquals(listOf("Économiseur d'écran"), found("frequence"))
+        assertEquals(listOf("Économiseur d'écran"), found("reglages"))
+    }
+
 }

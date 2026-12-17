@@ -22,7 +22,7 @@ object AwesomeFilter {
         query: String,
         noRootOnly: Boolean,
     ): List<AwesomeSection> {
-        val needle = query.trim()
+        val needle = SearchText.normalize(query)
         return sections.mapNotNull { section ->
             val allowed = section.entries.filter { entry ->
                 !noRootOnly || entry.access != "root"
@@ -30,8 +30,8 @@ object AwesomeFilter {
             if (allowed.isEmpty()) return@mapNotNull null
             if (needle.isEmpty()) return@mapNotNull section.copy(entries = allowed)
 
-            val sectionMatches = section.name.contains(needle, ignoreCase = true) ||
-                section.blurb.contains(needle, ignoreCase = true)
+            val sectionMatches = SearchText.normalize(section.name).contains(needle) ||
+                SearchText.normalize(section.blurb).contains(needle)
             val matched = if (sectionMatches) {
                 allowed
             } else {
@@ -42,10 +42,10 @@ object AwesomeFilter {
     }
 
     private fun matches(entry: AwesomeEntry, needle: String): Boolean =
-        entry.name.contains(needle, ignoreCase = true) ||
-            entry.description.contains(needle, ignoreCase = true) ||
-            entry.repo.contains(needle, ignoreCase = true) ||
-            entry.url.contains(needle, ignoreCase = true) ||
-            entry.access.contains(needle, ignoreCase = true) ||
-            entry.tags.any { tag -> tag.contains(needle, ignoreCase = true) }
+        SearchText.normalize(entry.name).contains(needle) ||
+            SearchText.normalize(entry.description).contains(needle) ||
+            SearchText.normalize(entry.repo).contains(needle) ||
+            SearchText.normalize(entry.url).contains(needle) ||
+            SearchText.normalize(entry.access).contains(needle) ||
+            entry.tags.any { tag -> SearchText.normalize(tag).contains(needle) }
 }

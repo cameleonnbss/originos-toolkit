@@ -1,8 +1,6 @@
 package dev.cameleonnbss.originostoolkit.core
 
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
-import java.text.Normalizer
-import java.util.Locale
 
 /**
  * The tweak search, without Android.
@@ -14,11 +12,7 @@ import java.util.Locale
  */
 object TweakSearch {
 
-    fun normalize(text: String): String =
-        Normalizer.normalize(text, Normalizer.Form.NFD)
-            .replace(COMBINING_MARKS, "")
-            .lowercase(Locale.ROOT)
-            .trim()
+    fun normalize(text: String): String = SearchText.normalize(text)
 
     fun matches(tweak: Tweak, query: String): Boolean {
         val needle = normalize(query)
@@ -33,8 +27,6 @@ object TweakSearch {
         if (needle.isEmpty()) return tweaks
         return tweaks.filter { matches(it, needle) }
     }
-
-    private val COMBINING_MARKS = Regex("\\p{M}+")
 
     /** Name and description first; the id and details are useful for power users. */
     private val FIELDS: List<(Tweak) -> String> = listOf(

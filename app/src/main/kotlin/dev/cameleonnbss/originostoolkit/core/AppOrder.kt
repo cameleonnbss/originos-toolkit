@@ -28,12 +28,12 @@ object AppOrder {
         query: String,
         pinned: Set<String>,
     ): List<AppEntry> {
-        val needle = query.trim()
+        val needle = SearchText.normalize(query)
         return apps
             .filter { app ->
                 needle.isEmpty() ||
-                    app.label.contains(needle, ignoreCase = true) ||
-                    app.packageName.contains(needle, ignoreCase = true)
+                    SearchText.normalize(app.label).contains(needle) ||
+                    SearchText.normalize(app.packageName).contains(needle)
             }
             .sortedWith(
                 compareBy<AppEntry> { if (it.packageName in pinned) 0 else 1 }

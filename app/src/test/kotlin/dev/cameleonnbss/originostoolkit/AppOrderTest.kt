@@ -84,4 +84,21 @@ class AppOrderTest {
         )
         assertEquals(3, AppOrder.refreshApps(apps, "", emptySet()).size)
     }
+    @Test
+    fun refreshAppsIgnoresAccentsAndCase() {
+        val apps = listOf(
+            AppEntry("com.example.settings", "Réglages"),
+            AppEntry("com.example.screen", "Écran"),
+            AppEntry("com.example.clock", "Horloge"),
+        )
+        assertEquals(
+            listOf("com.example.settings"),
+            AppOrder.refreshApps(apps, "reglages", emptySet()).map { it.packageName },
+        )
+        assertEquals(
+            listOf("com.example.screen"),
+            AppOrder.refreshApps(apps, "  ECRAN ", emptySet()).map { it.packageName },
+        )
+    }
+
 }
