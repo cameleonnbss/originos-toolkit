@@ -375,6 +375,7 @@ class EmulatorJourneyTest {
         )
         val rowPattern = Regex("_id=(\\d+)[^\\n]*?_display_name=(originos-journal-[^,\\s]+\\.txt)")
         while (SystemClock.uptimeMillis() < deadline) {
+            val probes = StringBuilder()
             for (collection in storeCollections) {
                 val cursor = runCatching {
                     resolver.query(
@@ -384,48 +385,51 @@ class EmulatorJourneyTest {
                         arrayOf(filename),
                         "${MediaStore.MediaColumns.DATE_ADDED} DESC",
                     )
-                }.onFailure { lastDiscovery = "$collection query: $it" }.getOrNull() ?: continue
+                }.onFailure { probes.append("$collection query: $it; ") }.getOrNull() ?: continue
                 cursor.use {
-                    lastDiscovery = "$collection rows=${it.count}"
+                    probes.append("$collection rows=${it.count}; ")
                     while (it.moveToNext()) {
                         val id = it.getLong(0)
                         val name = it.getString(1)
                         val content = runCatching {
                             resolver.openInputStream(ContentUris.withAppendedId(collection, id))
                                 ?.bufferedReader()?.use { reader -> reader.readText() }
-                        }.onFailure { error -> lastDiscovery = "$name read: $error" }.getOrNull()
+                        }.onFailure { error -> probes.append("$name read: $error; ") }.getOrNull()
                         if (!content.isNullOrBlank() && content.contains(header)) return content
-                        lastDiscovery = "$collection listed $name without content"
+                        probes.append("$collection listed $name without content; ")
                     }
                 }
             }
+            // UiAutomation executes the command without a shell: no quotes,
+            // no redirection and no glob expansion, so pass plain tokens only.
             val rows = runCatching {
-                shell("content query --uri content://media/external/downloads --projection _id:_display_name 2>&1")
-            }.onFailure { lastDiscovery = "content query: $it" }.getOrDefault("")
-            if (rows.isNotBlank()) lastDiscovery = "content query: ${rows.take(400)}"
+                shell("content query --uri content://media/external/downloads --projection _id:_display_name")
+            }.onFailure { probes.append("content query: $it; ") }.getOrDefault("")
+            if (rows.isNotBlank()) probes.append("content query: ${rows.take(400)}; ")
             for (match in rowPattern.findAll(rows)) {
                 val id = match.groupValues[1]
                 val content = runCatching {
-                    shell("content read --uri content://media/external/downloads/$id 2>&1")
-                }.onFailure { lastDiscovery = "content read $id: $it" }.getOrDefault("")
+                    shell("content read --uri content://media/external/downloads/$id")
+                }.onFailure { probes.append("content read $id: $it; ") }.getOrDefault("")
                 if (content.contains(header)) return content
-                lastDiscovery = "content read $id: ${content.take(200)}"
+                probes.append("content read $id: ${content.take(200)}; ")
             }
             for (directory in directories) {
-                val listing = runCatching { shell("ls -t '$directory' 2>&1") }
-                    .onFailure { lastDiscovery = "$directory: $it" }
+                val listing = runCatching { shell("ls -t $directory") }
+                    .onFailure { probes.append("$directory: $it; ") }
                     .getOrDefault("")
-                if (listing.isNotBlank()) lastDiscovery = "$directory: ${listing.take(400)}"
+                if (listing.isNotBlank()) probes.append("$directory: ${listing.take(300)}; ")
                 val name = listing.lineSequence().map { it.trim() }
                     .firstOrNull { it.startsWith("originos-journal-") && it.endsWith(".txt") }
                     ?: continue
                 val path = "$directory/$name"
-                val content = runCatching { shell("cat '$path' 2>&1") }
-                    .onFailure { error -> lastDiscovery = "cat $path: $error" }
+                val content = runCatching { shell("cat $path") }
+                    .onFailure { error -> probes.append("cat $path: $error; ") }
                     .getOrDefault("")
                 if (content.contains(header)) return content
-                lastDiscovery = "cat $path: ${content.take(200)}"
+                probes.append("cat $path: ${content.take(200)}; ")
             }
+            lastDiscovery = probes.toString()
             Thread.sleep(400)
         }
         throw AssertionError("no exported journal file found: $lastDiscovery")
