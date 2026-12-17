@@ -49,6 +49,10 @@ adb shell input keyevent 82 || true
 adb shell settings put global window_animation_scale 0 || true
 adb shell settings put global transition_animation_scale 0 || true
 adb shell settings put global animator_duration_scale 0 || true
+# The google_apis image carries Google apps whose launcher can ANR while the
+# emulator boots slowly; its "isn't responding" dialog sits above DocumentsUI
+# and hides the Save button from the test. Suppress system error dialogs.
+adb shell settings put global hide_error_dialogs 1 || true
 
 echo "Installing the app and the instrumented journey APK..."
 adb uninstall "$PACKAGE" >/dev/null 2>&1 || true

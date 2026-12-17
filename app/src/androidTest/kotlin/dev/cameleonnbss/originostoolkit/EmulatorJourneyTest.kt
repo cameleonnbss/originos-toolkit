@@ -393,7 +393,17 @@ class EmulatorJourneyTest {
         val device = UiDevice.getInstance(instrumentation)
         val deadline = SystemClock.uptimeMillis() + 25_000
         val saveText = Pattern.compile("(?i)^(save|enregistrer|保存)$")
+        val waitText = Pattern.compile("(?i)^(wait|attendre|等待)$")
         while (SystemClock.uptimeMillis() < deadline) {
+            // A slow google_apis emulator can raise a launcher ANR dialog over
+            // the picker; Wait dismisses it without killing the launcher.
+            val wait = device.findObject(By.res("android:id/aerr_wait"))
+                ?: device.findObject(By.text(waitText))
+            if (wait != null) {
+                wait.click()
+                Thread.sleep(300)
+                continue
+            }
             val save = device.findObject(By.text(saveText))
                 ?: device.findObject(By.res("android:id/button1"))
                 ?: device.findObject(
