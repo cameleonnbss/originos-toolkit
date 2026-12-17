@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,11 +29,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.AwesomeFilter
 import dev.cameleonnbss.originostoolkit.core.model.AwesomeEntry
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -40,6 +43,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.Badge
 // ToolkitViewModel is kept in the signature so the screen can grow actions later.
 import dev.cameleonnbss.originostoolkit.ui.components.EmptyHint
 import dev.cameleonnbss.originostoolkit.ui.components.PanelCard
+import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionCard
 import dev.cameleonnbss.originostoolkit.ui.components.pressable
 import dev.cameleonnbss.originostoolkit.ui.theme.accessColor
@@ -57,8 +61,15 @@ fun AwesomeScreen(
     viewModel: ToolkitViewModel,
     onOpenUrl: (String) -> Unit,
 ) {
-    // Local to this screen: a browsing filter, not a stored preference.
-    var noRootOnly by remember { mutableStateOf(false) }
+    // Local to this screen: a browsing filter, not a stored preference. A
+    // rotation must not clear the search or switch the no-root filter back.
+    var noRootOnly by rememberSaveable { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val total = remember(state.catalog.awesome) { AwesomeFilter.total(state.catalog.awesome) }
+    val sections = remember(state.catalog.awesome, query, noRootOnly) {
+        AwesomeFilter.filter(state.catalog.awesome, query, noRootOnly)
+    }
+    val shown = remember(sections) { sections.sumOf { section -> section.entries.size } }
 
     Column(
         Modifier
@@ -103,21 +114,36 @@ fun AwesomeScreen(
             return@Column
         }
 
-        var shown = 0
-        state.catalog.awesome.forEach { section ->
-            val entries = section.entries.filter { !noRootOnly || it.access != "root" }
-            if (entries.isEmpty()) return@forEach
-            shown += entries.size
+        SearchField(
+            value = query,
+            onValueChange = { query = it },
+            placeholder = stringResource(R.string.discover_search_hint),
+        )
+        Text(
+            stringResource(R.string.discover_showing, shown, total),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("discover.count"),
+        )
 
+        sections.forEach { section ->
             SectionCard(title = section.name, subtitle = section.blurb.ifBlank { null }) {
-                entries.forEach { entry ->
+                section.entries.forEach { entry ->
                     EntryRow(entry, onOpenUrl)
                     Spacer(Modifier.height(10.dp))
                 }
             }
         }
         if (shown == 0) {
-            EmptyHint(stringResource(R.string.discover_no_root_empty))
+            EmptyHint(
+                stringResource(
+                    when {
+                        query.isNotBlank() -> R.string.discover_no_match
+                        noRootOnly -> R.string.discover_no_root_empty
+                        else -> R.string.discover_missing
+                    },
+                ),
+            )
         }
 
         Spacer(Modifier.height(8.dp))
