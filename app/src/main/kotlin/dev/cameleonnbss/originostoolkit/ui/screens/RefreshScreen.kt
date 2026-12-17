@@ -54,6 +54,10 @@ import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
+import dev.cameleonnbss.originostoolkit.ui.components.ShowMoreButton
+
+/** Apps added by one tap of "Show more" in the per-app picker. */
+private const val APP_PAGE_SIZE = 60
 
 /**
  * The flagship screen: pick a refresh rate per app.
@@ -79,6 +83,8 @@ fun RefreshScreen(
     var editing by remember { mutableStateOf<AppEntry?>(null) }
     // A rotation or a look change recreates the activity: keep the search.
     var query by rememberSaveable { mutableStateOf("") }
+    // A new query starts again from the first page of results.
+    var visibleCount by rememberSaveable(query) { mutableStateOf(APP_PAGE_SIZE) }
 
     LaunchedEffect(Unit) {
         if (state.apps.isEmpty()) viewModel.loadApps()
@@ -308,14 +314,16 @@ fun RefreshScreen(
                     }
                 }
             } else {
-                // Filtered, sorted and capped once per list or query change,
-                // not once per row on every recomposition. Pinned apps sort to
-                // the top: the list is long and the ones you set are the ones
-                // you come back to.
-                val visible = remember(state.apps, state.perAppRates, query) {
-                    AppOrder.refreshApps(state.apps, query, state.perAppRates.keys).take(120)
+                // Filtered and sorted once per list or query change, not once
+                // per row on every recomposition. Pinned apps sort to the top:
+                // the list is long and the ones you set are the ones you come
+                // back to. It is shown in pages so every app is reachable.
+                val allVisible = remember(state.apps, state.perAppRates, query) {
+                    AppOrder.refreshApps(state.apps, query, state.perAppRates.keys)
                 }
-                if (visible.isEmpty()) {
+                val visible = allVisible.take(visibleCount)
+                val remaining = allVisible.size - visible.size
+                if (allVisible.isEmpty()) {
                     Column(Modifier.padding(16.dp)) {
                         EmptyHint(stringResource(R.string.refresh_no_match, query))
                     }
@@ -326,7 +334,7 @@ fun RefreshScreen(
                         title = app.displayLabel(),
                         description = app.packageName,
                         modifier = Modifier.testTag("refresh.app.${app.packageName}"),
-                        divider = index != visible.lastIndex,
+                        divider = index != visible.lastIndex || remaining > 0,
                         onClick = if (state.canWrite) {
                             { editing = app }
                         } else {
@@ -343,6 +351,14 @@ fun RefreshScreen(
                                 )
                             }
                         },
+                    )
+                }
+                if (remaining > 0) {
+                    val step = minOf(APP_PAGE_SIZE, remaining)
+                    ShowMoreButton(
+                        step = step,
+                        onClick = { visibleCount += step },
+                        modifier = Modifier.testTag("refresh.show_more"),
                     )
                 }
             }
