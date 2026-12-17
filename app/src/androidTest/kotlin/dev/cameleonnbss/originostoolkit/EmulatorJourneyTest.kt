@@ -109,9 +109,21 @@ class EmulatorJourneyTest {
             "after action clockAuto=${compose.mainClock.autoAdvance} " +
                 "clock=${compose.mainClock.currentTime}",
         )
+        compose.runOnUiThread {
+            Log.i(
+                "EmulatorJourney",
+                "snapshot pending after action=" +
+                    androidx.compose.runtime.snapshots.Snapshot.current.hasPendingChanges(),
+            )
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+        }
         compose.waitForIdle()
         compose.mainClock.advanceTimeBy(1_000)
         compose.waitForIdle()
+        Log.i(
+            "EmulatorJourney",
+            "after advance clock=${compose.mainClock.currentTime}",
+        )
         val mainTicked = CountDownLatch(1)
         compose.activityRule.scenario.onActivity { activity ->
             activity.runOnUiThread {

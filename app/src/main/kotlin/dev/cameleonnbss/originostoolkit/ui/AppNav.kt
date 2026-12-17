@@ -49,6 +49,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -349,6 +350,16 @@ fun AppNav(
         "OriginNav",
         "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}",
     )
+    LaunchedEffect(Unit) {
+        repeat(6) { index ->
+            withFrameNanos { Log.i("OriginNav", "frame tick $index") }
+        }
+    }
+    LaunchedEffect(navController) {
+        navController.currentBackStackEntryFlow.collect { entry ->
+            Log.i("OriginNav", "entry flow ${entry.destination.route}")
+        }
+    }
 
     // Granting a permission in Android's own settings screens pauses this
     // activity. Re-read the device state on every return to the foreground so
