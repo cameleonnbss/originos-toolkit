@@ -28,6 +28,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -76,7 +77,8 @@ fun RefreshScreen(
     onOpenHelp: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<AppEntry?>(null) }
-    var query by remember { mutableStateOf("") }
+    // A rotation or a look change recreates the activity: keep the search.
+    var query by rememberSaveable { mutableStateOf("") }
 
     LaunchedEffect(Unit) {
         if (state.apps.isEmpty()) viewModel.loadApps()
