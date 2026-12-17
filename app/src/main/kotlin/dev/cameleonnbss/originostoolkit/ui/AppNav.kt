@@ -48,6 +48,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -364,8 +365,15 @@ fun AppNav(
             progress = firstStepsProgress,
         )
         if (shouldShow && currentRoute == AppRoutes.DASHBOARD) {
-            container.prefs.firstStepsAutoShown = true
-            navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+            // Wait for the current frame before navigating: a navigate() issued
+            // from the first composition's effect batch can land while the
+            // Recomposer is still applying that frame, and the back-stack write
+            // is then lost on some devices (the dashboard stays on screen).
+            withFrameNanos { }
+            if (navController.currentDestination?.route == AppRoutes.DASHBOARD) {
+                container.prefs.firstStepsAutoShown = true
+                navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
+            }
         }
     }
 
