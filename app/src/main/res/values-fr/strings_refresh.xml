@@ -62,7 +62,7 @@
     <string name="debloat_section_disabled">Désactivés</string>
     <string name="debloat_section_installed">Installés</string>
     <string name="debloat_section_catalog">Cibles du catalogue</string>
-    <string name="debloat_showing_first">Les %1$d premiers paquets sur %2$d sont affichés. Filtrez pour affiner.</string>
+    <string name="debloat_showing_count">%1$d paquet(s) affiché(s) sur %2$d.</string>
     <string name="debloat_count_packages">%1$d paquet(s)</string>
     <string name="debloat_no_data">Pas encore de données. Démarrez Shizuku, puis rafraîchissez.</string>
     <string name="debloat_nothing">Rien ici. Essayez un autre filtre.</string>

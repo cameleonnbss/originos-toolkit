@@ -654,6 +654,27 @@ fun InlineLink(
     }
 }
 
+/**
+ * Expands a long list in place, one page at a time.
+ *
+ * The label says how many rows this tap adds. Long lists compose one page at
+ * a time, so a phone with hundreds of packages opens quickly and every row
+ * keeps its own line instead of turning into one very tall card.
+ */
+@Composable
+fun ShowMoreButton(step: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        TextButton(onClick = onClick, modifier = modifier) {
+            Text(stringResource(R.string.comp_show_more, step))
+        }
+    }
+}
+
 /** A wrapping row of single-choice pills. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

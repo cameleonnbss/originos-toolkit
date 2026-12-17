@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
@@ -41,12 +42,13 @@ import dev.cameleonnbss.originostoolkit.ui.components.PillRow
 import dev.cameleonnbss.originostoolkit.ui.components.SearchField
 import dev.cameleonnbss.originostoolkit.ui.components.SectionGroup
 import dev.cameleonnbss.originostoolkit.ui.components.ShizukuEmptyState
+import dev.cameleonnbss.originostoolkit.ui.components.ShowMoreButton
 import dev.cameleonnbss.originostoolkit.ui.components.TweakBadges
 import dev.cameleonnbss.originostoolkit.ui.theme.neutralColor
 import dev.cameleonnbss.originostoolkit.ui.theme.stateColor
 
-/** Rows rendered at once; a phone has several hundred packages. */
-private const val PACKAGE_ROW_LIMIT = 200
+/** Rows added by one tap of "Show more"; a phone has several hundred packages. */
+private const val PACKAGE_PAGE_SIZE = 80
 
 /**
  * Disable OEM and Google packages, reversibly.
@@ -67,6 +69,9 @@ fun DebloatScreen(
 ) {
     var mode by rememberSaveable { mutableStateOf("catalog") }
     var query by rememberSaveable { mutableStateOf("") }
+    // Keyed on the filter and query: a new search starts from the first page
+    // instead of remembering how far the previous list was expanded.
+    var visibleCount by rememberSaveable(mode, query) { mutableStateOf(PACKAGE_PAGE_SIZE) }
 
     LaunchedEffect(Unit) {
         // The list itself comes from PackageManager, so it reads fine without
@@ -107,7 +112,8 @@ fun DebloatScreen(
         if (mode == "catalog") base else AppOrder.byLabel(base, state.packageLabels)
     }
 
-    val shown = packages.take(PACKAGE_ROW_LIMIT)
+    val shown = packages.take(visibleCount)
+    val remaining = packages.size - shown.size
 
     Column(
         Modifier
@@ -250,11 +256,10 @@ fun DebloatScreen(
                 "installed" -> stringResource(R.string.debloat_section_installed)
                 else -> stringResource(R.string.debloat_section_catalog)
             },
-            // Said honestly before: the list stops at 200 rows and the header still
-            // claimed to be counting all of them, so the tail looked missing rather
-            // than capped.
-            caption = if (packages.size > PACKAGE_ROW_LIMIT) {
-                stringResource(R.string.debloat_showing_first, PACKAGE_ROW_LIMIT, packages.size)
+            // Every package is reachable now: the list shows one page at a
+            // time and says how many of the total are on screen.
+            caption = if (remaining > 0) {
+                stringResource(R.string.debloat_showing_count, shown.size, packages.size)
             } else {
                 stringResource(R.string.debloat_count_packages, packages.size)
             },
@@ -280,7 +285,8 @@ fun DebloatScreen(
                     title = label?.takeIf { it.isNotBlank() && it != packageName } ?: packageName,
                     // The name first: a list of reverse-DNS ids is a list of nothing.
                     description = packageName,
-                    divider = index != shown.lastIndex,
+                    modifier = Modifier.testTag("debloat.pkg.$packageName"),
+                    divider = index != shown.lastIndex || remaining > 0,
                     trailing = {
                         Badge(
                             text = stringResource(
@@ -302,6 +308,14 @@ fun DebloatScreen(
                     } else {
                         null
                     },
+                )
+            }
+            if (remaining > 0) {
+                val step = minOf(PACKAGE_PAGE_SIZE, remaining)
+                ShowMoreButton(
+                    step = step,
+                    onClick = { visibleCount += step },
+                    modifier = Modifier.testTag("debloat.show_more"),
                 )
             }
         }

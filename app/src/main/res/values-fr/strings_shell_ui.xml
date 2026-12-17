@@ -14,6 +14,7 @@
     <string name="comp_clear_search">Effacer la recherche</string>
     <string name="comp_search_short">Rechercher</string>
     <string name="comp_filter_all">Tous</string>
+    <string name="comp_show_more">Afficher %1$d de plus</string>
     <string name="comp_preview_title">Commandes pour %1$s</string>
     <string name="comp_cancel">Annuler</string>
     <string name="comp_raw_output">Sortie brute</string>
