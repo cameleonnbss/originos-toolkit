@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.30.7] — 2026-12-16
+## [1.30.7] — 2026-12-17
 
 Follow-up on `main`: a real instrumented journey now runs on a headless
 Android emulator in CI, the bugs it exposed are fixed, About gains a
@@ -37,6 +37,9 @@ of closing the app.
 
 ### Fixed
 
+- **Les premiers pas s'ouvrent après la première frame.** L'ouverture
+  automatique attend la frame suivante avant de naviguer, pour que l'écran ne
+  reste pas bloqué sur le tableau de bord au premier lancement.
 - **A failed settings write is no longer journalised.** `TweakEngine.apply`
   keeps the previous journal when every action fails; the UI no longer shows
   a tweak as applied and then reverts it. A partial success still keeps the

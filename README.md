@@ -204,8 +204,8 @@ system otherwise hides seven taps deep.
 Pinning `peak_refresh_rate` and `min_refresh_rate` to the same number is how you cap a
 120 Hz panel at 60 for battery, or stop it dipping to 60 mid-game. The **Refresh** tab
 offers 60/90/120/144/165, writes through the journal, and reverts to whatever the phone had
-— including a key that did not exist. Unlike the catalog's force-maximum entry it only
-needs the settings grant, not Shizuku.
+— including a key that did not exist. Because `peak_refresh_rate` and `min_refresh_rate`
+are private system keys, those writes need Shizuku or adb on modern Android.
 
 ### Animation speed, on a slider
 The catalog can only carry fixed values, which is why it shipped 0.5× and off and nothing
@@ -284,17 +284,20 @@ a shape drawable, never a path, so its corner is circular where the app's is G2)
 
 ### Works without Shizuku
 
-11 of the 42 tweaks never need the `shell` user. They write the `system` settings namespace,
-which an ordinary app may write as soon as you grant *modify system settings* — one switch in
-Android Settings, nothing else to install:
-*Force maximum refresh rate*, *Refresh-rate overlay*, *Lock rotation*, *Font scale*,
-*Screen timeout*, *Adaptive brightness*, *Touch and lock sounds* and *Haptic feedback*.
+7 of the 42 tweaks never need the `shell` user. They write *public* keys in the `system`
+settings namespace, which an ordinary app may write as soon as you grant *modify system
+settings* — one switch in Android Settings, nothing else to install:
+*24-hour clock*, *Lock rotation*, *Font scale*, *Screen timeout*, *Adaptive brightness*,
+*Touch and lock sounds* and *Haptic feedback*.
 
 They apply and revert like any other tweak, they are journalled the same way, and the
 **Tweaks** screen has a *Works without Shizuku* filter that shows exactly this set.
-Everything else — debloat, phone config, display density — needs the shell user, either
-through [Shizuku](https://github.com/RikkaApps/Shizuku) on the phone or through the generated
-adb script from a computer.
+Android refuses every other `system` key from a non-privileged app, even after that grant:
+private keys such as `peak_refresh_rate`, `min_refresh_rate`, `show_refresh_rate`,
+`show_touches` and `status_bar_show_battery_percent` need the shell user, so forcing the
+refresh rate, the refresh-rate overlay, the battery percentage and show-taps require
+[Shizuku](https://github.com/RikkaApps/Shizuku) on the phone or adb from a computer, like
+debloat, phone config and display density.
 
 ### An honest FPS overlay
 A floating readout that does not lie about what it measures. The number comes from
@@ -367,7 +370,8 @@ the same shell.
 1. Grab the APK from [Releases](https://github.com/cameleonnbss/originos-toolkit/releases)
    (`originos-toolkit-*-release.apk` is signed and installs directly).
 2. On **Home → Access**, tap **Grant modify system settings**. That is the whole setup for the
-   11 Shizuku-free tweaks, including forcing the maximum refresh rate.
+   7 Shizuku-free tweaks (24-hour clock, rotation lock, font scale, screen timeout, adaptive
+   brightness, touch sounds and haptics).
 3. Optional, for everything else: install and start [Shizuku](https://github.com/RikkaApps/Shizuku),
    then grant this app the Shizuku permission.
 4. Follow **Premiers pas** once: it shows the helper, the permission and a first tweak, each with its real state.
@@ -376,9 +380,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.6
+### Updating from 1.15.0 through 1.30.7
 
-1.30.6 installs over the earlier builds. Android accepts the update because every APK
+1.30.7 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -406,14 +410,14 @@ carries the same signing key and the version code goes up:
 | 1.30.4 | 47 | 1.30.4 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.6 | 49 | 1.30.6 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.7 | 50 | 1.30.7 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.6 release APK is **1,689,792 bytes** with SHA-256
-`c91ab0224b01b80bab05b6d7aa6e4fe4e1a44d1645828e542483a4fbe71d6c4b`.
-It carries the journal export through the Android Storage Access Framework,
-widgets and the quick-settings tile that refresh after a reboot, the real
-1.30.4 → 1.30.5 migration check, the TalkBack and 200 % text fixes, and the
-About page with the installed version, **Canal : Bêta**, the signing
-certificate, the installed APK SHA-256 and a button that copies the hash.
+The published 1.30.7 release APK is **1,692,388 bytes** with SHA-256
+`f5d7eee4d776efdd2c3512be2087fcbe57fd8fd4af2f7a745a8de7a6c4e57437`.
+It carries the real journey on a headless Android emulator in CI, the fixes
+for the three bugs it exposed, the **Diagnostic** button in About, the startup
+recovery screen, and 7 tweaks that work without Shizuku on public `system`
+keys.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
@@ -423,10 +427,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.6-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.7-release.apk
 ```
 
-The script installs 1.30.5, then 1.30.6 over it with `adb install -r`, and checks the version
+The script installs 1.30.6, then 1.30.7 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 
@@ -438,7 +442,7 @@ old app first, because that deletes its data.
 ```console
 $ pip install -e cli/          # or run it with PYTHONPATH=cli python -m originos_toolkit
 $ originos-toolkit doctor      # checks adb, device, Shizuku, shell access
-$ originos-toolkit catalog --no-shizuku   # what works without Shizuku: 11 of 42
+$ originos-toolkit catalog --no-shizuku   # what works without Shizuku: 7 of 42
 $ originos-toolkit apply force-max-refresh-rate --dry-run
 $ originos-toolkit apply gaming-max
 $ originos-toolkit revert --all
@@ -503,7 +507,7 @@ than set to a made-up default.
 Both engines (Python and Kotlin) implement this identically, and both are tested for it:
 
 ```console
-$ cd cli && python -m unittest discover -s tests -t .    # 155 tests
+$ cd cli && python -m unittest discover -s tests -t .    # 156 tests
 $ ./gradlew testDebugUnitTest                            # the same invariants in Kotlin
 ```
 
@@ -514,7 +518,7 @@ $ ./gradlew testDebugUnitTest                            # the same invariants i
 | Guarantee | How it is enforced |
 | --- | --- |
 | No root, ever | Only Shizuku's `shell` identity is used; there is no `su` call anywhere in the tree |
-| No over-broad settings access | `WRITE_SETTINGS` reaches the `system` namespace only. `Settings.Secure` and `Settings.Global` — the ones that matter for device state — remain out of reach and go through Shizuku instead. `WRITE_SECURE_SETTINGS` is not requested at all |
+| No over-broad settings access | `WRITE_SETTINGS` reaches only the public keys of the `system` namespace. Private system keys, `Settings.Secure` and `Settings.Global` remain out of reach and go through Shizuku instead. `WRITE_SECURE_SETTINGS` is not requested at all |
 | No lying numbers | The FPS overlay reads SurfaceFlinger present timestamps, and falls back to reporting the refresh rate by name when it cannot see frames |
 | No silent privilege growth | CI fails if a new `uses-permission` appears that is not listed in [docs/PERMISSIONS.md](docs/PERMISSIONS.md) |
 | No telemetry | No analytics, no account, no background service. `INTERNET` exists only for the update check: once per launch and on the About tap. |

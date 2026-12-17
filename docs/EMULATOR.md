@@ -33,9 +33,10 @@ sans elle).
    demandent Shizuku ou adb).
 4. **Export du journal** : ouvre Paramètres puis le journal, vérifie la
    présence du bouton d'export, clique, valide le sélecteur de documents système
-   (DocumentsUI), retrouve le fichier `originos-journal-*.txt` créé sous
-   `/storage/emulated/0` avec `ls`, lit son contenu et vérifie l'en-tête
-   ainsi que le nom du réglage appliqué.
+   (DocumentsUI), retrouve le fichier `originos-journal-*.txt` créé dans
+   `Download` via MediaStore (`ContentResolver` et commande `content`), avec
+   repli sur `ls`/`cat` sous `/data/media/0` et `/storage/emulated/0`, lit son
+   contenu et vérifie l'en-tête ainsi que le nom du réglage appliqué.
 
 Le script accorde avant le test la permission de notification (sinon la boîte
 de dialogue système recouvre le premier écran), puis accorde et vérifie

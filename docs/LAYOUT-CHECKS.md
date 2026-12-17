@@ -499,6 +499,15 @@ for a useful label. `Release126ProofTest` mounts both values plus the button;
 the About captures in [`screenshots/release126/`](screenshots/release126/) were
 re-recorded for version 1.30.6 / code 49.
 
+## 1.30.7: About avec Diagnostic et récupération après crash
+
+`AboutPane` porte maintenant le bouton **Diagnostic** qui copie le rapport
+(app version, canal, appareil, densité, thème, langue et les 20 dernières
+lignes du journal) et confirme la copie ; le crash de démarrage ouvre l'écran
+de récupération dans le processus `:crash`. Les captures About de
+[`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées
+pour la version 1.30.7 / code 50.
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
