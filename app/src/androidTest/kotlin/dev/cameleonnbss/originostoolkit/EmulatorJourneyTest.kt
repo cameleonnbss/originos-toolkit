@@ -12,6 +12,7 @@ import android.util.Log
 import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
@@ -67,7 +68,24 @@ class EmulatorJourneyTest {
             compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }.getOrDefault(false)
 
+    /**
+     * Flushes pending snapshot writes into the test Recomposer and pumps one
+     * frame. The instrumented test clock can miss the notification of a write
+     * made inside a LaunchedEffect (the first-steps auto-open, for example),
+     * which leaves the UI on its previous screen; sending the apply
+     * notifications explicitly closes that gap without bypassing the app.
+     */
+    private fun flushCompose() {
+        runCatching {
+            compose.runOnUiThread { Snapshot.sendApplyNotifications() }
+            compose.waitForIdle()
+            compose.mainClock.advanceTimeByFrame()
+            compose.waitForIdle()
+        }
+    }
+
     private fun waitForTag(tag: String, timeoutMillis: Long = 20_000) {
+        flushCompose()
         try {
             compose.waitUntil(timeoutMillis) { hasTag(tag) }
         } catch (error: Throwable) {
@@ -89,6 +107,7 @@ class EmulatorJourneyTest {
         } else {
             performClick()
         }
+        flushCompose()
     }
 
     @Test
@@ -105,6 +124,7 @@ class EmulatorJourneyTest {
         // for it also lets Compose pump its frames instead of racing a partial
         // dashboard. On a rerun with saved preferences it never opens, so fall
         // back to the dashboard after a bounded wait.
+        flushCompose()
         val firstStepsShown = runCatching {
             compose.waitUntil(FIRST_STEPS_TIMEOUT_MS) { hasTag("firststeps.root") }
             true
@@ -143,6 +163,7 @@ class EmulatorJourneyTest {
             .performScrollToNode(hasTestTag("search.field"))
         waitForTag("search.field")
         compose.onNodeWithTag("search.field").performTextInput(tweakId)
+        flushCompose()
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("tweak.header.$tweakId"))
         compose.onNodeWithTag("tweak.header.$tweakId").activate()
