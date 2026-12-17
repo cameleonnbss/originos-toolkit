@@ -526,11 +526,36 @@ la version 1.30.8 / code 51.
 | --- | --- |
 | ![Contraste renforcé OriginOS](screenshots/release1308/contrast-fr-origin-light.png) | ![Contraste renforcé Liquid Glass sombre](screenshots/release1308/contrast-fr-glass-dark.png) |
 
+## 1.30.9: paliers Debloat et Refresh, erreur du helper sur Home
+
+`Release1309ProofTest` produit huit captures 360 dp en français dans
+[`screenshots/release1309/`](screenshots/release1309/) : Home avec l'échec du
+helper et **Redémarrer l'assistant shell** dans les trois styles
+(`home-helper-fr-{origin,expressive}-light.png`, `home-helper-fr-glass-dark.png`),
+la liste « Tous les paquets installés » de Debloat
+(`debloat-installed-fr-{origin-light,glass-dark}.png`), la liste par appli de
+Refresh avec les applis épinglées en tête
+(`refresh-apps-fr-{origin-light,glass-dark}.png`) et le détail de la section
+paginée avec **Afficher 5 de plus** et sa légende
+(`debloat-paging-fr-origin-light.png`). `RowOverlapTest` vérifie en plus la
+géométrie réelle : chaque ligne de la liste installée garde sa bande verticale à
+130 % de texte et le bouton passe sous une description longue. Les captures
+About de [`screenshots/release126/`](screenshots/release126/) ont été
+ré-enregistrées pour la version 1.30.9 / code 52.
+
+| Home, erreur du helper (OriginOS clair) | Section paginée (OriginOS clair) |
+| --- | --- |
+| ![Home avec l'erreur du helper](screenshots/release1309/home-helper-fr-origin-light.png) | ![Section Installés avec Afficher 5 de plus](screenshots/release1309/debloat-paging-fr-origin-light.png) |
+
+| Debloat, tous les paquets installés (OriginOS clair) | Refresh, applis par ordre et épinglées (Liquid Glass sombre) |
+| --- | --- |
+| ![Debloat installés](screenshots/release1309/debloat-installed-fr-origin-light.png) | ![Refresh applis](screenshots/release1309/refresh-apps-fr-glass-dark.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
-`Release130ProofTest.kt`, `Release1308ProofTest.kt`,
+`Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

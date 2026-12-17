@@ -4,6 +4,57 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.9] — 2026-12-17
+
+A long-list and helper-reliability release on `main`: Debloat and Refresh show
+every package or app in pages, the Refresh search survives a rotation, and the
+shell helper gets a full cold start with an immediate Home recovery link.
+
+### Added
+
+- **Paged Debloat and Refresh lists.** Debloat's *Tous les paquets installés*
+  list no longer stops at 200 rows: it opens on 80 rows and **Afficher N de
+  plus** adds the next page until the last package. Refresh's per-app picker
+  opens on 60 apps and reaches the rest the same way, with pinned apps first.
+  A new filter or query starts again at the first page. Issue #19's
+  439-package list is therefore complete and its first frame composes far fewer
+  rows.
+- **Geometry tests for row overlap.** `RowOverlapTest` mounts the real Debloat
+  installed list and a long `GroupRow` at 130 % text, and asserts that rows keep
+  their own vertical band and that the button moves below the description.
+- **Eight captures in `docs/screenshots/release1309/`.** `Release1309ProofTest`
+  records Home with a helper failure and its restart link, the Debloat installed
+  list and the Refresh per-app list in OriginOS light and Liquid Glass dark,
+  plus a close-up of the paged section and **Afficher 5 de plus**.
+
+### Fixed
+
+- **The shell helper gets a full cold start (issue #12).** A command now waits
+  8 s for the asynchronous helper bind instead of 2.5 s, the same budget as an
+  explicit restart. The wait returns at once when a bind ends without a binder
+  instead of sleeping out the timeout, `restartHelper()` records why it failed
+  and releases the stuck bind on timeout, and a failed helper command copies its
+  reason into the UI state so Home shows **Redémarrer l'assistant shell** right
+  away. `ShizukuHelperTest` drives the real client with a fake bind (slow cold
+  bind, no callback, null binder, Shizuku off) and `HelperRecoveryUiTest` taps
+  the Home restart link.
+- **The Refresh search survives a rotation.** The per-app query was plain
+  `remember`, so a rotation, look change or new locale cleared it. It is now
+  `rememberSaveable`; `RefreshRestoreTest` replays the saved-state restore.
+
+### Changed
+
+- Version `1.30.9`, version code 52, channel **Bêta**.
+- `DebloatScreen` accepts `initialMode` for captures, the same way
+  `TweaksScreen` accepts `initialCategory`.
+
+### Issues
+
+- Answered **#19** with the paged installed list, the geometry tests and the
+  1.30.9 APK to retest; answered **#12** with the cold-start, early-failure and
+  restart fixes and the 1.30.9 APK to retest. Both stay open until a phone
+  confirms the result.
+
 ## [1.30.8] — 2026-12-17
 
 A legibility and comfort release on `main`: a high-contrast switch that

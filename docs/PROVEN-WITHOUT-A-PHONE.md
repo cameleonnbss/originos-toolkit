@@ -14,8 +14,8 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | Undo message names the value | `RestoreThreeTweaksTest`, `SnackbarUndoTest` | The French message must contain `Valeurs remises` and `key=oldValue`, built from the journal inverse. |
 | The undo reaches the snackbar | `SnackbarUndoTest` | Mounts the real `MessageSnackbarEffect` and `SnackbarHost` with the message from a real undo, then waits until the text is in the Compose tree. |
 | The bottom bar really undoes the last row | `QuickUndoSnackbarTest` | Applies `show-touches` (0 → 1) through the real engine, mounts the real `QuickUndoBar` with **Annuler**, taps it, and asserts the device value is 0 again. |
-| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.8, `VERSION_CODE` 51 and the non-blank build date, checks the release-notes URL is exactly the current version's tag, formats a certificate fingerprint (`DB:D2:…`, eight bytes per line), folds a 64-char SHA-256 into four lines, and hashes `abc` to the known SHA-256. |
-| About is its own page with version, channel, certificate and SHA-256 | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.8**, **Canal : Bêta**, **Premiers pas**, the wrapped signing certificate and APK SHA-256, taps **Copier le SHA-256** and checks the clipboard holds the unbroken lowercase hash plus the spoken confirmation; missing facts show **Indisponible** with no copy button. |
+| About shows the real build facts | `AboutInfoTest` | Reads `BuildConfig.VERSION_NAME` 1.30.9, `VERSION_CODE` 52 and the non-blank build date, checks the release-notes URL is exactly the current version's tag, formats a certificate fingerprint (`DB:D2:…`, eight bytes per line), folds a 64-char SHA-256 into four lines, and hashes `abc` to the known SHA-256. |
+| About is its own page with version, channel, certificate and SHA-256 | `AboutPageUiTest` | Mounts the real `AboutScreen` in French, finds **Version 1.30.9**, **Canal : Bêta**, **Premiers pas**, the wrapped signing certificate and APK SHA-256, taps **Copier le SHA-256** and checks the clipboard holds the unbroken lowercase hash plus the spoken confirmation; missing facts show **Indisponible** with no copy button. |
 | A revoked grant keeps the saved service switch | `StartupPolicyTest` | With the switch on and its grant missing, the policy returns `WAIT_FOR_GRANT` instead of clearing the preference; with the grant back it returns `START` for both the watcher and the overlay. |
 | Reboot, force-stop and revoked grant recover the saved choices | `StartupRecoveryTest` | A fresh `Prefs` simulates a new process after reboot and force-stop, and a revoked then restored grant: the saved watcher and overlay choices, per-app rates, default rate, theme, language and favorites stay, and the pending originals are restored when the service starts again. |
 | Widgets stay readable in dark mode, at minimum size and in another launcher | `WidgetRobustnessTest` | Mounts all six widgets under a dark system with a light launcher context and the reverse, checks the explicit dark/light plates and text colours, compares type sizes and padding at minimum width/height, checks the declared minimum size and the min → max → default size fallback, checks all three languages, checks every provider re-renders on resize, and checks the startup refresh path redraws a placed widget from the newly saved look after a simulated reboot. |
@@ -36,6 +36,9 @@ tests below use Robolectric and the real catalog, not mocks of the result.
 | TalkBack path for switches, radio choices, chips and dialogs | `TalkBackJourneyTest` | Nine Robolectric scenarios drive the real screens: switches carry their names and checked state, icon and rate selectors expose a radio role and selection, island app chips expose a checkbox role, refresh rows are tagged per package, and long dialogs use **Fermer** instead of **OK**. |
 | Upgrade 1.30.4 → 1.30.5 keeps every saved value | `Migration1305Test` | Loads the real 1.30.4 `SharedPreferences` fixtures (settings, journal, config snapshots, modification history, failures), reads them through the 1.30.5 stores, changes the theme and exports a backup, and checks every value is intact; `scripts/verify-migration.sh` replays the same files on a phone with `adb install -r`. |
 | Settings panes have current captures | `SettingsPanesPreviewTest` | Records Appearance, Access, Behaviour, Language, Tools and Maintenance in French in all three looks, 18 images in `docs/screenshots/settings/`. |
+| The shell helper gets a full cold start and retries cleanly | `ShizukuHelperTest`, `HelperRecoveryUiTest` | Drives the real `ShizukuShell` with an injected fake bind: a slow cold bind is awaited and the command returns ok; a bind with no callback times out after the 8 s budget, records its reason and the next restart binds again; a null binder ends the wait at once; Shizuku off names the reason. The Home helper card shows the failure and the **Redémarrer l'assistant shell** link calls `retryHelper()`. |
+| Long package and app lists reach the end in pages | `PackagePagingTest`, `RefreshPagingTest`, `RowOverlapTest` | Mounts the real Debloat and Refresh screens: 85 packages show 80 rows, **Afficher 5 de plus** then reveals 85 and hides the button, a new category or query restarts at the first page; 70 apps show 60 rows and the next page shows all 70 with pinned apps first; Debloat's rows keep separate vertical bands at 130 % text and the button moves below a long description. |
+| Refresh keeps its search across recreation | `RefreshRestoreTest` | Types a query in the Refresh per-app field, saves and restores the state the way a rotation does, and checks the query and filtered rows come back. |
 | Returning from Android settings refreshes the state | `ResumeRefreshTest` | Moves a real `LifecycleRegistry` through CREATED → RESUMED → STARTED → RESUMED and checks the refresh callback runs once per foreground visit, not while stopped. |
 | The watcher uses `SettingsShell` correctly | `WatcherSettingsTest` | Grants `WRITE_SETTINGS` through AppOps, runs `WatcherSettings` put, get and delete through the real `SettingsShell`, and checks both refresh-rate keys and their values. Robolectric does not enforce Android's public-key allowlist; `AccessTest` pins those private keys to Shizuku, and the emulator journey exercises the real provider with a public key. |
 | A refused restore keeps the saved originals | `WatcherOriginalsTest` | Saves originals, revokes the write grant, checks `restore` returns false and the prefs stay; then grants it again and checks the originals are written back and cleared. A failed read is never stored as an empty original, and a partial restore clears only the key that succeeded. |
@@ -123,7 +126,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
   `ModificationHistoryTest` prove the URIs, the parser, the JSON and the stored
   rows; the system surfaces and a process kill are not available here.
 - **Real Shizuku.** The JVM fake runner has no binder, no permission dialog and
-  no `app_process`.
+  no `app_process`. `ShizukuHelperTest` proves the bind timing against a fake bind;
+  a real cold Shizuku helper on the test phone still needs the phone.
 - **Installing over the previous release.** `scripts/verify-install.sh` is ready
   for a phone but is not run in CI. See [VERIFY-INSTALL.md](VERIFY-INSTALL.md).
 - **The real Android document picker and `adb install -r` on the device.**
@@ -135,8 +139,8 @@ the real numbers. See [RELEASE-METRICS.md](RELEASE-METRICS.md).
 ## The phone checks, in one command each
 
 ```console
-# Install 1.30.8 over 1.30.7, then over 1.21.0 separately if wanted.
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.8-release.apk
+# Install 1.30.9 over 1.30.8, then over 1.21.0 separately if wanted.
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.9-release.apk
 
 # Replay the 1.30.4 -> 1.30.5 data migration on a USB test phone.
 $ ./scripts/verify-migration.sh

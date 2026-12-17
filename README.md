@@ -244,7 +244,11 @@ what is disabled, and what each package does. Package IDs are cross-checked agai
 [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation);
 descriptions and risk notes are this project's own. The installed and disabled lists
 are sorted by the app name people see, falling back to the package id, and search
-covers both; the per-app refresh picker does the same and keeps pinned apps on top.
+covers both; the per-app refresh picker does the same, keeps pinned apps on top, and
+keeps its search across a rotation. Both lists show every entry without a dead end:
+Debloat opens on 80 rows and **Afficher N de plus** adds the next page until the last
+package (the 439-package phone from issue #19 is now browsable in full), and the Refresh
+picker opens on 60 apps. A new filter or query starts again at the first page.
 See [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 
 ### A curated *no-root* index, built in
@@ -367,6 +371,14 @@ reported, in the per-app rates and the journaled steps; the row says to review t
 before pasting it. The report itself is English on purpose, so every report in the issue
 tracker reads the same.
 
+### A shell helper that gets a full cold start
+A command now waits 8 s for Shizuku's asynchronous helper bind — the same budget as an
+explicit restart — instead of 2.5 s. The wait stops at once when a bind returns without a
+binder, a failed restart records its reason and releases the stuck bind, and after a failed
+command Home shows the reason with **Redémarrer l'assistant shell** immediately (issue #12).
+`ShizukuHelperTest` drives the real client with a fake bind and `HelperRecoveryUiTest` taps
+the Home link.
+
 ### An update check with no surprises
 At most once per launch, Home reads the latest GitHub release and compares its tag with the
 installed version. A newer one adds a discreet banner with **Ouvrir**; an offline phone sees
@@ -399,9 +411,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.8
+### Updating from 1.15.0 through 1.30.9
 
-1.30.8 installs over the earlier builds. Android accepts the update because every APK
+1.30.9 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -431,6 +443,7 @@ carries the same signing key and the version code goes up:
 | 1.30.6 | 49 | 1.30.6 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.7 | 50 | 1.30.7 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.8 | 51 | 1.30.8 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.9 | 52 | 1.30.9 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 The published 1.30.8 release APK is **1,710,864 bytes** with SHA-256
 `71042ead2a46454eb6484827e7e43dbc2aae08b70dd448f5393cff8afda1cf74`.
@@ -448,10 +461,10 @@ upgrade behaviour. This release does **not** claim a phone test: run the exact i
 below on the test phone. Export a backup in Settings → About before updating if the data matters.
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.8-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.30.9-release.apk
 ```
 
-The script installs 1.30.7, then 1.30.8 over it with `adb install -r`, and checks the version
+The script installs 1.30.8, then 1.30.9 over it with `adb install -r`, and checks the version
 code and name. See **[docs/VERIFY-INSTALL.md](docs/VERIFY-INSTALL.md)**. The on-phone manual
 walkthrough remains **[docs/VERIFIER.md](docs/VERIFIER.md)** (in French).
 

@@ -53,7 +53,8 @@ What was fixed in this pass:
 - `TweaksScreen` keeps its query, category and filter. They were plain
   `remember` values before, so every rotation rebuilt an unfiltered list.
 - `DebloatScreen` keeps its mode and query; `OriginIslandScreen` keeps its app
-  filter.
+  filter; `RefreshScreen` keeps its per-app search query (and restarts the app
+  list at its first page when the query changes).
 - `PillRow` wraps at large text (already true in 1.22.0); the quick panel uses
   its 2×2 layout at `fontScale >= 1.15`.
 - Long page titles wrap instead of being cut. The previous `TopAppBar` was

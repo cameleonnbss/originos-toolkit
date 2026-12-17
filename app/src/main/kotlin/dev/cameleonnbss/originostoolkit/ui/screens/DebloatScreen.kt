@@ -66,8 +66,9 @@ fun DebloatScreen(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onOpenHelp: () -> Unit,
+    initialMode: String = "catalog",
 ) {
-    var mode by rememberSaveable { mutableStateOf("catalog") }
+    var mode by rememberSaveable { mutableStateOf(initialMode) }
     var query by rememberSaveable { mutableStateOf("") }
     // Keyed on the filter and query: a new search starts from the first page
     // instead of remembering how far the previous list was expanded.
