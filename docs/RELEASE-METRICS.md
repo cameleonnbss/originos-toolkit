@@ -29,6 +29,34 @@ lives in `app/build.gradle.kts` next to the task.
 
 ## Results
 
+### 1.31.0 — published release
+
+Source: `:app:verifyReleaseApkSize` on the local unsigned build; the signed
+numbers were measured on the downloaded GitHub release asset
+`originos-toolkit-1.31.0-release.apk` with `wc -c`, `sha256sum`,
+`apksigner verify --print-certs` and `aapt dump badging`.
+
+| Metric | 1.30.9 signed | 1.31.0 local unsigned | 1.31.0 signed, CI |
+| --- | ---: | ---: | ---: |
+| APK bytes | 1,710,920 | 1,704,800 | **1,712,992** |
+| APK MiB | 1.63 | 1.63 | **1.63** |
+| Headroom under 2,000,000 | 289,080 | 295,200 | **287,008** |
+| SHA-256 | `821ec1fd…59c95a8f9d` | — | `0dab62f1…e0e84b7f3` |
+
+The signed SHA-256 is
+`0dab62f1f9c50f67701e57e780dff6ee46bda0d06f3d733f2e2efceb0e84b7f3`.
+The signed file is 8,192 bytes larger than the local unsigned build (signature
+block and alignment). It reports versionCode **53**, versionName **1.31.0**, and
+the same certificate as 1.22.0–1.30.9
+(`DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D`).
+It declares no `RECEIVE_BOOT_COMPLETED` permission. CI run `50010840309` built
+and published it with all three jobs green: **Build, test and lint**,
+**Publish release**, and **Real journey on Android emulator** (x86_64 API 34
+with KVM, `OK (1 test)` in 12.6 s). Its release metrics record 130 APK entries,
+3,422 dex classes and a 180 s release build. The dashboard capture attached to
+that run is saved in
+[`screenshots/emulator/emulator-journey.png`](screenshots/emulator/emulator-journey.png).
+
 ### 1.30.9 — published release
 
 Source: `:app:verifyReleaseApkSize` on the local unsigned build; the signed

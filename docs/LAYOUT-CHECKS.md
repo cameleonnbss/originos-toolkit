@@ -560,7 +560,7 @@ OriginOS clair et Liquid Glass sombre, l'état sans résultat en Expressive clai
 et la confirmation avant **Tout effacer** des fréquences par appli en OriginOS
 clair et Liquid Glass sombre. Les captures About de
 [`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées
-pour la version 1.30.9 / code 52.
+pour la version 1.31.0 / code 53.
 
 | Discover filtré (OriginOS clair) | Discover filtré (Liquid Glass sombre) |
 | --- | --- |
