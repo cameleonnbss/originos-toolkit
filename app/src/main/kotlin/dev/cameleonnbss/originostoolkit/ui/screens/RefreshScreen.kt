@@ -81,6 +81,7 @@ fun RefreshScreen(
     onOpenHelp: () -> Unit,
 ) {
     var editing by remember { mutableStateOf<AppEntry?>(null) }
+    var confirmClear by remember { mutableStateOf(false) }
     // A rotation or a look change recreates the activity: keep the search.
     var query by rememberSaveable { mutableStateOf("") }
     // A new query starts again from the first page of results.
@@ -298,8 +299,10 @@ fun RefreshScreen(
                 if (state.perAppRates.isNotEmpty()) {
                     Spacer(Modifier.height(10.dp))
                     TextButton(
-                        onClick = { viewModel.clearPerAppRates() },
-                        modifier = Modifier.padding(start = 0.dp),
+                        onClick = { confirmClear = true },
+                        modifier = Modifier
+                            .padding(start = 0.dp)
+                            .testTag("refresh.clear"),
                         enabled = state.canWrite,
                     ) { Text(stringResource(R.string.refresh_clear_overrides)) }
                 }
@@ -377,6 +380,54 @@ fun RefreshScreen(
             onDismiss = { editing = null },
         )
     }
+
+    if (confirmClear) {
+        ClearOverridesDialog(
+            count = state.perAppRates.size,
+            onConfirm = {
+                confirmClear = false
+                viewModel.clearPerAppRates()
+            },
+            onDismiss = { confirmClear = false },
+        )
+    }
+}
+
+/**
+ * Clearing every per-app rate is a one-tap loss of the whole list. The button
+ * used to fire directly; a short confirmation keeps an accidental tap from
+ * wiping a setup that took several visits to build.
+ */
+@Composable
+internal fun ClearOverridesDialog(
+    count: Int,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.refresh_clear_confirm_title)) },
+        text = {
+            Text(stringResource(R.string.refresh_clear_confirm_body, count))
+        },
+        confirmButton = {
+            TextButton(
+                onClick = onConfirm,
+                modifier = Modifier.testTag("refresh.clear.confirm"),
+            ) {
+                Text(
+                    stringResource(R.string.refresh_clear_confirm_action),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.testTag("refresh.clear.cancel"),
+            ) { Text(stringResource(R.string.refresh_cancel)) }
+        },
+    )
 }
 
 @Composable
