@@ -5,8 +5,10 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.content.ContentUris
 import android.content.Context
 import android.os.SystemClock
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Log
 import android.view.View
@@ -351,17 +353,66 @@ class EmulatorJourneyTest {
 
     private fun waitForExportedFile(): String {
         val deadline = SystemClock.uptimeMillis() + 25_000
-        var lastDiscovery = ""
-        // DocumentsUI writes in Downloads or Documents on the emulator; list
-        // directory entries and read the file back through the shell.
+        var lastDiscovery = "no probe ran"
+        val resolver = context.contentResolver
+        val filename = "originos-journal-%.txt"
+        val header = "OriginOS Toolkit"
+        // DocumentsUI writes in Downloads on the emulator. The shell command
+        // channel runs in the system namespace, where /storage/emulated/0 can
+        // look empty; MediaStore sees the same file from the app or the system
+        // side, and the /data/media/0 path is the backing directory.
+        val storeCollections = listOf(
+            MediaStore.Downloads.EXTERNAL_CONTENT_URI,
+            MediaStore.Files.getContentUri("external"),
+        )
         val directories = listOf(
+            "/data/media/0/Download",
+            "/data/media/0/Documents",
+            "/data/media/0",
             "/storage/emulated/0/Download",
             "/storage/emulated/0/Documents",
             "/storage/emulated/0",
         )
+        val rowPattern = Regex("_id=(\\d+)[^\\n]*?_display_name=(originos-journal-[^,\\s]+\\.txt)")
         while (SystemClock.uptimeMillis() < deadline) {
+            for (collection in storeCollections) {
+                val cursor = runCatching {
+                    resolver.query(
+                        collection,
+                        arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DISPLAY_NAME),
+                        "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?",
+                        arrayOf(filename),
+                        "${MediaStore.MediaColumns.DATE_ADDED} DESC",
+                    )
+                }.onFailure { lastDiscovery = "$collection query: $it" }.getOrNull() ?: continue
+                cursor.use {
+                    lastDiscovery = "$collection rows=${it.count}"
+                    while (it.moveToNext()) {
+                        val id = it.getLong(0)
+                        val name = it.getString(1)
+                        val content = runCatching {
+                            resolver.openInputStream(ContentUris.withAppendedId(collection, id))
+                                ?.bufferedReader()?.use { reader -> reader.readText() }
+                        }.onFailure { error -> lastDiscovery = "$name read: $error" }.getOrNull()
+                        if (!content.isNullOrBlank() && content.contains(header)) return content
+                        lastDiscovery = "$collection listed $name without content"
+                    }
+                }
+            }
+            val rows = runCatching {
+                shell("content query --uri content://media/external/downloads --projection _id:_display_name 2>&1")
+            }.onFailure { lastDiscovery = "content query: $it" }.getOrDefault("")
+            if (rows.isNotBlank()) lastDiscovery = "content query: ${rows.take(400)}"
+            for (match in rowPattern.findAll(rows)) {
+                val id = match.groupValues[1]
+                val content = runCatching {
+                    shell("content read --uri content://media/external/downloads/$id 2>&1")
+                }.onFailure { lastDiscovery = "content read $id: $it" }.getOrDefault("")
+                if (content.contains(header)) return content
+                lastDiscovery = "content read $id: ${content.take(200)}"
+            }
             for (directory in directories) {
-                val listing = runCatching { shell("ls -t '$directory'") }
+                val listing = runCatching { shell("ls -t '$directory' 2>&1") }
                     .onFailure { lastDiscovery = "$directory: $it" }
                     .getOrDefault("")
                 if (listing.isNotBlank()) lastDiscovery = "$directory: ${listing.take(400)}"
@@ -369,14 +420,15 @@ class EmulatorJourneyTest {
                     .firstOrNull { it.startsWith("originos-journal-") && it.endsWith(".txt") }
                     ?: continue
                 val path = "$directory/$name"
-                val content = runCatching { shell("cat '$path'") }
-                    .onFailure { Log.w("EmulatorJourney", "cat $path failed", it) }
+                val content = runCatching { shell("cat '$path' 2>&1") }
+                    .onFailure { error -> lastDiscovery = "cat $path: $error" }
                     .getOrDefault("")
-                if (content.isNotBlank()) return content
+                if (content.contains(header)) return content
+                lastDiscovery = "cat $path: ${content.take(200)}"
             }
             Thread.sleep(400)
         }
-        throw AssertionError("no exported journal file found under /storage/emulated/0: $lastDiscovery")
+        throw AssertionError("no exported journal file found: $lastDiscovery")
     }
 
     private fun shell(command: String): String =
