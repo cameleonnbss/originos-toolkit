@@ -398,6 +398,11 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
                 journal = container.engine.journal,
                 history = container.engine.modifications(),
                 snapshots = container.snapshots.load(),
+                // A command that timed out waiting for the helper records its
+                // reason there. Mirror it into the UI state right away so the
+                // restart link on Home and in Settings is already there when
+                // the result dialog closes, instead of after the next resume.
+                helperError = container.shellProvider.helperError,
             )
         }
         WidgetUpdater.refreshAll(container.appContext)
@@ -847,7 +852,12 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
         // to happen. Commands are serialised anyway, so nothing is lost.
         val history = (_state.value.console + entry).takeLast(ConsoleLog.MAX_ENTRIES)
         container.prefs.consoleHistory = history
-        _state.update { it.copy(console = history) }
+        _state.update {
+            it.copy(
+                console = history,
+                helperError = container.shellProvider.helperError,
+            )
+        }
     }
 
     fun clearConsole() {
@@ -1009,6 +1019,7 @@ class ToolkitViewModel(private val container: AppContainer) : ViewModel() {
             }
             current.copy(
                 disabled = disabled,
+                helperError = container.shellProvider.helperError,
                 message = if (result.ok) {
                     container.appContext.getString(
                         if (enabled) R.string.vm_package_enabled else R.string.vm_package_disabled,
