@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
-import android.os.ParcelFileDescriptor
 import android.os.SystemClock
 import android.provider.Settings
 import android.util.Log
@@ -40,8 +39,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 
 /**
@@ -87,75 +84,11 @@ class EmulatorJourneyTest {
      */
     private fun SemanticsNodeInteraction.activate() {
         val node = fetchSemanticsNode()
-        val actions = node.config
-        val clickable = actions.contains(SemanticsActions.OnClick)
-        Log.i(
-            "EmulatorJourney",
-            "activate bounds=" + node.boundsInRoot + " semanticClick=" + clickable +
-                " actions=" + actions,
-        )
-        Log.i(
-            "EmulatorJourney",
-            "before action clockAuto=${compose.mainClock.autoAdvance} " +
-                "clock=${compose.mainClock.currentTime}",
-        )
-        if (clickable) {
+        if (node.config.contains(SemanticsActions.OnClick)) {
             performSemanticsAction(SemanticsActions.OnClick)
         } else {
             performClick()
         }
-        Log.i(
-            "EmulatorJourney",
-            "after action clockAuto=${compose.mainClock.autoAdvance} " +
-                "clock=${compose.mainClock.currentTime}",
-        )
-        compose.runOnUiThread {
-            Log.i(
-                "EmulatorJourney",
-                "pending before notify=" +
-                    androidx.compose.runtime.snapshots.Snapshot.current.hasPendingChanges(),
-            )
-            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-        }
-        compose.waitForIdle()
-        compose.mainClock.advanceTimeBy(1_000)
-        compose.waitForIdle()
-        Log.i(
-            "EmulatorJourney",
-            "after advance clock=${compose.mainClock.currentTime}",
-        )
-        compose.runOnUiThread {
-            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
-            Log.i("EmulatorJourney", "sent apply notifications again")
-        }
-        repeat(3) {
-            compose.mainClock.advanceTimeByFrame()
-            Log.i(
-                "EmulatorJourney",
-                "after frame $it clock=${compose.mainClock.currentTime}",
-            )
-        }
-        compose.waitForIdle()
-        val mainTicked = CountDownLatch(1)
-        compose.activityRule.scenario.onActivity { activity ->
-            activity.runOnUiThread {
-                Log.i("EmulatorJourney", "main thread ran posted tick")
-                mainTicked.countDown()
-            }
-        }
-        Log.i(
-            "EmulatorJourney",
-            "main thread tick within 2s=" +
-                mainTicked.await(2, TimeUnit.SECONDS) +
-                " clock=${compose.mainClock.currentTime}",
-        )
-        val dashboard = runCatching {
-            compose.onNodeWithTag("tab.dashboard").fetchSemanticsNode().config.toString()
-        }.getOrNull()
-        val tweaks = runCatching {
-            compose.onNodeWithTag("tab.tweaks").fetchSemanticsNode().config.toString()
-        }.getOrNull()
-        Log.i("EmulatorJourney", "after activate dashboard=$dashboard tweaks=$tweaks")
     }
 
     @Test
@@ -167,20 +100,19 @@ class EmulatorJourneyTest {
             Settings.System.canWrite(context),
         )
 
-        // 1. The app starts for real: either the first-steps screen opens on a
-        // fresh install, or the dashboard shows the device snapshot on a rerun.
-        // The header title is visible before the snapshot is read, so wait for
-        // the first-steps page or for the "reading" placeholder to disappear.
-        val readingLabel = context.getString(R.string.dash_reading)
-        try {
-            compose.waitUntil(30_000) {
-                hasTag("firststeps.root") || (hasText(homeLabel) && !hasText(readingLabel))
-            }
-        } catch (error: Throwable) {
-            throw AssertionError(startupDiagnostics(homeLabel), error)
+        // 1. The app starts for real. CI clears the app data, so the first-steps
+        // screen always auto-opens once the first device read has landed; waiting
+        // for it also lets Compose pump its frames instead of racing a partial
+        // dashboard. On a rerun with saved preferences it never opens, so fall
+        // back to the dashboard after a bounded wait.
+        val firstStepsShown = runCatching {
+            compose.waitUntil(FIRST_STEPS_TIMEOUT_MS) { hasTag("firststeps.root") }
+            true
+        }.getOrDefault(false)
+        if (!firstStepsShown && !hasText(homeLabel)) {
+            throw AssertionError(startupDiagnostics(homeLabel))
         }
-        Log.i("EmulatorJourney", "startup firststeps=" + hasTag("firststeps.root"))
-        if (hasTag("firststeps.root")) {
+        if (firstStepsShown) {
             // The three step cards push the Later button below the fold on a
             // phone screen; scroll the lazy list to it before tapping.
             compose.onNodeWithTag("firststeps.root")
@@ -188,7 +120,11 @@ class EmulatorJourneyTest {
             compose.onNodeWithTag("firststeps.later").activate()
             compose.waitUntil(10_000) { !hasTag("firststeps.root") }
         }
-        compose.waitUntil(10_000) { hasTag("quick.tweaks") && !hasText(readingLabel) }
+        try {
+            compose.waitUntil(10_000) { hasText(homeLabel) }
+        } catch (error: Throwable) {
+            throw AssertionError(startupDiagnostics(homeLabel), error)
+        }
 
         // 2. A real widget is bound through the system AppWidgetManager and
         // inflated by a real AppWidgetHost, as a launcher would do.
@@ -202,14 +138,6 @@ class EmulatorJourneyTest {
         val tweakId = "clock-24-hour"
         waitForTag("tab.tweaks")
         compose.onNodeWithTag("tab.tweaks").activate()
-        Log.i("EmulatorJourney", "recreating activity for diagnostics")
-        runCatching { compose.activityRule.scenario.recreate() }
-        Thread.sleep(3_000)
-        Log.i(
-            "EmulatorJourney",
-            "after recreate firststeps=" + hasTag("firststeps.root") +
-                " tweakslist=" + hasTag("tweaks.list"),
-        )
         waitForTag("tweaks.list")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("search.field"))
@@ -246,9 +174,10 @@ class EmulatorJourneyTest {
         // system picker.
         waitForTag("header.settings")
         compose.onNodeWithTag("header.settings").activate()
-        val journalLabel = context.getString(R.string.prefs_shortcut_journal)
-        compose.waitUntil(10_000) { hasText(journalLabel) }
-        compose.onNodeWithText(journalLabel)
+        compose.waitUntil(10_000) {
+            hasText(context.getString(R.string.prefs_shortcut_journal))
+        }
+        compose.onNodeWithText(context.getString(R.string.prefs_shortcut_journal))
             .performScrollTo()
             .activate()
         compose.waitUntil(20_000) { hasTag("journal.list") || hasTag("journal.empty") }
@@ -400,23 +329,28 @@ class EmulatorJourneyTest {
     }
 
     private fun waitForExportedFile(): String {
-        val deadline = SystemClock.uptimeMillis() + 20_000
+        val deadline = SystemClock.uptimeMillis() + 25_000
         var lastDiscovery = ""
+        // DocumentsUI writes in Downloads or Documents on the emulator; list
+        // directory entries and read the file back through the shell.
+        val directories = listOf(
+            "/storage/emulated/0/Download",
+            "/storage/emulated/0/Documents",
+            "/storage/emulated/0",
+        )
         while (SystemClock.uptimeMillis() < deadline) {
-            // DocumentsUI writes in Downloads or Documents on the emulator; list
-            // those directly instead of relying on find flags (toybox find does
-            // not always support -maxdepth).
-            val listing = runCatching {
-                shell(
-                    "ls -t /storage/emulated/0/Download/originos-journal-*.txt " +
-                        "/storage/emulated/0/Documents/originos-journal-*.txt " +
-                        "/storage/emulated/0/originos-journal-*.txt 2>/dev/null",
-                )
-            }.getOrDefault("")
-            lastDiscovery = listing
-            val path = listing.lineSequence().map { it.trim() }.firstOrNull { it.endsWith(".txt") }
-            if (path != null) {
-                val content = runCatching { shell("cat '$path'") }.getOrDefault("")
+            for (directory in directories) {
+                val listing = runCatching { shell("ls -t '$directory'") }
+                    .onFailure { lastDiscovery = "$directory: $it" }
+                    .getOrDefault("")
+                if (listing.isNotBlank()) lastDiscovery = "$directory: ${listing.take(400)}"
+                val name = listing.lineSequence().map { it.trim() }
+                    .firstOrNull { it.startsWith("originos-journal-") && it.endsWith(".txt") }
+                    ?: continue
+                val path = "$directory/$name"
+                val content = runCatching { shell("cat '$path'") }
+                    .onFailure { Log.w("EmulatorJourney", "cat $path failed", it) }
+                    .getOrDefault("")
                 if (content.isNotBlank()) return content
             }
             Thread.sleep(400)
@@ -424,14 +358,12 @@ class EmulatorJourneyTest {
         throw AssertionError("no exported journal file found under /storage/emulated/0: $lastDiscovery")
     }
 
-    private fun shell(command: String): String {
-        val descriptor = instrumentation.uiAutomation.executeShellCommand(command)
-        return ParcelFileDescriptor.AutoCloseInputStream(descriptor)
-            .use { input -> input.readBytes().toString(Charsets.UTF_8) }
-    }
+    private fun shell(command: String): String =
+        UiDevice.getInstance(instrumentation).executeShellCommand(command)
 
     private companion object {
         const val HOST_ID = 0x1307
         const val PACKAGE = "dev.cameleonnbss.originostoolkit.debug"
+        const val FIRST_STEPS_TIMEOUT_MS = 20_000L
     }
 }

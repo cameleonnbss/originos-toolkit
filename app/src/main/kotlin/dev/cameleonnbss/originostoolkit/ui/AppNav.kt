@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.util.Log
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -49,11 +48,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
-import androidx.compose.runtime.MonotonicFrameClock
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlin.coroutines.ContinuationInterceptor
-import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -350,61 +344,6 @@ fun AppNav(
     // the top than the navigation handler, so the arrow closes Appearance first.
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val firstStepsProgress = state.firstStepsProgress()
-    Log.i(
-        "OriginNav",
-        "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}",
-    )
-    val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentState
-    Log.i("OriginNav", "lifecycle=$lifecycleState")
-    LaunchedEffect(Unit) {
-        Log.i(
-            "OriginNav",
-            "frame effect start clock=${coroutineContext[MonotonicFrameClock]?.javaClass?.name} " +
-                "interceptor=${coroutineContext[ContinuationInterceptor]?.javaClass?.name}",
-        )
-        try {
-            repeat(6) { index ->
-                Log.i("OriginNav", "frame await $index")
-                withFrameNanos { Log.i("OriginNav", "frame tick $index") }
-            }
-        } catch (error: kotlinx.coroutines.CancellationException) {
-            Log.i("OriginNav", "frame effect cancelled", error)
-            throw error
-        }
-    }
-    LaunchedEffect(navController) {
-        Log.i("OriginNav", "entry flow collector start")
-        try {
-            navController.currentBackStackEntryFlow.collect { entry ->
-                Log.i("OriginNav", "entry flow ${entry.destination.route}")
-            }
-        } catch (error: kotlinx.coroutines.CancellationException) {
-            Log.i("OriginNav", "entry flow cancelled", error)
-            throw error
-        } finally {
-            Log.i("OriginNav", "entry flow ended")
-        }
-    }
-    LaunchedEffect(Unit) {
-        Log.i("OriginNav", "delay effect start")
-        try {
-            delay(200)
-            Log.i("OriginNav", "delay effect woke")
-        } catch (error: kotlinx.coroutines.CancellationException) {
-            Log.i("OriginNav", "delay effect cancelled", error)
-            throw error
-        }
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        Log.i("OriginNav", "app nav entered")
-        val handler = android.os.Handler(android.os.Looper.getMainLooper())
-        val tick = Runnable { Log.i("OriginNav", "handler delayed tick") }
-        handler.postDelayed(tick, 500)
-        onDispose {
-            handler.removeCallbacks(tick)
-            Log.i("OriginNav", "app nav disposed")
-        }
-    }
 
     // Granting a permission in Android's own settings screens pauses this
     // activity. Re-read the device state on every return to the foreground so
@@ -424,7 +363,6 @@ fun AppNav(
             completedBefore = container.prefs.firstStepsCompleted,
             progress = firstStepsProgress,
         )
-        Log.i("OriginNav", "firstSteps shouldShow=$shouldShow route=$currentRoute complete=${firstStepsProgress.complete}")
         if (shouldShow && currentRoute == AppRoutes.DASHBOARD) {
             container.prefs.firstStepsAutoShown = true
             navController.navigate(AppRoutes.FIRST_STEPS) { launchSingleTop = true }
@@ -450,7 +388,6 @@ fun AppNav(
         if (route != null && route != currentRoute) {
             navController.navigate(route) { launchSingleTop = true }
         }
-        Log.i("OriginNav", "startRoute=$startRoute current=$currentRoute page=$currentPage")
         // A one-shot request must stay one-shot: keeping it would send the app
         // back to the tile's tab after every recreation (rotation, theme change).
         onRouteHandled()
@@ -545,14 +482,12 @@ fun AppNav(
                         NavigationItems(
                             currentRoute = currentPage,
                             onSelect = { destination ->
-                                Log.i("OriginNav", "select ${destination.route} from $currentPage")
                                 if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
                                     }
                                 }
-                                Log.i("OriginNav", "top now ${navController.currentBackStackEntry?.destination?.route}")
                             },
                         )
                     }
@@ -569,14 +504,12 @@ fun AppNav(
                         NavigationItems(
                             currentRoute = currentPage,
                             onSelect = { destination ->
-                                Log.i("OriginNav", "select ${destination.route} from $currentPage")
                                 if (currentPage != destination.route) {
                                     navController.navigate(destination.route) {
                                         popUpTo("dashboard") { inclusive = false }
                                         launchSingleTop = true
                                     }
                                 }
-                                Log.i("OriginNav", "top now ${navController.currentBackStackEntry?.destination?.route}")
                             },
                         )
                     }
@@ -630,7 +563,6 @@ fun AppNav(
                 )
             }
             composable("tweaks") {
-                Log.i("OriginNav", "tweaks content composed")
                 TweaksScreen(
                     state = state,
                     viewModel = viewModel,
