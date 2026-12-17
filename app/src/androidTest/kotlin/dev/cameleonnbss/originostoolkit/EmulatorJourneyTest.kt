@@ -202,6 +202,14 @@ class EmulatorJourneyTest {
         val tweakId = "clock-24-hour"
         waitForTag("tab.tweaks")
         compose.onNodeWithTag("tab.tweaks").activate()
+        Log.i("EmulatorJourney", "recreating activity for diagnostics")
+        runCatching { compose.activityRule.scenario.recreate() }
+        Thread.sleep(3_000)
+        Log.i(
+            "EmulatorJourney",
+            "after recreate firststeps=" + hasTag("firststeps.root") +
+                " tweakslist=" + hasTag("tweaks.list"),
+        )
         waitForTag("tweaks.list")
         compose.onNodeWithTag("tweaks.list")
             .performScrollToNode(hasTestTag("search.field"))

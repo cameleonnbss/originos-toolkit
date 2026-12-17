@@ -362,21 +362,48 @@ fun AppNav(
             "frame effect start clock=${coroutineContext[MonotonicFrameClock]?.javaClass?.name} " +
                 "interceptor=${coroutineContext[ContinuationInterceptor]?.javaClass?.name}",
         )
-        repeat(6) { index ->
-            Log.i("OriginNav", "frame await $index")
-            withFrameNanos { Log.i("OriginNav", "frame tick $index") }
+        try {
+            repeat(6) { index ->
+                Log.i("OriginNav", "frame await $index")
+                withFrameNanos { Log.i("OriginNav", "frame tick $index") }
+            }
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            Log.i("OriginNav", "frame effect cancelled", error)
+            throw error
         }
     }
     LaunchedEffect(navController) {
         Log.i("OriginNav", "entry flow collector start")
-        navController.currentBackStackEntryFlow.collect { entry ->
-            Log.i("OriginNav", "entry flow ${entry.destination.route}")
+        try {
+            navController.currentBackStackEntryFlow.collect { entry ->
+                Log.i("OriginNav", "entry flow ${entry.destination.route}")
+            }
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            Log.i("OriginNav", "entry flow cancelled", error)
+            throw error
+        } finally {
+            Log.i("OriginNav", "entry flow ended")
         }
     }
     LaunchedEffect(Unit) {
         Log.i("OriginNav", "delay effect start")
-        delay(200)
-        Log.i("OriginNav", "delay effect woke")
+        try {
+            delay(200)
+            Log.i("OriginNav", "delay effect woke")
+        } catch (error: kotlinx.coroutines.CancellationException) {
+            Log.i("OriginNav", "delay effect cancelled", error)
+            throw error
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        Log.i("OriginNav", "app nav entered")
+        val handler = android.os.Handler(android.os.Looper.getMainLooper())
+        val tick = Runnable { Log.i("OriginNav", "handler delayed tick") }
+        handler.postDelayed(tick, 500)
+        onDispose {
+            handler.removeCallbacks(tick)
+            Log.i("OriginNav", "app nav disposed")
+        }
     }
 
     // Granting a permission in Android's own settings screens pauses this
