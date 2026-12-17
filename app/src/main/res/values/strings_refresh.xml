@@ -39,7 +39,10 @@
     <string name="refresh_search_apps">Search installed apps</string>
     <string name="refresh_clear_overrides">Clear every override</string>
     <string name="refresh_clear_confirm_title">Clear every per-app rate?</string>
-    <string name="refresh_clear_confirm_body">%1$d app(s) have their own refresh rate. They will all go back to the default rate. This cannot be undone.</string>
+    <plurals name="refresh_clear_confirm_body">
+        <item quantity="one">%1$d app has its own refresh rate. It will go back to the default rate. This cannot be undone.</item>
+        <item quantity="other">%1$d apps have their own refresh rate. They will all go back to the default rate. This cannot be undone.</item>
+    </plurals>
     <string name="refresh_clear_confirm_action">Clear all</string>
     <string name="refresh_no_app_list">No app list yet. Tap refresh to read the launcher apps.</string>
     <string name="refresh_load_apps">Load apps</string>

@@ -75,7 +75,7 @@ class RefreshClearConfirmTest {
         compose.onNodeWithText(context.getString(R.string.refresh_clear_confirm_title))
             .assertExists()
         compose.onNodeWithText(
-            context.getString(R.string.refresh_clear_confirm_body, 2),
+            context.resources.getQuantityString(R.plurals.refresh_clear_confirm_body, 2, 2),
         ).assertExists()
         verify(viewModel, never()).clearPerAppRates()
 
