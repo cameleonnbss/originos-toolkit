@@ -30,7 +30,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,10 +107,19 @@ fun OriginIslandScreen() {
     // The pre-filled sample is copy, not data: it is what a first-time user
     // reads in the preview, so it follows the interface language.
     val sampleContent = stringResource(R.string.island_default_content)
-    var title by remember { mutableStateOf("OriginOS Toolkit") }
-    var content by remember { mutableStateOf(sampleContent) }
-    var template by remember { mutableStateOf(OriginIsland.OriginIslandTemplate.CAPSULE) }
-    var progress by remember { mutableFloatStateOf(60f) }
+    // The playground is something the user types into: keep the edits across
+    // a rotation or a look change. The content stays null until edited so an
+    // untouched preview still follows a language change.
+    var title by rememberSaveable { mutableStateOf("OriginOS Toolkit") }
+    var editedContent by rememberSaveable { mutableStateOf<String?>(null) }
+    val content = editedContent ?: sampleContent
+    var templateName by rememberSaveable {
+        mutableStateOf(OriginIsland.OriginIslandTemplate.CAPSULE.name)
+    }
+    val template = OriginIsland.OriginIslandTemplate.entries
+        .firstOrNull { candidate -> candidate.name == templateName }
+        ?: OriginIsland.OriginIslandTemplate.CAPSULE
+    var progress by rememberSaveable { mutableStateOf(60f) }
 
     Column(
         Modifier
@@ -178,9 +186,9 @@ fun OriginIslandScreen() {
             title = title,
             onTitle = { title = it },
             content = content,
-            onContent = { content = it },
+            onContent = { editedContent = it },
             template = template,
-            onTemplate = { template = it },
+            onTemplate = { templateName = it.name },
             progress = progress,
             onProgress = { progress = it },
             onSend = {
@@ -409,7 +417,9 @@ private fun PlaygroundCard(
         OutlinedTextField(
             value = title,
             onValueChange = onTitle,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("island.title"),
         )
         Spacer(Modifier.height(8.dp))
         Text(
@@ -421,7 +431,9 @@ private fun PlaygroundCard(
         OutlinedTextField(
             value = content,
             onValueChange = onContent,
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("island.content"),
         )
 
         Spacer(Modifier.height(10.dp))
@@ -433,6 +445,7 @@ private fun PlaygroundCard(
                 androidx.compose.material3.FilterChip(
                     selected = template == candidate,
                     onClick = { onTemplate(candidate) },
+                    modifier = Modifier.testTag("island.template.${candidate.key}"),
                     label = { Text(templateLabel(candidate)) },
                 )
             }
@@ -444,7 +457,12 @@ private fun PlaygroundCard(
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Slider(value = progress, onValueChange = onProgress, valueRange = 0f..100f)
+            Slider(
+                value = progress,
+                onValueChange = onProgress,
+                valueRange = 0f..100f,
+                modifier = Modifier.testTag("island.progress"),
+            )
         }
 
         Spacer(Modifier.height(10.dp))
