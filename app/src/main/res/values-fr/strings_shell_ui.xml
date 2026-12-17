@@ -33,7 +33,7 @@
     <string name="console_clear">Effacer</string>
     <string name="console_clear_confirm_title">Effacer le journal ?</string>
     <plurals name="console_clear_confirm_body">
-        <item quantity="one">Cette commande sera retirée du journal. Sa sortie ne pourra pas être récupérée.</item>
+        <item quantity="one">%1$d commande sera retirée du journal. Sa sortie ne pourra pas être récupérée.</item>
         <item quantity="other">%1$d commandes seront retirées du journal. Leur sortie ne pourra pas être récupérée.</item>
     </plurals>
     <string name="console_clear_confirm_action">Effacer</string>
