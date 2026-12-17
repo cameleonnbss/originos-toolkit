@@ -254,7 +254,10 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: default
+          # google_apis carries the ARM64 native bridge (libndk_translation),
+          # so the ARM-only signed release APK can be installed for the upgrade
+          # check; the plain default image has no ARM translation.
+          target: google_apis
           arch: x86_64
           profile: pixel_5
           disable-animations: true
@@ -263,7 +266,7 @@ jobs:
             -camera-back none -no-snapshot -cores 4 -memory 4096
           script: |
             ./scripts/emulator-journey.sh
-            bash -o pipefail -c './scripts/verify-install.sh --apk apks/release/app-release.apk | tee /tmp/verify-install.log'
+            bash -o pipefail -c './scripts/verify-install.sh --apk apks/release/app-release.apk 2>&1 | tee /tmp/verify-install.log'
 
       - name: Run real journey on emulated arm64 (no KVM fallback)
         if: steps.kvm.outputs.present != 'true'
@@ -280,7 +283,7 @@ jobs:
             -camera-back none -no-snapshot
           script: |
             ./scripts/emulator-journey.sh
-            bash -o pipefail -c './scripts/verify-install.sh --apk apks/release/app-release.apk | tee /tmp/verify-install.log'
+            bash -o pipefail -c './scripts/verify-install.sh --apk apks/release/app-release.apk 2>&1 | tee /tmp/verify-install.log'
 
       - name: Upload journey logs and screenshot
         if: always()
