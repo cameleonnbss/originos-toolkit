@@ -112,7 +112,7 @@ class EmulatorJourneyTest {
         compose.runOnUiThread {
             Log.i(
                 "EmulatorJourney",
-                "snapshot pending after action=" +
+                "pending before notify=" +
                     androidx.compose.runtime.snapshots.Snapshot.current.hasPendingChanges(),
             )
             androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
@@ -124,6 +124,18 @@ class EmulatorJourneyTest {
             "EmulatorJourney",
             "after advance clock=${compose.mainClock.currentTime}",
         )
+        compose.runOnUiThread {
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications()
+            Log.i("EmulatorJourney", "sent apply notifications again")
+        }
+        repeat(3) {
+            compose.mainClock.advanceTimeByFrame()
+            Log.i(
+                "EmulatorJourney",
+                "after frame $it clock=${compose.mainClock.currentTime}",
+            )
+        }
+        compose.waitForIdle()
         val mainTicked = CountDownLatch(1)
         compose.activityRule.scenario.onActivity { activity ->
             activity.runOnUiThread {

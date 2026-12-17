@@ -50,6 +50,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.MonotonicFrameClock
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import kotlin.coroutines.ContinuationInterceptor
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -350,15 +354,29 @@ fun AppNav(
         "OriginNav",
         "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}",
     )
+    val lifecycleState = LocalLifecycleOwner.current.lifecycle.currentState
+    Log.i("OriginNav", "lifecycle=$lifecycleState")
     LaunchedEffect(Unit) {
+        Log.i(
+            "OriginNav",
+            "frame effect start clock=${coroutineContext[MonotonicFrameClock]?.javaClass?.name} " +
+                "interceptor=${coroutineContext[ContinuationInterceptor]?.javaClass?.name}",
+        )
         repeat(6) { index ->
+            Log.i("OriginNav", "frame await $index")
             withFrameNanos { Log.i("OriginNav", "frame tick $index") }
         }
     }
     LaunchedEffect(navController) {
+        Log.i("OriginNav", "entry flow collector start")
         navController.currentBackStackEntryFlow.collect { entry ->
             Log.i("OriginNav", "entry flow ${entry.destination.route}")
         }
+    }
+    LaunchedEffect(Unit) {
+        Log.i("OriginNav", "delay effect start")
+        delay(200)
+        Log.i("OriginNav", "delay effect woke")
     }
 
     // Granting a permission in Android's own settings screens pauses this
