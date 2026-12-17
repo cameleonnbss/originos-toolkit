@@ -55,6 +55,10 @@ What was fixed in this pass:
 - `DebloatScreen` keeps its mode and query; `OriginIslandScreen` keeps its app
   filter; `RefreshScreen` keeps its per-app search query (and restarts the app
   list at its first page when the query changes).
+- 1.31.0: `AwesomeScreen` keeps its query and no-root switch; `ConsoleScreen`
+  keeps its typed command and disables the send and quick controls while busy;
+  `OriginIslandScreen` keeps the playground title, content, template and
+  progress across recreation.
 - `PillRow` wraps at large text (already true in 1.22.0); the quick panel uses
   its 2×2 layout at `fontScale >= 1.15`.
 - Long page titles wrap instead of being cut. The previous `TopAppBar` was
@@ -195,6 +199,10 @@ the frozen glass drift and the 2 dp border without sheen. Captures:
 ./gradlew :app:testDebugUnitTest \
   --tests '*InteractiveLabelsTest*' \
   --tests '*ConfigurationChangeTest*' \
+  --tests '*AwesomeSearchUiTest*' \
+  --tests '*ConsoleInputRestoreTest*' \
+  --tests '*RefreshClearConfirmTest*' \
+  --tests '*IslandPreviewRestoreTest*' \
   --tests '*InFlightApplyTest*' \
   --tests '*ThemeContrastTest*' \
   --tests '*HighContrastTest*' \

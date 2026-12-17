@@ -215,7 +215,8 @@ options** runs any command through the same shell the
 tweaks use — `adb shell ` prefixes accepted — with a transcript and read-only presets
 (`getprop`, `settings get`, `wm size`, `pm list packages -3`, `dumpsys SurfaceFlinger
 --list`). It also opens Android's own developer-options and app-info screens, which the
-system otherwise hides seven taps deep.
+system otherwise hides seven taps deep. The command being typed survives a rotation, a
+blank command is never sent, and the send controls wait while an action runs.
 
 ### A frame-rate lock
 Pinning `peak_refresh_rate` and `min_refresh_rate` to the same number is how you cap a
@@ -249,6 +250,8 @@ keeps its search across a rotation. Both lists show every entry without a dead e
 Debloat opens on 80 rows and **Afficher N de plus** adds the next page until the last
 package (the 439-package phone from issue #19 is now browsable in full), and the Refresh
 picker opens on 60 apps. A new filter or query starts again at the first page.
+**Tout effacer** on the per-app picker asks for confirmation and names how many apps are
+affected.
 See [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 
 ### A curated *no-root* index, built in
@@ -256,7 +259,10 @@ The **Discover** screen ships the [Awesome OriginOS](docs/AWESOME-ORIGINOS.md) l
 tools, each labelled `NO-ROOT`, `ADB`, `SHIZUKU` or `ROOT`, so nobody installs a rooted
 Magisk module by accident. The index is cross-checked against
 [awesome-shizuku](https://github.com/timschneeb/awesome-shizuku); the provenance and the
-share-alike terms are in [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
+share-alike terms are in [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md). The index has a
+search field that matches names, descriptions, links, access badges and tags, counts the
+tools still shown, hides empty sections and says when nothing matches; both the query and
+the no-root switch survive a rotation.
 
 ### An OriginIsland playground, for the Vivo phones that have one
 
@@ -271,7 +277,9 @@ It is a faithful port of the sender CunnyPlayground reverse-engineered on its
 `originos-experimental` branch, wire format included, and it degrades honestly: on a
 Vivo / iQOO it renders; anywhere else the payload rides an ordinary notification and the
 system ignores it. Pick your music and navigation apps and their notifications cast
-themselves — progress bars included — or type a payload by hand. Setup is one
+themselves — progress bars included — or type a payload by hand. The playground keeps the
+title, content, template and progress across a rotation; an untouched content still follows
+the interface language. Setup is one
 notification permission, no Shizuku: **[docs/ORIGINISLAND.md](docs/ORIGINISLAND.md)**
 documents the whole protocol and its limits.
 
@@ -411,9 +419,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.9
+### Updating from 1.15.0 through 1.31.0
 
-1.30.9 installs over the earlier builds. Android accepts the update because every APK
+1.31.0 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -444,6 +452,7 @@ carries the same signing key and the version code goes up:
 | 1.30.7 | 50 | 1.30.7 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.8 | 51 | 1.30.8 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.9 | 52 | 1.30.9 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.31.0 | 53 | 1.31.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 The published 1.30.9 release APK is **1,710,920 bytes** with SHA-256
 `821ec1fd7a5c7ecb70afe9484a672d93946c51659c8f93e19b6d6d59c95a8f9d`.

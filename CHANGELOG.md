@@ -4,6 +4,64 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.31.0] — 2026-12-17
+
+An ergonomics and state-restore release on `main`: Discover is searchable and
+keeps its no-root filter, the console keeps a typed command and refuses sends
+while an action runs, Refresh asks before clearing every per-app rate, and the
+Island playground keeps its preview across a rotation.
+
+### Added
+
+- **Discover is searchable.** The **Discover** index has a search field under
+  its intro card that matches the name, description, repository, URL, access
+  badge and tags of each tool, plus a section heading and its blurb. Empty
+  sections stay hidden, the counter says how many tools remain
+  (`Affichés : 4 sur 35 outils`) and an unmatched query shows a clear message.
+  Both the query and the **Entrées sans root uniquement** switch survive a
+  rotation. `AwesomeFilter` holds the matching rules; `AwesomeFilterTest`
+  covers case, access badges, tags, hidden empty sections and no match, and
+  `AwesomeSearchUiTest` drives the real screen.
+- **Five captures in `docs/screenshots/release131/`.** `Release131ProofTest`
+  records Discover with a query in OriginOS light and Liquid Glass dark, the
+  no-match state in Expressive light, and the clear-all confirmation in
+  OriginOS light and Liquid Glass dark.
+
+### Fixed
+
+- **The console keeps the command being typed.** The input was plain
+  `remember`, so a rotation or a look change lost it. It is now
+  `rememberSaveable`. The send button, the keyboard action and the quick
+  commands share one `send`: nothing is sent for a blank command, and the send
+  controls and quick buttons are disabled while an action runs.
+  `ConsoleInputRestoreTest` replays the restore and both guards.
+- **Refresh asks before clearing every per-app rate.** **Tout effacer** now
+  opens a confirmation that names the number of apps affected and only clears
+  after **Tout effacer** in the dialog; **Annuler** leaves the rates alone.
+  The body is a plural resource (singular and plural in English and French) so
+  `1 appli a sa propre fréquence` reads correctly. `RefreshClearConfirmTest`
+  covers both the cancel and confirm paths.
+- **The Island playground keeps its edits.** The title, content, template and
+  progress were plain `remember` values, so a rotation or a look change reset
+  the preview. They are now `rememberSaveable`; an untouched content follows a
+  language change, while an edited one is kept. `IslandPreviewRestoreTest`
+  replays the recreate and finds the title, content, progress template and
+  80 % progress.
+
+### Changed
+
+- Version `1.31.0`, version code 53, channel **Bêta**.
+- `AwesomeScreen` accepts `initialQuery` for captures, the same way
+  `TweaksScreen` accepts `initialQuery` and `initialCategory`.
+- The unit-test JVM gets 1.5 GB of heap: the 150-row render benchmark draws a
+  400 × 42000 frame and exhausted the default worker heap once the full suite
+  ran in one JVM.
+
+### Issues
+
+- Issues #12 and #19 remain open for a phone retest of 1.30.9; 1.31.0 keeps
+  both fixes and makes no new claim about vivo hardware.
+
 ## [1.30.9] — 2026-12-17
 
 A long-list and helper-reliability release on `main`: Debloat and Refresh show

@@ -551,11 +551,30 @@ ré-enregistrées pour la version 1.30.9 / code 52.
 | --- | --- |
 | ![Debloat installés](screenshots/release1309/debloat-installed-fr-origin-light.png) | ![Refresh applis](screenshots/release1309/refresh-apps-fr-glass-dark.png) |
 
+## 1.31.0: recherche Discover, confirmation d'effacement et aperçu Island
+
+`Release131ProofTest` produit cinq captures 360 dp en français dans
+[`screenshots/release131/`](screenshots/release131/) : Discover filtré par la
+recherche « shizuku » avec son compteur « Affichés : 4 sur 6 outils » en
+OriginOS clair et Liquid Glass sombre, l'état sans résultat en Expressive clair,
+et la confirmation avant **Tout effacer** des fréquences par appli en OriginOS
+clair et Liquid Glass sombre. Les captures About de
+[`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées
+pour la version 1.30.9 / code 52.
+
+| Discover filtré (OriginOS clair) | Discover filtré (Liquid Glass sombre) |
+| --- | --- |
+| ![Discover filtré en clair](screenshots/release131/discover-search-fr-origin-light.png) | ![Discover filtré en sombre](screenshots/release131/discover-search-fr-glass-dark.png) |
+
+| Aucun résultat (Expressive clair) | Confirmation d'effacement (OriginOS clair) |
+| --- | --- |
+| ![Aucun résultat](screenshots/release131/discover-empty-fr-expressive-light.png) | ![Confirmation d'effacement](screenshots/release131/refresh-clear-fr-origin-light.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
-`Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`,
+`Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`, `Release131ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

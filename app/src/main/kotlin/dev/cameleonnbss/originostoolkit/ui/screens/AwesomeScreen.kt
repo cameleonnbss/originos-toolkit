@@ -60,11 +60,12 @@ fun AwesomeScreen(
     state: ToolkitUiState,
     viewModel: ToolkitViewModel,
     onOpenUrl: (String) -> Unit,
+    initialQuery: String = "",
 ) {
     // Local to this screen: a browsing filter, not a stored preference. A
     // rotation must not clear the search or switch the no-root filter back.
     var noRootOnly by rememberSaveable { mutableStateOf(false) }
-    var query by rememberSaveable { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf(initialQuery) }
     val total = remember(state.catalog.awesome) { AwesomeFilter.total(state.catalog.awesome) }
     val sections = remember(state.catalog.awesome, query, noRootOnly) {
         AwesomeFilter.filter(state.catalog.awesome, query, noRootOnly)

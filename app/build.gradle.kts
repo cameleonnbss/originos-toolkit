@@ -17,8 +17,8 @@ android {
         applicationId = "dev.cameleonnbss.originostoolkit"
         minSdk = 29
         targetSdk = 35
-        versionCode = 52
-        versionName = "1.30.9"
+        versionCode = 53
+        versionName = "1.31.0"
         // Shown on About. The release date is the date this APK was built; it
         // is intentionally not part of the version contract.
         buildConfigField("String", "BUILD_DATE", "\"${LocalDate.now()}\"")
@@ -159,6 +159,9 @@ android {
         // Robolectric needs the merged resources, and the accessibility tests
         // need a real Android context for Compose's semantics tree.
         unitTests.isIncludeAndroidResources = true
+        // The 150-row render benchmark draws a 400 x 42000 frame and runs out
+        // of the default worker heap when the whole suite shares one JVM.
+        unitTests.all { test -> test.maxHeapSize = "1536m" }
     }
 }
 

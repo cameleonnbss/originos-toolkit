@@ -363,10 +363,12 @@ jobs:
             | SHA-256 | `${{ steps.facts.outputs.sha256 }}` |
             | Size | ${{ steps.facts.outputs.bytes }} bytes |
 
-            ### 1.30.9
+            ### 1.31.0
 
-            - **Long lists reach the end.** Debloat opens on 80 installed packages and **Afficher N de plus** loads the next page until the last one (issue #19); Refresh opens on 60 apps, keeps pinned apps first, and keeps its search across a rotation.
-            - **Shell-helper cold start (issue #12).** A command waits 8 s for the asynchronous helper bind, stops at once when the bind ends without a binder, and `restartHelper()` records its reason and releases the stuck bind. A failed helper command shows the reason on Home with **Redémarrer l'assistant shell**.
+            - **Discover is searchable.** A search field matches names, descriptions, links, access badges and tags, counts the tools still shown, hides empty sections and says when nothing matches; the query and **Entrées sans root uniquement** survive a rotation.
+            - **The console guards its input.** The typed command survives a rotation, a blank command is never sent, and the send and quick controls are disabled while an action runs.
+            - **Refresh asks before clearing everything.** **Tout effacer** opens a confirmation naming the number of apps affected; **Annuler** keeps the rates.
+            - **The Island playground keeps its preview.** Title, content, template and progress survive a rotation; an untouched content still follows the interface language.
 
             ### Proven in CI, without a phone
 
@@ -414,15 +416,16 @@ jobs:
             - `ShizukuHelperTest` / `HelperRecoveryUiTest`: the real `ShizukuShell` with a fake bind waits out a slow cold bind, returns at once on a null binder, times out after 8 s, records the reason and rebinds on the next restart; Home shows the failure and its **Redémarrer l'assistant shell** link calls `retryHelper()`.
             - `PackagePagingTest` / `RefreshPagingTest` / `RowOverlapTest`: Debloat shows 80 rows then 85 after **Afficher 5 de plus**, Refresh shows 60 apps then all 70 with pinned apps first, a new query restarts at the first page, rows keep separate vertical bands at 130 % text and the button moves below a long description.
             - `RefreshRestoreTest`: the Refresh per-app search query survives a recreation with its filtered rows.
+            - `AwesomeFilterTest` / `AwesomeSearchUiTest` / `ConsoleInputRestoreTest` / `RefreshClearConfirmTest` / `IslandPreviewRestoreTest`: Discover matches names, descriptions, links, badges and tags, hides empty sections and keeps its query and no-root filter across recreation; the console restores its command and refuses blank or busy sends; clearing every per-app rate asks first and cancels safely; the Island preview restores its title, content, progress template and progress.
             - `:app:verifyReleaseApkSize`: this APK is under the new 2,000,000-byte budget; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
-            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest`: the earlier French renders, the 200 % compatibility, filtered-journal and first-steps captures in `docs/screenshots/release130/`, the contrast and live tiles in `docs/screenshots/release1308/`, and the helper failure and paged lists in `docs/screenshots/release1309/`.
+            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest` / `Release131ProofTest`: the earlier French renders, the 200 % compatibility, filtered-journal and first-steps captures in `docs/screenshots/release130/`, the contrast and live tiles in `docs/screenshots/release1308/`, the helper failure and paged lists in `docs/screenshots/release1309/`, and the Discover search and clear-all confirmation in `docs/screenshots/release131/`.
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK over 1.30.8 or 1.21.0, a real launcher long-press menu, the
+            Installing this APK over 1.30.9 or 1.21.0, a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, the real Android document
             picker on Android 10 and 14, the on-phone migration script, real TalkBack at 200 %,
             a hardware rotation or language change, the in-flight Shizuku helper, a cold
@@ -432,7 +435,7 @@ jobs:
             the app is open, the scheduled dark switch at 23:00 and at noon, the quick-settings
             tile, the restore notification and its **Annuler la restauration** action, and the
             whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.30.8, then this one over it, and checks the
+            On the test phone, one command installs 1.30.9, then this one over it, and checks the
             version code and name:
 
             ```console
