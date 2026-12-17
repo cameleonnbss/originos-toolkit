@@ -16,6 +16,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -69,6 +72,25 @@ class EmulatorJourneyTest {
         runCatching {
             compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty()
         }.getOrDefault(false)
+
+    private fun debloatRows() = compose.onAllNodes(
+        SemanticsMatcher("testTag starts with debloat.pkg.") { node ->
+            node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("debloat.pkg.") == true
+        },
+    ).fetchSemanticsNodes()
+
+    private fun dismissFirstStepsIfNeeded(timeoutMillis: Long = 5_000) {
+        flushCompose()
+        val shown = runCatching {
+            compose.waitUntil(timeoutMillis) { hasTag("firststeps.root") }
+            true
+        }.getOrDefault(false)
+        if (!shown) return
+        compose.onNodeWithTag("firststeps.root")
+            .performScrollToNode(hasTestTag("firststeps.later"))
+        compose.onNodeWithTag("firststeps.later").activate()
+        compose.waitUntil(10_000) { !hasTag("firststeps.root") }
+    }
 
     /**
      * Flushes pending snapshot writes into the test Recomposer and pumps one
@@ -231,6 +253,41 @@ class EmulatorJourneyTest {
         // closes the activity.
         compose.waitUntil(15_000) {
             compose.activityRule.scenario.state == Lifecycle.State.RESUMED && hasTag("journal.list")
+        }
+    }
+
+    /**
+     * Issue #19 retest on a real Android runtime: the installed package list
+     * is a vertical list (each row keeps its own band, never drawn on top of
+     * the next one) and the next page can be loaded from the bottom.
+     */
+    @Test
+    fun issue19DebloatInstalledRowsKeepTheirOwnBands() {
+        dismissFirstStepsIfNeeded()
+        val debloatLabel = context.getString(R.string.nav_debloat)
+        compose.waitUntil(15_000) { hasTag("tab.debloat") || hasText(debloatLabel) }
+        compose.onNodeWithTag("tab.debloat").activate()
+        waitForTag("filter.installed")
+        compose.onNodeWithTag("filter.installed").performScrollTo().activate()
+        compose.waitUntil(20_000) { debloatRows().isNotEmpty() }
+
+        val rows = debloatRows().sortedBy { it.boundsInRoot.top }
+        assertTrue("no installed package rows were rendered", rows.isNotEmpty())
+        for (index in 1 until rows.size) {
+            val previous = rows[index - 1]
+            val current = rows[index]
+            val previousTag = previous.config.getOrNull(SemanticsProperties.TestTag)
+            val currentTag = current.config.getOrNull(SemanticsProperties.TestTag)
+            assertTrue(
+                "$previousTag bottom=${previous.boundsInRoot.bottom} overlaps " +
+                    "$currentTag top=${current.boundsInRoot.top}",
+                current.boundsInRoot.top >= previous.boundsInRoot.bottom - 0.5f,
+            )
+        }
+        if (hasTag("debloat.show_more")) {
+            val before = rows.size
+            compose.onNodeWithTag("debloat.show_more").performScrollTo().activate()
+            compose.waitUntil(10_000) { debloatRows().size > before }
         }
     }
 
