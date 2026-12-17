@@ -580,9 +580,11 @@ private fun AppearancePane(
     }
 
     var darkAuto by remember { mutableStateOf(prefs.darkScheduleEnabled) }
-    var darkStart by remember { mutableStateOf(DarkSchedule.format(prefs.darkScheduleStart)) }
-    var darkEnd by remember { mutableStateOf(DarkSchedule.format(prefs.darkScheduleEnd)) }
-    var darkError by remember { mutableStateOf(false) }
+    // The two time fields are a draft until Apply: a rotation or a look
+    // change must not throw the typed times away or hide their error.
+    var darkStart by rememberSaveable { mutableStateOf(DarkSchedule.format(prefs.darkScheduleStart)) }
+    var darkEnd by rememberSaveable { mutableStateOf(DarkSchedule.format(prefs.darkScheduleEnd)) }
+    var darkError by rememberSaveable { mutableStateOf(false) }
 
     SectionGroup(
         title = stringResource(R.string.prefs_group_schedule),
