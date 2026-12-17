@@ -81,8 +81,12 @@ fun RefreshScreen(
     onRequestUsageAccess: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
-    var editing by remember { mutableStateOf<AppEntry?>(null) }
-    var confirmClear by remember { mutableStateOf(false) }
+    // The picker and the clear confirmation are dialogs: recreating the
+    // activity must keep them open on the same app instead of dropping the
+    // user back on the list mid-action.
+    var editingPackage by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = state.apps.firstOrNull { app -> app.packageName == editingPackage }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
     // A rotation or a look change recreates the activity: keep the search.
     var query by rememberSaveable { mutableStateOf("") }
     // A new query starts again from the first page of results.
@@ -340,7 +344,7 @@ fun RefreshScreen(
                         modifier = Modifier.testTag("refresh.app.${app.packageName}"),
                         divider = index != visible.lastIndex || remaining > 0,
                         onClick = if (state.canWrite) {
-                            { editing = app }
+                            { editingPackage = app.packageName }
                         } else {
                             null
                         },
@@ -376,9 +380,9 @@ fun RefreshScreen(
             current = state.perAppRates[app.packageName],
             onPick = { rate ->
                 viewModel.setPerAppRate(app.packageName, rate)
-                editing = null
+                editingPackage = null
             },
-            onDismiss = { editing = null },
+            onDismiss = { editingPackage = null },
         )
     }
 
