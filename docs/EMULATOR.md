@@ -58,10 +58,12 @@ et reprise ci-dessous.
 
 ![Parcours émulateur vert, tableau de bord](screenshots/emulator/emulator-journey.png)
 
-Capture du parcours vert 1.30.8 (run CI `49982556370`, `OK (1 test)` en 12,5 s) :
+Capture du parcours vert 1.30.9 (run CI `50001697102`, `OK (1 test)` en 12,2 s) :
 le tableau de bord affiche les trois tuiles d'état lues sur l'émulateur —
 **Battery 100 % · Charging**, **Storage 5.4 GB of 5.8 GB** et
-**Memory 2.5 GB of 3.8 GB**.
+**Memory 2.5 GB of 3.8 GB**. Le script attend la fermeture de la fenêtre
+d'écran de lancement et deux secondes de plus avant `screencap` : la capture
+du run de publication `49999670239` avait photographié l'icône de lancement.
 
 ## KVM dans la CI
 

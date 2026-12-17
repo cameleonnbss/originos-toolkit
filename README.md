@@ -445,13 +445,12 @@ carries the same signing key and the version code goes up:
 | 1.30.8 | 51 | 1.30.8 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.9 | 52 | 1.30.9 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.30.8 release APK is **1,710,864 bytes** with SHA-256
-`71042ead2a46454eb6484827e7e43dbc2aae08b70dd448f5393cff8afda1cf74`.
-It adds the **Contraste renforcé** switch across all three looks, live battery,
-storage and memory tiles on Home, one shared Liquid Glass drift read only at
-draw time, app lists sorted by the visible app name, and a screenshot of the
-passing emulator journey. It keeps the 1.30.7 emulator fixes, the real journey
-in CI, the **Diagnostic** button in About and the startup recovery screen.
+The published 1.30.9 release APK is **1,710,920 bytes** with SHA-256
+`821ec1fd7a5c7ecb70afe9484a672d93946c51659c8f93e19b6d6d59c95a8f9d`.
+It adds paged Debloat and Refresh lists (issue #19), a Refresh search that
+survives a rotation, an 8 s helper cold start and an immediate Home restart
+link after a helper failure (issue #12), and keeps the 1.30.8 contrast mode,
+live tiles, sorted app lists and passing emulator journey.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
