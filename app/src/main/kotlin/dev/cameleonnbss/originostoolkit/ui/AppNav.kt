@@ -345,6 +345,11 @@ fun AppNav(
     // the top than the navigation handler, so the arrow closes Appearance first.
     val backDispatcher = LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
     val firstStepsProgress = state.firstStepsProgress()
+    Log.i(
+        "OriginNav",
+        "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}" +
+            " stack=${navController.currentBackStack.value.map { it.destination.route }}",
+    )
 
     // Granting a permission in Android's own settings screens pauses this
     // activity. Re-read the device state on every return to the foreground so
@@ -570,6 +575,7 @@ fun AppNav(
                 )
             }
             composable("tweaks") {
+                Log.i("OriginNav", "tweaks content composed")
                 TweaksScreen(
                     state = state,
                     viewModel = viewModel,

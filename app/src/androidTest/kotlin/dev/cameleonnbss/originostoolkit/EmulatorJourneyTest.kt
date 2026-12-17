@@ -40,6 +40,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.regex.Pattern
 
 /**
@@ -92,16 +94,44 @@ class EmulatorJourneyTest {
             "activate bounds=" + node.boundsInRoot + " semanticClick=" + clickable +
                 " actions=" + actions,
         )
+        Log.i(
+            "EmulatorJourney",
+            "before action clockAuto=${compose.mainClock.autoAdvance} " +
+                "clock=${compose.mainClock.currentTime}",
+        )
         if (clickable) {
             performSemanticsAction(SemanticsActions.OnClick)
         } else {
             performClick()
         }
+        Log.i(
+            "EmulatorJourney",
+            "after action clockAuto=${compose.mainClock.autoAdvance} " +
+                "clock=${compose.mainClock.currentTime}",
+        )
         compose.waitForIdle()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.waitForIdle()
+        val mainTicked = CountDownLatch(1)
+        compose.activityRule.scenario.onActivity { activity ->
+            activity.runOnUiThread {
+                Log.i("EmulatorJourney", "main thread ran posted tick")
+                mainTicked.countDown()
+            }
+        }
+        Log.i(
+            "EmulatorJourney",
+            "main thread tick within 2s=" +
+                mainTicked.await(2, TimeUnit.SECONDS) +
+                " clock=${compose.mainClock.currentTime}",
+        )
         val dashboard = runCatching {
             compose.onNodeWithTag("tab.dashboard").fetchSemanticsNode().config.toString()
         }.getOrNull()
-        Log.i("EmulatorJourney", "after activate dashboard=$dashboard")
+        val tweaks = runCatching {
+            compose.onNodeWithTag("tab.tweaks").fetchSemanticsNode().config.toString()
+        }.getOrNull()
+        Log.i("EmulatorJourney", "after activate dashboard=$dashboard tweaks=$tweaks")
     }
 
     @Test
