@@ -347,8 +347,7 @@ fun AppNav(
     val firstStepsProgress = state.firstStepsProgress()
     Log.i(
         "OriginNav",
-        "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}" +
-            " stack=${navController.currentBackStack.value.map { it.destination.route }}",
+        "compose route=$currentRoute page=$currentPage top=${navController.currentBackStackEntry?.destination?.route}",
     )
 
     // Granting a permission in Android's own settings screens pauses this
