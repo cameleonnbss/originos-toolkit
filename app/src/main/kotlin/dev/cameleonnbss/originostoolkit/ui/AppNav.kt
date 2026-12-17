@@ -88,6 +88,7 @@ import dev.cameleonnbss.originostoolkit.ui.components.MessageSnackbarEffect
 import dev.cameleonnbss.originostoolkit.ui.components.QuickUndoBar
 import dev.cameleonnbss.originostoolkit.ui.components.PreviewDialog
 import dev.cameleonnbss.originostoolkit.ui.components.ResultDialog
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalHighContrast
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.glassPanel
@@ -470,7 +471,7 @@ fun AppNav(
             }
         },
         bottomBar = {
-            if (themeStyle == ThemeStyle.GLASS) {
+            if (themeStyle == ThemeStyle.GLASS && !LocalHighContrast.current) {
                 // A floating glass dock, not a painted bar: the page keeps
                 // showing behind it, and the rim is the same one every card
                 // wears. It costs one animated pane, not five.

@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
+import dev.cameleonnbss.originostoolkit.core.AppOrder
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
 import dev.cameleonnbss.originostoolkit.ui.components.Badge
@@ -82,16 +83,28 @@ fun DebloatScreen(
             .distinct()
     }
 
-    val packages = when (mode) {
-        "catalog" -> catalogTargets
-        "disabled" -> state.disabled.toList().sorted()
-        else -> state.installed.toList().sorted()
-    }.filter { packageName ->
-        // Search the app's name as well as its id: nobody knows what
-        // "com.vivo.gamewatch" is called, but they can spot "Game Assistant".
-        query.isBlank() ||
-            packageName.contains(query, ignoreCase = true) ||
-            state.packageLabels[packageName]?.contains(query, ignoreCase = true) == true
+    // Sorted by the app name the user sees, not by reverse-DNS package id, and
+    // computed once per list or query change instead of on every recomposition.
+    val packages = remember(
+        mode,
+        query,
+        state.installed,
+        state.disabled,
+        state.packageLabels,
+        catalogTargets,
+    ) {
+        val base = when (mode) {
+            "catalog" -> catalogTargets
+            "disabled" -> state.disabled.toList()
+            else -> state.installed.toList()
+        }.filter { packageName ->
+            // Search the app's name as well as its id: nobody knows what
+            // "com.vivo.gamewatch" is called, but they can spot "Game Assistant".
+            query.isBlank() ||
+                packageName.contains(query, ignoreCase = true) ||
+                state.packageLabels[packageName]?.contains(query, ignoreCase = true) == true
+        }
+        if (mode == "catalog") base else AppOrder.byLabel(base, state.packageLabels)
     }
 
     val shown = packages.take(PACKAGE_ROW_LIMIT)

@@ -104,6 +104,7 @@ import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.PreviewState
 import dev.cameleonnbss.originostoolkit.ui.theme.G2CornerShape
+import dev.cameleonnbss.originostoolkit.ui.theme.LocalHighContrast
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalReduceMotion
 import dev.cameleonnbss.originostoolkit.ui.theme.LocalThemeStyle
 import dev.cameleonnbss.originostoolkit.ui.theme.brandBrush
@@ -379,7 +380,11 @@ fun GroupRow(
         if (divider) {
             HorizontalDivider(
                 modifier = Modifier.padding(start = 16.dp),
-                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                color = if (LocalHighContrast.current) {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
+                } else {
+                    MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
+                },
             )
         }
     }
@@ -547,7 +552,9 @@ fun SearchField(
     modifier: Modifier = Modifier,
     focusRequester: FocusRequester? = null,
 ) {
-    val glass = LocalThemeStyle.current == ThemeStyle.GLASS
+    // High contrast replaces the pane with a real outline: a transparent
+    // glass field with no border is the opposite of what the mode promises.
+    val glass = LocalThemeStyle.current == ThemeStyle.GLASS && !LocalHighContrast.current
     val reduceMotion = LocalReduceMotion.current
     val shape = if (glass) CircleShape else MaterialTheme.shapes.small
     // A single-line field cannot show the full hint at 200 %. The short hint

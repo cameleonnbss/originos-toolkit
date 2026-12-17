@@ -1,8 +1,11 @@
 package dev.cameleonnbss.originostoolkit.core
 
+import android.app.ActivityManager
 import android.content.Context
 import android.hardware.display.DisplayManager
+import android.os.BatteryManager
 import android.os.Build
+import android.os.StatFs
 import android.provider.Settings
 import android.view.Display
 import dev.cameleonnbss.originostoolkit.core.ops.AccessLevel
@@ -36,6 +39,15 @@ data class DeviceSnapshot(
     val minRefreshRate: String? = null,
     /** True when the values came from the shell user rather than the app itself. */
     val viaShell: Boolean = false,
+    /** Battery charge in percent, or null when the system does not report it. */
+    val batteryPercent: Int? = null,
+    val charging: Boolean = false,
+    /** Free and total bytes on the data partition. */
+    val storageFreeBytes: Long? = null,
+    val storageTotalBytes: Long? = null,
+    /** Available and total RAM bytes as Android reports them. */
+    val ramFreeBytes: Long? = null,
+    val ramTotalBytes: Long? = null,
 ) {
     /** OriginOS devices expose `ro.vivo.os.version`; others do not. */
     val isOriginOs: Boolean get() = !originOsVersion.isNullOrBlank()
@@ -104,6 +116,10 @@ object DeviceInfo {
             currentMode(context)?.let { "${it.physicalWidth}x${it.physicalHeight}" }
         }
 
+        val battery = readBattery(context)
+        val storage = readStorage(context)
+        val ram = readRam(context)
+
         return DeviceSnapshot(
             model = Build.MODEL ?: "unknown",
             brand = Build.BRAND ?: "unknown",
@@ -122,8 +138,37 @@ object DeviceInfo {
             peakRefreshRate = readSetting(context, "peak_refresh_rate"),
             minRefreshRate = readSetting(context, "min_refresh_rate"),
             viaShell = hasShell,
+            batteryPercent = battery.first,
+            charging = battery.second,
+            storageFreeBytes = storage?.first,
+            storageTotalBytes = storage?.second,
+            ramFreeBytes = ram?.first,
+            ramTotalBytes = ram?.second,
         )
     }
+
+    /** Battery charge and whether the phone is plugged in; best effort. */
+    private fun readBattery(context: Context): Pair<Int?, Boolean> = runCatching {
+        val manager = context.getSystemService(BatteryManager::class.java)
+        val percent = manager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+            ?.takeIf { it in 0..100 }
+        percent to (manager?.isCharging == true)
+    }.getOrElse { null to false }
+
+    /** Free and total bytes on the data partition. */
+    private fun readStorage(context: Context): Pair<Long, Long>? = runCatching {
+        val stats = StatFs(context.filesDir.absolutePath)
+        stats.availableBytes to stats.totalBytes
+    }.getOrNull()
+
+    /** Available and total RAM as Android reports them. */
+    private fun readRam(context: Context): Pair<Long, Long>? = runCatching {
+        val manager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+            ?: return@runCatching null
+        val info = ActivityManager.MemoryInfo()
+        manager.getMemoryInfo(info)
+        info.availMem to info.totalMem
+    }.getOrNull()
 
     /** One `getprop` call instead of three; needs the shell user. */
     private fun readProps(runner: ShellRunner): Map<String, String> {
@@ -176,4 +221,10 @@ object DeviceInfo {
         val display = manager.getDisplay(Display.DEFAULT_DISPLAY) ?: return emptyList()
         return display.supportedModes.map { it.refreshRate }.distinct().sorted()
     }
+}
+
+/** The live numbers the dashboard tiles show, kept pure for the JVM tests. */
+object DeviceMetrics {
+    /** Bytes as gibibytes, the unit Android's storage and memory screens use. */
+    fun gigabytes(bytes: Long): Float = bytes / (1024f * 1024f * 1024f)
 }

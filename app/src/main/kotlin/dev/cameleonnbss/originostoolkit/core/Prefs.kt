@@ -173,6 +173,14 @@ class Prefs(context: Context) {
         get() = text(KEY_THEME_MODE, ThemeMode.SYSTEM.id).orEmpty()
         set(value) = prefs.edit().putString(KEY_THEME_MODE, value).apply()
 
+    /**
+     * High-contrast appearance: solid backgrounds, thick borders and no aura.
+     * Applies to all three looks and both light and dark modes.
+     */
+    var highContrast: Boolean
+        get() = bool(KEY_HIGH_CONTRAST, false)
+        set(value) = prefs.edit().putBoolean(KEY_HIGH_CONTRAST, value).apply()
+
     /** True when the light/dark choice follows the two times below. */
     var darkScheduleEnabled: Boolean
         get() = bool(KEY_DARK_SCHEDULE, false)
@@ -355,6 +363,7 @@ class Prefs(context: Context) {
         const val KEY_CONSOLE_HISTORY = "console_history"
         const val KEY_THEME_STYLE = "theme_style"
         const val KEY_THEME_MODE = "theme_mode"
+        const val KEY_HIGH_CONTRAST = "high_contrast"
         const val KEY_DARK_SCHEDULE = "dark_schedule_enabled"
         const val KEY_DARK_START = "dark_schedule_start"
         const val KEY_DARK_END = "dark_schedule_end"

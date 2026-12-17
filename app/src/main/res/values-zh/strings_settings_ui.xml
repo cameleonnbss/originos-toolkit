@@ -16,7 +16,7 @@
     <string name="prefs_group_app">应用</string>
     <string name="prefs_group_app_caption">工具箱能对自身和这台手机做的一切。</string>
     <string name="prefs_entry_appearance">外观</string>
-    <string name="prefs_entry_appearance_desc">OriginOS、Expression 或液态玻璃 · 启动图标 · 动画速度。</string>
+    <string name="prefs_entry_appearance_desc">OriginOS、Expression 或液态玻璃 · 高对比度 · 启动图标 · 动画速度。</string>
     <string name="prefs_entry_access">权限</string>
     <string name="prefs_entry_behaviour">行为</string>
     <string name="prefs_entry_behaviour_desc">实验性调校、仅显示已验证项、桌面组件。</string>
@@ -48,6 +48,10 @@
     <string name="prefs_group_look_caption">每种风格都会同时改变配色、圆角、面板、字体与动效。</string>
     <string name="prefs_group_mode">显示模式</string>
     <string name="prefs_group_mode_caption">“跟随系统”使用 Android 的深色模式开关。</string>
+    <string name="prefs_group_legibility">可读性</string>
+    <string name="prefs_group_legibility_caption">为强光环境和低视力提供的对比度选项。</string>
+    <string name="prefs_high_contrast">高对比度</string>
+    <string name="prefs_high_contrast_desc">三种外观均使用纯色背景、粗边框和更深文字。关闭光晕与玻璃效果。</string>
     <string name="prefs_group_schedule">定时深色</string>
     <string name="prefs_group_schedule_caption">开始和结束；时间窗口可以跨过午夜。</string>
     <string name="prefs_dark_schedule">自动深色</string>

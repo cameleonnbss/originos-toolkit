@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BugReport
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.DarkMode
@@ -550,6 +551,32 @@ private fun AppearancePane(
                 allLabel = "",
             )
         }
+    }
+
+    var highContrast by remember { mutableStateOf(prefs.highContrast) }
+    SectionGroup(
+        title = stringResource(R.string.prefs_group_legibility),
+        caption = stringResource(R.string.prefs_group_legibility_caption),
+    ) {
+        GroupRowLast(
+            title = stringResource(R.string.prefs_high_contrast),
+            description = stringResource(R.string.prefs_high_contrast_desc),
+            leading = { RowIcon(Icons.Filled.Contrast) },
+            trailing = {
+                val label = stringResource(R.string.prefs_high_contrast)
+                Switch(
+                    checked = highContrast,
+                    onCheckedChange = { checked ->
+                        highContrast = checked
+                        prefs.highContrast = checked
+                        AppTheme.apply(context, prefs)
+                    },
+                    modifier = Modifier
+                        .testTag("prefs.high_contrast")
+                        .semantics { contentDescription = label },
+                )
+            },
+        )
     }
 
     var darkAuto by remember { mutableStateOf(prefs.darkScheduleEnabled) }

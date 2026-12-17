@@ -171,7 +171,23 @@ Both captures come from `Release129ProofTest`; `FontScaleAccessibilityTest`
 mounts the same two screens at 200 % and fails on an ellipsised line or a
 height overflow.
 
-## 7. Reproduce
+## 7. High contrast (contraste renforcé)
+
+Settings → Appearance → *Legibility* holds one **High contrast** switch that applies
+to all three looks. It replaces the pages and cards with pure white or black, moves
+text to WCAG AAA (7:1), draws a 2 dp ink border around every panel, and turns off
+the aura, the glass panes, the shadows and the floating dock. Each look keeps its
+accent hue, pushed until it clears 7:1 on the strongest container. The preference
+is saved in `Prefs`, restored after a restart and included in Backup.
+
+`HighContrastTest` measures every text role, tonal container, primary button, badge
+and outline in the six schemes (three looks × light/dark); `HighContrastUiTest`
+mounts the real Settings pane, taps `prefs.high_contrast`, checks it is saved, and
+mounts `ToolkitTheme(highContrast = true)` with reduced motion to verify the flag,
+the frozen glass drift and the 2 dp border without sheen. Captures:
+[`screenshots/release1308/`](screenshots/release1308/).
+
+## 8. Reproduce
 
 ```sh
 # Labels, state restore, in-flight apply and contrast
@@ -180,6 +196,8 @@ height overflow.
   --tests '*ConfigurationChangeTest*' \
   --tests '*InFlightApplyTest*' \
   --tests '*ThemeContrastTest*' \
+  --tests '*HighContrastTest*' \
+  --tests '*HighContrastUiTest*' \
   --tests '*FontScaleAccessibilityTest*' \
   --tests '*MotionTest*' \
   --tests '*ReduceMotionUiTest*'

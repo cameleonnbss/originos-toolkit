@@ -72,6 +72,10 @@ class MainActivity : ComponentActivity() {
     internal var activeThemeMode: ThemeMode = ThemeMode.SYSTEM
         private set
 
+    /** High contrast is resolved with the look so it can be inspected too. */
+    internal var activeHighContrast: Boolean = false
+        private set
+
     /**
      * Where the in-app language choice lands. Pinning the locale here rather than
      * in `setContent` means the whole activity — resources, dialogs, the
@@ -106,6 +110,7 @@ class MainActivity : ComponentActivity() {
         val appearance = Appearance.read(prefs)
         activeThemeStyle = appearance.style
         activeThemeMode = appearance.mode
+        activeHighContrast = appearance.highContrast
         val appDark = when (activeThemeMode) {
             ThemeMode.LIGHT -> false
             ThemeMode.DARK -> true
@@ -127,6 +132,7 @@ class MainActivity : ComponentActivity() {
             ToolkitTheme(
                 style = activeThemeStyle,
                 mode = activeThemeMode,
+                highContrast = activeHighContrast,
             ) {
                 val viewModel: ToolkitViewModel = viewModel(factory = ToolkitViewModel.Factory(container))
                 // The aura sits behind everything and the navigation surface draws
@@ -190,8 +196,9 @@ class MainActivity : ComponentActivity() {
         super.onResume()
         val prefs = (application as OriginOsApp).container.prefs
         val next = Appearance.read(prefs)
-        if (next.mode != activeThemeMode) {
+        if (next.mode != activeThemeMode || next.highContrast != activeHighContrast) {
             activeThemeMode = next.mode
+            activeHighContrast = next.highContrast
             recreate()
         }
         // The quick-settings tile reads the journal; ask the system to refresh

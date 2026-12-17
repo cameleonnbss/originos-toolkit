@@ -17,6 +17,14 @@
     <string name="dash_system_default">系统默认</string>
     <string name="dash_label_now">当前</string>
     <string name="dash_hz">%1$.0f Hz</string>
+    <string name="dash_live_battery">电池</string>
+    <string name="dash_live_percent">%1$d %%</string>
+    <string name="dash_live_charging">充电中</string>
+    <string name="dash_live_on_battery">使用电池</string>
+    <string name="dash_live_storage">存储</string>
+    <string name="dash_live_ram">内存</string>
+    <string name="dash_live_gb">%1$.1f GB</string>
+    <string name="dash_live_total">共 %1$s</string>
 
     <string name="dash_vendor_note">这是 vivo/iQOO 机型，但 `ro.vivo.os.version` %1$s，因此版本号留空而不做猜测。</string>
     <string name="dash_vendor_note_published">未被此固件公布</string>

@@ -17,6 +17,14 @@
     <string name="dash_system_default">system default</string>
     <string name="dash_label_now">Refresh now</string>
     <string name="dash_hz">%1$.0f Hz</string>
+    <string name="dash_live_battery">Battery</string>
+    <string name="dash_live_percent">%1$d %%</string>
+    <string name="dash_live_charging">Charging</string>
+    <string name="dash_live_on_battery">On battery</string>
+    <string name="dash_live_storage">Storage</string>
+    <string name="dash_live_ram">Memory</string>
+    <string name="dash_live_gb">%1$.1f GB</string>
+    <string name="dash_live_total">of %1$s</string>
 
     <string name="dash_vendor_note">This is a Vivo/iQOO build, but `ro.vivo.os.version` is %1$s, so the version stays blank rather than guessed.</string>
     <string name="dash_vendor_note_published">not published by this firmware</string>

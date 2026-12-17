@@ -45,6 +45,7 @@ class BackupCodecTest {
             languageTag = "fr",
             themeStyle = "glass",
             themeMode = "dark",
+            highContrast = true,
             iconStyle = "prism",
             dismissedSuggestions = setOf("pin-max", "overlay"),
             islandRecastEnabled = true,
@@ -188,6 +189,7 @@ class BackupCodecTest {
 
         assertNull(backup.preferences.experimentalEnabled)
         assertNull(backup.preferences.themeStyle)
+        assertNull(backup.preferences.highContrast)
         assertNull(backup.preferences.languageTag)
         assertNull(backup.preferences.islandApps)
         assertNull(backup.preferences.refreshWatcherEnabled)

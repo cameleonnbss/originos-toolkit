@@ -97,3 +97,11 @@ fi
 
 echo "Exported files on the emulator:"
 adb shell 'ls -t /storage/emulated/0/Download/originos-journal-*.txt /storage/emulated/0/Documents/originos-journal-*.txt /storage/emulated/0/originos-journal-*.txt 2>/dev/null || true'
+
+# A picture of the passing run, for the docs. The journey ends on the journal
+# after the system picker returns, so bring the launcher activity back to the
+# home dashboard first.
+adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+sleep 2
+adb exec-out screencap -p > /tmp/emulator-journey.png 2>/dev/null || true
+echo "Screenshot: /tmp/emulator-journey.png"

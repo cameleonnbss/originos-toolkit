@@ -15,7 +15,9 @@ sans elle).
 
 1. **Démarrage** : lance `MainActivity` et attend le premier écran réel
    (`firststeps.root` sur une installation neuve, ou le tableau de bord),
-   ferme les premiers pas avec « Plus tard ».
+   ferme les premiers pas avec « Plus tard », puis attend les trois tuiles
+   d'état en direct du tableau de bord (`dash.status.battery`,
+   `dash.status.storage`, `dash.status.ram`).
 2. **Widget posé** : crée un vrai `AppWidgetHost`, réserve un id avec
    `allocateAppWidgetId`, lie `ToolkitWidgetProvider` avec
    `AppWidgetManager.bindAppWidgetIdIfAllowed` (ou en adoptant la permission
@@ -45,9 +47,16 @@ enfin tente `appwidget grantbind`. Il lit le rapport JUnit de `am instrument`
 et échoue si le rapport ne contient pas `OK (n tests)` : un `FAILURES!!!` ne
 peut plus laisser le job vert.
 
-En cas d'échec, l'artefact **emulator-journey** contient
-`/tmp/emulator-journey.log` (sortie d'instrumentation, activité, logcat) et
-une capture d'écran `/tmp/emulator-journey.png`.
+L'artefact **emulator-journey** contient `/tmp/emulator-journey.log` (sortie
+d'instrumentation, activité, logcat) et une capture d'écran
+`/tmp/emulator-journey.png`. Le script prend la capture en cas d'échec pour
+montrer la boîte de dialogue qui a intercepté le parcours, et aussi en cas de
+succès : il relance l'activité du lanceur, attend le tableau de bord, puis
+enregistre l'image. La dernière capture d'un parcours vert est publiée dans
+[`screenshots/emulator/emulator-journey.png`](screenshots/emulator/emulator-journey.png)
+et reprise ci-dessous.
+
+![Parcours émulateur vert, tableau de bord](screenshots/emulator/emulator-journey.png)
 
 ## KVM dans la CI
 

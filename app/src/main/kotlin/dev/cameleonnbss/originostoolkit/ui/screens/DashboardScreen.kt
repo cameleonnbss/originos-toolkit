@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.BatteryChargingFull
+import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DeleteSweep
@@ -31,6 +33,7 @@ import androidx.compose.material.icons.filled.Memory
 import androidx.compose.material.icons.filled.NotificationImportant
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Speed
+import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -49,6 +52,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -61,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppEntry
+import dev.cameleonnbss.originostoolkit.core.DeviceMetrics
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.SuggestionKind
@@ -110,6 +115,10 @@ fun DashboardScreen(
         // The lockup from the icon mock-up, where the words can actually be read:
         // a launcher icon is cropped to its 66dp safe circle and would lose them.
         HeroCard()
+
+        // The live numbers an OriginOS atomic component shows first: charge,
+        // storage and RAM. Read with the app's own APIs on every resume.
+        snapshot?.let { LiveStatusStrip(it) }
 
         // One silent check per launch. A newer release gets a small row, not a
         // dialog; an offline phone and a current install see nothing extra.
@@ -586,6 +595,141 @@ private fun UpdateBannerRow(version: String, onOpen: () -> Unit, onDismiss: () -
 }
 
 /**
+ * Live device numbers under the hero: battery, free storage and free RAM.
+ *
+ * They are read with unprivileged APIs, so they work with or without Shizuku.
+ * A narrow phone or a large font stacks the three tiles so labels and captions
+ * keep their full width.
+ */
+@Composable
+internal fun LiveStatusStrip(snapshot: DeviceSnapshot) {
+    if (
+        snapshot.batteryPercent == null &&
+        snapshot.storageFreeBytes == null &&
+        snapshot.ramFreeBytes == null
+    ) {
+        return
+    }
+    val metrics = buildList {
+        snapshot.batteryPercent?.let { percent ->
+            add(
+                LiveMetric(
+                    tag = "dash.status.battery",
+                    icon = if (snapshot.charging) {
+                        Icons.Filled.BatteryChargingFull
+                    } else {
+                        Icons.Filled.BatteryFull
+                    },
+                    label = stringResource(R.string.dash_live_battery),
+                    value = stringResource(R.string.dash_live_percent, percent),
+                    caption = stringResource(
+                        if (snapshot.charging) {
+                            R.string.dash_live_charging
+                        } else {
+                            R.string.dash_live_on_battery
+                        },
+                    ),
+                ),
+            )
+        }
+        val storageFree = snapshot.storageFreeBytes
+        val storageTotal = snapshot.storageTotalBytes
+        if (storageFree != null && storageTotal != null) {
+            add(
+                LiveMetric(
+                    tag = "dash.status.storage",
+                    icon = Icons.Filled.Storage,
+                    label = stringResource(R.string.dash_live_storage),
+                    value = stringResource(R.string.dash_live_gb, DeviceMetrics.gigabytes(storageFree)),
+                    caption = stringResource(
+                        R.string.dash_live_total,
+                        stringResource(R.string.dash_live_gb, DeviceMetrics.gigabytes(storageTotal)),
+                    ),
+                ),
+            )
+        }
+        val ramFree = snapshot.ramFreeBytes
+        val ramTotal = snapshot.ramTotalBytes
+        if (ramFree != null && ramTotal != null) {
+            add(
+                LiveMetric(
+                    tag = "dash.status.ram",
+                    icon = Icons.Filled.Memory,
+                    label = stringResource(R.string.dash_live_ram),
+                    value = stringResource(R.string.dash_live_gb, DeviceMetrics.gigabytes(ramFree)),
+                    caption = stringResource(
+                        R.string.dash_live_total,
+                        stringResource(R.string.dash_live_gb, DeviceMetrics.gigabytes(ramTotal)),
+                    ),
+                ),
+            )
+        }
+    }
+    val compact = LocalDensity.current.fontScale >= 1.25f ||
+        LocalConfiguration.current.screenWidthDp < 360
+    if (compact) {
+        Column(
+            Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            metrics.forEach { LiveStatusTile(it, Modifier.fillMaxWidth()) }
+        }
+    } else {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            metrics.forEach { LiveStatusTile(it, Modifier.weight(1f)) }
+        }
+    }
+}
+
+private data class LiveMetric(
+    val tag: String,
+    val icon: ImageVector,
+    val label: String,
+    val value: String,
+    val caption: String,
+)
+
+@Composable
+private fun LiveStatusTile(metric: LiveMetric, modifier: Modifier = Modifier) {
+    PanelCard(modifier = modifier.testTag(metric.tag)) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    metric.icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    metric.label,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Text(
+                metric.value,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                metric.caption,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+/**
  * The OriginOS quick panel, on the home page.
  *
  * Four atomic tiles, one per daily tab. The shape, fill and edge come from the
@@ -664,10 +808,11 @@ private fun RowScope.QuickTile(
     // white wafers with a plain border. They now use the same drawn pane as a
     // card — refracted aura, prismatic rim, drifting specular — so the first
     // screen reads as one material. The other two looks keep their own tile.
+    val tileBorder = if (look.borderWidth > 0.dp) look.borderWidth else 1.dp
     val tileSurface = if (look.sheen) {
         Modifier.glassPanel(look.copy(shape = shape))
     } else {
-        Modifier.background(fill, shape).border(1.dp, edge, shape)
+        Modifier.background(fill, shape).border(tileBorder, edge, shape)
     }
     Column(
         Modifier

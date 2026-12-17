@@ -508,11 +508,29 @@ de récupération dans le processus `:crash`. Les captures About de
 [`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées
 pour la version 1.30.7 / code 50.
 
+## 1.30.8: état en direct, contraste renforcé et About 1.30.8
+
+`Release1308ProofTest` produit dix captures 360 dp en français dans
+[`screenshots/release1308/`](screenshots/release1308/) : le tableau de bord avec
+les trois tuiles d'état en direct dans les trois styles et les deux modes
+(`dashboard-live-fr-{origin,expressive,glass}-{light,dark}.png`) et le mode
+contraste renforcé sur chaque style, clair, plus Liquid Glass sombre
+(`contrast-fr-{origin,expressive,glass}-light.png`, `contrast-fr-glass-dark.png`).
+`OverflowAuditTest` fournit désormais les métriques réelles au tableau de bord et
+audite les tuiles ainsi que la section « Lisibilité » à 200 % dans les trois styles
+et les trois langues. Les captures About de
+[`screenshots/release126/`](screenshots/release126/) ont été ré-enregistrées pour
+la version 1.30.8 / code 51.
+
+| Contraste renforcé OriginOS | Contraste renforcé Liquid Glass (sombre) |
+| --- | --- |
+| ![Contraste renforcé OriginOS](screenshots/release1308/contrast-fr-origin-light.png) | ![Contraste renforcé Liquid Glass sombre](screenshots/release1308/contrast-fr-glass-dark.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
-`Release130ProofTest.kt`,
+`Release130ProofTest.kt`, `Release1308ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

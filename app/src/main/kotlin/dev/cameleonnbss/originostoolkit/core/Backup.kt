@@ -35,6 +35,7 @@ data class BackupPreferences(
     val languageTag: String? = null,
     val themeStyle: String? = null,
     val themeMode: String? = null,
+    val highContrast: Boolean? = null,
     val iconStyle: String? = null,
     val dismissedSuggestions: Set<String>? = null,
     val islandRecastEnabled: Boolean? = null,
@@ -106,6 +107,7 @@ object BackupCodec {
         preferences.languageTag?.let { json.put("languageTag", it) }
         preferences.themeStyle?.let { json.put("themeStyle", it) }
         preferences.themeMode?.let { json.put("themeMode", it) }
+        preferences.highContrast?.let { json.put("highContrast", it) }
         preferences.iconStyle?.let { json.put("iconStyle", it) }
         preferences.dismissedSuggestions?.let { ids ->
             json.put("dismissedSuggestions", JSONArray(ids.toList().sorted()))
@@ -174,6 +176,7 @@ object BackupCodec {
         languageTag = json.stringOrNull("languageTag"),
         themeStyle = json.stringOrNull("themeStyle"),
         themeMode = json.stringOrNull("themeMode"),
+        highContrast = json.booleanOrNull("highContrast"),
         iconStyle = json.stringOrNull("iconStyle"),
         dismissedSuggestions = json.stringList("dismissedSuggestions")?.toSet(),
         islandRecastEnabled = json.booleanOrNull("islandRecastEnabled"),
@@ -320,6 +323,7 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
         languageTag = prefs.languageTag,
         themeStyle = prefs.themeStyle,
         themeMode = prefs.themeMode,
+        highContrast = prefs.highContrast,
         iconStyle = prefs.iconStyle,
         dismissedSuggestions = prefs.dismissedSuggestions,
         islandRecastEnabled = prefs.islandRecastEnabled,
@@ -338,6 +342,7 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
         val beforeAppearance = listOf(
             prefs.themeStyle,
             prefs.themeMode,
+            prefs.highContrast.toString(),
             prefs.languageTag,
             prefs.iconStyle,
         )
@@ -356,6 +361,7 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
         choices.languageTag.restore { prefs.languageTag = it }
         choices.themeStyle.restore { prefs.themeStyle = it }
         choices.themeMode.restore { prefs.themeMode = it }
+        choices.highContrast.restore { prefs.highContrast = it }
         choices.iconStyle.restore { prefs.iconStyle = it }
         choices.dismissedSuggestions.restore { prefs.dismissedSuggestions = it }
         choices.islandRecastEnabled.restore { prefs.islandRecastEnabled = it }
@@ -391,6 +397,7 @@ class BackupManager(private val prefs: Prefs, private val journal: JournalStore)
             restartRequired = beforeAppearance != listOf(
                 prefs.themeStyle,
                 prefs.themeMode,
+                prefs.highContrast.toString(),
                 prefs.languageTag,
                 prefs.iconStyle,
             ),

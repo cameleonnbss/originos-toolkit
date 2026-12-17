@@ -160,6 +160,14 @@ loop. It is all brushes — no offscreen buffer, no blur pass, no extra dependen
 costs the same as the flat plate it replaces. Home gets a floating glass dock, while
 OriginOS and Expressive keep a painted bar.
 
+**Contraste renforcé** (Settings → Appearance → *Legibility*) is a fourth switch
+that works with all three looks: pure white or black pages, AAA text at 7:1 or more,
+2 dp ink borders, and no aura, glass, shadow or floating dock. Each look keeps its
+accent hue, so the switch changes the contrast contract, not the identity. It is
+saved with the look, survives a restart and travels in Backup; `HighContrastTest`
+measures every text and control pair in both modes, and `HighContrastUiTest` mounts
+the real settings switch and theme.
+
 The three looks reach every screen, not only the dashboard: one shared panel draws the
 section plates, the hero and the Tweak/Awesome entries, and Home's four-tile quick panel
 follows the same shapes. Text roles, the glass fill over every brand hue plus white and
@@ -176,6 +184,15 @@ the title to zero width. Cards are measured at their content height instead of a
 from the old one, choice pills wrap instead of clipping their last option, and console
 presets can break inside a long shell token. The rendered proof and the list of what
 changed are in **[docs/LAYOUT-CHECKS.md](docs/LAYOUT-CHECKS.md)**.
+
+### Live numbers on Home
+Under the hero card, Home shows three live tiles: the battery percentage and whether
+the phone is charging, free storage out of the total, and free memory out of the
+total. They use only public Android APIs, so they work with or without Shizuku and
+refresh on every resume; on a narrow phone or with large text they stack into one
+column. `LiveStatusTest` mounts the real screen in French and checks the values,
+`DeviceMetrics` converts bytes to GB/Go, and `Release1308ProofTest` records the
+tiles in all three looks and in high contrast.
 
 ### Read at launch, then suggested
 Opening the app re-reads the phone and puts what it found in one card at the top of Home:
@@ -225,8 +242,10 @@ command-by-command before it runs.
 the data stays put, and re-enabling restores everything. The app shows what is installed,
 what is disabled, and what each package does. Package IDs are cross-checked against
 [UAD-ng](https://github.com/Universal-Debloater-Alliance/universal-android-debloater-next-generation);
-descriptions and risk notes are this project's own. See
-[`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
+descriptions and risk notes are this project's own. The installed and disabled lists
+are sorted by the app name people see, falling back to the package id, and search
+covers both; the per-app refresh picker does the same and keeps pinned apps on top.
+See [`docs/DATA-SOURCES.md`](docs/DATA-SOURCES.md).
 
 ### A curated *no-root* index, built in
 The **Discover** screen ships the [Awesome OriginOS](docs/AWESOME-ORIGINOS.md) list — 35
@@ -380,9 +399,9 @@ the same shell.
 The **Home** tab tells you exactly what it detected: model, OriginOS build, current density
 and the refresh rate in use right now.
 
-### Updating from 1.15.0 through 1.30.7
+### Updating from 1.15.0 through 1.30.8
 
-1.30.7 installs over the earlier builds. Android accepts the update because every APK
+1.30.8 installs over the earlier builds. Android accepts the update because every APK
 carries the same signing key and the version code goes up:
 
 | APK | versionCode | versionName | Certificate SHA-256 |
@@ -411,6 +430,7 @@ carries the same signing key and the version code goes up:
 | 1.30.5 | 48 | 1.30.5 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.6 | 49 | 1.30.6 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.30.7 | 50 | 1.30.7 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
+| 1.30.8 | 51 | 1.30.8 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
 The published 1.30.7 release APK is **1,692,388 bytes** with SHA-256
 `f5d7eee4d776efdd2c3512be2087fcbe57fd8fd4af2f7a745a8de7a6c4e57437`.

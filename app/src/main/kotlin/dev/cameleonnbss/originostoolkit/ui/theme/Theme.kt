@@ -19,8 +19,13 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -536,6 +541,30 @@ private fun glassTypography(): Typography = originTypography().let { base ->
 val LocalThemeStyle = staticCompositionLocalOf { ThemeStyle.ORIGIN }
 
 /**
+ * The specular position for every Liquid Glass pane on screen, 0..1.
+ *
+ * One animation in [ToolkitTheme] drives all panes. Giving each card its own
+ * infinite transition made a screen with ten glass panels run ten independent
+ * animation clocks for a highlight that moves once every eleven seconds. The
+ * value is exposed as a [State] and read during draw, not during composition,
+ * so the highlight move does not recompose the screen every frame.
+ *
+ * `users` counts the panes currently on screen: with none, [ToolkitTheme]
+ * starts no animation at all (a settings screen in Liquid Glass with no glass
+ * pane costs no clock, and a JVM activity test stays idle). The default
+ * instance holds the midpoint, which is what a static render or Reduced Motion
+ * shows.
+ */
+@Stable
+class GlassDrift internal constructor() {
+    internal var users by mutableIntStateOf(0)
+    internal var position: State<Float> = mutableFloatStateOf(0.5f)
+}
+
+private val DefaultGlassDrift = GlassDrift()
+val LocalGlassDrift = staticCompositionLocalOf { DefaultGlassDrift }
+
+/**
  * How much of the background a glass pane shows through it.
  *
  * High enough that captions stay at 4.5:1 over a saturated background — the
@@ -577,6 +606,19 @@ data class PanelLook(
 fun panelLook(elevated: Boolean = false): PanelLook {
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
+    if (LocalHighContrast.current) {
+        // Solid plate, 2 dp ink border, no glass refraction and no shadow. One
+        // shape reads the same in bright light and at low vision.
+        return PanelLook(
+            fill = scheme.surface,
+            elevatedFill = scheme.surface,
+            border = scheme.onSurface,
+            borderWidth = 2.dp,
+            shape = MaterialTheme.shapes.large,
+            sheen = false,
+            elevation = 0.dp,
+        )
+    }
     return when (LocalThemeStyle.current) {
         ThemeStyle.ORIGIN -> PanelLook(
             fill = scheme.surface,
@@ -620,6 +662,7 @@ fun panelLook(elevated: Boolean = false): PanelLook {
 fun ToolkitTheme(
     style: ThemeStyle = ThemeStyle.ORIGIN,
     mode: ThemeMode = ThemeMode.SYSTEM,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val dark = when (mode) {
@@ -627,15 +670,40 @@ fun ToolkitTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK -> true
     }
-    val scheme = when (style) {
+    val baseScheme = when (style) {
         ThemeStyle.ORIGIN -> if (dark) DarkColors else LightColors
         ThemeStyle.EXPRESSIVE -> if (dark) ExpressiveDark else ExpressiveLight
         ThemeStyle.GLASS -> if (dark) GlassDark else GlassLight
     }
+    val scheme = if (highContrast) highContrastScheme(baseScheme, dark) else baseScheme
     val reduceMotion = rememberReduceMotion()
+    // One drifting highlight shared by every glass pane on screen, and none at
+    // all outside the glass look, when the system asks for reduced motion or
+    // when no glass pane is registered. The caller gets the State itself and
+    // reads it in the draw phase, so the eleven-second move never recomposes
+    // the app every frame.
+    val glassDrift = remember { GlassDrift() }
+    val glassUsers = glassDrift.users
+    val idle = reduceMotion || style != ThemeStyle.GLASS || glassUsers == 0
+    val driftPosition: State<Float> = if (idle) {
+        remember { mutableFloatStateOf(0.5f) }
+    } else {
+        val transition = rememberInfiniteTransition(label = "glass-drift")
+        transition.animateFloat(
+            initialValue = 0f,
+            targetValue = 1f,
+            // A highlight that crosses the pane every nine seconds reads as a
+            // wobble when several cards share the screen.
+            animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Reverse),
+            label = "specular",
+        )
+    }
+    glassDrift.position = driftPosition
     androidx.compose.runtime.CompositionLocalProvider(
         LocalThemeStyle provides style,
         LocalReduceMotion provides reduceMotion,
+        LocalHighContrast provides highContrast,
+        LocalGlassDrift provides glassDrift,
     ) {
         MaterialTheme(
             colorScheme = scheme,
@@ -676,6 +744,7 @@ fun AuraBackground(
 ) {
     val dark = isDarkScheme()
     val style = LocalThemeStyle.current
+    val highContrast = LocalHighContrast.current
 
     val warm: Color
     val cool: Color
@@ -698,6 +767,13 @@ fun AuraBackground(
         }
     }
 
+    // High contrast turns the aura off: the glows are the main reason a caption
+    // can sit on a lighter patch than the page colour. A flat pure page is the
+    // most predictable backdrop there is.
+    val fieldWarm = if (highContrast) Color.Transparent else warm
+    val fieldCool = if (highContrast) Color.Transparent else cool
+    val fieldThird = if (highContrast) null else third
+
     // The page colour is painted opaquely before anything else. The glows are
     // translucent by design and the scaffolds above this one are transparent,
     // so without this rect the window has no backing layer at all: on some
@@ -710,8 +786,8 @@ fun AuraBackground(
     // `LocalAuraField`, so a card born before the first measure still draws the
     // right refraction on its next frame.
     var canvas by remember { mutableStateOf(Size.Zero) }
-    val field = remember(canvas, warm, cool, third) {
-        AuraField(canvas, auraGlows(canvas, warm, cool, third))
+    val field = remember(canvas, fieldWarm, fieldCool, fieldThird) {
+        AuraField(canvas, auraGlows(canvas, fieldWarm, fieldCool, fieldThird))
     }
 
     CompositionLocalProvider(LocalAuraField provides field) {
@@ -734,7 +810,7 @@ fun AuraBackground(
                     // Draw from the actual draw size rather than from `field`,
                     // which is published from the (possibly stale) canvas state
                     // and can still hold zero-radius glows on the first frame.
-                    val brushes = auraGlows(size, warm, cool, third).map { glow ->
+                    val brushes = auraGlows(size, fieldWarm, fieldCool, fieldThird).map { glow ->
                         Brush.radialGradient(
                             colors = listOf(glow.color, Color.Transparent),
                             center = glow.center,
@@ -832,20 +908,15 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
     val field = LocalAuraField.current
     var origin by remember { mutableStateOf(Offset.Zero) }
     val dark = look.fill.luminance() < 0.5f
-    val reduceMotion = LocalReduceMotion.current
-    val drift = if (reduceMotion) {
-        0.5f
-    } else {
-        val transition = rememberInfiniteTransition(label = "liquid-glass")
-        val animated by transition.animateFloat(
-            initialValue = 0f,
-            targetValue = 1f,
-            // Slower than the first pass: a highlight that crosses the pane every
-            // nine seconds reads as a wobble when several cards share the screen.
-            animationSpec = infiniteRepeatable(tween(11000, easing = LinearEasing), RepeatMode.Reverse),
-            label = "specular",
-        )
-        animated
+    // One shared clock from ToolkitTheme: no per-pane transition is created
+    // here, so twenty glass cards cost one animation instead of twenty. The
+    // pane registers itself so the theme starts that clock only when at least
+    // one glass pane is on screen. The State is read inside the draw lambda
+    // below, which invalidates drawing only, not the card or the screen.
+    val drift = LocalGlassDrift.current
+    DisposableEffect(drift) {
+        drift.users += 1
+        onDispose { drift.users -= 1 }
     }
 
     return this
@@ -938,7 +1009,7 @@ fun Modifier.glassPanel(look: PanelLook): Modifier {
                     // The specular band travels the full width and a third
                     // again, so it enters and leaves instead of reversing
                     // mid-pane (which reads as a wobble, not as light).
-                    val x = -0.35f + 1.7f * drift
+                    val x = -0.35f + 1.7f * drift.position.value
                     drawRect(
                         Brush.linearGradient(
                             colors = listOf(

@@ -10,6 +10,7 @@ package dev.cameleonnbss.originostoolkit.core
 data class Appearance(
     val style: ThemeStyle,
     val mode: ThemeMode,
+    val highContrast: Boolean = false,
 ) {
     companion object {
         fun read(prefs: Prefs, nowMinutes: Int = DarkSchedule.minutesNow()): Appearance {
@@ -31,6 +32,7 @@ data class Appearance(
             return Appearance(
                 style = ThemeStyle.fromId(prefs.themeStyle),
                 mode = scheduled,
+                highContrast = prefs.highContrast,
             )
         }
     }

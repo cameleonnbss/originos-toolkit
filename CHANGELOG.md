@@ -4,6 +4,52 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.30.8] — 2026-12-17
+
+A legibility and comfort release on `main`: a high-contrast switch that
+reaches every screen, live battery / storage / RAM tiles on Home, a single
+shared glass animation, app lists sorted by the name people see, and a
+screenshot of the passing emulator journey.
+
+### Added
+
+- **Contraste renforcé** (Settings → Appearance → *Legibility*). One switch
+  applies to all three looks: pure white or black pages and cards, WCAG AAA
+  text (7:1), 2 dp ink borders, no aura, no glass or shadow, and no floating
+  glass dock. Each look keeps its accent hue. The choice is saved in `Prefs`,
+  restores after a restart and travels in the Backup file.
+- **Live status tiles on Home.** Under the hero card, three tiles show the
+  battery percentage with its charging state, free storage out of the total
+  and free memory out of the total. They read only public Android APIs, so
+  they work with or without Shizuku and refresh on every resume. They stack
+  in one column on narrow screens or when the font scale is at 125 % or more.
+- **Screenshot of the passing emulator journey.** `scripts/emulator-journey.sh`
+  now brings the dashboard back and saves `/tmp/emulator-journey.png` on
+  success too, not only on failure. The `emulator-journey` artifact carries
+  the image on green runs, and `docs/EMULATOR.md` shows the last one.
+
+### Changed
+
+- **App lists sort by their visible name.** Debloat (installed and disabled)
+  and the Refresh app picker sort by the app label instead of the reverse-DNS
+  package id, falling back to the package id when no label is known. The
+  Refresh list computes its filter, order and 120-row cap once per change and
+  still puts pinned apps first.
+- **One shared Liquid Glass drift.** A single `rememberInfiniteTransition` in
+  `ToolkitTheme` feeds every glass panel through `LocalGlassDrift` instead of
+  one loop per pane. It is created only for the Liquid Glass look and is frozen
+  when Android removes animations.
+- **High-contrast pods stay readable at 200 %.** `OverflowAuditTest` now feeds
+  the real dashboard the live metrics and audits the new high-contrast section
+  and tiles in all three looks and all three languages at 200 % text.
+
+### Issues
+
+- Answered open reports **#19** (UI overlaps on 1.8.4; fixed in 1.8.5 and
+  1.12.0), **#12** (Shizuku helper start; fixed in 1.6.1) and **#13**
+  (`UserService` cast and Vivo detection; confirmed fixed by the reporter on
+  1.8.4) on GitHub with the 1.30.8 APK to retest, and closed #13.
+
 ## [1.30.7] — 2026-12-17
 
 Follow-up on `main`: a real instrumented journey now runs on a headless

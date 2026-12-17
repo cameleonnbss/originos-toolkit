@@ -21,7 +21,7 @@
     <string name="prefs_group_app">App</string>
     <string name="prefs_group_app_caption">Everything the toolkit can change about itself, and about the phone.</string>
     <string name="prefs_entry_appearance">Appearance</string>
-    <string name="prefs_entry_appearance_desc">OriginOS, Expressive or Liquid Glass · launcher icon · animation speed.</string>
+    <string name="prefs_entry_appearance_desc">OriginOS, Expressive or Liquid Glass · high contrast · launcher icon · animation speed.</string>
     <string name="prefs_entry_access">Access</string>
     <string name="prefs_entry_behaviour">Behaviour</string>
     <string name="prefs_entry_behaviour_desc">Experimental tweaks, verified-only filter, home-screen components.</string>
@@ -53,6 +53,10 @@
     <string name="prefs_group_look_caption">Each one changes the colours, the corners, the panels, the type and the motion together.</string>
     <string name="prefs_group_mode">Appearance mode</string>
     <string name="prefs_group_mode_caption">System follows Android\'s dark-mode switch.</string>
+    <string name="prefs_group_legibility">Legibility</string>
+    <string name="prefs_group_legibility_caption">A contrast option for bright light and low vision.</string>
+    <string name="prefs_high_contrast">High contrast</string>
+    <string name="prefs_high_contrast_desc">Solid backgrounds, thick borders and darker text in all three looks. The aura and glass effects turn off.</string>
     <string name="prefs_group_schedule">Scheduled dark</string>
     <string name="prefs_group_schedule_caption">Start and end; the window may cross midnight.</string>
     <string name="prefs_dark_schedule">Automatic dark</string>

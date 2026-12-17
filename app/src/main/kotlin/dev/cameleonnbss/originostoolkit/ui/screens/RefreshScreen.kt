@@ -40,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
 import dev.cameleonnbss.originostoolkit.core.AppEntry
+import dev.cameleonnbss.originostoolkit.core.AppOrder
 import dev.cameleonnbss.originostoolkit.core.FrameLock
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
 import dev.cameleonnbss.originostoolkit.ui.ToolkitViewModel
@@ -305,26 +306,25 @@ fun RefreshScreen(
                     }
                 }
             } else {
-                val filtered = state.apps.filter {
-                    query.isBlank() ||
-                        it.label.contains(query, ignoreCase = true) ||
-                        it.packageName.contains(query, ignoreCase = true)
+                // Filtered, sorted and capped once per list or query change,
+                // not once per row on every recomposition. Pinned apps sort to
+                // the top: the list is long and the ones you set are the ones
+                // you come back to.
+                val visible = remember(state.apps, state.perAppRates, query) {
+                    AppOrder.refreshApps(state.apps, query, state.perAppRates.keys).take(120)
                 }
-                // Pinned apps sort to the top: the list is long and the ones you
-                // set are the ones you come back to.
-                val ordered = filtered.sortedByDescending { state.perAppRates[it.packageName] != null }
-                if (ordered.isEmpty()) {
+                if (visible.isEmpty()) {
                     Column(Modifier.padding(16.dp)) {
                         EmptyHint(stringResource(R.string.refresh_no_match, query))
                     }
                 }
-                ordered.take(120).forEachIndexed { index, app ->
+                visible.forEachIndexed { index, app ->
                     val rate = state.perAppRates[app.packageName]
                     GroupRow(
                         title = app.displayLabel(),
                         description = app.packageName,
                         modifier = Modifier.testTag("refresh.app.${app.packageName}"),
-                        divider = index != ordered.take(120).lastIndex,
+                        divider = index != visible.lastIndex,
                         onClick = if (state.canWrite) {
                             { editing = app }
                         } else {

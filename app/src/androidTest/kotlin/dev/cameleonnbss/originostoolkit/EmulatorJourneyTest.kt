@@ -148,6 +148,13 @@ class EmulatorJourneyTest {
             throw AssertionError(startupDiagnostics(homeLabel), error)
         }
 
+        // The live battery, storage and memory tiles sit under the hero and
+        // read the phone through public APIs. They must be on screen before
+        // any Shizuku or settings grant is used.
+        waitForTag("dash.status.battery")
+        waitForTag("dash.status.storage")
+        waitForTag("dash.status.ram")
+
         // 2. A real widget is bound through the system AppWidgetManager and
         // inflated by a real AppWidgetHost, as a launcher would do.
         placeAndRenderWidget()
