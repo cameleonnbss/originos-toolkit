@@ -100,8 +100,17 @@ adb shell 'ls -t /storage/emulated/0/Download/originos-journal-*.txt /storage/em
 
 # A picture of the passing run, for the docs. The journey ends on the journal
 # after the system picker returns, so bring the launcher activity back to the
-# home dashboard first.
+# home dashboard first. Wait for the splash window to close, then give Compose
+# two more seconds to draw the dashboard: a fixed short sleep once caught the
+# launch icon on the slower 1.30.9 run.
 adb shell monkey -p "$PACKAGE" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+for _ in $(seq 1 30); do
+    windows="$(adb shell dumpsys window windows 2>/dev/null || true)"
+    if grep -q "$PACKAGE" <<<"$windows" && ! grep -qi 'Splash Screen' <<<"$windows"; then
+        break
+    fi
+    sleep 1
+done
 sleep 2
 adb exec-out screencap -p > /tmp/emulator-journey.png 2>/dev/null || true
 echo "Screenshot: /tmp/emulator-journey.png"
