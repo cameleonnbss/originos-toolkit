@@ -4,6 +4,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -80,7 +81,7 @@ fun OriginIslandScreen() {
     var recastOn by remember { mutableStateOf(prefs.islandRecastEnabled) }
     var picked by remember { mutableStateOf(prefs.islandApps()) }
     var templateFor by remember { mutableStateOf(prefs.islandAppTemplates()) }
-    var templateTarget by remember { mutableStateOf<String?>(null) }
+    var templateTarget by rememberSaveable { mutableStateOf<String?>(null) }
     var listenerGranted by remember { mutableStateOf(listenerEnabled(context)) }
     // Tapping "grant" leaves for a system screen and comes back to the same
     // composition, so a value read once never noticed the grant it had just
@@ -350,6 +351,9 @@ internal fun AppPickerChips(
                         stringResource(R.string.island_tap_template),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier
+                            .testTag("island.template.open.${app.pkg}")
+                            .clickable(role = Role.Button) { onTemplateRequest(app.pkg) },
                     )
                 } else if (IslandRecast.kindFor(app.label, app.pkg) != IslandRecast.AppKind.OTHER) {
                     Text(
@@ -372,7 +376,10 @@ private fun TemplateSheet(current: Int, onPick: (Int) -> Unit, onDismiss: () -> 
         text = {
             Column {
                 OriginIsland.OriginIslandTemplate.entries.forEach { candidate ->
-                    TextButton(onClick = { onPick(candidate.id) }) {
+                    TextButton(
+                        onClick = { onPick(candidate.id) },
+                        modifier = Modifier.testTag("island.template.option.${candidate.key}"),
+                    ) {
                         Text(
                             templateLabel(candidate) +
                                 if (candidate.id == current) " ✓" else "",
