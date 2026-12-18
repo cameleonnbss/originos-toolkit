@@ -128,30 +128,35 @@ fun TweaksScreen(
     val filter = filterName?.let { name ->
         runCatching { TweakFilter.valueOf(name) }.getOrNull()
     }
-    var confirmDanger by remember { mutableStateOf<PendingApply?>(null) }
-    var confirmUnsupported by remember { mutableStateOf<PendingApply?>(null) }
+    // Stored by tweak id and force flag so the confirmation survives a
+    // rotation or a look change; the catalog resolves the tweak again.
+    var confirmDangerId by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmDangerForce by rememberSaveable { mutableStateOf(false) }
+    var confirmUnsupportedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirmUnsupportedForce by rememberSaveable { mutableStateOf(false) }
 
-    fun applyNow(pending: PendingApply) {
-        viewModel.applyTweak(pending.tweak, force = pending.force)
+    fun applyNow(tweak: Tweak, force: Boolean) {
+        viewModel.applyTweak(tweak, force = force)
     }
 
     // The compatibility warning comes first, then the danger notice: a phone
     // that is not meant to run the tweak must hear that before it hears how to
     // recover from it.
-    fun askDanger(pending: PendingApply) {
-        if (DangerCopy.requiresConfirmation(pending.tweak)) {
-            confirmDanger = pending
+    fun askDanger(tweak: Tweak, force: Boolean) {
+        if (DangerCopy.requiresConfirmation(tweak)) {
+            confirmDangerId = tweak.id
+            confirmDangerForce = force
         } else {
-            applyNow(pending)
+            applyNow(tweak, force)
         }
     }
 
     fun requestApply(tweak: Tweak, force: Boolean = false) {
-        val pending = PendingApply(tweak, force)
         if (state.supportFor(tweak).state == SupportState.UNSUPPORTED) {
-            confirmUnsupported = pending
+            confirmUnsupportedId = tweak.id
+            confirmUnsupportedForce = force
         } else {
-            askDanger(pending)
+            askDanger(tweak, force)
         }
     }
 
@@ -338,32 +343,33 @@ fun TweaksScreen(
         item { Spacer(Modifier.height(8.dp)) }
     }
 
-    confirmUnsupported?.let { pending ->
-        UnsupportedConfirmDialog(
-            tweak = pending.tweak,
-            support = state.supportFor(pending.tweak),
-            onConfirm = {
-                confirmUnsupported = null
-                askDanger(pending)
-            },
-            onDismiss = { confirmUnsupported = null },
-        )
+    confirmUnsupportedId?.let { id ->
+        state.catalog.tweak(id)?.let { tweak ->
+            UnsupportedConfirmDialog(
+                tweak = tweak,
+                support = state.supportFor(tweak),
+                onConfirm = {
+                    confirmUnsupportedId = null
+                    askDanger(tweak, confirmUnsupportedForce)
+                },
+                onDismiss = { confirmUnsupportedId = null },
+            )
+        }
     }
 
-    confirmDanger?.let { pending ->
-        DangerConfirmDialog(
-            tweak = pending.tweak,
-            onConfirm = {
-                confirmDanger = null
-                applyNow(pending)
-            },
-            onDismiss = { confirmDanger = null },
-        )
+    confirmDangerId?.let { id ->
+        state.catalog.tweak(id)?.let { tweak ->
+            DangerConfirmDialog(
+                tweak = tweak,
+                onConfirm = {
+                    confirmDangerId = null
+                    applyNow(tweak, confirmDangerForce)
+                },
+                onDismiss = { confirmDangerId = null },
+            )
+        }
     }
 }
-
-/** One application waiting for the compatibility or danger confirmation. */
-private data class PendingApply(val tweak: Tweak, val force: Boolean)
 
 /** The last five searches, shown only while the field is empty. */
 @OptIn(ExperimentalLayoutApi::class)
