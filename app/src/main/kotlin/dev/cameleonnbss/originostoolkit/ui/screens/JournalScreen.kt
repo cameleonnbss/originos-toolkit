@@ -80,7 +80,7 @@ fun JournalScreen(
     viewModel: ToolkitViewModel,
     onOpenTweaks: () -> Unit,
 ) {
-    var picker by remember { mutableStateOf(false) }
+    var picker by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     var periodName by rememberSaveable { mutableStateOf(JournalPeriod.ALL.name) }
     var actionName by rememberSaveable { mutableStateOf(JournalActionFilter.ALL.name) }
