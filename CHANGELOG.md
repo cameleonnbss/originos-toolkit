@@ -4,6 +4,48 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.33.0] — 2026-12-18
+
+A state-safety and Island fix release on `main`: the per-app Island template
+chooser opens from the `template ›` label again, and the danger, compatibility,
+profile and journal restore dialogs stay open across a recreation.
+
+### Added
+
+- **Four captures in `docs/screenshots/release133/`.** `Release133ProofTest`
+  records the Island `template ›` label, the tweak danger confirmation, the
+  profile danger warning and the journal restore picker in three looks.
+
+### Fixed
+
+- **The Island template chooser opens.** Tapping `template ›` on a picked app
+  only toggled the app off because `onTemplateRequest` was never called. The
+  label now opens the six-template chooser, keeps the app picked and saves the
+  chosen template; the sheet also stays open across a recreation.
+  `IslandTemplateChooserTest` covers both paths.
+- **Tweak confirmations survive a recreation.** The danger and compatibility
+  warnings stored an in-memory `PendingApply`; a rotation or look change closed
+  them. They now save the tweak id and forced flag and resolve the tweak from
+  the catalog again; `TweaksConfirmRestoreTest` confirms the restored dialogs
+  still apply the same tweak.
+- **The Home profile warning survives a recreation.** `DashboardScreen` keeps
+  the risky profile id in `rememberSaveable`; `DashboardProfileConfirmRestoreTest`
+  confirms the restored dialog still applies that profile.
+- **The journal restore picker survives a recreation.** `JournalScreen` saves
+  the open picker; `JournalRestoreDialogTest` confirms a restored picker still
+  restores the chosen snapshot.
+
+### Changed
+
+- Version `1.33.0`, version code 55, channel **Bêta**.
+- `scripts/verify-install.sh` defaults to baseline 1.32.0 (code 54) and
+  expects 1.33.0 (code 55).
+
+### Issues
+
+- Issue #12 remains open for a real phone retest; this release makes no new
+  claim about vivo hardware or a real Shizuku binder.
+
 ## [1.32.0] — 2026-12-18
 
 A search and state-safety release on `main`: accents no longer hide results in

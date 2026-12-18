@@ -6,7 +6,7 @@ emulator** construit l'APK debug et l'APK de test instrumenté, démarre un
 installe les deux APK, puis exécute
 `app/src/androidTest/kotlin/.../EmulatorJourneyTest.kt` via
 `scripts/emulator-journey.sh`, et termine par `scripts/verify-install.sh` sur
-l'APK release signé (1.31.0 puis 1.32.0 avec `adb install -r`). Les APK debug
+l'APK release signé (1.32.0 puis 1.33.0 avec `adb install -r`). Les APK debug
 sont construits avec `-PemulatorAbi=true` : l'APK release ne garde que les
 bibliothèques ARM pour tenir dans le budget de 2 Mo, et cette option ajoute
 x86_64 à l'APK debug pour que l'émulateur x86_64 puisse l'installer. Pour
@@ -56,7 +56,7 @@ peut plus laisser le job vert.
 
 L'artefact **emulator-journey** contient `/tmp/emulator-journey.log` (sortie
 d'instrumentation, activité, logcat), `/tmp/verify-install.log` (installation
-1.31.0 → 1.32.0) et une capture d'écran `/tmp/emulator-journey.png`. Le script prend la capture en cas d'échec pour
+1.32.0 → 1.33.0) et une capture d'écran `/tmp/emulator-journey.png`. Le script prend la capture en cas d'échec pour
 montrer la boîte de dialogue qui a intercepté le parcours, et aussi en cas de
 succès : il relance l'activité du lanceur, attend le tableau de bord, puis
 enregistre l'image. La dernière capture d'un parcours vert est publiée dans

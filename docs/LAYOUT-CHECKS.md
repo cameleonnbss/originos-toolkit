@@ -588,11 +588,30 @@ pour la version 1.32.0 / code 54.
 | --- | --- |
 | ![Confirmation Expressive](screenshots/release132/console-clear-fr-expressive-light.png) | ![Confirmation Liquid Glass sombre](screenshots/release132/console-clear-fr-glass-dark.png) |
 
+## 1.33.0: sélecteur de modèle Island et confirmations conservées
+
+`Release133ProofTest` produit quatre captures 360 dp en français dans
+[`screenshots/release133/`](screenshots/release133/) : le libellé
+`template ›` d'une appli épinglée en OriginOS clair, la confirmation de danger
+d'un tweak en OriginOS clair, l'avertissement d'un profil risqué en Expressive
+clair et le sélecteur de restauration du journal en Liquid Glass sombre. Les
+captures About de [`screenshots/release126/`](screenshots/release126/) sont
+ré-enregistrées pour la version 1.33.0 / code 55.
+
+| Libellé template (OriginOS clair) | Confirmation de danger (OriginOS clair) |
+| --- | --- |
+| ![Libellé template](screenshots/release133/island-template-fr-origin-light.png) | ![Confirmation de danger](screenshots/release133/tweak-danger-fr-origin-light.png) |
+
+| Profil risqué (Expressive clair) | Restauration du journal (Liquid Glass sombre) |
+| --- | --- |
+| ![Profil risqué](screenshots/release133/profile-danger-fr-expressive-light.png) | ![Restauration du journal](screenshots/release133/journal-restore-fr-glass-dark.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
 `Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`, `Release131ProofTest.kt`,
+`Release132ProofTest.kt`, `Release133ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

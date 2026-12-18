@@ -65,6 +65,10 @@ What was fixed in this pass:
   open across recreation; the Console's **Effacer** asks before clearing a
   transcript whose output cannot be recovered; Discover, Refresh and Debloat
   searches ignore accents and case.
+- 1.33.0: `OriginIslandScreen` opens the per-app template chooser from the
+  picked app's `template ›` label and keeps the sheet open across recreation;
+  the Tweaks danger and compatibility dialogs, the Home risky-profile warning
+  and the journal restore picker also stay open across recreation.
 - `PillRow` wraps at large text (already true in 1.22.0); the quick panel uses
   its 2×2 layout at `fontScale >= 1.15`.
 - Long page titles wrap instead of being cut. The previous `TopAppBar` was

@@ -310,7 +310,7 @@ private fun SafetyNetCard(count: Int, onOpen: () -> Unit) {
 }
 
 @Composable
-private fun SnapshotDialog(
+internal fun SnapshotDialog(
     snapshots: List<ConfigSnapshot>,
     onDismiss: () -> Unit,
     onRestore: (ConfigSnapshot) -> Unit,
