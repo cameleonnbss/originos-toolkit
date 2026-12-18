@@ -47,6 +47,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,7 +70,6 @@ import dev.cameleonnbss.originostoolkit.core.DeviceMetrics
 import dev.cameleonnbss.originostoolkit.core.DeviceSnapshot
 import dev.cameleonnbss.originostoolkit.core.Suggestion
 import dev.cameleonnbss.originostoolkit.core.SuggestionKind
-import dev.cameleonnbss.originostoolkit.core.model.Profile
 import dev.cameleonnbss.originostoolkit.core.model.Tweak
 import dev.cameleonnbss.originostoolkit.core.ops.Access
 import dev.cameleonnbss.originostoolkit.ui.ToolkitUiState
@@ -101,7 +101,8 @@ fun DashboardScreen(
     onRequestUsageAccess: () -> Unit,
     onOpenHelp: () -> Unit,
 ) {
-    var pendingDanger by remember { mutableStateOf<Pair<Profile, List<Tweak>>?>(null) }
+    // Stored by profile id so the warning survives a rotation or a look change.
+    var pendingDangerProfileId by rememberSaveable { mutableStateOf<String?>(null) }
 
     Column(
         Modifier
@@ -432,7 +433,7 @@ fun DashboardScreen(
                                 if (unsafe.isEmpty()) {
                                     viewModel.applyIds(listOf(profile.id))
                                 } else {
-                                    pendingDanger = profile to unsafe
+                                    pendingDangerProfileId = profile.id
                                 }
                             },
                             enabled = runnable,
@@ -547,16 +548,22 @@ fun DashboardScreen(
         Spacer(Modifier.height(8.dp))
     }
 
-    pendingDanger?.let { (profile, unsafe) ->
-        DangerProfileDialog(
-            profileName = profile.name,
-            tweaks = unsafe,
-            onConfirm = {
-                pendingDanger = null
-                viewModel.applyIds(listOf(profile.id))
-            },
-            onDismiss = { pendingDanger = null },
-        )
+    pendingDangerProfileId?.let { profileId ->
+        val profile = state.catalog.profile(profileId)
+        val unsafe = profile?.let { resolved ->
+            state.catalog.resolve(listOf(resolved.id)).filter(DangerCopy::requiresConfirmation)
+        }.orEmpty()
+        if (profile != null && unsafe.isNotEmpty()) {
+            DangerProfileDialog(
+                profileName = profile.name,
+                tweaks = unsafe,
+                onConfirm = {
+                    pendingDangerProfileId = null
+                    viewModel.applyIds(listOf(profile.id))
+                },
+                onDismiss = { pendingDangerProfileId = null },
+            )
+        }
     }
 }
 
