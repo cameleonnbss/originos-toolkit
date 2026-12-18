@@ -455,13 +455,12 @@ carries the same signing key and the version code goes up:
 | 1.31.0 | 53 | 1.31.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 | 1.32.0 | 54 | 1.32.0 | `DB:D2:98:E8:9C:9D:74:C1:8D:C1:77:BA:08:51:C3:97:94:CD:E7:8A:FE:03:2D:06:B6:BB:E0:18:9C:B2:57:7D` |
 
-The published 1.31.0 release APK is **1,712,992 bytes** with SHA-256
-`0dab62f1f9c50f67701e57e780dff6ee46bda0d06f3d733f2e2efceb0e84b7f3`.
-It adds a searchable Discover index with a saved no-root filter, a console that
-keeps its typed command and blocks sends while an action runs, a confirmation
-before clearing every per-app rate, and an Island playground preview that
-survives a rotation; it keeps the 1.30.9 paged lists, helper recovery,
-contrast mode, live tiles and passing emulator journey.
+The published 1.32.0 release APK is **1,713,952 bytes** with SHA-256
+`d6c5a3004fc71967ee35b1c8e69e89f92ac7c09e00c1c9c4d91416ca36f4f4c3`.
+It ignores accents in all four searches (Discover, refresh apps, Debloat and
+Tweaks), asks before clearing the console transcript, keeps the dark-schedule
+draft and refresh dialogs across a recreation, and proves the 1.31.0 → 1.32.0
+upgrade plus the issue #19 row-band test on the CI emulator.
 
 This was checked with `apksigner verify --print-certs` and `aapt dump badging` on the
 published release APKs. The version code is higher and the certificate is identical, so the
