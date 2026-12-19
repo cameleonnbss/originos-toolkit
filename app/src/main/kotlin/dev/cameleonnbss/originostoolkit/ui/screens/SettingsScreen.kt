@@ -168,7 +168,9 @@ fun SettingsScreen(
             Pane.entries.firstOrNull { it.name.equals(initialPane, ignoreCase = true) } ?: Pane.ROOT,
         )
     }
-    var iconOutcome by remember { mutableStateOf<IconOutcome?>(null) }
+    var iconOutcomeId by rememberSaveable { mutableStateOf<String?>(null) }
+    var iconOutcomeOk by rememberSaveable { mutableStateOf(false) }
+    val iconOutcome = iconOutcomeId?.let { IconOutcome(LauncherIcon.fromId(it), iconOutcomeOk) }
 
     val context = LocalContext.current
 
@@ -209,7 +211,8 @@ fun SettingsScreen(
                 iconOutcome = iconOutcome,
                 onIconPicked = { icon ->
                     val ok = LauncherIcon.apply(context, prefs, icon)
-                    iconOutcome = IconOutcome(icon, ok)
+                    iconOutcomeId = icon.id
+                    iconOutcomeOk = ok
                 },
             )
 
