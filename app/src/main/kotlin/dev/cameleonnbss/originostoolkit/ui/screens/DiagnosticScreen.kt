@@ -29,7 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -63,7 +63,7 @@ fun DiagnosticScreen(
     onReconnect: () -> Unit,
 ) {
     val context = LocalContext.current
-    var copyResult by remember { mutableStateOf<Boolean?>(null) }
+    var copyResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
 
     Column(
         Modifier
