@@ -428,7 +428,7 @@ private fun TweakCard(
     val favorite = tweak.id in state.favorites
     val hintRes = state.accessHintRes(tweak)
     val runnable = hintRes == null
-    var menuOpen by remember(tweak.id) { mutableStateOf(false) }
+    var menuOpen by rememberSaveable(tweak.id) { mutableStateOf(false) }
     val menuTitle = stringResource(R.string.tweaks_menu_title, tweak.name)
     val menuLongPress = stringResource(R.string.tweaks_menu_long_press, tweak.name)
     val applyLabel = stringResource(R.string.tweaks_apply_named, tweak.name)
