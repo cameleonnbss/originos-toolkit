@@ -1778,7 +1778,7 @@ private fun UpdateSection(onOpenUrl: (String) -> Unit) {
 @Composable
 private fun SignatureSection(facts: AboutFacts) {
     val context = LocalContext.current
-    var copied by remember(facts.apkSha256) { mutableStateOf(false) }
+    var copied by rememberSaveable(facts.apkSha256) { mutableStateOf(false) }
     val certificate = facts.certificateSha256
     val apkSha256 = facts.apkSha256
     SectionGroup(
@@ -1877,7 +1877,7 @@ private fun AboutFactBlock(
 @Composable
 private fun DiagnosticSection(report: (() -> String)?) {
     val context = LocalContext.current
-    var copyResult by remember { mutableStateOf<Boolean?>(null) }
+    var copyResult by rememberSaveable { mutableStateOf<Boolean?>(null) }
     SectionGroup(
         title = stringResource(R.string.prefs_group_diagnostic),
         caption = stringResource(R.string.prefs_group_diagnostic_caption),
