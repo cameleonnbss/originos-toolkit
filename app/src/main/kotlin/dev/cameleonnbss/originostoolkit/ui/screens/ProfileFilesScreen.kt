@@ -21,17 +21,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import dev.cameleonnbss.originostoolkit.R
-import dev.cameleonnbss.originostoolkit.core.ProfileFile
 import dev.cameleonnbss.originostoolkit.core.ProfileFileCodec
-import dev.cameleonnbss.originostoolkit.core.ProfileImport
 import dev.cameleonnbss.originostoolkit.core.ProfileKind
 import dev.cameleonnbss.originostoolkit.core.ProfileSkip
 import dev.cameleonnbss.originostoolkit.core.ProfileSkipReason
@@ -69,20 +67,32 @@ fun ProfileFilesScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var exportPreview by remember { mutableStateOf<ProfileFile?>(null) }
-    var exportText by remember { mutableStateOf<String?>(null) }
-    var importPreview by remember { mutableStateOf<ProfileImport?>(null) }
-    var importFile by remember { mutableStateOf<ProfileFile?>(null) }
-    var error by remember { mutableStateOf<String?>(null) }
-    var note by remember { mutableStateOf<String?>(null) }
+    // The previews are kept as the raw JSON so a rotation or a look change
+    // reopens the same report; the decoded file and the resolution are derived.
+    var exportRaw by rememberSaveable { mutableStateOf<String?>(null) }
+    var exportOpen by rememberSaveable { mutableStateOf(false) }
+    var importRaw by rememberSaveable { mutableStateOf<String?>(null) }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
+    var note by rememberSaveable { mutableStateOf<String?>(null) }
     // The two document launchers are composed only after a tap. Registering
     // them up front made the whole page depend on an ActivityResult owner, so
     // the list could not even be shown in a preview or a test without one.
-    var pendingCreate by remember { mutableStateOf<String?>(null) }
-    var pendingImport by remember { mutableStateOf(false) }
+    var pendingCreate by rememberSaveable { mutableStateOf<String?>(null) }
+    var pendingImport by rememberSaveable { mutableStateOf(false) }
+
+    val exportFile = exportRaw?.let { raw ->
+        (ProfileFileCodec.decode(raw) as? ProfileFileCodec.Result.Ok)?.profile
+    }
+    val exportPreview = exportFile?.takeIf { exportOpen }
+    val importFile = importRaw?.let { raw ->
+        (ProfileFileCodec.decode(raw) as? ProfileFileCodec.Result.Ok)?.profile
+    }
+    val importPreview = importFile?.let { file ->
+        ProfileFileCodec.resolve(file, state.catalog, state::canRun)
+    }
 
     fun onExportPicked(uri: Uri?) {
-        val raw = exportText
+        val raw = exportRaw
         if (uri != null && raw != null) {
             scope.launch {
                 val ok = withContext(Dispatchers.IO) { writeText(context, uri, raw) }
@@ -93,7 +103,8 @@ fun ProfileFilesScreen(
                 }
             }
         }
-        exportText = null
+        exportRaw = null
+        exportOpen = false
         pendingCreate = null
     }
 
@@ -108,15 +119,11 @@ fun ProfileFilesScreen(
             }
             when (val decoded = ProfileFileCodec.decode(raw)) {
                 is ProfileFileCodec.Result.Ok -> {
-                    importFile = decoded.profile
-                    importPreview = ProfileFileCodec.resolve(
-                        decoded.profile,
-                        state.catalog,
-                        state::canRun,
-                    )
+                    importRaw = raw
                     error = null
                 }
                 is ProfileFileCodec.Result.Failed -> {
+                    importRaw = null
                     error = context.getString(
                         when (decoded.reason) {
                             ProfileFileCodec.Reason.NOT_JSON -> R.string.profiles_error_not_json
@@ -178,8 +185,8 @@ fun ProfileFilesScreen(
                         enabled = state.journal.isNotEmpty(),
                         onClick = {
                             val file = SelectionTransfer.export(state.journal)
-                            exportPreview = file
-                            exportText = ProfileFileCodec.encode(file)
+                            exportRaw = ProfileFileCodec.encode(file)
+                            exportOpen = true
                         },
                     ) { Text(stringResource(R.string.profiles_export)) }
                 },
@@ -205,8 +212,8 @@ fun ProfileFilesScreen(
                         trailing = {
                             TextButton(
                                 onClick = {
-                                    exportPreview = file
-                                    exportText = ProfileFileCodec.encode(file)
+                                    exportRaw = ProfileFileCodec.encode(file)
+                                    exportOpen = true
                                 },
                             ) { Text(stringResource(R.string.profiles_export)) }
                         },
@@ -266,7 +273,7 @@ fun ProfileFilesScreen(
             confirmLabel = stringResource(R.string.profiles_save_file),
             confirmEnabled = file.tweakIds.isNotEmpty(),
             onConfirm = {
-                exportPreview = null
+                exportOpen = false
                 pendingCreate = if (selection) {
                     "originos-selection.json"
                 } else {
@@ -274,8 +281,8 @@ fun ProfileFilesScreen(
                 }
             },
             onDismiss = {
-                exportPreview = null
-                exportText = null
+                exportOpen = false
+                exportRaw = null
             },
         )
     }
@@ -313,8 +320,7 @@ fun ProfileFilesScreen(
             confirmEnabled = importFile?.kind == ProfileKind.SELECTION || imported.accepted.isNotEmpty(),
             onConfirm = {
                 val file = importFile
-                importPreview = null
-                importFile = null
+                importRaw = null
                 if (file?.kind == ProfileKind.SELECTION) {
                     // Every id is passed: the post-apply report must be able to
                     // say "refused", which is exactly what the pre-check hides.
@@ -324,8 +330,7 @@ fun ProfileFilesScreen(
                 }
             },
             onDismiss = {
-                importPreview = null
-                importFile = null
+                importRaw = null
             },
         )
     }
