@@ -1337,7 +1337,7 @@ private fun MaintenancePane(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     // A file that is already in memory, waiting for the user to say yes.
-    var pendingRestore by remember { mutableStateOf<String?>(null) }
+    var pendingRestore by rememberSaveable { mutableStateOf<String?>(null) }
 
     val exportLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.CreateDocument("application/json"),
