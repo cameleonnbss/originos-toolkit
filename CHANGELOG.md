@@ -4,7 +4,7 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.33.0] — 2026-12-18
+## [1.33.0] — 2026-12-19
 
 A state-safety and Island fix release on `main`: the per-app Island template
 chooser opens from the `template ›` label again, and the danger, compatibility,
