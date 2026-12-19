@@ -95,7 +95,7 @@ fun JournalScreen(
     // The document launcher is composed only after a tap. Registering it up
     // front made every preview/test without an ActivityResult owner fail, even
     // though most visits never export.
-    var pendingExport by remember { mutableStateOf<String?>(null) }
+    var pendingExport by rememberSaveable { mutableStateOf<String?>(null) }
     pendingExport?.let { text ->
         val exportLauncher = rememberLauncherForActivityResult(
             ActivityResultContracts.CreateDocument(JournalExport.MIME_TYPE),
