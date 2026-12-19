@@ -65,6 +65,10 @@ What was fixed in this pass:
   open across recreation; the Console's **Effacer** asks before clearing a
   transcript whose output cannot be recovered; Discover, Refresh and Debloat
   searches ignore accents and case.
+- 1.34.0: les rapports d’export et d’import des fichiers de profil, la
+  confirmation de restauration d’une sauvegarde, la confirmation de
+  restauration d’urgence et le message d’icône du lanceur restent affichés
+  après une recréation.
 - 1.33.0: `OriginIslandScreen` opens the per-app template chooser from the
   picked app's `template ›` label and keeps the sheet open across recreation;
   the Tweaks danger and compatibility dialogs, the Home risky-profile warning

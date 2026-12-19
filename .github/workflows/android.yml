@@ -376,6 +376,13 @@ jobs:
             | SHA-256 | `${{ steps.facts.outputs.sha256 }}` |
             | Size | ${{ steps.facts.outputs.bytes }} bytes |
 
+            ### 1.34.0
+
+            - **The profile reports survive a recreation.** Export and import previews, the document launchers, the export message and any read error are saved with the state. A rotation or look change reopens the same report and its button still writes or applies the right file.
+            - **The backup restore and emergency rollback confirmations survive a recreation.** Both stop closing on rotation; the backup confirmation keeps the file already read and the emergency dialog keeps the journal count.
+            - **The launcher icon result survives a recreation.** The line that says the icon was applied or refused stays in Appearance.
+            - **Emulator CI proves the upgrade.** `scripts/verify-install.sh` installs the signed 1.33.0 APK, then the new signed APK with `adb install -r`, and checks versionCode 55 → 56 and versionName 1.33.0 → 1.34.0.
+
             ### 1.33.0
 
             - **The Island template chooser opens.** Tapping `template ›` on a picked app only unpicked it because its handler was never called. The label now opens the six-template sheet, keeps the app picked and saves its progress template across a recreation.
@@ -392,22 +399,23 @@ jobs:
 
             ### Proven in CI, without a phone
 
-            - `EmulatorJourneyTest` (headless Android emulator job, x86_64 API 34 `google_apis` with KVM): starts the real `MainActivity`, binds and inflates a real widget with `AppWidgetHost`, applies `clock-24-hour` through the real `Settings.System` provider and checks `time_12_24 = 24`, then exports the journal through the system document picker and reads the file back. The second test, `issue19DebloatInstalledRowsKeepTheirOwnBands`, opens Debloat's installed list, checks every row keeps its own vertical band and **Afficher N de plus** loads the next page. `scripts/verify-install.sh` then upgrades the signed 1.32.0 APK to this one on the same emulator.
+            - `EmulatorJourneyTest` (headless Android emulator job, x86_64 API 34 `google_apis` with KVM): starts the real `MainActivity`, binds and inflates a real widget with `AppWidgetHost`, applies `clock-24-hour` through the real `Settings.System` provider and checks `time_12_24 = 24`, then exports the journal through the system document picker and reads the file back. The second test, `issue19DebloatInstalledRowsKeepTheirOwnBands`, opens Debloat's installed list, checks every row keeps its own vertical band and **Afficher N de plus** loads the next page. `scripts/verify-install.sh` then upgrades the signed 1.33.0 APK to this one on the same emulator.
             - `DarkScheduleRestoreTest`: replays a recreation after typing dark-schedule times and after an invalid time; the draft and the error survive, and Apply writes the times only when pressed.
             - `AwesomeFilterTest` / `AppOrderTest` / `DebloatAccentSearchTest`: an accent-less query finds accented Discover fields and section names, accented refresh app labels, and an accented package label in the real Debloat list.
             - `ConsoleClearConfirmTest`: **Effacer** opens the transcript confirmation, **Annuler** calls nothing and **Effacer** in the dialog calls `clearConsole()` once.
             - `RefreshRestoreTest`: the refresh search, the per-app rate picker and the clear-all confirmation survive a recreation; the restored picker still sets the rate and the restored confirmation still clears.
             - `AboutDiagnosticTest` / `AboutDiagnosticReaderTest` / `AboutPageUiTest`: **Diagnostic** copies a report with version, channel, device, theme, language and the last 20 journal lines.
             - `IslandTemplateChooserTest` / `TweaksConfirmRestoreTest` / `DashboardProfileConfirmRestoreTest` / `JournalRestoreDialogTest`: the Island `template ›` label opens the sheet and saves the progress template; the tweak danger/unsupported dialogs, Home risky-profile warning and journal restore picker survive a recreation and still apply or restore.
+            - `ProfileFilesRestoreTest` / `BackupRestoreConfirmTest` / `EmergencyRollbackConfirmRestoreTest` / `IconOutcomeRestoreTest`: the export and import reports reopen after a recreation and still launch the picker or apply the tweak; the backup restore and emergency confirmations stay open; the launcher icon result line survives.
             - `CrashRecoveryScreenTest`: a startup crash opens the recovery screen in the `:crash` process; **Réinitialiser les réglages** clears only `settings` and keeps the journal, and **Exporter le journal** writes through the system document picker.
             - `StartupRecoveryTest`: a simulated reboot and force-stop keep rates, theme, language, favorites and pending originals, and refresh widgets and the tile.
             - `WidgetRobustnessTest`: all six widgets keep dark/light plates, shrink at minimum size, fall back min → max → default, resize, refresh after reboot and localise fr/en/zh labels and tile copy.
             - `FirstStepsUiTest`: the first-steps page explains what the app does, the order and how to grant the right; Settings and About both reopen it.
             - `JournalExportTest` / `JournalScreenTest` / `JournalExportSafTest`: the journal exports a localised `.txt` with filters and undo state through the Storage Access Framework, overwriting a longer file on Android 10 and 14.
-            - `TalkBackJourneyTest`: nine scenarios drive real switches, radio selectors, the icon picker, the rate dialog, island app chips and message dialogs; every control carries its spoken name and state and dialogs close with **Fermer**.
+            - `TalkBackJourneyTest`: nine scenarios drive real switches, radios, the icon picker, rate dialog, island chips and dialogs with spoken names and states; dialogs close with **Fermer**.
             - `QuickUndoSnackbarTest`: applies `show-touches` (0 → 1), mounts the real bottom bar with **Annuler**, taps it, and checks the device value is back to 0.
-            - `SearchHistoryTest` / `SearchHistoryUiTest`: five entries maximum, newest first, duplicates moved to the front, a new `Prefs` reads the same list, a chip fills the field, and **Effacer l'historique** empties it.
-            - `SafetySnapshotTest`: applies three tweaks, restores the snapshot taken before the first one, checks all three original values, the empty journal, the `RESTORE` row and the **Avant Tout restaurer** snapshot.
+            - `SearchHistoryTest` / `SearchHistoryUiTest`: five entries, newest first, duplicates move to the front, a chip fills the field and **Effacer l'historique** empties it.
+            - `SafetySnapshotTest`: restores a snapshot taken before three tweaks and checks their original values, the `RESTORE` row and the **Avant Tout restaurer** snapshot.
             - `FavoritesWidgetTest` / `FavoritesWidgetRemoteViewsTest`: builds the model from the real catalog (three rows, state, APPLY/REVERT), runs the same toggle and checks 0 → 1 → 0; applies the real RemoteViews tree at 110 dp and 250 dp, measures the 2×1 case, and checks the three rows, the state labels, the empty state and the night colours.
             - `TweakMenuTest`: a real long press opens **Appliquer / Ajouter aux favoris / Voir le détail** when the tweak is off, **Retirer / Retirer des favoris / Voir le détail** when it is on, and the pane title and named long-click action carry the tweak name.
             - `MotionTest` / `ReduceMotionUiTest`: all three system animation scales at zero, one at zero and normal; the theme exposes the system choice and the busy bar renders with the reduction on.
@@ -430,21 +438,19 @@ jobs:
             - `FontScaleAccessibilityTest`: at 100, 130 and 200 % text no line is ellipsised and no button overlaps; the page title wraps and the quick panel cannot collide. Home and Diagnostic are also mounted at 200 % and must keep every laid-out line whole.
             - `OverflowAuditTest`: all 21 surfaces (all 15 screens, including the six extra settings panes), in all three looks and fr/en/zh at 200 % text; no ellipsised line, clipped height or overlapping text.
             - `WidgetThemeAccentTest`: all six widgets use the Origin, Expressive or Glass card, quiet chip, active action and accent colour saved in `Prefs`.
-            - `EmptyScreensTest` / `LocalizedFeedbackTest`: the Discover filter, Profile Files and Island picker have clear empty states, and 25 action results answer in French and Chinese instead of staying silent or English.
             - `FavoritesWidgetRemoteViewsTest`: the favorites plate uses the OriginOS, Expressive or Glass card saved in `Prefs`.
-            - `ThemeContrastTest`: every text/icon pair is AA, and field borders clear 3:1 over each real aura glow, including the colours fixed in 1.24.0.
-            - `ShizukuHelperTest` / `HelperRecoveryUiTest`: the real `ShizukuShell` with a fake bind waits out a slow cold bind, returns at once on a null binder, times out after 8 s, records the reason and rebinds on the next restart; Home shows the failure and its **Redémarrer l'assistant shell** link calls `retryHelper()`.
+            - `ShizukuHelperTest` / `HelperRecoveryUiTest`: a slow cold bind waits, a null binder returns at once, 8 s times out and records the reason; Home shows the failure and **Redémarrer l'assistant shell** calls `retryHelper()`.
             - `PackagePagingTest` / `RefreshPagingTest` / `RowOverlapTest`: Debloat pages 80 → 85, Refresh pages 60 → 70 with pinned first, a new query restarts, and long text keeps rows apart.
             - `AwesomeSearchUiTest` / `ConsoleInputRestoreTest` / `RefreshClearConfirmTest` / `IslandPreviewRestoreTest`: Discover filters and keeps its query; the console restores its command; clear-all asks first; the Island preview restores its text, template and progress.
             - `:app:verifyReleaseApkSize`: this APK is under the new 2,000,000-byte budget; `release-metrics.txt` records the signed bytes, classes, SHA-256 and CI build seconds.
-            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest` / `Release131ProofTest` / `Release132ProofTest` and `Release133ProofTest`: the earlier French renders and captures in `docs/screenshots/release130*`, `release131/` and `release132/`, plus the Island template label, danger dialog, risky-profile warning and restore picker in `docs/screenshots/release133/`.`
+            - `Release126ProofTest` / `JournalSafetyProofTest` / `Release128ProofTest` / `Release129ProofTest` / `Release130ProofTest` / `Release1308ProofTest` / `Release1309ProofTest` / `Release131ProofTest` / `Release132ProofTest` / `Release133ProofTest` and `Release134ProofTest`: the earlier French renders and captures in `docs/screenshots/release130*` to `release134/` (1.33: Island template label, danger dialog, profile warning, restore picker; 1.34: profile export and import reports, backup and emergency confirmations).`
 
             The full map, including what a JVM cannot prove, is
             [`docs/PROVEN-WITHOUT-A-PHONE.md`](https://github.com/${{ github.repository }}/blob/main/docs/PROVEN-WITHOUT-A-PHONE.md).
 
             ### Still needs a phone
 
-            Installing this APK on a real phone over 1.32.0 or 1.21.0 (the upgrade is run on the CI emulator), a real launcher long-press menu, the
+            Installing this APK on a real phone over 1.33.0 or 1.21.0 (the upgrade is run on the CI emulator), a real launcher long-press menu, the
             Android share sheet, a file manager sending `ACTION_VIEW`, the real Android document
             picker on Android 10 and 14, the on-phone migration script, real TalkBack at 200 %,
             a hardware rotation or language change, the in-flight Shizuku helper, a cold
@@ -454,7 +460,7 @@ jobs:
             the app is open, the scheduled dark switch at 23:00 and at noon, the quick-settings
             tile, the restore notification and its **Annuler la restauration** action, and the
             whole-state restore on the device also need the phone.
-            On the test phone, one command installs 1.32.0, then this one over it, and checks the
+            On the test phone, one command installs 1.33.0, then this one over it, and checks the
             version code and name:
 
             ```console

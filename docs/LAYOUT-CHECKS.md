@@ -606,12 +606,30 @@ ré-enregistrées pour la version 1.33.0 / code 55.
 | --- | --- |
 | ![Profil risqué](screenshots/release133/profile-danger-fr-expressive-light.png) | ![Restauration du journal](screenshots/release133/journal-restore-fr-glass-dark.png) |
 
+## 1.34.0: rapports de profil et confirmations conservés
+
+`Release134ProofTest` produit quatre captures 360 dp en français dans
+[`screenshots/release134/`](screenshots/release134/) : le rapport d’export d’un
+profil en OriginOS clair, le rapport d’import en Expressive clair, la
+confirmation de restauration d’une sauvegarde en Liquid Glass sombre et la
+confirmation de restauration d’urgence en OriginOS clair. Les captures About de
+[`screenshots/release126/`](screenshots/release126/) sont ré-enregistrées pour
+la version 1.34.0 / code 56.
+
+| Rapport d’export (OriginOS clair) | Rapport d’import (Expressive clair) |
+| --- | --- |
+| ![Rapport d’export](screenshots/release134/profiles-export-fr-origin-light.png) | ![Rapport d’import](screenshots/release134/profiles-import-fr-expressive-light.png) |
+
+| Sauvegarde (Liquid Glass sombre) | Urgence (OriginOS clair) |
+| --- | --- |
+| ![Restauration d’une sauvegarde](screenshots/release134/backup-confirm-fr-glass-dark.png) | ![Restauration d’urgence](screenshots/release134/emergency-confirm-fr-origin-light.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
 `Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`, `Release131ProofTest.kt`,
-`Release132ProofTest.kt`, `Release133ProofTest.kt`,
+`Release132ProofTest.kt`, `Release133ProofTest.kt`, `Release134ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

@@ -4,6 +4,46 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.34.0] — 2026-12-19
+
+A state-safety release on `main`: the remaining dialogs and messages that
+closed on a rotation or a look change now keep their state.
+
+### Added
+
+- **Four captures in `docs/screenshots/release134/`.** `Release134ProofTest`
+  records the profile export and import reports, the backup restore
+  confirmation and the emergency rollback confirmation in three looks.
+
+### Fixed
+
+- **Profile report dialogs survive a recreation.** `ProfileFilesScreen` now
+  saves the raw export and import JSON, the open-dialog flag, the export
+  message, any read error and the pending document launchers. The same report
+  reopens and its button still launches the file picker or applies the tweak;
+  `ProfileFilesRestoreTest` covers both paths.
+- **The backup restore confirmation survives a recreation.** In Settings →
+  Maintenance, the backup already read from the file stays in
+  `rememberSaveable`; `BackupRestoreConfirmTest` checks the restored dialog
+  still calls `restoreBackup` with the same content.
+- **The emergency rollback confirmation survives a recreation.**
+  `EmergencyRollbackScreen` saves its confirmation; `EmergencyRollbackConfirmRestoreTest`
+  checks the restored dialog still calls `panicReset`.
+- **The launcher icon result survives a recreation.** The line that says the
+  icon was applied or refused is saved in Appearance;
+  `IconOutcomeRestoreTest` checks it is still shown after a restore.
+
+### Changed
+
+- Version `1.34.0`, version code 56, channel **Bêta**.
+- `scripts/verify-install.sh` defaults to baseline 1.33.0 (code 55) and
+  expects 1.34.0 (code 56).
+
+### Issues
+
+- Issue #12 remains open for a real phone retest; this release makes no new
+  claim about vivo hardware or a real Shizuku binder.
+
 ## [1.33.0] — 2026-12-19
 
 A state-safety and Island fix release on `main`: the per-app Island template
