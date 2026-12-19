@@ -4,6 +4,44 @@ All notable changes to this project are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.35.0] — 2026-12-19
+
+A state-safety release on `main`: the copy confirmations, a pending journal
+export and a tweak's action menu now survive a rotation or a look change.
+
+### Added
+
+- **Four captures in `docs/screenshots/release135/`.** `Release135ProofTest`
+  records the Diagnostic page, the About copy blocks, the Journal export row
+  and the tweaks list in French.
+
+### Fixed
+
+- **The Diagnostic copy confirmation survives a recreation.** `DiagnosticScreen`
+  saves the copied/failed result instead of losing it on rotation;
+  `DiagnosticCopyRestoreTest` checks the message stays on screen.
+- **The About copy confirmations survive a recreation.** The SHA-256 copy
+  confirmation and the diagnostic report copy result are saved in
+  `rememberSaveable`; `AboutCopyRestoreTest` checks both after a restore.
+- **A pending journal export survives a recreation.** The export text stays
+  saved while the system document picker is open, so the picker launches again
+  after rotation and the write still lands in the chosen file;
+  `JournalExportRestoreTest` checks the second launch.
+- **The tweak action menu survives a recreation.** The long-press `DropdownMenu`
+  stays open on the same tweak; `TweaksMenuRestoreTest` checks it after a
+  restore.
+
+### Changed
+
+- Version `1.35.0`, version code 57, channel **Bêta**.
+- `scripts/verify-install.sh` defaults to baseline 1.34.0 (code 56) and
+  expects 1.35.0 (code 57).
+
+### Issues
+
+- Issue #12 remains open for a real phone retest; this release makes no new
+  claim about vivo hardware or a real Shizuku binder.
+
 ## [1.34.0] — 2026-12-19
 
 A state-safety release on `main`: the remaining dialogs and messages that

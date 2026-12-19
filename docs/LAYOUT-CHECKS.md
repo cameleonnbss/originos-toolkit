@@ -624,12 +624,30 @@ la version 1.34.0 / code 56.
 | --- | --- |
 | ![Restauration d’une sauvegarde](screenshots/release134/backup-confirm-fr-glass-dark.png) | ![Restauration d’urgence](screenshots/release134/emergency-confirm-fr-origin-light.png) |
 
+## 1.35.0: confirmations, export et menu conservés
+
+`Release135ProofTest` produit quatre captures 360 dp en français dans
+[`screenshots/release135/`](screenshots/release135/) : la page Diagnostic avec
+son bouton de copie en OriginOS clair, la page À propos avec le SHA-256 et le
+rapport de diagnostic en Expressive clair, la ligne d’export du journal en
+Liquid Glass sombre et la liste des tweaks en OriginOS clair. Les captures
+About de [`screenshots/release126/`](screenshots/release126/) sont
+ré-enregistrées pour la version 1.35.0 / code 57.
+
+| Diagnostic (OriginOS clair) | À propos (Expressive clair) |
+| --- | --- |
+| ![Diagnostic](screenshots/release135/diagnostic-copy-fr-origin-light.png) | ![À propos](screenshots/release135/about-copy-fr-expressive-light.png) |
+
+| Journal (Liquid Glass sombre) | Tweaks (OriginOS clair) |
+| --- | --- |
+| ![Export du journal](screenshots/release135/journal-export-fr-glass-dark.png) | ![Liste des tweaks](screenshots/release135/tweaks-list-fr-origin-light.png) |
+
 ## Reproduce or update
 
 The layout tests live in `app/src/test/kotlin/.../LayoutPreviewTest.kt`,
 `ScreenPreviewTest.kt`, `NewScreensProofTest.kt`, `Release128ProofTest.kt`, `Release129ProofTest.kt`,
 `Release130ProofTest.kt`, `Release1308ProofTest.kt`, `Release1309ProofTest.kt`, `Release131ProofTest.kt`,
-`Release132ProofTest.kt`, `Release133ProofTest.kt`, `Release134ProofTest.kt`,
+`Release132ProofTest.kt`, `Release133ProofTest.kt`, `Release134ProofTest.kt`, `Release135ProofTest.kt`,
 `LookProofTest.kt`, `FontScaleProofTest.kt` and `SurfaceProofTest.kt`; the Shizuku recovery and selection
 report tests are `ShizukuRecoveryTest` and `SelectionTransferTest`; the goldens are in
 `app/src/test/snapshots/images/`. The persistence and TalkBack tests are

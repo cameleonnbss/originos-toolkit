@@ -65,6 +65,9 @@ What was fixed in this pass:
   open across recreation; the Console's **Effacer** asks before clearing a
   transcript whose output cannot be recovered; Discover, Refresh and Debloat
   searches ignore accents and case.
+- 1.35.0: les confirmations de copie du diagnostic et de la page À propos,
+  l’export du journal en attente et le menu d’actions d’un tweak restent
+  affichés après une recréation.
 - 1.34.0: les rapports d’export et d’import des fichiers de profil, la
   confirmation de restauration d’une sauvegarde, la confirmation de
   restauration d’urgence et le message d’icône du lanceur restent affichés

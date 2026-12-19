@@ -21,20 +21,20 @@ uninstalls the app.
 From the repository root, with one authorised phone connected:
 
 ```console
-$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.34.0-release.apk
+$ ./scripts/verify-install.sh --apk ~/Downloads/originos-toolkit-1.35.0-release.apk
 ```
 
-The script downloads `1.33.0` as the baseline if `--previous` is not given.
+The script downloads `1.34.0` as the baseline if `--previous` is not given.
 CI runs the same script on the x86_64 API 34 `google_apis` emulator after the
-instrumented journey: the signed 1.33.0 APK is installed first, then the new
+instrumented journey: the signed 1.34.0 APK is installed first, then the new
 signed APK with `adb install -r`.
 
 Expected end of output:
 
 ```text
 PASS
-  baseline: 55 / 1.33.0
-  after:    56 / 1.34.0
+  baseline: 56 / 1.34.0
+  after:    57 / 1.35.0
   package:  /data/app/.../base.apk
 
 The app was updated with `adb install -r`; it was not uninstalled.
@@ -44,12 +44,12 @@ The app was updated with `adb install -r`; it was not uninstalled.
 
 ```console
 $ ./scripts/verify-install.sh \
-    --apk ~/Downloads/originos-toolkit-1.34.0-release.apk \
+    --apk ~/Downloads/originos-toolkit-1.35.0-release.apk \
     --previous ~/Downloads/originos-toolkit-1.21.0-release.apk
 ```
 
 The baseline line then shows `34 / 1.21.0`. The expected new values stay
-`56 / 1.34.0`.
+`57 / 1.35.0`.
 
 ## Vérifier la migration 1.30.4 → 1.30.5 (les données restent)
 
@@ -92,8 +92,8 @@ PASS
 ```
 
 Options utiles : `--serial SERIAL`, `--old-ref` / `--new-ref` pour un autre
-couple de tags, `--expect-code` / `--expect-name` pour vérifier 1.34.0
-(`--new-ref v1.34.0 --expect-code 56 --expect-name 1.34.0`), `--skip-ui`. Il
+couple de tags, `--expect-code` / `--expect-name` pour vérifier 1.35.0
+(`--new-ref v1.35.0 --expect-code 57 --expect-name 1.35.0`), `--skip-ui`. Il
 faut un téléphone de test : la commande efface les données de ce paquet et
 remplace l'appli installée. Si une version release signée est déjà installée,
 désinstallez-la une fois (la clé de signature diffère de la clé debug). Si
@@ -297,7 +297,7 @@ signaler le problème.
 | `expected one authorised device, found 2` | Add `--serial` with the serial from `adb devices`. |
 | `INSTALL_FAILED_VERSION_DOWNGRADE` | The first install lacked `-d`; use the script unchanged. |
 | `INSTALL_FAILED_UPDATE_INCOMPATIBLE` | The installed app has a different signing key. Uninstall it once, then run the script again. This deletes the app data. |
-| `versionCode is ... expected ...` | The APK is not the 1.34.0 release, or the version was not bumped. Check the file name and SHA-256 in the release notes. |
+| `versionCode is ... expected ...` | The APK is not the 1.35.0 release, or the version was not bumped. Check the file name and SHA-256 in the release notes. |
 
 This script checks installation and version metadata. It does **not** check
 Shizuku, undo, favorites, filters, the launcher shortcuts, the share sheet, an
